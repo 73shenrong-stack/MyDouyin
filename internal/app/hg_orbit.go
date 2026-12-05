@@ -806,7 +806,7 @@ func (a *app) hgOrbitCards(c *ui.Context, h *hgApp, w, hWin float32) {
 				Padding(onOff(small, float32(42), 52), onOff(small, float32(11), 13), onOff(small, float32(10), 12), onOff(small, float32(11), 13)).Gap(3).
 				Gradient(ui.RGBA(6, 8, 14, 0), ui.RGBA(6, 8, 14, 0.92), 180).
 				Children(func() {
-					ui.Text(c, hgFirstNonEmpty(s.Title, "Untitled drama")).FontSize(onOff(small, float32(12.5), 14)).FontWeight(700).
+					ui.Text(c, hgFirstNonEmpty(a.hgText(s.Title), "Untitled drama")).FontSize(onOff(small, float32(12.5), 14)).FontWeight(700).
 						TextColor(ui.RGBA(255, 255, 255, 0.96)).SingleLine()
 					meta := hgOrbitMeta(s)
 					if meta != "" || card.wingTag != "" {

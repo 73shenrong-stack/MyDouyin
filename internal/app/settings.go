@@ -26,6 +26,7 @@ import (
 // the login's cookies.
 type settings struct {
 	AutoNext       bool          `json:"autoNext"`
+	TranslateTitles bool         `json:"translateTitles,omitempty"` // show Hongguo titles and synopses in English
 	SkipLive       bool          `json:"skipLive,omitempty"`
 	SkipAds        bool          `json:"skipAds,omitempty"`      // 推荐 skips what Douyin marks an ad, 带货 among them (#183)
 	LoudnessNorm   bool          `json:"loudnessNorm,omitempty"` // 音量均衡
@@ -103,6 +104,7 @@ func (s settings) equal(other settings) bool {
 		return va == vb
 	}
 	return s.AutoNext == other.AutoNext &&
+		s.TranslateTitles == other.TranslateTitles &&
 		s.SkipLive == other.SkipLive &&
 		s.SkipAds == other.SkipAds &&
 		s.LoudnessNorm == other.LoudnessNorm &&
@@ -177,6 +179,7 @@ func (a *app) loadSettings(file string) {
 	}
 	a.autoNext, a.dmOff, a.quality, a.liveQuality, a.upd.auto = s.AutoNext, !s.Danmaku, s.Quality, s.LiveQuality, s.AutoUpdate
 	a.setSkipLive(s.SkipLive)
+	a.translateTitles = s.TranslateTitles
 	a.setSkipAds(s.SkipAds)
 	a.setDanmakuStyle(danmakuStyle{
 		Speed:   s.DanmakuSpeed,
@@ -263,6 +266,7 @@ func (a *app) current() settings {
 	return settings{
 		AutoNext:       a.autoNext,
 		SkipLive:       a.skipLive,
+		TranslateTitles: a.translateTitles,
 		SkipAds:        a.skipAds,
 		LoudnessNorm:   a.loudnessNorm,
 		Danmaku:        !a.dmOff,
@@ -551,6 +555,12 @@ func (a *app) settingsBody(c *ui.Context) {
 				on := a.skipLive
 				if ui.Switch(c.Key("skipLive"), &on).Label("Skip live streams toggle").Changed() {
 					a.setSkipLive(on)
+				}
+			})
+			row("Translate titles to English", "Show Hongguo drama titles and synopses in English. They are sent to Google Translate (online) and cached on this computer", func() {
+				on := a.translateTitles
+				if ui.Switch(c.Key("translateTitles"), &on).Label("Translate titles toggle").Changed() {
+					a.translateTitles = on
 				}
 			})
 			row("Skip ads and product promotions", "Skip videos Douyin marks as ads in the Recommended feed, including product promotions (author pages and search are unaffected)", func() {

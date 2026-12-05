@@ -499,7 +499,7 @@ func (a *app) hgRankRow(c *ui.Context, h *hgApp, idx int, it hg.RankItem) {
 	if pos <= 0 {
 		pos = idx + 1
 	}
-	title := hgFirstNonEmpty(it.Title, it.Actor)
+	title := a.hgText(hgFirstNonEmpty(it.Title, it.Actor))
 	ui.Box(c).Padding(4, 24+barGutter, 4, 24).Children(func() {
 		b := ui.ButtonBase(c.Key(fmt.Sprintf("rank-row:%d", idx))).Row().FillWidth().Padding(10, 14).Gap(14).Radius(12).
 			AlignItems(ui.Center).Justify(ui.Start).FocusRing(false).Label(title)
@@ -543,7 +543,7 @@ func (a *app) hgRankRow(c *ui.Context, h *hgApp, idx int, it hg.RankItem) {
 					ui.Text(c, "Starring: "+it.Actor).FontSize(12).TextColor(pal.muted).SingleLine()
 				}
 				if it.Intro != "" {
-					ui.Text(c, it.Intro).FontSize(12).TextColor(pal.faint).MaxLines(2)
+					ui.Text(c, a.hgText(it.Intro)).FontSize(12).TextColor(pal.faint).MaxLines(2)
 				}
 			})
 			if it.Score != "" {
@@ -916,7 +916,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
 
 			ui.Column(c).Gap(10).Grow(1).Shrink(1).MinWidth(0).Children(func() {
 				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, hgFirstNonEmpty(s.Title, "Loading…")).FontSize(22).FontWeight(700).TextColor(pal.strong).MaxLines(2).Shrink(1).MinWidth(0)
+					ui.Text(c, hgFirstNonEmpty(a.hgText(s.Title), "Loading…")).FontSize(22).FontWeight(700).TextColor(pal.strong).MaxLines(2).Shrink(1).MinWidth(0)
 				})
 
 				// Status, score, category & tags
@@ -977,7 +977,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
 				}
 
 				if s.Abstract != "" {
-					ui.Text(c, s.Abstract).FontSize(13).TextColor(pal.muted).MaxLines(4)
+					ui.Text(c, a.hgText(s.Abstract)).FontSize(13).TextColor(pal.muted).MaxLines(4)
 				}
 
 				// Primary CTA + Favorite toggle
@@ -1180,7 +1180,7 @@ func (a *app) hgPersonView(c *ui.Context, h *hgApp, p *hgPage) {
 					}
 				})
 				if p.person.Intro != "" {
-					ui.Text(c, p.person.Intro).FontSize(12.5).TextColor(pal.faint).MaxLines(2)
+					ui.Text(c, a.hgText(p.person.Intro)).FontSize(12.5).TextColor(pal.faint).MaxLines(2)
 				}
 			})
 		})
@@ -1281,7 +1281,7 @@ func (a *app) hgSeriesCard(c *ui.Context, h *hgApp, s hg.Series) ui.Element {
 				})
 			}
 		})
-		title := ui.Text(c, s.Title).FontSize(13.5).FontWeight(600).TextColor(pal.text).MaxLines(2)
+		title := ui.Text(c, a.hgText(s.Title)).FontSize(13.5).FontWeight(600).TextColor(pal.text).MaxLines(2)
 		if b.Hovered() {
 			title.TextColor(pal.strong)
 		}

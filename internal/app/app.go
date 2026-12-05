@@ -27,6 +27,7 @@ import (
 	"douyin/internal/bili"
 	"douyin/internal/dy"
 	"douyin/internal/hg"
+	"douyin/internal/titletr"
 	"douyin/internal/hub"
 	"douyin/internal/media"
 	"douyin/internal/rr"
@@ -363,6 +364,8 @@ type app struct {
 	speedDue       time.Time     // when the speed the keys set reaches the players; zero once it has
 	fwd            forward       // → held down (shortcuts.go)
 	autoNext       bool          // 连播: the next video once one ends, rather than again
+	translateTitles bool // Settings: show Hongguo titles and synopses in English
+	titleTr        *titletr.Translator
 	skipLive       bool          // 跳过直播: skip live rooms in mixed feeds (not 直播 tab)
 	skipAds        bool          // 跳过广告带货: skip Douyin's ads in 推荐 (#183)
 	loudnessNorm   bool          // 音量均衡: level every stream's loudness

@@ -865,7 +865,7 @@ func (a *app) hgPlayerSwitchSeason(sn hg.Season) {
 	hp.epComments = nil
 	hp.seriesComments = newHGCommentFeed(hp.series.ID, "")
 	if top := h.top(); top != nil && top.kind == hgPagePlayer {
-		top.title = hgFirstNonEmpty(hp.series.Title, "Play")
+		top.title = hgFirstNonEmpty(a.hgText(hp.series.Title), "Play")
 		top.seriesID = hp.series.ID
 		top.series = hp.series
 		top.episodes = nil
@@ -1799,7 +1799,7 @@ func (a *app) hgStageTopOverlay(c *ui.Context, h *hgApp, hp *hgPlayer, alpha flo
 				a.setFullScreen(false)
 			}
 		}
-		ui.Text(c, hgFirstNonEmpty(hp.series.Title, "Episode playback")).FontSize(15).FontWeight(700).TextColor(white).SingleLine().Shrink(1).MinWidth(0)
+		ui.Text(c, hgFirstNonEmpty(a.hgText(hp.series.Title), "Episode playback")).FontSize(15).FontWeight(700).TextColor(white).SingleLine().Shrink(1).MinWidth(0)
 		if len(hp.episodes) > 0 {
 			ui.Row(c).Height(24).PaddingX(9).Radius(12).Shrink(0).AlignItems(ui.Center).Background(ui.RGBA(255, 255, 255, 0.16)).Children(func() {
 				ui.Text(c, fmt.Sprintf("Ep %d", epNum)).FontSize(12).FontWeight(600).TextColor(white).SingleLine()
@@ -2293,7 +2293,7 @@ func (a *app) hgEpisodeDrawer(c *ui.Context, h *hgApp, hp *hgPlayer) {
 		// Series header
 		ui.Column(c.Key("hg-drawer-head")).Padding(14, 14, 10, 16).Gap(8).Children(func() {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, hgFirstNonEmpty(hp.series.Title, "Episodes")).FontSize(15).FontWeight(700).TextColor(pal.strong).SingleLine().Grow(1).Shrink(1).MinWidth(0)
+				ui.Text(c, hgFirstNonEmpty(a.hgText(hp.series.Title), "Episodes")).FontSize(15).FontWeight(700).TextColor(pal.strong).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 				if iconButton(c.Key("hg-drawer-close"), iconClose, 15, pal.muted, "Collapse episodes").Clicked() {
 					hp.drawerOpen = false
 				}
