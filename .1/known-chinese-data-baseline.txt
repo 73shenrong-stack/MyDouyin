@@ -1,0 +1,249 @@
+internal\app\app.go:3938: feed: &page{title: "推荐", next: c.Feed}, tabPages: map[int]*page{}}
+internal\app\bili_player.go:1987: if opt.NeedVIP && !strings.Contains(disp, "大会员") {
+internal\app\bili_player.go:1989: } else if opt.NeedLogin && !strings.Contains(disp, "登录") {
+internal\app\comment_compose.go:77: "[爱慕]":   "[色]",
+internal\app\comment_compose.go:78: "[哭]":    "[流泪]",
+internal\app\comment_compose.go:79: "[怒]":    "[发怒]",
+internal\app\comment_compose.go:80: "[生气]":   "[发怒]",
+internal\app\comment_compose.go:81: "[酷]":    "[酷拽]",
+internal\app\comment_compose.go:82: "[吃瓜]":   "[吃瓜群众]",
+internal\app\comment_compose.go:83: "[什么]":   "[疑问]",
+internal\app\comment_compose.go:84: "[疑惑]":   "[疑问]",
+internal\app\comment_compose.go:85: "[探究]":   "[暗中观察]",
+internal\app\comment_compose.go:86: "[爽]":    "[好开心]",
+internal\app\comment_compose.go:87: "[开心]":   "[好开心]",
+internal\app\comment_compose.go:88: "[重拳出击]": "[拳头]",
+internal\app\comment_compose.go:89: "[求爆更]":  "[求求了]",
+internal\app\comment_compose.go:90: "[催更]":   "[求求了]",
+internal\app\comment_compose.go:91: "[没看够]":  "[星星眼]",
+internal\app\comment_compose.go:92: "[赶稿中]":  "[奋斗]",
+internal\app\comment_compose.go:93: "[笑]":    "[微笑]",
+internal\app\comment_compose.go:94: "[哈哈]":   "[大笑]",
+internal\app\comment_compose.go:95: "[哈哈哈]":  "[大笑]",
+internal\app\comment_compose.go:96: "[破涕为笑]": "[笑哭]",
+internal\app\comment_compose.go:97: "[捂脸哭]":  "[笑哭]",
+internal\app\comment_compose.go:98: "[哭笑]":   "[笑哭]",
+internal\app\comment_compose.go:99: "[惊呆]":   "[震惊]",
+internal\app\comment_compose.go:100: "[吃惊]":   "[震惊]",
+internal\app\comment_compose.go:101: "[惊讶]":   "[震惊]",
+internal\app\comment_compose.go:102: "[无语]":   "[无语流汗]",
+internal\app\comment_compose.go:103: "[尴尬]":   "[尴尬流汗]",
+internal\app\comment_compose.go:104: "[汗]":    "[擦汗]",
+internal\app\comment_compose.go:105: "[流汗]":   "[擦汗]",
+internal\app\comment_compose.go:106: "[悲伤]":   "[难过]",
+internal\app\comment_compose.go:107: "[抱抱]":   "[抱抱你]",
+internal\app\comment_compose.go:108: "[祈祷]":   "[黄脸祈祷]",
+internal\app\comment_compose.go:109: "[干杯]":   "[黄脸干杯]",
+internal\app\comment_compose.go:110: "[玫瑰花]":  "[玫瑰]",
+internal\app\comment_compose.go:111: "[牛]":    "[强]",
+internal\app\comment_compose.go:112: "[狗头]":   "[二哈]",
+internal\app\comment_compose.go:113: "[加油]":   "[一起加油]",
+internal\app\comment_compose.go:114: "[菜]":    "[菜狗]",
+internal\app\comment_compose.go:115: "[爱了]":   "[爱心]",
+internal\app\comment_compose.go:116: "[心动]":   "[爱心]",
+internal\app\comment_compose.go:117: "[吐舌头]":  "[吐舌]",
+internal\app\comment_compose.go:118: "[嫌弃]":   "[鄙视]",
+internal\app\comment_links.go:138: label = "Group chat · " + strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(label), "[群聊]"))
+internal\app\fastcache.go:52: case "真人剧":
+internal\app\fastcache.go:54: case "漫剧":
+internal\app\hg_feed.go:23: var hgFeedScopes = []struct{ label, value string }{{"All", ""}, {"Live-action", "真人剧"}, {"Comic", "漫剧"}}
+internal\app\hg_feed.go:35: return onOff(a.hgFeedScope == "", "Short dramas", onOff(a.hgFeedScope == "真人剧", "Live-action dramas", "Comic d
+internal\app\hg_orbit.go:170: ensureChannel("真人剧", 2*hgOrbitWing)
+internal\app\hg_orbit.go:171: ensureChannel("漫剧", 2*hgOrbitWing)
+internal\app\hg_orbit.go:173: ensureChannel("真人剧", 2*hgOrbitRing)
+internal\app\hg_orbit.go:175: ensureChannel("漫剧", 2*hgOrbitRing)
+internal\app\hg_orbit.go:196: live := h.discoverList("真人剧")
+internal\app\hg_orbit.go:197: comic := h.discoverList("漫剧")
+internal\app\hg_orbit.go:203: l := h.discoverList("真人剧")
+internal\app\hg_orbit.go:206: l := h.discoverList("漫剧")
+internal\app\hg_orbit.go:225: return can("真人剧") || can("漫剧")
+internal\app\hg_orbit.go:227: return can("真人剧")
+internal\app\hg_orbit.go:229: return can("漫剧")
+internal\app\hg_orbit.go:356: fillFromList(0, hgOrbitWing, h.discoverList("真人剧").items, h.orbit.offset, "Live-action", hgLiveBadgeColor)
+internal\app\hg_orbit.go:357: fillFromList(hgOrbitWing, hgOrbitWing, h.discoverList("漫剧").items, h.orbit.offset, "Comic", hgComicBadgeColor)
+internal\app\hg_orbit.go:359: fillFromList(0, hgOrbitRing, h.discoverList("真人剧").items, h.orbit.offset, "", ui.Color{})
+internal\app\hg_orbit.go:361: fillFromList(0, hgOrbitRing, h.discoverList("漫剧").items, h.orbit.offset, "", ui.Color{})
+internal\app\hg_orbit.go:575: return h.discoverList("真人剧").err
+internal\app\hg_orbit.go:577: return h.discoverList("漫剧").err
+internal\app\hg_orbit.go:579: l1, l2 := h.discoverList("真人剧"), h.discoverList("漫剧")
+internal\app\hg_orbit.go:593: if l := h.discoverList("真人剧"); l.err.Kind != hg.ErrKindNone {
+internal\app\hg_orbit.go:594: a.hgLoadDiscover("真人剧", len(l.items) == 0)
+internal\app\hg_orbit.go:596: if l := h.discoverList("漫剧"); l.err.Kind != hg.ErrKindNone {
+internal\app\hg_orbit.go:597: a.hgLoadDiscover("漫剧", len(l.items) == 0)
+internal\app\hg_orbit.go:600: l := h.discoverList("真人剧")
+internal\app\hg_orbit.go:601: a.hgLoadDiscover("真人剧", len(l.items) == 0)
+internal\app\hg_orbit.go:603: l := h.discoverList("漫剧")
+internal\app\hg_orbit.go:604: a.hgLoadDiscover("漫剧", len(l.items) == 0)
+internal\app\hg_reservations.go:79: if expected == "暂未上线" || expected == "待上线" {
+internal\app\hg_state.go:64: hgDiscoverChannels = []string{"推荐", "真人剧", "漫剧"}
+internal\app\hg_state.go:1214: if s.IsUpcoming() && statusText == "待上线" {
+internal\app\hg_state.go:1463: base.StatusText != "" && base.StatusText != "暂未上线" && base.StatusText != "待上线" &&
+internal\app\hg_state.go:1464: (detail.StatusText == "暂未上线" || detail.StatusText == "待上线")
+internal\app\hg_ui.go:356: if st := s.DisplayStatus(); st != "" && st != "暂未上线" && st != "待上线" {
+internal\app\orbit.go:818: b := ui.ButtonBase(c.Key("acc:喜欢")).Column().Gap(8).Padding(8).Radius(10).
+internal\app\orbit.go:1160: items = append(items, dockItem{key: "feed", icon: iconSpark, label: "推荐", page: a.feed})
+internal\app\platform.go:271: *msg = "关注列表没载入：" + err.Error()
+internal\app\rr_player.go:2241: if opt.CanShowLogin && !r.signedIn && !strings.Contains(disp, "登录") {
+internal\app\rr_player.go:2382: {rrPlayerTabRecommend, "rec", "推荐"},
+internal\app\rr_ui.go:1278: return strings.Contains(up, "VIP") || strings.Contains(up, "4K") || mark == "热播" || mark == "独播"
+internal\app\subtrans.go:27: case strings.HasPrefix(low, "zh"), strings.HasPrefix(low, "ai-zh"), strings.Contains(low, "chinese"), strings.
+internal\app\tv_player.go:1362: for _, k := range []string{"en", "eng", "english", "英"} {
+internal\app\tv_player.go:2838: tvEpShortEpRe    = regexp.MustCompile(`(?i)^(?:EP?|第)\s*(\d{1,4})(?:\s*集)?(?:$|[.\s_\-])`)
+internal\app\tv_quark.go:45: case strings.Contains(msg, "移动") || strings.Contains(lower, "pan139") ||
+internal\app\tv_quark.go:46: strings.Contains(msg, "迅雷") || strings.Contains(lower, "thunder") ||
+internal\app\tv_quark.go:48: strings.Contains(msg, "天翼") || strings.Contains(lower, "pan189") ||
+internal\app\tv_quark.go:49: strings.Contains(msg, "光鸭") || strings.Contains(lower, "guangya"):
+internal\app\tv_quark.go:51: case strings.Contains(msg, "夸克") || strings.Contains(msg, "夸父") || strings.Contains(lower, "quark"):
+internal\app\tv_quark.go:53: case strings.Contains(msg, "百度") || strings.Contains(msg, "嘟嘟") || strings.Contains(lower, "baidu"):
+internal\app\tv_quark.go:55: case strings.Contains(msg, "优汐") || strings.Contains(lower, "uc"):
+internal\app\tv_state.go:1994: var tvPanAliases = [][]string{{"夸克", "夸父"}, {"UC", "优汐"}, {"百度", "嘟嘟"}, {"阿里", "阿狸"}}
+internal\app\tv_state.go:2002: if n.Clickable && strings.Contains(n.Text, "未登录") {
+internal\app\tv_state.go:2019: var tvScanAppRe = regexp.MustCompile(`(?i)使用\s*(\S+?)\s*app\s*扫码`)
+internal\app\tv_state.go:2115: return strings.Contains(s.Name, "配置") ||
+internal\app\tv_state.go:2218: if strings.Contains(strings.ToLower(v.Action), "login") || strings.Contains(v.Title, "登入") || strings.Contains
+internal\app\tv_ui.go:173: if strings.Contains(n.Text, "网页版配置中心") {
+internal\app\tv_ui.go:562: tvProtoBadge(c, "推荐")
+internal\app\tv_ui.go:670: if len(t.homeItems) > 0 && a.rrPill(c, "tv-cat:", "推荐", t.catID == "") {
+internal\app\tv_ui.go:711: root := "推荐"
+internal\bili\client.go:1837: loc := strings.TrimSpace(strings.TrimPrefix(r.ReplyControl.Location, "IP属地："))
+internal\bili\client.go:1894: rest, ok := strings.CutPrefix(msg, "回复 @")
+internal\bili\space.go:281: if m.BVID == "" || m.Title == "已失效视频" {
+internal\bili\space.go:692: case strings.HasSuffix(s, "亿"):
+internal\bili\space.go:694: s = strings.TrimSuffix(s, "亿")
+internal\bili\space.go:695: case strings.HasSuffix(s, "万"):
+internal\bili\space.go:697: s = strings.TrimSuffix(s, "万")
+internal\bili\types.go:113: {ID: 0, Name: "推荐"},
+internal\core\mode_douyin.go:107: {ID: "recommend", Title: "推荐", Kind: "short_feed"},
+internal\core\mode_hongguo.go:106: var hgDiscoverChannel = map[string]string{hgChRecommend: "推荐", hgChLive: "真人剧", hgChComic: "漫剧"}
+internal\core\mode_hongguo.go:110: {ID: hgChRecommend, Title: "推荐", Kind: "grid"},
+internal\core\mode_hongguo.go:111: {ID: hgChLive, Title: "真人剧", Kind: "grid"},
+internal\core\mode_hongguo.go:112: {ID: hgChComic, Title: "漫剧", Kind: "grid"},
+internal\core\mode_hongguo.go:336: badge = "待上线"
+internal\core\mode_tvbox.go:676: tg.Options = append(tg.Options, FilterOption{Value: "", Label: "推荐"})
+internal\core\mode_youtube.go:318: for suf, f := range map[string]float64{"K": 1e3, "k": 1e3, "M": 1e6, "B": 1e9, "万": 1e4, "亿": 1e8} {
+internal\core\mode_youtube.go:383: if strings.Contains(reason, "bot") || strings.Contains(reason, "机器人") || strings.Contains(reason, "機器人") {
+internal\core\mode_youtube.go:548: if tr.Auto && !strings.Contains(label, "自动") {
+internal\core\mode_youtube_sign.go:303: return { ok: typeof window.__ytSolveN === "function", err: "签名函数没有生成" };
+internal\dy\client.go:197: const searchPromptHint = "大家都在搜"
+internal\dy\client.go:1637: Handle: handle, Place: strings.TrimPrefix(p.Place, "IP属地："), FollowStatus: p.FollowStatus}
+internal\dy\web_login.go:51: const r = [...scope.querySelectorAll("*")].find(e => e.children.length === 0 && /刷新/.test(e.textContent || "")
+internal\dy\web_login.go:60: const tab = [...document.querySelectorAll("button, div, span, li, a")].find(e => e.children.length === 0 && (e
+internal\dy\write.go:649: const panelOf = () => { let p = leaves(document, "分享给朋友")[0]; while (p && !p.querySelector("input")) p = p.par
+internal\dy\write.go:658: while (row && row !== panel && leaves(row, "分享").length === 0) row = row.parentElement;
+internal\dy\write.go:659: if (row && row !== panel && leaves(row, "分享").length === 1) return leaves(row, "分享")[0];
+internal\hg\client.go:594: title = fmt.Sprintf("第%d集", idx)
+internal\hg\client.go:630: label = fmt.Sprintf("第%d季", s.Index)
+internal\hg\client.go:636: statusText = "待上线"
+internal\hg\client.go:992: s.StatusText = "暂未上线"
+internal\hg\client.go:1111: if !strings.HasPrefix(name, "全部") {
+internal\hg\client.go:1112: name = "全部" + name
+internal\hg\client.go:1181: status = "已上线"
+internal\hg\client.go:1185: status = nr.PublishAt.Format("01-02上线")
+internal\hg\client.go:1187: status = "暂未上线"
+internal\hg\client.go:1251: return fmt.Sprintf("%d月%d日", t.Month(), t.Day())
+internal\hg\client.go:1258: return fmt.Sprintf("全%d集", epCount)
+internal\hg\client.go:1260: return "已完结"
+internal\hg\client.go:1263: return fmt.Sprintf("更新至%d集", epCount)
+internal\hg\client.go:1265: return "连载中"
+internal\hg\client.go:1267: return "今日更新"
+internal\hg\client.go:1269: return "已停更"
+internal\hg\client.go:1287: for _, prefix := range []string{"演员·", "主演·", "演员:", "演员：", "主演:", "主演："} {
+internal\hg\comments.go:584: author = "红果用户"
+internal\hg\comments.go:730: author = "红果用户"
+internal\hg\localize.go:9: reAllEps     = regexp.MustCompile(`^(?:全|共)\s*(\d+)\s*集$`)
+internal\hg\localize.go:10: reUpdatedEps = regexp.MustCompile(`^更新至\s*第?\s*(\d+)\s*集$`)
+internal\hg\localize.go:11: reMonthDay   = regexp.MustCompile(`(\d+)月(\d+)日`)
+internal\hg\localize.go:12: reReleaseOn  = regexp.MustCompile(`^(\d{1,2}-\d{1,2})\s*上线$`)
+internal\hg\localize.go:16: "已完结":  "Completed",
+internal\hg\localize.go:17: "连载中":  "Ongoing",
+internal\hg\localize.go:18: "已停更":  "Discontinued",
+internal\hg\localize.go:19: "今日更新": "Updated today",
+internal\hg\localize.go:20: "暂未上线": "Not released yet",
+internal\hg\localize.go:21: "待上线":  "Upcoming",
+internal\hg\localize.go:22: "已上线":  "Released",
+internal\hg\stream.go:177: case "", "智能", "auto", "best":
+internal\hg\types.go:32: case "全0集", "更新至0集", "共0集", "0集":
+internal\hg\types.go:98: return "暂未上线"
+internal\hg\types.go:105: return fmt.Sprintf("更新至%d集", s.EpisodeCount)
+internal\hg\types.go:107: return fmt.Sprintf("全%d集", s.EpisodeCount)
+internal\hg\types.go:111: return "连载中"
+internal\hg\types.go:113: return "已完结"
+internal\hg\types.go:301: return "待上线"
+internal\rr\client.go:666: return "类型"
+internal\rr\client.go:668: return "地区"
+internal\rr\client.go:670: return "剧情"
+internal\rr\client.go:672: return "年代"
+internal\rr\client.go:674: return "排序"
+internal\rr\client.go:676: return "标签"
+internal\rr\client.go:966: case "电视剧":
+internal\rr\client.go:968: case "电影":
+internal\rr\client.go:970: case "短剧":
+internal\rr\client.go:972: case "动漫":
+internal\rr\client.go:974: case "综艺":
+internal\rr\client.go:976: case "纪录片":
+internal\rr\client.go:1071: return "原画"
+internal\rr\client.go:1073: return "高清"
+internal\rr\client.go:1075: return "标清"
+internal\rr\types.go:118: return "电视剧"
+internal\rr\types.go:120: return "电影"
+internal\rr\types.go:122: return "短剧"
+internal\rr\types.go:124: return "动漫"
+internal\rr\types.go:126: return "综艺"
+internal\rr\types.go:128: return "纪录片"
+internal\tiktok\vtt.go:206: return "ja", "日本語"
+internal\tvbox\builtin.go:10: BuiltinCineFlowName = "CineFlow 内置源"
+internal\tvbox\builtin.go:22: {key: "dyttzy", name: "电影天堂", api: "http://caiji.dyttzyapi.com/api.php/provide/vod"},
+internal\tvbox\builtin.go:23: {key: "ffzy", name: "非凡资源", api: "http://ffzy5.tv/api.php/provide/vod"},
+internal\tvbox\builtin.go:24: {key: "zy360", name: "360资源", api: "https://360zy.com/api.php/provide/vod"},
+internal\tvbox\builtin.go:25: {key: "zuid", name: "最大资源", api: "https://api.zuidapi.com/api.php/provide/vod"},
+internal\tvbox\builtin.go:26: {key: "wujin", name: "无尽资源", api: "https://api.wujinapi.me/api.php/provide/vod"},
+internal\tvbox\builtin.go:27: {key: "bfzy", name: "暴风资源", api: "https://bfzyapi.com/api.php/provide/vod"},
+internal\tvbox\builtin.go:28: {key: "lzi", name: "量子资源", api: "https://cj.lziapi.com/api.php/provide/vod"},
+internal\tvbox\builtin.go:29: {key: "ruyi", name: "如意资源", api: "https://cj.rycjapi.com/api.php/provide/vod"},
+internal\tvbox\builtin.go:30: {key: "1080zyk", name: "1080资源", api: "https://api.1080zyku.com/inc/apijson.php/"},
+internal\tvbox\builtin.go:31: {key: "aqyzy", name: "爱奇艺资源", api: "https://iqiyizyapi.com/api.php/provide/vod/"},
+internal\tvbox\builtin.go:32: {key: "myzy", name: "猫眼资源", api: "https://api.maoyanapi.top/api.php/provide/vod/"},
+internal\tvbox\discover.go:33: {DiscoverCategory{"movie_hot", "热门电影"}, false, "热门", "recommend", "/trending/movie/week", ""},
+internal\tvbox\discover.go:34: {DiscoverCategory{"tv_hot", "热门剧集"}, true, "热门", "recommend", "/trending/tv/week", ""},
+internal\tvbox\discover.go:35: {DiscoverCategory{"movie_top", "高分电影"}, false, "豆瓣高分", "rank", "/discover/movie", "sort_by=vote_average.desc&v
+internal\tvbox\discover.go:36: {DiscoverCategory{"tv_cn", "华语剧"}, true, "国产剧", "recommend", "/discover/tv", "sort_by=popularity.desc&with_ori
+internal\tvbox\discover.go:37: {DiscoverCategory{"tv_us", "美剧"}, true, "美剧", "recommend", "/discover/tv", "sort_by=popularity.desc&with_origi
+internal\tvbox\discover.go:38: {DiscoverCategory{"tv_jp", "日剧"}, true, "日剧", "recommend", "/discover/tv", "sort_by=popularity.desc&with_origi
+internal\tvbox\discover.go:39: {DiscoverCategory{"tv_kr", "韩剧"}, true, "韩剧", "recommend", "/discover/tv", "sort_by=popularity.desc&with_origi
+internal\tvbox\discover.go:40: {DiscoverCategory{"anime", "动漫"}, true, "日本动画", "recommend", "/discover/tv", "sort_by=popularity.desc&with_gen
+internal\tvbox\discover.go:41: {DiscoverCategory{"doc", "纪录片"}, true, "纪录片", "recommend", "/discover/tv", "sort_by=popularity.desc&with_genre
+internal\tvbox\discover.go:42: {DiscoverCategory{"variety", "综艺"}, true, "综艺", "recommend", "/discover/tv", "sort_by=popularity.desc&with_gen
+internal\tvbox\discover.go:53: {MoodPreset{"下饭", []string{"情景喜剧", "综艺", "美食", "家庭"}}, "综艺", true},
+internal\tvbox\discover.go:54: {MoodPreset{"悬疑烧脑", []string{"悬疑", "烧脑", "推理", "犯罪"}}, "悬疑", false},
+internal\tvbox\discover.go:55: {MoodPreset{"科幻", []string{"科幻", "太空", "赛博朋克", "时间旅行"}}, "科幻", false},
+internal\tvbox\discover.go:56: {MoodPreset{"治愈", []string{"治愈", "温情", "成长", "动画"}}, "治愈", false},
+internal\tvbox\discover.go:57: {MoodPreset{"喜剧解压", []string{"喜剧", "搞笑", "爆笑", "无厘头"}}, "喜剧", false},
+internal\tvbox\discover.go:58: {MoodPreset{"催泪", []string{"催泪", "亲情", "爱情", "感人"}}, "爱情", false},
+internal\tvbox\discover.go:59: {MoodPreset{"夜宵", []string{"深夜食堂", "美食", "日剧", "治愈"}}, "日剧", true},
+internal\tvbox\discover.go:60: {MoodPreset{"聚会", []string{"喜剧", "动作", "恐怖", "综艺"}}, "动作", false},
+internal\tvbox\discover.go:61: {MoodPreset{"回南天", []string{"港剧", "文艺", "治愈", "悬疑"}}, "港剧", true},
+internal\tvbox\discover.go:62: {MoodPreset{"背景音", []string{"综艺", "脱口秀", "情景喜剧", "纪录片"}}, "综艺", true},
+internal\tvbox\discover.go:302: 28: "动作", 12: "冒险", 16: "动画", 35: "喜剧", 80: "犯罪", 99: "纪录", 18: "剧情", 10751: "家庭",
+internal\tvbox\discover.go:303: 14: "奇幻", 36: "历史", 27: "恐怖", 10402: "音乐", 9648: "悬疑", 10749: "爱情", 878: "科幻",
+internal\tvbox\discover.go:304: 53: "惊悚", 10752: "战争", 37: "西部", 10759: "动作冒险", 10762: "儿童", 10764: "真人秀",
+internal\tvbox\discover.go:305: 10765: "科幻奇幻", 10766: "肥皂剧", 10767: "脱口秀", 10768: "战争政治",
+internal\tvbox\live.go:188: g := firstNonEmpty(ch.Group, "未分组")
+internal\tvbox\merge.go:15: seasonRe = regexp.MustCompile(`(?i)季|部|season|part|s\d|解说|预告|花絮|片段|番外|彩蛋|trailer`)
+internal\tvbox\merge.go:20: "未删减版", "", "国语版", "", "粤语版", "", "未删减", "", "国语", "", "粤语", "",
+internal\tvbox\merge.go:21: "中字", "", "双语", "", "蓝光", "", "超清", "", "高清", "",
+internal\tvbox\online_subs.go:49: {"english", "en", "英文"},
+internal\tvbox\online_subs.go:50: {"chinese-bg-code", "zh-CN", "简体中文"},
+internal\tvbox\online_subs.go:114: return nil, fmt.Errorf("Wyzie 字幕 API key 无效（HTTP %d）", se.Code)
+internal\tvbox\online_subs.go:116: return nil, fmt.Errorf("Wyzie 字幕搜索失败: %w", err)
+internal\tvbox\online_subs.go:124: return nil, fmt.Errorf("Wyzie 字幕结果无法解析: %w", err)
+internal\tvbox\online_subs.go:131: name := firstNonEmpty(s.Display, s.Language, "字幕")
+internal\tvbox\online_subs.go:155: return nil, fmt.Errorf("subf2m 搜索失败: %w", err)
+internal\tvbox\online_subs.go:339: zh := hasTok("zh", "chi", "zho", "chinese") || han("中")
+internal\tvbox\online_subs.go:341: case han("简", "簡") || hasTok("chs", "gbk", "hans", "simplified") || (zh && hasTok("cn", "sg", "sc", "gb", "bg"
+internal\tvbox\online_subs.go:343: case han("繁") || hasTok("cht", "big5", "hant", "traditional", "zt") || strings.Contains(text, "big-5") || (zh 
+internal\tvbox\online_subs.go:347: case hasTok("en", "eng", "english") || han("英"):
+internal\yt\client.go:845: } else if (strings.Contains(t, "subscriber") || strings.Contains(t, "订阅")) && info.SubCountText == "" {
+internal\yt\parse.go:405: if strings.Contains(style, "LIVE") || lbl == "LIVE" || lbl == "直播" {
+internal\yt\parse.go:409: if strings.EqualFold(v.DurationText, "LIVE") || v.DurationText == "直播" {
+internal\yt\parse.go:447: if strings.Contains(style, "LIVE") || strings.EqualFold(txt, "LIVE") || txt == "直播" {
+internal\yt\parse.go:541: if strings.Contains(style, "LIVE") || strings.EqualFold(txt, "LIVE") || txt == "直播" {

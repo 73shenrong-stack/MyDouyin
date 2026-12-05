@@ -1,0 +1,1591 @@
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/CoreRuntime.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/CoreRuntime.kt
+index 10893f8..cda58e0 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/CoreRuntime.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/CoreRuntime.kt
+@@ -38,10 +38,10 @@ object CoreRuntime {
+ 
+     fun parse(raw: String): CoreStart {
+         val endpoint = runCatching { CoreJson.decodeFromString(CoreEndpoint.serializer(), raw) }
+-            .getOrElse { return CoreStart.Failed("startCore 返回了无法解析的结果") }
++            .getOrElse { return CoreStart.Failed("startCore returned a result that can't be parsed") }
+         return when {
+             endpoint.error.isNotEmpty() -> CoreStart.Failed(endpoint.error)
+-            endpoint.apiBaseUrl.isEmpty() || endpoint.token.isEmpty() -> CoreStart.Failed("startCore 没有返回 apiBaseUrl/token")
++            endpoint.apiBaseUrl.isEmpty() || endpoint.token.isEmpty() -> CoreStart.Failed("startCore did not return apiBaseUrl/token")
+             else -> CoreStart.Ready(endpoint)
+         }
+     }
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/Models.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/Models.kt
+index e831809..ac9c613 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/Models.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/Models.kt
+@@ -32,12 +32,12 @@ enum class Mode(
+     /** The desktop's mode icon, copied from internal/app (tvbox_logo.png and the like). */
+     @DrawableRes val icon: Int,
+ ) {
+-    @SerialName("tvbox") TVBOX("MyTV", "影视", 0xFF7C5CFF, false, R.drawable.mode_tvbox),
+-    @SerialName("bili") BILI("MyBili", "哔哩哔哩", 0xFFFB7299, false, R.drawable.mode_bili),
+-    @SerialName("hongguo") HONGGUO("MyHongguo", "红果短剧", 0xFFFF4D3D, true, R.drawable.mode_hongguo),
+-    @SerialName("renren") RENREN("MyRenren", "人人视频", 0xFF0A84FF, false, R.drawable.mode_renren),
++    @SerialName("tvbox") TVBOX("MyTV", "Film & TV", 0xFF7C5CFF, false, R.drawable.mode_tvbox),
++    @SerialName("bili") BILI("MyBili", "Bilibili", 0xFFFB7299, false, R.drawable.mode_bili),
++    @SerialName("hongguo") HONGGUO("MyHongguo", "Hongguo Short Dramas", 0xFFFF4D3D, true, R.drawable.mode_hongguo),
++    @SerialName("renren") RENREN("MyRenren", "Renren Video", 0xFF0A84FF, false, R.drawable.mode_renren),
+     @SerialName("youtube") YOUTUBE("MyYouTube", "YouTube", 0xFFFF0033, false, R.drawable.mode_youtube),
+-    @SerialName("douyin") DOUYIN("MyDouyin", "抖音", 0xFFFE2C55, true, R.drawable.mode_douyin),
++    @SerialName("douyin") DOUYIN("MyDouyin", "Douyin", 0xFFFE2C55, true, R.drawable.mode_douyin),
+     @SerialName("tiktok") TIKTOK("MyTikTok", "TikTok", 0xFF25F4EE, true, R.drawable.mode_tiktok);
+ 
+     /** The id used in URL paths, identical to the serial name. */
+@@ -294,7 +294,7 @@ data class PlaySession(
+ 
+ /**
+  * Body of `POST /api/v1/play/progress` (internal/core ProgressReport). [card] is what the hub
+- * stores for "继续观看": without its title and cover the history row is blank.
++ * stores for "Continue watching": without its title and cover the history row is blank.
+  */
+ @Serializable
+ data class ProgressReport(
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/NativeReverseBridge.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/NativeReverseBridge.kt
+index 58f32c6..ffa496c 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/NativeReverseBridge.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/core/NativeReverseBridge.kt
+@@ -214,14 +214,14 @@ class NativeReverseBridge(
+                     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                         if (!request.isForMainFrame) return
+                         pageUrl = null // load it again next time
+-                        pageReady?.completeExceptionally(IllegalStateException("页面打不开：${error.description}"))
++                        pageReady?.completeExceptionally(IllegalStateException("Page can't be opened: ${error.description}"))
+                     }
+                 }
+                 webView = v
+             }
+         } catch (t: Throwable) {
+             // Many TV ROMs ship without a WebView provider.
+-            throw IllegalStateException("此电视系统没有可用的 WebView：${t.message}")
++            throw IllegalStateException("This TV system has no usable WebView: ${t.message}")
+         }
+         val key = if (blank) "blank:$url" else url
+         if (pageUrl != key) {
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/PlaybackController.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/PlaybackController.kt
+index cfa6822..597b9b3 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/PlaybackController.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/PlaybackController.kt
+@@ -100,7 +100,7 @@ class PlaybackController(
+             buffering = state == Player.STATE_BUFFERING
+             if (state == Player.STATE_ENDED) fireEnded()
+         }
+-        override fun onPlayerError(e: PlaybackException) { error = "播放失败：${e.errorCodeName}" }
++        override fun onPlayerError(e: PlaybackException) { error = "Playback failed: ${e.errorCodeName}" }
+         override fun onVideoSizeChanged(size: VideoSize) {
+             if (size.width > 0 && size.height > 0) videoAspect = size.width * size.pixelWidthHeightRatio / size.height
+         }
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/PlayerScreens.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/PlayerScreens.kt
+index 01076e1..279bf62 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/PlayerScreens.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/PlayerScreens.kt
+@@ -243,9 +243,9 @@ fun LongPlayerScreen(vm: AppViewModel, state: RemoteState.LongPlayer) {
+         DanmakuLayer(pb, vm.settings, state.live, Modifier.align(Alignment.TopCenter).padding(top = TvDims.overscanV))
+         SubtitleLayer(pb, vm.settings, Modifier.align(Alignment.BottomCenter).padding(bottom = if (phase == LongPhase.BottomDrawer) 230.dp else 64.dp, start = 96.dp, end = 96.dp))
+         if (session == null) {
+-            StatusMessage("正在解析播放地址…", Modifier.align(Alignment.Center))
++            StatusMessage("Resolving playback URL…", Modifier.align(Alignment.Center))
+         } else {
+-            if (pb.buffering) Text("缓冲中…", color = TvColors.textDim, modifier = Modifier.align(Alignment.Center))
++            if (pb.buffering) Text("Buffering…", color = TvColors.textDim, modifier = Modifier.align(Alignment.Center))
+             pb.error?.let { Text(it, color = TvColors.danger, modifier = Modifier.align(Alignment.Center).padding(top = 60.dp)) }
+             val chrome = rememberChromeVisible(vm, pinned = phase != LongPhase.Playing || !pb.isPlaying)
+             AnimatedVisibility(chrome && phase !is LongPhase.ChannelList && phase != LongPhase.BottomDrawer, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
+@@ -298,9 +298,9 @@ private fun TouchLongPlayer(vm: AppViewModel, state: RemoteState.LongPlayer) {
+             })
+         }
+         if (session == null) {
+-            StatusMessage("正在解析播放地址…", Modifier.align(Alignment.Center))
++            StatusMessage("Resolving playback URL…", Modifier.align(Alignment.Center))
+         } else {
+-            if (pb.buffering) Text("缓冲中…", color = TvColors.textDim, modifier = Modifier.align(Alignment.Center))
++            if (pb.buffering) Text("Buffering…", color = TvColors.textDim, modifier = Modifier.align(Alignment.Center))
+             pb.error?.let { Text(it, color = TvColors.danger, modifier = Modifier.align(Alignment.Center).padding(top = 60.dp)) }
+             when (phase) {
+                 LongPhase.BottomDrawer -> BottomDrawer(vm, session, Modifier.align(Alignment.BottomCenter), activeTab)
+@@ -332,17 +332,17 @@ private fun TouchLongControls(vm: AppViewModel, s: PlaySession, modifier: Modifi
+         if (!s.isLive) {
+             TouchSeekBar(rememberPlaybackPosition(pb, s.sessionId), pb.durationMs(), pb::seekTo)
+         } else {
+-            Text("● 直播中", color = TvColors.danger, style = MaterialTheme.typography.titleSmall)
++            Text("● Live", color = TvColors.danger, style = MaterialTheme.typography.titleSmall)
+         }
+         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+-            item { PillButton(if (pb.isPlaying) "暂停" else "播放", pb::togglePlayPause, Modifier.heightIn(min = 48.dp)) }
++            item { PillButton(if (pb.isPlaying) "Pause" else "Play", pb::togglePlayPause, Modifier.heightIn(min = 48.dp)) }
+             if (s.isLive && vm.liveList != null) {
+-                item { PillButton("频道列表", { vm.onKey(KeyInput(RemoteKey.UP)) }, Modifier.heightIn(min = 48.dp)) }
++                item { PillButton("Channel list", { vm.onKey(KeyInput(RemoteKey.UP)) }, Modifier.heightIn(min = 48.dp)) }
+             }
+             items(drawerTabs(s)) { tab ->
+                 val text = when (tab) {
+-                    DrawerTab.QUALITY -> s.qualities.firstOrNull { it.active }?.let { "画质 ${it.label}" } ?: tab.label
+-                    DrawerTab.SPEED -> "倍速 ${speedText(pb.speed)}"
++                    DrawerTab.QUALITY -> s.qualities.firstOrNull { it.active }?.let { "Quality ${it.label}" } ?: tab.label
++                    DrawerTab.SPEED -> "Speed ${speedText(pb.speed)}"
+                     else -> tab.label
+                 }
+                 PillButton(text, { openTab(tab) }, Modifier.heightIn(min = 48.dp))
+@@ -371,7 +371,7 @@ private fun PlayerChrome(vm: AppViewModel, s: PlaySession, state: RemoteState.Lo
+                 .padding(start = TvDims.overscanH, end = TvDims.overscanH, bottom = TvDims.overscanV, top = 40.dp),
+         ) {
+             if (s.isLive) {
+-                Text("● 直播中", color = TvColors.danger, style = MaterialTheme.typography.titleSmall)
++                Text("● Live", color = TvColors.danger, style = MaterialTheme.typography.titleSmall)
+             } else {
+                 val shown = if (preview != null) (pos + preview * 1000L).coerceIn(0, dur.coerceAtLeast(0)) else pos
+                 if (preview != null) {
+@@ -387,27 +387,27 @@ private fun PlayerChrome(vm: AppViewModel, s: PlaySession, state: RemoteState.Lo
+                 Row(verticalAlignment = Alignment.CenterVertically) {
+                     Text("${formatTime(shown / 1000)} / ${formatTime(dur / 1000)}", style = MaterialTheme.typography.labelLarge, color = Color.White)
+                     if (pb.speed != 1f) Text("  ${pb.speed}×", style = MaterialTheme.typography.labelLarge, color = LocalAccent.current)
+-                    if (!pb.isPlaying) Text("  ❚❚ 已暂停", style = MaterialTheme.typography.labelLarge, color = TvColors.textDim)
++                    if (!pb.isPlaying) Text("  ❚❚ Paused", style = MaterialTheme.typography.labelLarge, color = TvColors.textDim)
+                 }
+             }
+             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                 if (s.isLive) {
+-                    KeyHint("OK / ↑", "频道列表") { vm.onKey(KeyInput(RemoteKey.UP)) }
+-                    KeyHint("CH±", "换台")
+-                    KeyHint("↓ / 菜单", "播放设置") { vm.onKey(KeyInput(RemoteKey.MENU)) }
++                    KeyHint("OK / ↑", "Channel list") { vm.onKey(KeyInput(RemoteKey.UP)) }
++                    KeyHint("CH±", "Change channel")
++                    KeyHint("↓ / Menu", "Playback settings") { vm.onKey(KeyInput(RemoteKey.MENU)) }
+                 } else {
+-                    KeyHint("← →", "快退快进 · 按住加速")
+-                    KeyHint("OK", if (pb.isPlaying) "暂停" else "继续播放") { vm.onKey(KeyInput(RemoteKey.PLAY_PAUSE)) }
+-                    if (s.episodes.size > 1) KeyHint("↑ ↓", "上下集")
+-                    else if ((vm.playbackQueue?.cards?.size ?: 0) > 1) KeyHint("↑ ↓", "切换视频")
+-                    KeyHint("长按 OK / 菜单", "播放设置") { vm.onKey(KeyInput(RemoteKey.MENU)) }
++                    KeyHint("← →", "Rewind / forward · hold to speed up")
++                    KeyHint("OK", if (pb.isPlaying) "Pause" else "Resume") { vm.onKey(KeyInput(RemoteKey.PLAY_PAUSE)) }
++                    if (s.episodes.size > 1) KeyHint("↑ ↓", "Prev/next episode")
++                    else if ((vm.playbackQueue?.cards?.size ?: 0) > 1) KeyHint("↑ ↓", "Switch video")
++                    KeyHint("Long-press OK / Menu", "Playback settings") { vm.onKey(KeyInput(RemoteKey.MENU)) }
+                 }
+             }
+         }
+     }
+ }
+ 
+-private enum class DrawerTab(val label: String) { EPISODES("选集"), ROUTES("线路"), QUALITY("画质"), SPEED("倍速"), SUBTITLES("字幕"), DANMAKU("弹幕"), SKIP("片头片尾"), INTERACT("互动") }
++private enum class DrawerTab(val label: String) { EPISODES("Episodes"), ROUTES("Lines"), QUALITY("Quality"), SPEED("Speed"), SUBTITLES("Subtitles"), DANMAKU("Danmaku"), SKIP("Intro/Outro"), INTERACT("Interact") }
+ 
+ private fun drawerTabs(s: PlaySession) = buildList {
+     if (s.episodes.size > 1) add(DrawerTab.EPISODES)
+@@ -446,7 +446,7 @@ private fun BottomDrawer(vm: AppViewModel, s: PlaySession, modifier: Modifier, i
+         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(4.dp), modifier = if (isTv) Modifier.focusRestorer() else Modifier) {
+             when (tab) {
+                 DrawerTab.EPISODES -> items(s.episodes, key = { it.index }) { ep ->
+-                    PillButton(ep.title.ifEmpty { "第${ep.index + 1}集" }, { vm.playEpisode(ep.index); picked() }, selected = ep.index == s.currentEpisodeIndex)
++                    PillButton(ep.title.ifEmpty { "Ep ${ep.index + 1}" }, { vm.playEpisode(ep.index); picked() }, selected = ep.index == s.currentEpisodeIndex)
+                 }
+                 DrawerTab.ROUTES -> items(s.routes, key = { it.id }) { r -> PillButton(r.name, { vm.switchRoute(r.id); picked() }, selected = r.active) }
+                 DrawerTab.QUALITY -> items(s.qualities, key = { it.id }) { q -> PillButton(q.label, { vm.switchQuality(q.id); picked() }, selected = q.active) }
+@@ -454,36 +454,36 @@ private fun BottomDrawer(vm: AppViewModel, s: PlaySession, modifier: Modifier, i
+                     PillButton(speedText(sp), { pb.setPlaybackSpeed(sp); picked() }, selected = pb.speed == sp)
+                 }
+                 DrawerTab.SUBTITLES -> {
+-                    item { PillButton("关闭", { vm.updateSettings { it.copy(subtitlesEnabled = false) }; pb.selectSubtitle(null) }, selected = pb.subtitleId == null) }
++                    item { PillButton("Close", { vm.updateSettings { it.copy(subtitlesEnabled = false) }; pb.selectSubtitle(null) }, selected = pb.subtitleId == null) }
+                     items(s.subtitles, key = { it.id }) { t ->
+                         PillButton(t.label, { vm.updateSettings { it.copy(subtitlesEnabled = true) }; pb.selectSubtitle(t) }, selected = pb.subtitleId == t.id)
+                     }
+-                    item { PillButton(if (vm.settings.subtitlesBilingual) "双语：开" else "双语：关", { vm.updateSettings { it.copy(subtitlesBilingual = !it.subtitlesBilingual) } }) }
++                    item { PillButton(if (vm.settings.subtitlesBilingual) "Bilingual: on" else "Bilingual: off", { vm.updateSettings { it.copy(subtitlesBilingual = !it.subtitlesBilingual) } }) }
+                 }
+                 DrawerTab.DANMAKU -> {
+-                    item { PillButton(if (vm.settings.danmakuEnabled) "弹幕：开" else "弹幕：关", { vm.updateSettings { it.copy(danmakuEnabled = !it.danmakuEnabled) } }, selected = vm.settings.danmakuEnabled) }
+-                    items(listOf(0.3f to "稀疏", 0.6f to "适中", 1f to "密集")) { (d, label) ->
++                    item { PillButton(if (vm.settings.danmakuEnabled) "Danmaku: on" else "Danmaku: off", { vm.updateSettings { it.copy(danmakuEnabled = !it.danmakuEnabled) } }, selected = vm.settings.danmakuEnabled) }
++                    items(listOf(0.3f to "Sparse", 0.6f to "Medium", 1f to "Dense")) { (d, label) ->
+                         PillButton(label, { vm.updateSettings { it.copy(danmakuDensity = d) }; pb.danmaku.density = d }, selected = vm.settings.danmakuDensity == d)
+                     }
+                     items(listOf(0.25f, 0.35f, 0.5f, 1f)) { a ->
+-                        PillButton("区域 ${(a * 100).toInt()}%", { vm.updateSettings { it.copy(danmakuArea = a) } }, selected = vm.settings.danmakuArea == a)
++                        PillButton("Area ${(a * 100).toInt()}%", { vm.updateSettings { it.copy(danmakuArea = a) } }, selected = vm.settings.danmakuArea == a)
+                     }
+                 }
+                 DrawerTab.SKIP -> item {
+                     PillButton(
+-                        "跳过片头 ${s.skipIntroSec}s / 片尾 ${s.skipOutroSec}s：" + if (vm.settings.skipIntroOutro) "开" else "关",
++                        "Skip intro ${s.skipIntroSec}s / outro ${s.skipOutroSec}s: " + if (vm.settings.skipIntroOutro) "On" else "Off",
+                         { vm.updateSettings { it.copy(skipIntroOutro = !it.skipIntroOutro) } },
+                         selected = vm.settings.skipIntroOutro,
+                     )
+                 }
+                 DrawerTab.INTERACT -> {
+-                    if (s.actions.canLike) item { PillButton("点赞 ${s.actions.likeCount}", { vm.interact(InteractAction.LIKE) }, leading = "♥") }
++                    if (s.actions.canLike) item { PillButton("Likes ${s.actions.likeCount}", { vm.interact(InteractAction.LIKE) }, leading = "♥") }
+                     if (s.source == Mode.BILI) {
+-                        item { PillButton("投币", { vm.interact(InteractAction.COIN) }) }
+-                        item { PillButton("一键三连", { vm.interact(InteractAction.TRIPLE) }) }
++                        item { PillButton("Give coin", { vm.interact(InteractAction.COIN) }) }
++                        item { PillButton("Triple action", { vm.interact(InteractAction.TRIPLE) }) }
+                     }
+-                    if (s.actions.canCollect) item { PillButton("收藏", { vm.interact(InteractAction.COLLECT) }, leading = "★") }
+-                    if (s.actions.canFollow) item { PillButton("关注 ${s.author}", { vm.interact(InteractAction.FOLLOW) }) }
++                    if (s.actions.canCollect) item { PillButton("Favorites", { vm.interact(InteractAction.COLLECT) }, leading = "★") }
++                    if (s.actions.canFollow) item { PillButton("Follow ${s.author}", { vm.interact(InteractAction.FOLLOW) }) }
+                 }
+             }
+         }
+@@ -512,7 +512,7 @@ private fun ChannelList(vm: AppViewModel, modifier: Modifier) {
+         if (live.groups.size > 1) {
+             LazyColumn(Modifier.width(if (isTv) 140.dp else 108.dp).then(if (isTv) Modifier.focusRestorer() else Modifier), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                 itemsIndexed(live.groups) { i, g ->
+-                    PillButton(g.first.ifEmpty { "全部" }, { group = i }, Modifier.fillMaxWidth(), selected = i == group, onFocus = { if (it) group = i })
++                    PillButton(g.first.ifEmpty { "All" }, { group = i }, Modifier.fillMaxWidth(), selected = i == group, onFocus = { if (it) group = i })
+                 }
+             }
+         }
+@@ -672,13 +672,13 @@ private fun TouchShortFeed(vm: AppViewModel, state: RemoteState.ShortFeed) {
+             ) {
+                 if (!clean) ShortInfo(session, card?.author.orEmpty(), card?.title.orEmpty())
+                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+-                    item { PillButton(if (pb.isPlaying) "暂停" else "播放", pb::togglePlayPause, Modifier.heightIn(min = 48.dp)) }
++                    item { PillButton(if (pb.isPlaying) "Pause" else "Play", pb::togglePlayPause, Modifier.heightIn(min = 48.dp)) }
+                     if (session != null) {
+                         item {
+                             val label = when {
+-                                session.episodes.size > 1 -> "选集"
+-                                session.source == Mode.TIKTOK && pb.cues != null -> "双语文案"
+-                                else -> "评论"
++                                session.episodes.size > 1 -> "Episodes"
++                                session.source == Mode.TIKTOK && pb.cues != null -> "Bilingual captions"
++                                else -> "Comments"
+                             }
+                             PillButton(label, { vm.onKey(KeyInput(RemoteKey.RIGHT, KeyPhase.UP)) }, Modifier.heightIn(min = 48.dp))
+                         }
+@@ -730,11 +730,11 @@ private fun ShortVideoStage(
+             .then(if (isTv) Modifier else Modifier.safeDrawingPadding()).padding(bottom = subtitleInset, start = 12.dp, end = 12.dp))
+         if (session == null || (card != null && session.id != card.id && session.episodes.size <= 1)) {
+             if (coverUrl.isNotEmpty()) Cover(coverUrl, Modifier.fillMaxSize(), alpha = 0.6f)
+-            Text("加载中…", color = Color.White, modifier = Modifier.align(Alignment.Center))
++            Text("Loading…", color = Color.White, modifier = Modifier.align(Alignment.Center))
+         }
+         if (pb.boosted) {
+             Text(
+-                "▶▶ 2× 倍速中",
++                "▶▶ 2× speed",
+                 style = MaterialTheme.typography.labelLarge,
+                 color = Color.White,
+                 modifier = Modifier.align(Alignment.TopCenter).then(if (isTv) Modifier else Modifier.safeDrawingPadding())
+@@ -758,14 +758,14 @@ private fun InfoPanel(vm: AppViewModel, s: PlaySession?, buttons: List<DockButto
+         ShortInfo(s, card?.author.orEmpty(), card?.title.orEmpty())
+         Spacer(Modifier.height(28.dp))
+         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+-            KeyHint("↑ ↓", if (s != null && s.episodes.size > 1) "上下集" else "上下条")
+-            KeyHint("按住 →", "2 倍速")
++            KeyHint("↑ ↓", if (s != null && s.episodes.size > 1) "Prev/next episode" else "Prev/next")
++            KeyHint("Hold →", "2x speed")
+             KeyHint("→", when {
+-                s != null && s.episodes.size > 1 -> "选集"
+-                s?.source == Mode.TIKTOK -> "双语文案"
+-                else -> "评论"
++                s != null && s.episodes.size > 1 -> "Episodes"
++                s?.source == Mode.TIKTOK -> "Bilingual captions"
++                else -> "Comments"
+             }) { vm.onKey(KeyInput(RemoteKey.RIGHT, KeyPhase.UP)) }
+-            KeyHint("← / 菜单", buttons.joinToString(" ") { it.label }) { vm.onKey(KeyInput(RemoteKey.MENU)) }
++            KeyHint("← / Menu", buttons.joinToString(" ") { it.label }) { vm.onKey(KeyInput(RemoteKey.MENU)) }
+         }
+     }
+ }
+@@ -777,7 +777,7 @@ private fun ShortInfo(s: PlaySession?, fallbackAuthor: String, fallbackTitle: St
+     Text(s?.title ?: fallbackTitle, style = MaterialTheme.typography.bodyLarge, color = TvColors.text,
+         maxLines = if (LocalIsTv.current) 5 else 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
+     if (s != null && s.episodes.size > 1) {
+-        Text("第 ${s.currentEpisodeIndex + 1} / ${s.episodes.size} 集", style = MaterialTheme.typography.titleSmall, color = LocalAccent.current, modifier = Modifier.padding(top = 8.dp))
++        Text("Ep ${s.currentEpisodeIndex + 1} / ${s.episodes.size}", style = MaterialTheme.typography.titleSmall, color = LocalAccent.current, modifier = Modifier.padding(top = 8.dp))
+     }
+     if (s != null && (s.actions.likeCount > 0 || s.actions.commentCount > 0)) {
+         Text("♥ ${s.actions.likeCount}   💬 ${s.actions.commentCount}", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, modifier = Modifier.padding(top = 8.dp))
+@@ -792,7 +792,7 @@ private fun SideDrawer(vm: AppViewModel, s: PlaySession) {
+     Column(Modifier.fillMaxSize().background(Color(0xE6101014), RoundedCornerShape(16.dp)).padding(16.dp)) {
+         when {
+             s.episodes.size > 1 -> {
+-                Text("选集 · 共 ${s.episodes.size} 集", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
++                Text("Episodes · ${s.episodes.size} total", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
+                 // The panel is 250–330dp wide depending on the video's shape: let the cell count follow.
+                 LazyVerticalGrid(GridCells.Adaptive(52.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(4.dp), modifier = listModifier) {
+                     items(s.episodes, key = { it.index }) { ep ->
+@@ -805,7 +805,7 @@ private fun SideDrawer(vm: AppViewModel, s: PlaySession) {
+                 }
+             }
+             s.source == Mode.TIKTOK && vm.playback.cues != null -> {
+-                Text("双语文案", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
++                Text("Bilingual captions", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
+                 val cues = vm.playback.cues?.all.orEmpty()
+                 LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                     itemsIndexed(cues) { i, cue ->
+@@ -815,12 +815,12 @@ private fun SideDrawer(vm: AppViewModel, s: PlaySession) {
+             }
+             else -> {
+                 LaunchedEffect(s.sessionId) { vm.loadComments() }
+-                Text("评论 ${s.actions.commentCount.takeIf { it > 0 } ?: ""}", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
++                Text("Comments ${s.actions.commentCount.takeIf { it > 0 } ?: ""}", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
+                 when (val c = vm.comments) {
+-                    null, Load.Loading -> Text("加载评论…", color = TvColors.textDim)
++                    null, Load.Loading -> Text("Loading comments…", color = TvColors.textDim)
+                     is Load.Failed -> Text(c.error.message, color = TvColors.textDim)
+                     is Load.Ready -> if (c.value.isEmpty()) {
+-                        Text("还没有评论", color = TvColors.textDim)
++                        Text("No comments yet", color = TvColors.textDim)
+                     } else {
+                         LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                             itemsIndexed(c.value, key = { _, it -> it.id }) { i, comment -> CommentRow(comment, if (isTv && i == 0) Modifier.focusRequester(first) else Modifier) }
+@@ -855,7 +855,7 @@ private fun CommentRow(c: Comment, modifier: Modifier) {
+         Column(Modifier.padding(12.dp)) {
+             Text("${c.author}  ·  ${c.timeText}", style = MaterialTheme.typography.labelMedium, color = TvColors.textDim)
+             Text(c.text, style = MaterialTheme.typography.bodyMedium, color = TvColors.text, modifier = Modifier.padding(top = 4.dp))
+-            if (c.likeCount > 0 || c.replyCount > 0) Text("♥ ${c.likeCount}   回复 ${c.replyCount}", style = MaterialTheme.typography.labelSmall, color = TvColors.textFaint, modifier = Modifier.padding(top = 4.dp))
++            if (c.likeCount > 0 || c.replyCount > 0) Text("♥ ${c.likeCount}   Replies ${c.replyCount}", style = MaterialTheme.typography.labelSmall, color = TvColors.textFaint, modifier = Modifier.padding(top = 4.dp))
+         }
+     }
+ }
+@@ -878,20 +878,20 @@ private fun speedText(speed: Float) = "${speed}×"
+ 
+ /** The picker button's text: the active quality and the picked speed, or null when there is nothing to pick. */
+ internal fun playbackOptionsText(s: PlaySession, speed: Float): String? = listOfNotNull(
+-    if (s.qualities.isEmpty()) null else s.qualities.firstOrNull { it.active }?.let { "画质 ${it.label}" } ?: "画质",
+-    if (s.isLive) null else "倍速 ${speedText(speed)}",
++    if (s.qualities.isEmpty()) null else s.qualities.firstOrNull { it.active }?.let { "Quality ${it.label}" } ?: "Quality",
++    if (s.isLive) null else "Speed ${speedText(speed)}",
+ ).joinToString(" · ").ifEmpty { null }
+ 
+ internal fun shortFeedButtons(session: PlaySession?, clean: Boolean, speed: Float = 1f) = buildList {
+     val actions = session?.actions
+     if (actions?.canLike == true) {
+-        val text = if (actions.likeCount > 0) "点赞 ${actions.likeCount}" else "点赞"
+-        add(DockButton("点赞", DockAction.Interact(InteractAction.LIKE), "♥", actions.liked, text))
++        val text = if (actions.likeCount > 0) "Likes ${actions.likeCount}" else "Like"
++        add(DockButton("Like", DockAction.Interact(InteractAction.LIKE), "♥", actions.liked, text))
+     }
+-    if (actions?.canCollect == true) add(DockButton("收藏", DockAction.Interact(InteractAction.COLLECT), "★", actions.collected))
+-    if (actions?.canFollow == true) add(DockButton("关注", DockAction.Interact(InteractAction.FOLLOW), "+", actions.followed))
+-    session?.let { playbackOptionsText(it, speed) }?.let { add(DockButton("画质倍速", DockAction.PlaybackOptions, text = it)) }
+-    add(DockButton(if (clean) "显示信息" else "清屏", DockAction.ToggleClean))
++    if (actions?.canCollect == true) add(DockButton("Favorites", DockAction.Interact(InteractAction.COLLECT), "★", actions.collected))
++    if (actions?.canFollow == true) add(DockButton("Follow", DockAction.Interact(InteractAction.FOLLOW), "+", actions.followed))
++    session?.let { playbackOptionsText(it, speed) }?.let { add(DockButton("Quality & speed", DockAction.PlaybackOptions, text = it)) }
++    add(DockButton(if (clean) "Show info" else "Clear screen", DockAction.ToggleClean))
+ }
+ 
+ private fun AppViewModel.pressDock(action: DockAction, toggleClean: () -> Unit) = when (action) {
+@@ -911,7 +911,7 @@ private fun PlaybackOptionsPanel(vm: AppViewModel, s: PlaySession, modifier: Mod
+     Column(modifier.background(Color(0xE6101014), RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+         if (s.qualities.isNotEmpty()) {
+             val focused = s.qualities.indexOfFirst { it.active }.coerceAtLeast(0)
+-            Text("画质", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
++            Text("Quality", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
+             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                 s.qualities.forEachIndexed { i, q ->
+                     PillButton(q.label, { if (!q.active) vm.switchQuality(q.id); picked() }, focusFirst(i == focused), selected = q.active)
+@@ -919,7 +919,7 @@ private fun PlaybackOptionsPanel(vm: AppViewModel, s: PlaySession, modifier: Mod
+             }
+         }
+         if (!s.isLive) {
+-            Text("倍速", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
++            Text("Speed", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
+             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                 PlaybackController.SPEEDS.forEach { sp ->
+                     PillButton(speedText(sp), { pb.setPlaybackSpeed(sp); picked() }, focusFirst(s.qualities.isEmpty() && sp == pb.speed), selected = sp == pb.speed)
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/TouchPlayback.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/TouchPlayback.kt
+index b69a3d9..83a1955 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/TouchPlayback.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/player/TouchPlayback.kt
+@@ -106,14 +106,14 @@ internal fun TouchPlayerHeader(title: String, visible: Boolean, modifier: Modifi
+         horizontalArrangement = Arrangement.spacedBy(12.dp),
+         verticalAlignment = Alignment.CenterVertically,
+     ) {
+-        PillButton("‹ 返回", onBack)
++        PillButton("‹ Back", onBack)
+         Box(Modifier.weight(1f)) {
+             if (title.isNotEmpty()) {
+                 Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+             }
+         }
+         if (activity != null) {
+-            PillButton(if (landscape) "竖屏" else "横屏", {
++            PillButton(if (landscape) "Portrait" else "Landscape", {
+                 activity.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                 else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+             })
+@@ -134,7 +134,7 @@ internal fun TouchSeekBar(positionMs: Long, durationMs: Long, onSeek: (Long) ->
+     Canvas(
+         Modifier.fillMaxWidth().height(48.dp)
+             .semantics {
+-                contentDescription = "播放进度"
++                contentDescription = "Playback progress"
+                 progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
+                 if (durationMs > 0) setProgress {
+                     onSeek(touchSeekPosition(it, durationMs))
+@@ -222,7 +222,7 @@ internal fun BoxScope.TouchLockLayer(lock: TouchLock, controlsShown: Boolean, on
+             Box(
+                 Modifier.size(48.dp).clip(CircleShape).background(Color(0x99000000))
+                     .clickable { change(current.iconTapped()) }
+-                    .semantics { contentDescription = if (lock.locked) "解锁屏幕" else "锁定屏幕" },
++                    .semantics { contentDescription = if (lock.locked) "Unlock screen" else "Lock screen" },
+                 contentAlignment = Alignment.Center,
+             ) {
+                 Image(
+@@ -232,7 +232,7 @@ internal fun BoxScope.TouchLockLayer(lock: TouchLock, controlsShown: Boolean, on
+             }
+             if (lock.locked) {
+                 Text(
+-                    "已锁屏，点锁头解锁", style = MaterialTheme.typography.labelLarge, color = Color.White,
++                    "Screen locked. Tap the lock to unlock", style = MaterialTheme.typography.labelLarge, color = Color.White,
+                     modifier = Modifier.background(Color(0x99000000), RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+                 )
+             }
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/AppRoot.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/AppRoot.kt
+index 4b75796..e40dcd3 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/AppRoot.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/AppRoot.kt
+@@ -68,13 +68,13 @@ fun AppRoot(vm: AppViewModel) {
+         CompositionLocalProvider(LocalImageLoader provides vm.imageLoader, LocalCoverUrl provides vm::coverUrl) {
+             Box(Modifier.fillMaxSize().background(TvColors.ground)) {
+                 when (val core = vm.core) {
+-                    CoreUi.Starting -> StatusMessage("正在启动 MyDouyin 内核…", Modifier.align(Alignment.Center))
++                    CoreUi.Starting -> StatusMessage("Starting the MyDouyin core…", Modifier.align(Alignment.Center))
+                     is CoreUi.Missing -> CoreProblem(
+-                        "这个安装包没有带内核（libmydouyin_core.so）",
+-                        "用 scripts/build-android-tv.sh 不带 --skip-core 重新打包后再装。\n${core.reason}",
++                        "This installer doesn't include the core (libmydouyin_core.so)",
++                        "Rebuild with scripts/build-android-tv.sh without --skip-core and reinstall.\n${core.reason}",
+                         vm::startCore,
+                     )
+-                    is CoreUi.Failed -> CoreProblem("内核启动失败", core.message, vm::startCore)
++                    is CoreUi.Failed -> CoreProblem("Core failed to start", core.message, vm::startCore)
+                     CoreUi.Ready -> ReadyRoot(vm)
+                 }
+                 ToastHost(vm.toast, Modifier.align(Alignment.BottomCenter).then(if (isTv) Modifier else Modifier.safeDrawingPadding()))
+@@ -93,7 +93,7 @@ private fun CoreProblem(title: String, detail: String, retry: () -> Unit) {
+     ) {
+         Text(title, style = MaterialTheme.typography.headlineMedium, color = TvColors.text)
+         Text(detail, style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 20.dp))
+-        PillButton("重试", retry, Modifier.focusRequester(focus))
++        PillButton("Retry", retry, Modifier.focusRequester(focus))
+     }
+     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+ }
+@@ -189,12 +189,12 @@ private fun ContentPane(vm: AppViewModel) {
+         Page.SETTINGS -> SettingsPane(vm)
+         Page.COMPANION -> CompanionPane(vm)
+         Page.FEED -> when (val ch = vm.channels) {
+-            Load.Loading -> StatusMessage("加载中…")
++            Load.Loading -> StatusMessage("Loading…")
+             is Load.Failed -> ErrorPane(vm, ch.error) { vm.selectMode(vm.mode) }
+             is Load.Ready -> {
+                 val tab = vm.currentChannel()
+                 if (tab == null) {
+-                    StatusMessage(if (ch.value.isEmpty()) "这个模式还没有频道" else "选择一个频道")
++                    StatusMessage(if (ch.value.isEmpty()) "This mode has no channels yet" else "Choose a channel")
+                 } else {
+                     feedHolder.SaveableStateProvider(vm.feedKey(vm.mode, tab.id)) { ChannelPane(vm, tab) }
+                 }
+@@ -214,8 +214,8 @@ private fun ModePickerOverlay(vm: AppViewModel) {
+             modifier = Modifier.pointerInput(Unit) { detectTapGestures {} },
+             horizontalAlignment = Alignment.CenterHorizontally,
+         ) {
+-            Text("切换模式", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
+-            Text("模式会记住各自的浏览位置", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
++            Text("Switch mode", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
++            Text("Each mode remembers its own browsing position", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
+             LazyRow(
+                 horizontalArrangement = Arrangement.spacedBy(16.dp),
+                 modifier = Modifier.focusRestorer(first),
+@@ -240,11 +240,11 @@ private fun ModePickerOverlay(vm: AppViewModel) {
+                                     Text(info.name, style = MaterialTheme.typography.labelSmall, color = TvColors.textDim)
+                                     Text(
+                                         when {
+-                                            !info.ready -> "未就绪"
+-                                            info.needsProxy -> "需要代理"
+-                                            info.signedIn -> "已登录"
+-                                            info.needsLogin -> "需要登录"
+-                                            else -> "免登录"
++                                            !info.ready -> "Not ready"
++                                            info.needsProxy -> "Proxy required"
++                                            info.signedIn -> "Logged in"
++                                            info.needsLogin -> "Login required"
++                                            else -> "No login needed"
+                                         },
+                                         style = MaterialTheme.typography.labelSmall,
+                                         color = if (info.signedIn) TvColors.ok else TvColors.textFaint,
+@@ -291,7 +291,7 @@ private fun ModalFrame(title: String, onClose: () -> Unit, content: @Composable
+         ) {
+             Text(title, style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
+             content()
+-            PillButton("关闭", onClose, Modifier.focusRequester(close))
++            PillButton("Close", onClose, Modifier.focusRequester(close))
+         }
+     }
+     if (isTv) LaunchedEffect(Unit) {
+@@ -305,22 +305,22 @@ private fun AccountModal(vm: AppViewModel) {
+     val mode = vm.accountMode
+     ModalFrame(vm.modeInfo(mode).label, vm::closeModal) {
+         val account = vm.auth.modes[mode.id]?.account.orEmpty()
+-        Text(account.ifBlank { "已登录" }, color = TvColors.text)
+-        PillButton("退出登录", { vm.logout(mode) })
++        Text(account.ifBlank { "Logged in" }, color = TvColors.text)
++        PillButton("Log out", { vm.logout(mode) })
+     }
+ }
+ 
+ @Composable
+ private fun PhoneRemoteModal(vm: AppViewModel) {
+-    ModalFrame("手机扫码助手", vm::closeModal) {
++    ModalFrame("Phone scan assistant", vm::closeModal) {
+         if (vm.remoteWebUrl.isEmpty()) {
+-            Text("内核没有开启局域网助手", color = TvColors.textDim)
++            Text("The core has no LAN assistant enabled", color = TvColors.textDim)
+         } else {
+             Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                 QrCode(vm.remoteWebUrl, 200.dp)
+                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+-                    Text("用手机相机扫码（同一 Wi-Fi），无需装 App：", style = MaterialTheme.typography.bodyMedium, color = TvColors.text)
+-                    listOf("输入中文搜索词，电视直接出结果", "粘贴 BV 号、YouTube 链接、抖音分享口令直达播放", "粘贴 TVBox 订阅、网盘、直播源、代理地址", "导入各平台登录").forEach {
++                    Text("Scan with your phone camera (same Wi-Fi); no app needed:", style = MaterialTheme.typography.bodyMedium, color = TvColors.text)
++                    listOf("Type Chinese search terms and the TV shows results directly", "Paste a BV id, YouTube link or Douyin share code to play directly", "Paste a TVBox subscription, cloud drive, live source or proxy address", "Import logins for each platform").forEach {
+                         Text("· $it", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
+                     }
+                     Text(vm.remoteWebUrl, style = MaterialTheme.typography.labelSmall, color = TvColors.textFaint)
+@@ -334,9 +334,9 @@ private fun PhoneRemoteModal(vm: AppViewModel) {
+ private fun LoginModal(vm: AppViewModel) {
+     val login = vm.login ?: return
+     val isTv = LocalIsTv.current
+-    ModalFrame("扫码登录 ${vm.modeInfo(login.mode).label}", vm::closeLogin) {
++    ModalFrame("Scan to log in to ${vm.modeInfo(login.mode).label}", vm::closeLogin) {
+         when (val s = login.start) {
+-            Load.Loading -> Text("正在获取二维码…", color = TvColors.textDim)
++            Load.Loading -> Text("Getting QR code…", color = TvColors.textDim)
+             is Load.Failed -> Text(s.error.message, color = TvColors.danger)
+             is Load.Ready -> {
+                 val q = s.value
+@@ -345,18 +345,18 @@ private fun LoginModal(vm: AppViewModel) {
+                     if (code.isNotEmpty() && !login.retry) QrCode(code, 220.dp)
+                     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.width(300.dp)) {
+                         if (q.userCode.isNotEmpty()) {
+-                            Text("设备码", style = MaterialTheme.typography.labelMedium, color = TvColors.textDim)
++                            Text("Device code", style = MaterialTheme.typography.labelMedium, color = TvColors.textDim)
+                             Text(q.userCode, style = MaterialTheme.typography.displaySmall, color = LocalAccent.current)
+                             if (q.verificationUrl.isNotEmpty()) Text(q.verificationUrl, style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
+                         }
+-                        Text(q.hint.ifEmpty { "打开对应 App 扫一扫" }, style = MaterialTheme.typography.bodyMedium, color = TvColors.text)
+-                        Text(login.message.ifEmpty { "等待扫码…" }, style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
++                        Text(q.hint.ifEmpty { "Open the matching app and scan" }, style = MaterialTheme.typography.bodyMedium, color = TvColors.text)
++                        Text(login.message.ifEmpty { "Waiting for scan…" }, style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
+                     }
+                 }
+             }
+         }
+         if (login.retry || login.start is Load.Failed) {
+-            PillButton("刷新二维码", { vm.startLogin(login.mode, preferWeb = !isTv) })
++            PillButton("Refresh QR code", { vm.startLogin(login.mode, preferWeb = !isTv) })
+         }
+     }
+ }
+@@ -387,18 +387,18 @@ private fun ToastHost(toast: ToastUi?, modifier: Modifier) {
+ fun ErrorPane(vm: AppViewModel, error: dev.margbug.mydouyin.tv.core.ErrorDetail, autoFocus: Boolean = false, retry: () -> Unit) {
+     if (error.code == NEED_SOURCE) {
+         StatusMessage(
+-            error.message.ifEmpty { "还没有添加片源" }, Modifier.fillMaxWidth().height(240.dp),
+-            "去片源管理", vm::openSources, autoFocus, secondLabel = "用手机添加", onSecond = vm::openPhoneRemote,
++            error.message.ifEmpty { "No sources added yet" }, Modifier.fillMaxWidth().height(240.dp),
++            "Go to source management", vm::openSources, autoFocus, secondLabel = "Add from your phone", onSecond = vm::openPhoneRemote,
+         )
+         return
+     }
+     val isTv = LocalIsTv.current
+     val webLogin = !isTv && WebLoginSite.forMode(vm.mode) != null
+     val (label, action) = when (error.action) {
+-        dev.margbug.mydouyin.tv.core.ErrorAction.LOGIN -> (if (webLogin) "网页登录" else "扫码登录") to { vm.startLogin(vm.mode, preferWeb = !isTv) }
+-        dev.margbug.mydouyin.tv.core.ErrorAction.PROXY -> "用手机填写代理" to { vm.openPhoneRemote() }
+-        dev.margbug.mydouyin.tv.core.ErrorAction.COMPANION -> "连接桌面伴侣" to { vm.showPage(Page.COMPANION) }
+-        else -> "重试" to retry
++        dev.margbug.mydouyin.tv.core.ErrorAction.LOGIN -> (if (webLogin) "Web login" else "Scan to log in") to { vm.startLogin(vm.mode, preferWeb = !isTv) }
++        dev.margbug.mydouyin.tv.core.ErrorAction.PROXY -> "Enter the proxy from your phone" to { vm.openPhoneRemote() }
++        dev.margbug.mydouyin.tv.core.ErrorAction.COMPANION -> "Connect desktop companion" to { vm.showPage(Page.COMPANION) }
++        else -> "Retry" to retry
+     }
+-    StatusMessage(error.message.ifEmpty { "加载失败" }, Modifier.fillMaxWidth().height(240.dp), label, action, autoFocus)
++    StatusMessage(error.message.ifEmpty { "Failed to load" }, Modifier.fillMaxWidth().height(240.dp), label, action, autoFocus)
+ }
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/AppViewModel.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/AppViewModel.kt
+index 0f18f6e..fc88f63 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/AppViewModel.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/AppViewModel.kt
+@@ -333,7 +333,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+             }
+             Effect.RequestExit -> {
+                 val now = SystemClock.uptimeMillis()
+-                if (now - lastBackAt < 2_000) _exit.tryEmit(Unit) else showToast("再按一次返回键退出")
++                if (now - lastBackAt < 2_000) _exit.tryEmit(Unit) else showToast("Press back again to exit")
+                 lastBackAt = now
+             }
+             Effect.ClosePlayer -> {
+@@ -370,16 +370,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+                 openCard(MediaCard(source = event.source, id = event.id, extra = buildJsonObject { if (event.url.isNotEmpty()) put("url", event.url) }))
+             }
+             is CoreEvent.SourceAdded -> {
+-                showToast("手机已添加片源：${event.name.ifEmpty { event.kind }}")
++                showToast("Source added from phone: ${event.name.ifEmpty { event.kind }}")
+                 refreshSources()
+                 feeds.keys.filter { it.startsWith("${Mode.TVBOX.id}/") }.forEach(feeds::remove)
+                 if (mode == Mode.TVBOX) loadChannels(Mode.TVBOX)
+             }
+-            is CoreEvent.ProxyUpdated -> showToast(if (event.proxyUrl.isEmpty()) "已关闭代理" else "代理已更新：${event.proxyUrl}")
++            is CoreEvent.ProxyUpdated -> showToast(if (event.proxyUrl.isEmpty()) "Proxy turned off" else "Proxy updated: ${event.proxyUrl}")
+             is CoreEvent.RemoteKeyPressed -> _injectKeys.tryEmit(event.key)
+             is CoreEvent.Handoff -> {
+                 leaveOverlays()
+-                showToast("已从电脑接力：${event.card.title}")
++                showToast("Handed over from the computer: ${event.card.title}")
+                 // `episode` here is the 0-based index (internal/companion Handoff); the card's is 1-based.
+                 val req = PlayRequest(event.card.source, event.card.id, episodeIndex = event.episode, extra = event.card.extra)
+                 playOrigin = event.card
+@@ -388,7 +388,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+             is CoreEvent.CompanionChanged -> companion = companion.copy(paired = event.paired, online = event.online, peerName = event.peerName)
+             is CoreEvent.AuthUpdated -> {
+                 modes = modes.map { if (it.id == event.mode) it.copy(signedIn = event.signedIn, needsLogin = !event.signedIn && it.needsLogin) else it }
+-                if (event.signedIn) showToast("${event.mode.fallbackLabel} 已登录 ${event.account}")
++                if (event.signedIn) showToast("${event.mode.fallbackLabel} logged in ${event.account}")
+                 if (login?.mode == event.mode && event.signedIn) closeLogin()
+                 viewModelScope.launch { refreshAuth() }
+                 invalidateMode(event.mode)
+@@ -433,16 +433,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+     private fun showError(e: Throwable) {
+         val detail = (e as? CoreException)?.detail
+         val hint = when (detail?.action) {
+-            ErrorAction.LOGIN -> "（到 设置 → 账号 扫码登录）"
+-            ErrorAction.PROXY -> if (detail.code == "youtube_verification") "" else "（需要代理：手机扫码助手里填写）"
+-            ErrorAction.COMPANION -> "（需要桌面伴侣在线）"
+-            else -> if (detail?.code == NEED_SOURCE) "（MyTV → 片源，或用手机扫码助手粘贴订阅）" else ""
++            ErrorAction.LOGIN -> "(Go to Settings → Accounts and scan to log in)"
++            ErrorAction.PROXY -> if (detail.code == "youtube_verification") "" else "(Proxy needed: enter it in the phone scan assistant)"
++            ErrorAction.COMPANION -> "(the desktop companion must be online)"
++            else -> if (detail?.code == NEED_SOURCE) "(MyTV → Sources, or paste a subscription with the phone scan assistant)" else ""
+         }
+-        showToast((detail?.message ?: e.message ?: "出错了") + hint, ToastLevel.ERROR)
++        showToast((detail?.message ?: e.message ?: "Something went wrong") + hint, ToastLevel.ERROR)
+     }
+ 
+     private fun errorOf(e: Throwable): ErrorDetail =
+-        (e as? CoreException)?.detail ?: ErrorDetail(code = "io", message = e.message ?: "网络错误", action = ErrorAction.RETRY)
++        (e as? CoreException)?.detail ?: ErrorDetail(code = "io", message = e.message ?: "Network error", action = ErrorAction.RETRY)
+ 
+     // ---------------------------------------------------------------- modes & feeds
+ 
+@@ -588,7 +588,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+     /** OK on a card. [list] is its row or grid, used for adjacent videos or live channels. */
+     fun openCard(card: MediaCard, list: List<MediaCard> = listOf(card), feedKey: String? = null) {
+         if (card.reservationOnly()) {
+-            showToast("这部短剧还未上线")
++            showToast("This short drama is not released yet")
+             return
+         }
+         restoreFocusKey = lastFocusKey
+@@ -718,7 +718,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+         val pos = s.episodes.indexOfFirst { it.index == s.currentEpisodeIndex }
+         val next = s.episodes.getOrNull(pos + delta)
+         if (next == null) {
+-            showToast(if (delta > 0) "已经是最后一集" else "已经是第一集")
++            showToast(if (delta > 0) "Already the last episode" else "Already the first episode")
+             return
+         }
+         playEpisode(next.index)
+@@ -768,7 +768,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+     private fun stepQueue(delta: Int) {
+         val q = playbackQueue?.step(delta)
+         if (q == null) {
+-            showToast(if (delta > 0) "没有更多了" else "已经是第一个")
++            showToast(if (delta > 0) "No more" else "Already the first one")
+             return
+         }
+         playbackQueue = q
+@@ -824,11 +824,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+         playbackQueue?.current?.takeIf { it.id == s.id }?.authorId ?: ""
+ 
+     private fun actionToast(action: InteractAction, a: dev.margbug.mydouyin.tv.core.PlayActions) = when (action) {
+-        InteractAction.LIKE -> if (a.liked) "已点赞" else "已取消点赞"
+-        InteractAction.COLLECT -> if (a.collected) "已收藏" else "已取消收藏"
+-        InteractAction.FOLLOW -> if (a.followed) "已关注" else "已取消关注"
+-        InteractAction.COIN -> "已投币"
+-        InteractAction.TRIPLE -> "三连成功"
++        InteractAction.LIKE -> if (a.liked) "Liked" else "Like removed"
++        InteractAction.COLLECT -> if (a.collected) "Saved" else "Removed from favorites"
++        InteractAction.FOLLOW -> if (a.followed) "Following" else "Unfollowed"
++        InteractAction.COIN -> "Coin given"
++        InteractAction.TRIPLE -> "Triple succeeded"
+     }
+ 
+     // --- live ---
+@@ -959,7 +959,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+             runCatching { c.deleteHistory(card.source, card.id) }
+                 .onSuccess {
+                     history = history.valueOrNull?.let { list -> Load.Ready(list.filterNot { it.source == card.source && it.id == card.id }) } ?: history
+-                    showToast("已删除「${card.title}」的观看记录")
++                    showToast("Deleted watch record of \"${card.title}\"")
+                 }
+                 .onFailure(::showError)
+         }
+@@ -1016,7 +1016,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+                 if (poll.qrUrl.isNotEmpty()) code = code.copy(qrUrl = poll.qrUrl)
+                 login = login?.copy(start = Load.Ready(code), message = poll.message.ifEmpty { pollLabel(poll.status) }, retry = poll.dead)
+                 if (poll.done) {
+-                    showToast("${m.fallbackLabel} 登录成功 ${poll.account}")
++                    showToast("${m.fallbackLabel} login succeeded ${poll.account}")
+                     refreshAuth()
+                     loadModes()
+                     invalidateMode(m)
+@@ -1025,13 +1025,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+                 }
+                 if (poll.dead) return@launch
+             }
+-            login = login?.copy(message = "二维码已过期", retry = true)
++            login = login?.copy(message = "QR code expired", retry = true)
+         }
+     }
+ 
+     private fun pollLabel(status: String) = when (status) {
+-        "scanned" -> "已扫码，请在手机上确认"
+-        "waiting" -> "等待扫码…"
++        "scanned" -> "Scanned. Confirm on your phone"
++        "waiting" -> "Waiting for scan…"
+         else -> status
+     }
+ 
+@@ -1051,7 +1051,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+         if (current.importing) return
+         val cookies = current.site.cookiesForImport(cookieHeader)
+         if (cookies == null) {
+-            webLogin = current.copy(error = "尚未检测到登录。请先在网页中完成登录和验证。")
++            webLogin = current.copy(error = "No login detected yet. Finish logging in and verifying on the web page first.")
+             return
+         }
+ 
+@@ -1060,11 +1060,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+         viewModelScope.launch {
+             val result = runCatching { c.importAuth(m, cookies) }.getOrElse {
+                 if (it is CancellationException) throw it
+-                webLogin = current.copy(error = "无法导入登录状态，请确认已在网页中登录后重试。")
++                webLogin = current.copy(error = "Cannot import the login state. Make sure you're logged in on the web page and retry.")
+                 return@launch
+             }
+             if (!result.signedIn) {
+-                webLogin = current.copy(error = "登录状态未生效，请在网页中重新登录。")
++                webLogin = current.copy(error = "Login state didn't take effect. Please log in again on the web page.")
+                 return@launch
+             }
+ 
+@@ -1090,7 +1090,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+         viewModelScope.launch {
+             runCatching { c.logout(m) }.onSuccess {
+                 if ((remote as? RemoteState.Modal)?.kind == ModalKind.LOGOUT) closeModal()
+-                showToast("已退出 ${m.fallbackLabel}")
++                showToast("Logged out of ${m.fallbackLabel}")
+                 refreshAuth()
+                 loadModes()
+                 invalidateMode(m)
+@@ -1146,13 +1146,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+                 .onSuccess { r ->
+                     if (r.paired) {
+                         pairing = null
+-                        showToast("已与「${r.peerName}」配对，正在同步…")
++                        showToast("Paired with \"${r.peerName}\"; syncing…")
+                         runCatching { c.companionSync() }
+                         refreshCompanion()
+                         loadModes()
+                         refreshSources()
+                     } else {
+-                        pairing = p.copy(code = "", busy = false, error = "配对码不对，请看电脑上的 6 位数字")
++                        pairing = p.copy(code = "", busy = false, error = "Wrong pairing code. See the 6-digit number on your computer")
+                     }
+                 }
+                 .onFailure { pairing = p.copy(code = "", busy = false, error = errorOf(it).message) }
+@@ -1163,7 +1163,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+         val c = client ?: return
+         viewModelScope.launch {
+             runCatching { c.companionSync() }.onSuccess {
+-                showToast("已同步桌面配置、登录与观看记录")
++                showToast("Synced desktop config, logins and watch records")
+                 refreshCompanion()
+                 loadModes()
+                 refreshSources()
+@@ -1174,7 +1174,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+     fun unpairCompanion() {
+         val c = client ?: return
+         viewModelScope.launch {
+-            runCatching { c.unpair() }.onSuccess { showToast("已解除配对"); refreshCompanion() }.onFailure(::showError)
++            runCatching { c.unpair() }.onSuccess { showToast("Unpaired"); refreshCompanion() }.onFailure(::showError)
+         }
+     }
+ 
+@@ -1189,7 +1189,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+         val c = client ?: return
+         viewModelScope.launch {
+             runCatching { c.activateSource(id) }.onSuccess {
+-                showToast("已切换片源")
++                showToast("Source switched")
+                 refreshSources()
+                 invalidateMode(Mode.TVBOX)
+                 loadChannels(Mode.TVBOX)
+@@ -1200,7 +1200,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
+     fun deleteSource(id: String, kind: String) {
+         val c = client ?: return
+         viewModelScope.launch {
+-            runCatching { c.deleteSource(id, kind) }.onSuccess { showToast("已删除"); refreshSources() }.onFailure(::showError)
++            runCatching { c.deleteSource(id, kind) }.onSuccess { showToast("Deleted"); refreshSources() }.onFailure(::showError)
+         }
+     }
+ 
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/BrowsePanes.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/BrowsePanes.kt
+index 3d4fc60..173fe6b 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/BrowsePanes.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/BrowsePanes.kt
+@@ -67,9 +67,9 @@ fun ChannelPane(vm: AppViewModel, tab: ChannelTab) {
+ @Composable
+ private fun FeedPane(vm: AppViewModel, tab: ChannelTab) {
+     val key = vm.feedKey(vm.mode, tab.id)
+-    val state = vm.feeds[key] ?: return StatusMessage("加载中…")
++    val state = vm.feeds[key] ?: return StatusMessage("Loading…")
+     when (val load = state.load) {
+-        Load.Loading -> StatusMessage("加载中…")
++        Load.Loading -> StatusMessage("Loading…")
+         is Load.Failed -> ErrorPane(vm, load.error) { vm.reloadFeed() }
+         is Load.Ready -> {
+             val page = load.value
+@@ -103,7 +103,7 @@ private fun HeroHeader(card: MediaCard?) {
+         if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
+         if (card.progressSec > 0) {
+             Text(
+-                "看到 ${formatTime(card.progressSec.toLong())}" + if (card.totalEpisodes > 0) " · 第 ${card.episode.coerceAtLeast(1)}/${card.totalEpisodes} 集" else "",
++                "Watched to ${formatTime(card.progressSec.toLong())}" + if (card.totalEpisodes > 0) " · Ep ${card.episode.coerceAtLeast(1)}/${card.totalEpisodes}" else "",
+                 style = MaterialTheme.typography.labelMedium,
+                 color = TvColors.text,
+                 modifier = Modifier.padding(top = 8.dp),
+@@ -120,9 +120,9 @@ private fun ShelvesFeed(vm: AppViewModel, key: String, page: FeedPage) {
+     val horizontal = !vm.mode.vertical
+     val continueRow = vm.history.valueOrNull?.filter { it.source == vm.mode && it.progressSec > 0 }.orEmpty()
+     val shelves = buildList {
+-        if (horizontal && continueRow.isNotEmpty()) add(Shelf("continue", "继续观看", Aspect.LANDSCAPE, continueRow.take(20)))
++        if (horizontal && continueRow.isNotEmpty()) add(Shelf("continue", "Continue watching", Aspect.LANDSCAPE, continueRow.take(20)))
+         addAll(page.shelves.filter { it.items.isNotEmpty() })
+-        if (page.items.isNotEmpty()) add(Shelf("all", "全部", page.items.first().aspect, page.items))
++        if (page.items.isNotEmpty()) add(Shelf("all", "All", page.items.first().aspect, page.items))
+     }
+     Column(Modifier.fillMaxSize()) {
+         if (isTv && horizontal) HeroHeader(vm.hero ?: page.hero ?: shelves.firstOrNull()?.items?.firstOrNull())
+@@ -195,7 +195,7 @@ private fun GridFeed(vm: AppViewModel, key: String, tab: ChannelTab, page: FeedP
+             }
+         }
+         if (items.isEmpty()) {
+-            StatusMessage("这里还没有内容")
++            StatusMessage("No content here yet")
+             return@Column
+         }
+         BoxWithConstraints(Modifier.fillMaxSize()) {
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Components.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Components.kt
+index 7865cd8..6f3afbf 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Components.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Components.kt
+@@ -255,7 +255,7 @@ fun MediaCardView(
+             Cover(coverUrl, Modifier.fillMaxSize())
+             if (card.badge.isNotEmpty() || card.isLive) {
+                 Text(
+-                    if (card.isLive) "● 直播" else card.badge,
++                    if (card.isLive) "● Live" else card.badge,
+                     style = MaterialTheme.typography.labelSmall,
+                     color = Color.White,
+                     modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/DetailScreen.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/DetailScreen.kt
+index f93cbd0..946100c 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/DetailScreen.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/DetailScreen.kt
+@@ -69,7 +69,7 @@ fun DetailScreen(vm: AppViewModel, blocked: Boolean) {
+                 verticalArrangement = Arrangement.spacedBy(18.dp),
+             ) {
+                 if (!isTv) item("back") {
+-                    PillButton("返回", { vm.onKey(KeyInput(RemoteKey.BACK, KeyPhase.DOWN)) }, leading = "‹")
++                    PillButton("Back", { vm.onKey(KeyInput(RemoteKey.BACK, KeyPhase.DOWN)) }, leading = "‹")
+                 }
+                 item("head") {
+                     Column(Modifier.width(560.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+@@ -85,12 +85,12 @@ fun DetailScreen(vm: AppViewModel, blocked: Boolean) {
+                             Text(det.description, style = MaterialTheme.typography.bodyMedium, color = TvColors.text, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                         }
+                         if (det != null && det.actors.isNotEmpty()) {
+-                            Text("主演：" + det.actors.take(6).joinToString(" / "), style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, maxLines = 1)
++                            Text("Starring: " + det.actors.take(6).joinToString(" / "), style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, maxLines = 1)
+                         }
+                     }
+                 }
+                 when (val load = ui.load) {
+-                    Load.Loading -> item("loading") { StatusMessage("加载详情…") }
++                    Load.Loading -> item("loading") { StatusMessage("Loading details…") }
+                     is Load.Failed -> item("error") { ErrorPane(vm, load.error, autoFocus = true) { vm.openDetail(ui.card) } }
+                     is Load.Ready -> detailBody(vm, ui, load.value, play)
+                 }
+@@ -114,21 +114,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailBody(vm: AppVie
+         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier) {
+             val canResume = det.resumePositionSec > 0 && resumeEp != null
+             PillButton(
+-                if (canResume) "继续播放 ${resumeEp.title.ifEmpty { "第${resumeEp.index + 1}集" }} ${formatTime(det.resumePositionSec.toLong())}" else "播放",
++                if (canResume) "Resume ${resumeEp.title.ifEmpty { "Ep ${resumeEp.index + 1}" }} ${formatTime(det.resumePositionSec.toLong())}" else "Play",
+                 { vm.playFromDetail(resumeEp?.index ?: episodes.firstOrNull()?.index ?: 0, resume = canResume) },
+                 Modifier.focusRequester(play),
+                 selected = true,
+                 leading = "▶",
+             )
+-            if (canResume) PillButton("从头播放", { vm.playFromDetail(episodes.firstOrNull()?.index ?: 0, resume = false) })
+-            if (det.canCollect) PillButton(if (det.collected) "已收藏" else "收藏", { vm.toggleDetailAction(InteractAction.COLLECT) }, selected = det.collected, leading = if (det.collected) "★" else "☆")
+-            if (det.canFollow) PillButton(if (det.followed) "已追" else "追剧", { vm.toggleDetailAction(InteractAction.FOLLOW) }, selected = det.followed)
++            if (canResume) PillButton("Play from start", { vm.playFromDetail(episodes.firstOrNull()?.index ?: 0, resume = false) })
++            if (det.canCollect) PillButton(if (det.collected) "Saved" else "Favorites", { vm.toggleDetailAction(InteractAction.COLLECT) }, selected = det.collected, leading = if (det.collected) "★" else "☆")
++            if (det.canFollow) PillButton(if (det.followed) "Following" else "Follows", { vm.toggleDetailAction(InteractAction.FOLLOW) }, selected = det.followed)
+         }
+     }
+     if (det.routes.size > 1) {
+         item("routes") {
+             Column {
+-                SectionTitle("线路")
++                SectionTitle("Lines")
+                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(4.dp), modifier = Modifier.focusRestorer()) {
+                     items(det.routes, key = { it.id }) { r ->
+                         PillButton("${r.name.ifEmpty { r.id }} (${r.episodes.size})", { vm.selectRoute(r.id) }, selected = r.id == route?.id)
+@@ -141,7 +141,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailBody(vm: AppVie
+         val groups = (episodes.size + EPISODES_PER_GROUP - 1) / EPISODES_PER_GROUP
+         item("episodes") {
+             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+-                SectionTitle("选集 · 共 ${episodes.size} 集")
++                SectionTitle("Episodes · ${episodes.size} total")
+                 if (groups > 1) {
+                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(4.dp), modifier = Modifier.focusRestorer()) {
+                         items((0 until groups).toList()) { g ->
+@@ -155,7 +155,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailBody(vm: AppVie
+                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(4.dp), modifier = Modifier.focusRestorer()) {
+                     itemsIndexed(shown, key = { _, e -> e.index }) { _, ep ->
+                         PillButton(
+-                            ep.title.ifEmpty { "第${ep.index + 1}集" },
++                            ep.title.ifEmpty { "Ep ${ep.index + 1}" },
+                             { vm.playFromDetail(ep.index, resume = ep.index == det.resumeEpisodeIndex && det.resumePositionSec > 0) },
+                             selected = ep.index == det.resumeEpisodeIndex && det.resumePositionSec > 0,
+                         )
+@@ -167,7 +167,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailBody(vm: AppVie
+     if (det.related.isNotEmpty()) {
+         item("related") {
+             Column {
+-                SectionTitle("相关推荐")
++                SectionTitle("Related")
+                 LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(vertical = 10.dp, horizontal = 6.dp), modifier = Modifier.focusRestorer()) {
+                     items(det.related, key = { "${it.source.id}:${it.id}" }) { c ->
+                         MediaCardView(c, if (c.aspect == Aspect.LANDSCAPE) Aspect.LANDSCAPE else Aspect.POSTER, onClick = { vm.openDetail(c) })
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Panes.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Panes.kt
+index b20f5a5..a2e7f8e 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Panes.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Panes.kt
+@@ -68,8 +68,8 @@ fun SearchPane(vm: AppViewModel) {
+     Row(Modifier.fillMaxSize().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+         Column(Modifier.width(264.dp).focusRestorer(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+             val shown = when (s.layout) {
+-                KeyboardLayout.T9 -> if (s.t9Digits.isEmpty()) "按数字键选首字母" else s.t9Digits.map { T9.KEYS[it.toString()].orEmpty().ifEmpty { it.toString() } }.joinToString(" ")
+-                KeyboardLayout.LETTERS -> s.text.ifEmpty { "输入拼音首字母或英文" }
++                KeyboardLayout.T9 -> if (s.t9Digits.isEmpty()) "Press number keys to pick the first letter" else s.t9Digits.map { T9.KEYS[it.toString()].orEmpty().ifEmpty { it.toString() } }.joinToString(" ")
++                KeyboardLayout.LETTERS -> s.text.ifEmpty { "Type pinyin initials or English" }
+             }
+             Text(
+                 shown,
+@@ -98,12 +98,12 @@ fun SearchPane(vm: AppViewModel) {
+             }
+             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                 PillButton("⌫", vm::backspace)
+-                PillButton("清空", vm::clearInput)
++                PillButton("Clear", vm::clearInput)
+                 PillButton(if (s.layout == KeyboardLayout.T9) "A–Z" else "T9", vm::toggleKeyboard)
+             }
+             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+-                if (s.layout == KeyboardLayout.LETTERS) PillButton("搜索", { vm.submitSearch(s.text) }, selected = true)
+-                PillButton("手机输入", vm::openPhoneRemote, leading = "📱")
++                if (s.layout == KeyboardLayout.LETTERS) PillButton("Search", { vm.submitSearch(s.text) }, selected = true)
++                PillButton("Phone input", vm::openPhoneRemote, leading = "📱")
+             }
+         }
+         val candidates = vm.candidates()
+@@ -112,7 +112,7 @@ fun SearchPane(vm: AppViewModel) {
+             verticalArrangement = Arrangement.spacedBy(8.dp),
+             contentPadding = PaddingValues(vertical = 4.dp, horizontal = 4.dp),
+         ) {
+-            item { Text(if (s.t9Digits.isEmpty() && s.text.isEmpty()) "热搜与最近" else "猜你想搜", style = MaterialTheme.typography.labelMedium, color = TvColors.textDim) }
++            item { Text(if (s.t9Digits.isEmpty() && s.text.isEmpty()) "Trending & recent" else "You might want to search", style = MaterialTheme.typography.labelMedium, color = TvColors.textDim) }
+             items(candidates, key = { it }) { word ->
+                 val recent = word in s.suggest.recent
+                 PillButton(
+@@ -122,16 +122,16 @@ fun SearchPane(vm: AppViewModel) {
+                     leading = if (recent) "↺" else if (word in s.suggest.hot) "🔥" else null,
+                 )
+             }
+-            if (s.suggest.recent.isNotEmpty()) item { PillButton("清空最近搜索", { vm.deleteRecent("") }) }
++            if (s.suggest.recent.isNotEmpty()) item { PillButton("Clear recent searches", { vm.deleteRecent("") }) }
+         }
+         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+             val submission = s.submission
+             val query = submission?.query ?: s.text.trim()
+             SearchScopeButton(query, submission, vm::submitSearch)
+             if (submission == null) {
+-                StatusMessage("挑一个词，或者用手机扫码输入")
++                StatusMessage("Pick a term, or scan with your phone to type it in")
+             } else when (val r = submission.load) {
+-                Load.Loading -> StatusMessage("正在搜索「${submission.query}」…")
++                Load.Loading -> StatusMessage("Searching for “${submission.query}”…")
+                 is Load.Failed -> ErrorPane(vm, r.error, retry = vm::retrySearch)
+                 is Load.Ready -> CompositionLocalProvider(LocalBringIntoViewSpec provides PivotSpec(0.4f)) {
+                     LazyColumn(Modifier.fillMaxSize().focusRestorer(), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 120.dp)) {
+@@ -147,12 +147,12 @@ fun SearchPane(vm: AppViewModel) {
+ private fun SearchScopeButton(query: String, submission: SearchSubmission?, submit: (String, Boolean) -> Unit) {
+     if (query.isEmpty()) return
+     val all = submission != null && submission.query == query && submission.mode == null
+-    PillButton(if (all) "仅搜索当前模式" else "在所有来源中搜索", { submit(query, !all) })
++    PillButton(if (all) "Search current mode only" else "Search all sources", { submit(query, !all) })
+ }
+ 
+ private fun LazyListScope.searchResultItems(vm: AppViewModel, submission: SearchSubmission, result: SearchResponse) {
+-    val scope = submission.mode?.let { vm.modeInfo(it).label } ?: "所有来源"
+-    item { Text("「${submission.query}」的结果 · $scope", style = MaterialTheme.typography.titleLarge, color = TvColors.text) }
++    val scope = submission.mode?.let { vm.modeInfo(it).label } ?: "All sources"
++    item { Text("Results for “${submission.query}” · $scope", style = MaterialTheme.typography.titleLarge, color = TvColors.text) }
+     items(result.sections, key = { it.source.id }) { section ->
+         Column {
+             SectionTitle("${section.label} · ${section.items.size}")
+@@ -199,29 +199,29 @@ private fun TouchSearchPane(vm: AppViewModel) {
+                 keyboardActions = KeyboardActions(onSearch = { submit(state.text) }),
+                 decorationBox = { field ->
+                     Box(contentAlignment = Alignment.CenterStart) {
+-                        if (state.text.isEmpty()) Text("搜索视频、剧集或作者", color = TvColors.textDim, style = MaterialTheme.typography.bodyLarge)
++                        if (state.text.isEmpty()) Text("Search videos, dramas or authors", color = TvColors.textDim, style = MaterialTheme.typography.bodyLarge)
+                         field()
+                     }
+                 },
+             )
+-            if (state.text.isNotEmpty()) PillButton("清空", vm::clearInput)
+-            PillButton("搜索", { submit(state.text) }, selected = true)
++            if (state.text.isNotEmpty()) PillButton("Clear", vm::clearInput)
++            PillButton("Search", { submit(state.text) }, selected = true)
+         }
+         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
+             if (state.text.isBlank()) {
+                 if (state.suggest.recent.isNotEmpty()) item {
+-                    SearchWords("最近搜索", state.suggest.recent, ::submit)
+-                    PillButton("清空最近搜索", { vm.deleteRecent("") })
++                    SearchWords("Recent searches", state.suggest.recent, ::submit)
++                    PillButton("Clear recent searches", { vm.deleteRecent("") })
+                 }
+-                if (state.suggest.hot.isNotEmpty()) item { SearchWords("热搜", state.suggest.hot, ::submit) }
++                if (state.suggest.hot.isNotEmpty()) item { SearchWords("Trending", state.suggest.hot, ::submit) }
+             } else if (state.suggest.suggestions.isNotEmpty()) {
+-                item { SearchWords("猜你想搜", state.suggest.suggestions, ::submit) }
++                item { SearchWords("You might want to search", state.suggest.suggestions, ::submit) }
+             }
+             val submission = state.submission
+             val query = state.text.trim().ifEmpty { submission?.query.orEmpty() }
+             if (query.isNotEmpty()) item { SearchScopeButton(query, submission, ::submit) }
+             if (submission != null) when (val result = submission.load) {
+-                Load.Loading -> item { StatusMessage("正在搜索「${submission.query}」…") }
++                Load.Loading -> item { StatusMessage("Searching for “${submission.query}”…") }
+                 is Load.Failed -> item { ErrorPane(vm, result.error, retry = vm::retrySearch) }
+                 is Load.Ready -> searchResultItems(vm, submission, result.value)
+             }
+@@ -245,16 +245,16 @@ fun HistoryPane(vm: AppViewModel) {
+     val isTv = LocalIsTv.current
+     Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
+         Row(verticalAlignment = Alignment.CenterVertically) {
+-            Text("继续观看 · 七端同步", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
++            Text("Continue watching · 7-device sync", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
+             Spacer(Modifier.width(16.dp))
+-            if (isTv) KeyHint("长按 OK", "删除记录")
+-            else Text("长按删除", style = MaterialTheme.typography.labelSmall, color = TvColors.textDim)
++            if (isTv) KeyHint("Long-press OK", "Delete record")
++            else Text("Long-press to delete", style = MaterialTheme.typography.labelSmall, color = TvColors.textDim)
+         }
+         when (val h = vm.history) {
+-            Load.Loading -> StatusMessage("加载中…")
++            Load.Loading -> StatusMessage("Loading…")
+             is Load.Failed -> ErrorPane(vm, h.error, retry = vm::refreshHistory)
+             is Load.Ready -> if (h.value.isEmpty()) {
+-                StatusMessage("还没有观看记录")
++                StatusMessage("No watch records yet")
+             } else {
+                 BoxWithConstraints(Modifier.fillMaxSize()) {
+                     val columns = if (isTv) 4 else tabletColumns(maxWidth - 12.dp, cardWidth(Aspect.LANDSCAPE), 16.dp)
+@@ -301,36 +301,36 @@ fun SettingsPane(vm: AppViewModel) {
+     fun set(t: (TvSettings) -> TvSettings) = vm.updateSettings(t)
+     CompositionLocalProvider(LocalBringIntoViewSpec provides PivotSpec(0.4f)) {
+         LazyColumn(Modifier.fillMaxSize().padding(top = 8.dp).focusRestorer(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = if (isTv) 120.dp else 20.dp, end = if (isTv) 120.dp else 0.dp)) {
+-            item { Text("设置", style = MaterialTheme.typography.headlineSmall, color = TvColors.text) }
+-            item { SettingsHeader("播放") }
+-            item { SettingRow("自动连播下一集", onOff(s.autoplayNext)) { set { it.copy(autoplayNext = !it.autoplayNext) } } }
+-            item { SettingRow("跳过片头片尾", onOff(s.skipIntroOutro)) { set { it.copy(skipIntroOutro = !it.skipIntroOutro) } } }
+-            item { SettingRow("刷视频时跳过直播", onOff(s.skipLive)) { set { it.copy(skipLive = !it.skipLive) } } }
+-            item { SettingRow("竖屏氛围光", if (s.oledPureBlack) "OLED 纯黑" else "柔光") { set { it.copy(oledPureBlack = !it.oledPureBlack) } } }
+-            item { SettingsHeader("弹幕") }
+-            item { SettingRow("弹幕", onOff(s.danmakuEnabled)) { set { it.copy(danmakuEnabled = !it.danmakuEnabled) } } }
+-            item { SettingRow("密度", pct(s.danmakuDensity)) { set { it.copy(danmakuDensity = cycle(listOf(0.3f, 0.6f, 1f), it.danmakuDensity)) } } }
+-            item { SettingRow("字号", pct(s.danmakuFontScale)) { set { it.copy(danmakuFontScale = cycle(listOf(0.8f, 1f, 1.2f, 1.4f), it.danmakuFontScale)) } } }
+-            item { SettingRow("不透明度", pct(s.danmakuOpacity)) { set { it.copy(danmakuOpacity = cycle(listOf(0.5f, 0.7f, 0.85f, 1f), it.danmakuOpacity)) } } }
+-            item { SettingRow("显示区域", "顶部 ${pct(s.danmakuArea)}") { set { it.copy(danmakuArea = cycle(listOf(0.25f, 0.35f, 0.5f, 1f), it.danmakuArea)) } } }
+-            item { SettingsHeader("字幕") }
+-            item { SettingRow("字幕", onOff(s.subtitlesEnabled)) { set { it.copy(subtitlesEnabled = !it.subtitlesEnabled) } } }
+-            item { SettingRow("中英双语", onOff(s.subtitlesBilingual)) { set { it.copy(subtitlesBilingual = !it.subtitlesBilingual) } } }
+-            item { SettingRow("字号", pct(s.subtitleFontScale)) { set { it.copy(subtitleFontScale = cycle(listOf(0.8f, 1f, 1.2f, 1.5f), it.subtitleFontScale)) } } }
+-            item { SettingsHeader("网络与地区") }
+-            item { SettingRow("代理", s.proxyUrl.ifEmpty { "跟随系统" } + " · 用手机修改") { vm.openPhoneRemote() } }
+-            item { SettingRow("TikTok 地区", s.tiktokRegion) { set { it.copy(tiktokRegion = cycle(listOf("US", "JP", "GB", "SG", "TW", "KR", "DE"), it.tiktokRegion)) } } }
+-            item { SettingRow("默认启动平台", vm.modeInfo(s.defaultMode).label) { set { it.copy(defaultMode = cycle(Mode.entries, it.defaultMode)) } } }
+-            item { SettingsHeader("账号") }
++            item { Text("Settings", style = MaterialTheme.typography.headlineSmall, color = TvColors.text) }
++            item { SettingsHeader("Play") }
++            item { SettingRow("Autoplay next episode", onOff(s.autoplayNext)) { set { it.copy(autoplayNext = !it.autoplayNext) } } }
++            item { SettingRow("Skip intro/outro", onOff(s.skipIntroOutro)) { set { it.copy(skipIntroOutro = !it.skipIntroOutro) } } }
++            item { SettingRow("Skip live streams while browsing videos", onOff(s.skipLive)) { set { it.copy(skipLive = !it.skipLive) } } }
++            item { SettingRow("Portrait ambient light", if (s.oledPureBlack) "OLED pure black" else "Soft glow") { set { it.copy(oledPureBlack = !it.oledPureBlack) } } }
++            item { SettingsHeader("Danmaku") }
++            item { SettingRow("Danmaku", onOff(s.danmakuEnabled)) { set { it.copy(danmakuEnabled = !it.danmakuEnabled) } } }
++            item { SettingRow("Density", pct(s.danmakuDensity)) { set { it.copy(danmakuDensity = cycle(listOf(0.3f, 0.6f, 1f), it.danmakuDensity)) } } }
++            item { SettingRow("Font size", pct(s.danmakuFontScale)) { set { it.copy(danmakuFontScale = cycle(listOf(0.8f, 1f, 1.2f, 1.4f), it.danmakuFontScale)) } } }
++            item { SettingRow("Opacity", pct(s.danmakuOpacity)) { set { it.copy(danmakuOpacity = cycle(listOf(0.5f, 0.7f, 0.85f, 1f), it.danmakuOpacity)) } } }
++            item { SettingRow("Display area", "Top ${pct(s.danmakuArea)}") { set { it.copy(danmakuArea = cycle(listOf(0.25f, 0.35f, 0.5f, 1f), it.danmakuArea)) } } }
++            item { SettingsHeader("Subtitles") }
++            item { SettingRow("Subtitles", onOff(s.subtitlesEnabled)) { set { it.copy(subtitlesEnabled = !it.subtitlesEnabled) } } }
++            item { SettingRow("Chinese-English bilingual", onOff(s.subtitlesBilingual)) { set { it.copy(subtitlesBilingual = !it.subtitlesBilingual) } } }
++            item { SettingRow("Font size", pct(s.subtitleFontScale)) { set { it.copy(subtitleFontScale = cycle(listOf(0.8f, 1f, 1.2f, 1.5f), it.subtitleFontScale)) } } }
++            item { SettingsHeader("Network & region") }
++            item { SettingRow("Proxy", s.proxyUrl.ifEmpty { "Follow system" } + " · edit on your phone") { vm.openPhoneRemote() } }
++            item { SettingRow("TikTok region", s.tiktokRegion) { set { it.copy(tiktokRegion = cycle(listOf("US", "JP", "GB", "SG", "TW", "KR", "DE"), it.tiktokRegion)) } } }
++            item { SettingRow("Default start platform", vm.modeInfo(s.defaultMode).label) { set { it.copy(defaultMode = cycle(Mode.entries, it.defaultMode)) } } }
++            item { SettingsHeader("Account") }
+             items(Mode.entries.filter { it != Mode.TVBOX }, key = { "acct-${it.id}" }) { m -> // MyTV has no account
+                 val st = vm.auth.modes[m.id]
+                 val info = vm.modeInfo(m)
+                 val signedIn = st?.signedIn ?: info.signedIn
+                 val action = when {
+-                    signedIn -> listOfNotNull("已登录", st?.account?.takeIf { it.isNotBlank() }, "管理").joinToString(" · ")
+-                    isTv -> "未登录 · OK 扫码"
+-                    WebLoginSite.forMode(m) != null -> "未登录 · 网页登录"
+-                    else -> "未登录 · 扫码登录"
++                    signedIn -> listOfNotNull("Logged in", st?.account?.takeIf { it.isNotBlank() }, "Manage").joinToString(" · ")
++                    isTv -> "Not logged in · OK to scan"
++                    WebLoginSite.forMode(m) != null -> "Not logged in · Web login"
++                    else -> "Not logged in · Scan to log in"
+                 }
+                 SettingRow(info.label, action) {
+                     if (signedIn) vm.openAccount(m) else vm.startLogin(m, preferWeb = !isTv)
+@@ -340,7 +340,7 @@ fun SettingsPane(vm: AppViewModel) {
+     }
+ }
+ 
+-private fun onOff(v: Boolean) = if (v) "开" else "关"
++private fun onOff(v: Boolean) = if (v) "On" else "Off"
+ 
+ @Composable
+ private fun SettingsHeader(text: String) {
+@@ -364,9 +364,9 @@ fun CompanionPane(vm: AppViewModel) {
+     val c = vm.companion
+     val pairing = vm.pairing
+     Column(Modifier.fillMaxSize().padding(top = 8.dp, end = if (LocalIsTv.current) 80.dp else 0.dp).focusRestorer(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+-        Text("桌面 / NAS 伴侣", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
++        Text("Desktop / NAS companion", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
+         Text(
+-            "电脑上的 MyDouyin 打开「客厅伴侣服务」后，电视可以一键同步订阅、登录与观看记录，并把 YouTube 签名、抖音/TikTok 签名和 MyTV 引擎交给电脑来跑。电脑关机时电视照常单机使用。",
++            "After you turn on \"Living room companion service\" in MyDouyin on the computer, the TV can sync subscriptions, logins and watch records in one click, and hand YouTube signing, Douyin/TikTok signing and the MyTV engine to the computer. When the computer is off, the TV works standalone as usual.",
+             style = MaterialTheme.typography.bodyMedium,
+             color = TvColors.textDim,
+         )
+@@ -379,32 +379,32 @@ fun CompanionPane(vm: AppViewModel) {
+             Column(Modifier.weight(1f)) {
+                 Text(
+                     when {
+-                        c.online -> "已连接 ${c.peerName}"
+-                        c.paired -> "已配对 ${c.peerName}，当前离线"
+-                        else -> "未配对"
++                        c.online -> "Connected to ${c.peerName}"
++                        c.paired -> "Paired with ${c.peerName}, currently offline"
++                        else -> "Not paired"
+                     },
+                     style = MaterialTheme.typography.titleMedium,
+                     color = TvColors.text,
+                 )
+-                if (c.capabilities.isNotEmpty()) Text("能力：" + c.capabilities.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
+-                if (c.lastSyncAt.isNotEmpty()) Text("上次同步：${c.lastSyncAt}", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
++                if (c.capabilities.isNotEmpty()) Text("Capabilities: " + c.capabilities.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
++                if (c.lastSyncAt.isNotEmpty()) Text("Last sync: ${c.lastSyncAt}", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
+             }
+             if (c.paired) {
+-                PillButton("立即同步", vm::syncCompanion, selected = true)
++                PillButton("Sync now", vm::syncCompanion, selected = true)
+                 Spacer(Modifier.width(10.dp))
+-                PillButton("解除配对", vm::unpairCompanion)
++                PillButton("Unpair", vm::unpairCompanion)
+             }
+         }
+         if (pairing != null) {
+             PairingPad(vm, pairing)
+             return@Column
+         }
+-        PillButton(if (vm.peers == Load.Loading) "正在搜索局域网…" else "搜索局域网里的电脑", vm::discoverCompanions, leading = "⌕")
++        PillButton(if (vm.peers == Load.Loading) "Searching the local network…" else "Search computers on the local network", vm::discoverCompanions, leading = "⌕")
+         when (val p = vm.peers) {
+             null, Load.Loading -> Unit
+             is Load.Failed -> Text(p.error.message, color = TvColors.danger)
+             is Load.Ready -> if (p.value.isEmpty()) {
+-                Text("没找到。确认电脑和电视在同一个 Wi-Fi，并已开启「客厅伴侣服务」。", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
++                Text("Not found. Make sure the computer and TV are on the same Wi-Fi and \"Living room companion service\" is on.", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
+             } else {
+                 LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(4.dp)) {
+                     items(p.value, key = { "${it.host}:${it.port}" }) { peer ->
+@@ -425,7 +425,7 @@ fun CompanionPane(vm: AppViewModel) {
+ @Composable
+ private fun PairingPad(vm: AppViewModel, p: PairUi) {
+     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+-        Text("输入「${p.peer.name.ifEmpty { p.peer.host }}」上显示的 6 位配对码", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
++        Text("Enter the 6-digit pairing code shown on “${p.peer.name.ifEmpty { p.peer.host }}”", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
+         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+             (0 until 6).forEach { i ->
+                 Text(
+@@ -438,12 +438,12 @@ private fun PairingPad(vm: AppViewModel, p: PairUi) {
+             }
+         }
+         if (p.error.isNotEmpty()) Text(p.error, color = TvColors.danger, style = MaterialTheme.typography.bodySmall)
+-        if (p.busy) Text("正在配对…", color = TvColors.textDim, style = MaterialTheme.typography.bodySmall)
++        if (p.busy) Text("Pairing…", color = TvColors.textDim, style = MaterialTheme.typography.bodySmall)
+         listOf(listOf("1", "2", "3", "4", "5"), listOf("6", "7", "8", "9", "0", "⌫")).forEach { row ->
+             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                 row.forEach { d -> PillButton(d, { vm.pairDigit(d) }) }
+             }
+         }
+-        PillButton("取消", vm::cancelPairing)
++        PillButton("Cancel", vm::cancelPairing)
+     }
+ }
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Rail.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Rail.kt
+index bce3cbc..56b8b12 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Rail.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/Rail.kt
+@@ -108,11 +108,11 @@ fun Rail(vm: AppViewModel, requester: FocusRequester, modifier: Modifier = Modif
+     ) {
+         Column(Modifier.width(width).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+             if (!isTv) {
+-                RailItem(Icons.Outlined.Menu, if (expanded) "收起导航" else "展开导航", expanded) { expanded = !expanded }
++                RailItem(Icons.Outlined.Menu, if (expanded) "Collapse navigation" else "Expand navigation", expanded) { expanded = !expanded }
+             }
+-            RailItem(Icons.Outlined.Search, "搜索", expanded, selected = vm.page == Page.SEARCH,
++            RailItem(Icons.Outlined.Search, "Search", expanded, selected = vm.page == Page.SEARCH,
+                 afterPointerClick = ::leaveRailAfterPointerClick) { openPage(Page.SEARCH) }
+-            RailItem(Icons.Outlined.History, "继续观看", expanded, selected = vm.page == Page.HISTORY,
++            RailItem(Icons.Outlined.History, "Continue watching", expanded, selected = vm.page == Page.HISTORY,
+                 afterPointerClick = ::leaveRailAfterPointerClick) { openPage(Page.HISTORY) }
+             ModeCapsule(vm, expanded)
+             Box(Modifier.padding(vertical = 4.dp, horizontal = 12.dp).fillMaxWidth().height(1.dp).background(Color(0x22FFFFFF)))
+@@ -132,13 +132,13 @@ fun Rail(vm: AppViewModel, requester: FocusRequester, modifier: Modifier = Modif
+                     }
+                 }
+             }
+-            RailItem(Icons.Outlined.QrCode2, "手机扫码助手", expanded) { vm.openPhoneRemote() }
++            RailItem(Icons.Outlined.QrCode2, "Phone scan assistant", expanded) { vm.openPhoneRemote() }
+             RailItem(
+                 Icons.Outlined.Computer,
+                 when {
+-                    vm.companion.online -> "伴侣 · ${vm.companion.peerName}"
+-                    vm.companion.paired -> "伴侣离线"
+-                    else -> "桌面伴侣"
++                    vm.companion.online -> "Companion · ${vm.companion.peerName}"
++                    vm.companion.paired -> "Companion offline"
++                    else -> "Desktop companion"
+                 },
+                 expanded,
+                 selected = vm.page == Page.COMPANION,
+@@ -149,7 +149,7 @@ fun Rail(vm: AppViewModel, requester: FocusRequester, modifier: Modifier = Modif
+                     else -> null
+                 },
+             ) { openPage(Page.COMPANION) }
+-            RailItem(Icons.Outlined.Settings, "设置", expanded, selected = vm.page == Page.SETTINGS,
++            RailItem(Icons.Outlined.Settings, "Settings", expanded, selected = vm.page == Page.SETTINGS,
+                 afterPointerClick = ::leaveRailAfterPointerClick) { openPage(Page.SETTINGS) }
+         }
+     }
+@@ -160,7 +160,7 @@ private fun ModeCapsule(vm: AppViewModel, expanded: Boolean) {
+     val info = vm.modeInfo()
+     RailItem(
+         icon = Icons.Outlined.ViewModule,
+-        label = "${info.name} · 切换模式",
++        label = "${info.name} · Switch mode",
+         expanded = expanded,
+         dot = LocalAccent.current,
+     ) { vm.intent(UiIntent.OpenModePicker) }
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/TvboxPanes.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/TvboxPanes.kt
+index ea0da95..15c2af3 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/TvboxPanes.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/TvboxPanes.kt
+@@ -50,16 +50,16 @@ fun SourcesPane(vm: AppViewModel) {
+     val isTv = LocalIsTv.current
+     Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
+         Row(verticalAlignment = Alignment.CenterVertically) {
+-            Text("片源管理", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
++            Text("Source management", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
+             Spacer(Modifier.width(16.dp))
+             if (isTv) {
+-                KeyHint("OK", "启用")
++                KeyHint("OK", "Enable")
+                 Spacer(Modifier.width(12.dp))
+-                KeyHint("长按 OK", "删除")
+-            } else Text("长按删除", style = MaterialTheme.typography.labelSmall, color = TvColors.textDim)
++                KeyHint("Long-press OK", "Delete")
++            } else Text("Long-press to delete", style = MaterialTheme.typography.labelSmall, color = TvColors.textDim)
+         }
+         when (val s = vm.sources) {
+-            Load.Loading -> StatusMessage("加载中…")
++            Load.Loading -> StatusMessage("Loading…")
+             is Load.Failed -> ErrorPane(vm, s.error, retry = vm::refreshSources)
+             is Load.Ready -> LazyColumn(Modifier.fillMaxSize().focusRestorer(), verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 120.dp)) {
+                 item {
+@@ -67,25 +67,25 @@ fun SourcesPane(vm: AppViewModel) {
+                         modifier = if (isTv) Modifier else Modifier.horizontalScroll(rememberScrollState()),
+                         horizontalArrangement = Arrangement.spacedBy(12.dp),
+                     ) {
+-                        PillButton("用手机添加订阅 / 网盘 / 直播", vm::openPhoneRemote, selected = true, leading = "📱")
+-                        PillButton("从电脑同步", { vm.showPage(Page.COMPANION) })
++                        PillButton("Add subscriptions / cloud drives / live from your phone", vm::openPhoneRemote, selected = true, leading = "📱")
++                        PillButton("Sync from computer", { vm.showPage(Page.COMPANION) })
+                     }
+                 }
+-                item { SourceRow("订阅", "sub", s.value.subscriptions, s.value.activeSubId, vm) { vm.activateSource(it.id) } }
+-                item { SourceRow("网盘", "disk", s.value.disks, "", vm) { vm.openDisk(it.id, it.name) } }
+-                item { SourceRow("直播源", "live", s.value.lives, "", vm) { vm.channels.valueOrNull?.firstOrNull { it.kind == ChannelKind.LIVE }?.let(vm::selectChannel) } }
++                item { SourceRow("Subscriptions", "sub", s.value.subscriptions, s.value.activeSubId, vm) { vm.activateSource(it.id) } }
++                item { SourceRow("Cloud drive", "disk", s.value.disks, "", vm) { vm.openDisk(it.id, it.name) } }
++                item { SourceRow("Live sources", "live", s.value.lives, "", vm) { vm.channels.valueOrNull?.firstOrNull { it.kind == ChannelKind.LIVE }?.let(vm::selectChannel) } }
+                 if (s.value.skippedType3.isNotEmpty()) item {
+                     val names = s.value.skippedType3
+                     Text(
+-                        "已跳过 ${names.size} 个安卓源（type-3）：${names.take(6).joinToString("、")}${if (names.size > 6) " 等" else ""}。" +
+-                            "电视单机不跑这类源，配对开着 MyTV 引擎的桌面伴侣后可用。",
++                        "Skipped ${names.size} Android sources (type-3): ${names.take(6).joinToString(", ")}${if (names.size > 6) " etc." else ""}. " +
++                            "The TV doesn't run this kind of source on its own. Available after pairing with a desktop companion running the MyTV engine.",
+                         style = MaterialTheme.typography.bodySmall,
+                         color = TvColors.textDim,
+                     )
+                 }
+                 item {
+                     Text(
+-                        if (s.value.tmdbKey.isEmpty()) "TMDB Key 未设置：海报与评分来自片源本身" else "TMDB 已启用",
++                        if (s.value.tmdbKey.isEmpty()) "TMDB Key not set: posters and ratings come from the source itself" else "TMDB enabled",
+                         style = MaterialTheme.typography.bodySmall,
+                         color = TvColors.textDim,
+                     )
+@@ -100,7 +100,7 @@ private fun SourceRow(title: String, kind: String, list: List<SourceEntry>, acti
+     Column {
+         SectionTitle("$title · ${list.size}")
+         if (list.isEmpty()) {
+-            Text("还没有$title", style = MaterialTheme.typography.bodySmall, color = TvColors.textFaint)
++            Text("No $title yet", style = MaterialTheme.typography.bodySmall, color = TvColors.textFaint)
+             return@Column
+         }
+         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(6.dp), modifier = Modifier.focusRestorer()) {
+@@ -130,10 +130,10 @@ fun DiskPane(vm: AppViewModel) {
+     if (d == null) {
+         val disks = vm.sources.valueOrNull?.disks.orEmpty()
+         Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
+-            Text("网盘", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
++            Text("Cloud drive", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
+             when {
+-                vm.sources is Load.Loading -> StatusMessage("加载中…")
+-                disks.isEmpty() -> StatusMessage("还没有网盘。用手机扫码助手添加 OpenList / WebDAV。", actionLabel = "打开手机扫码助手", onAction = vm::openPhoneRemote)
++                vm.sources is Load.Loading -> StatusMessage("Loading…")
++                disks.isEmpty() -> StatusMessage("No cloud drives yet. Use the phone scan assistant to add OpenList / WebDAV.", actionLabel = "Open the phone scan assistant", onAction = vm::openPhoneRemote)
+                 else -> LazyColumn(Modifier.focusRestorer(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(top = 16.dp)) {
+                     items(disks, key = { it.id }) { disk ->
+                         ListRow("🗄", disk.name.ifEmpty { disk.id }, disk.url) { vm.openDisk(disk.id, disk.name) }
+@@ -145,13 +145,13 @@ fun DiskPane(vm: AppViewModel) {
+     }
+     Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
+         Text("${d.sourceName} ${d.path.last()}", style = MaterialTheme.typography.titleLarge, color = TvColors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+-        val upLabel = if (d.path.size > 1) "上一级" else "网盘列表"
+-        if (LocalIsTv.current) KeyHint("返回", upLabel) else PillButton(upLabel, { vm.diskUp() }, leading = "‹")
++        val upLabel = if (d.path.size > 1) "Up" else "Cloud drive list"
++        if (LocalIsTv.current) KeyHint("Back", upLabel) else PillButton(upLabel, { vm.diskUp() }, leading = "‹")
+         when (val e = d.entries) {
+-            Load.Loading -> StatusMessage("加载中…")
++            Load.Loading -> StatusMessage("Loading…")
+             is Load.Failed -> ErrorPane(vm, e.error) { vm.openDisk(d.sourceId, d.sourceName) }
+             is Load.Ready -> if (e.value.isEmpty()) {
+-                StatusMessage("空文件夹")
++                StatusMessage("Empty folder")
+             } else {
+                 CompositionLocalProvider(LocalBringIntoViewSpec provides PivotSpec(0.4f)) {
+                     LazyColumn(Modifier.fillMaxSize().focusRestorer(), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(top = 12.dp, bottom = 120.dp, end = 120.dp)) {
+@@ -194,12 +194,12 @@ private fun formatSize(bytes: Long): String = when {
+ @Composable
+ fun LivePane(vm: AppViewModel) {
+     when (val g = vm.liveGroups) {
+-        Load.Loading -> StatusMessage("加载直播频道…")
++        Load.Loading -> StatusMessage("Loading live channels…")
+         is Load.Failed -> ErrorPane(vm, g.error, retry = vm::refreshLiveGroups)
+         is Load.Ready -> {
+             val groups = g.value
+             if (groups.isEmpty()) {
+-                StatusMessage("还没有直播源。用手机扫码助手粘贴 M3U 地址。", actionLabel = "打开手机扫码助手", onAction = vm::openPhoneRemote)
++                StatusMessage("No live sources yet. Use the phone scan assistant to paste an M3U address.", actionLabel = "Open the phone scan assistant", onAction = vm::openPhoneRemote)
+                 return
+             }
+             var selected by rememberSaveable { mutableIntStateOf(0) }
+diff --git a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/WebLoginDialog.kt b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/WebLoginDialog.kt
+index 459826a..6d6f43f 100644
+--- a/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/WebLoginDialog.kt
++++ b/tv/android/app/src/main/java/dev/margbug/mydouyin/tv/ui/WebLoginDialog.kt
+@@ -50,14 +50,14 @@ fun WebLoginDialog(vm: AppViewModel) {
+                     .background(TvColors.surface, RoundedCornerShape(20.dp)).padding(16.dp),
+                 verticalArrangement = Arrangement.spacedBy(8.dp),
+             ) {
+-                Text("登录 ${vm.modeInfo(site.mode).label}", style = MaterialTheme.typography.titleLarge, color = TvColors.text)
+-                Text("请在网页中登录并完成验证，然后点「完成登录」。", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
++                Text("Log in to ${vm.modeInfo(site.mode).label}", style = MaterialTheme.typography.titleLarge, color = TvColors.text)
++                Text("Log in on the web page and finish verification, then tap \"Finish login\".", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
+                 AndroidView<View>(
+                     factory = { context ->
+                         val view = try {
+                             WebView(context)
+                         } catch (_: RuntimeException) {
+-                            pageError = "此设备没有可用的 WebView。"
++                            pageError = "This device has no usable WebView."
+                             null
+                         }
+                         view?.apply {
+@@ -76,21 +76,21 @@ fun WebLoginDialog(vm: AppViewModel) {
+                             webViewClient = object : WebViewClient() {
+                                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                                     if (!request.isForMainFrame || site.allowsNavigation(request.url.toString())) return false
+-                                    pageError = "请使用本站提供的登录方式。"
++                                    pageError = "Please use the login method this site provides."
+                                     return true
+                                 }
+ 
+                                 override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
+                                     if (!site.allowsNavigation(url)) {
+                                         view.stopLoading()
+-                                        pageError = "请使用本站提供的登录方式。"
++                                        pageError = "Please use the login method this site provides."
+                                     } else {
+                                         pageError = ""
+                                     }
+                                 }
+ 
+                                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+-                                    if (request.isForMainFrame) pageError = "登录页打不开，请关闭后重试。"
++                                    if (request.isForMainFrame) pageError = "The login page can't be opened. Close and retry."
+                                 }
+                             }
+                             loadUrl(site.loginUrl)
+@@ -114,10 +114,10 @@ fun WebLoginDialog(vm: AppViewModel) {
+                     verticalAlignment = Alignment.CenterVertically,
+                 ) {
+                     if (login.importing) {
+-                        Text("正在导入登录状态…", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
++                        Text("Importing login state…", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
+                     } else {
+-                        PillButton("关闭", vm::closeWebLogin)
+-                        PillButton("完成登录", {
++                        PillButton("Close", vm::closeWebLogin)
++                        PillButton("Finish login", {
+                             val cookies = runCatching { CookieManager.getInstance().getCookie(site.cookieUrl) }.getOrNull()
+                             vm.finishWebLogin(cookies)
+                         }, selected = true)
+diff --git a/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/core/ContractJsonTest.kt b/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/core/ContractJsonTest.kt
+index 9a47a69..db511c8 100644
+--- a/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/core/ContractJsonTest.kt
++++ b/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/core/ContractJsonTest.kt
+@@ -67,7 +67,7 @@ class ContractJsonTest {
+         val feed = block(6, FeedPage.serializer())
+         assertNull(feed.hero)
+         assertEquals(Aspect.POSTER, feed.shelves.single().aspect)
+-        assertEquals("全部", feed.filters.single().options.single().label)
++        assertEquals("All", feed.filters.single().options.single().label)
+ 
+         val detail = block(7, Detail.serializer())
+         assertNull("the contract's placeholder card {} is read as absent", detail.card)
+diff --git a/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/player/OverlaySchedulingTest.kt b/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/player/OverlaySchedulingTest.kt
+index f66be72..f1ff971 100644
+--- a/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/player/OverlaySchedulingTest.kt
++++ b/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/player/OverlaySchedulingTest.kt
+@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
+ import org.junit.Test
+ 
+ class OverlaySchedulingTest {
+-    private fun dm(t: Double, text: String = "弹幕", mode: String = "") = DanmakuItem(timeSec = t, text = text, mode = mode)
++    private fun dm(t: Double, text: String = "Danmaku", mode: String = "") = DanmakuItem(timeSec = t, text = text, mode = mode)
+ 
+     @Test
+     fun danmakuAppearAtTheirTimeAndLeaveAfterScrolling() {
+@@ -87,9 +87,9 @@ class OverlaySchedulingTest {
+         assertEquals(0xFFFFFFFF, DanmakuScheduler.colorOf(""))
+ 
+         val s = DanmakuScheduler(laneCount = 4, fixedMs = 4_000)
+-        s.add(listOf(dm(1.0, "顶", "5"), dm(1.0, "底", "4")))
++        s.add(listOf(dm(1.0, "Top", "5"), dm(1.0, "底", "4")))
+         val on = s.tick(1_000).associateBy { it.text }
+-        assertEquals(0, on.getValue("顶").lane)
++        assertEquals(0, on.getValue("Top").lane)
+         assertEquals(3, on.getValue("底").lane)
+         assertTrue(s.tick(5_500).isEmpty())
+     }
+@@ -98,8 +98,8 @@ class OverlaySchedulingTest {
+     fun liveDanmakuUseTheWallClock() {
+         val s = DanmakuScheduler(laneCount = 4)
+         s.tick(100_000)
+-        s.pushLive(dm(0.0, "直播"), 100_200)
+-        assertEquals(listOf("直播"), s.tick(100_250).map { it.text })
++        s.pushLive(dm(0.0, "Live"), 100_200)
++        assertEquals(listOf("Live"), s.tick(100_250).map { it.text })
+     }
+ 
+     @Test
+diff --git a/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/player/TouchPlaybackTest.kt b/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/player/TouchPlaybackTest.kt
+index e73c5d8..30a7566 100644
+--- a/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/player/TouchPlaybackTest.kt
++++ b/tv/android/app/src/test/java/dev/margbug/mydouyin/tv/player/TouchPlaybackTest.kt
+@@ -47,8 +47,8 @@ class TouchPlaybackTest {
+ 
+     @Test
+     fun cleanScreenControlIsAlwaysThere() {
+-        assertEquals(listOf("清屏"), shortFeedButtons(null, clean = false).map { it.label })
+-        assertEquals(listOf("显示信息"), shortFeedButtons(null, clean = true).map { it.label })
++        assertEquals(listOf("Clear screen"), shortFeedButtons(null, clean = false).map { it.label })
++        assertEquals(listOf("Show info"), shortFeedButtons(null, clean = true).map { it.label })
+     }
+ 
+     @Test
+@@ -56,18 +56,18 @@ class TouchPlaybackTest {
+         val actions = PlayActions(canLike = true, liked = true, likeCount = 27, canFollow = true)
+         val buttons = shortFeedButtons(session(actions), clean = false).filter { it.action is DockAction.Interact }
+         assertEquals(listOf(InteractAction.LIKE, InteractAction.FOLLOW), buttons.map { (it.action as DockAction.Interact).action })
+-        assertEquals(listOf("点赞 27", "关注"), buttons.map { it.text })
++        assertEquals(listOf("点赞 27", "Follow"), buttons.map { it.text })
+         assertEquals(listOf(true, false), buttons.map { it.selected })
+     }
+ 
+     @Test
+     fun shortFeedOffersQualityAndSpeedWithWhatIsInUse() {
+-        val qualities = listOf(QualityOption("", "智能"), QualityOption("1080p", active = true), QualityOption("720p"))
++        val qualities = listOf(QualityOption("", "Smart"), QualityOption("1080p", active = true), QualityOption("720p"))
+         val picker = shortFeedButtons(session(qualities = qualities), clean = false, speed = 1.5f).single { it.action == DockAction.PlaybackOptions }
+         assertEquals("画质 1080p · 倍速 1.5×", picker.text)
+         assertEquals("倍速 1.0×", playbackOptionsText(session(), 1f))
+         assertEquals("live has no speed", "画质 1080p", playbackOptionsText(session(qualities = qualities, live = true), 1f))
+-        assertEquals(listOf("清屏"), shortFeedButtons(session(live = true), clean = false).map { it.label })
++        assertEquals(listOf("Clear screen"), shortFeedButtons(session(live = true), clean = false).map { it.label })
+     }
+ 
+     @Test
