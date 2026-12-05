@@ -284,7 +284,7 @@ func (s *stubRRService) QRPoll(ctx context.Context, mark string) (rr.QRPollResul
 	if fn != nil {
 		return fn(ctx, mark)
 	}
-	return rr.QRPollResult{Status: rr.QRWaiting, Message: "等待扫码"}, nil
+	return rr.QRPollResult{Status: rr.QRWaiting, Message: "等待Scan"}, nil
 }
 
 func (s *stubRRService) SendSMSCode(ctx context.Context, mobile, captchaRID string) error {
@@ -311,7 +311,7 @@ func (s *stubRRService) LoginWithSMS(ctx context.Context, mobile, code string) (
 		}
 		return acc, err
 	}
-	acc := rr.Account{ID: "u-sms", Nickname: "短信用户", Mobile: mobile, Token: "tok-sms"}
+	acc := rr.Account{ID: "u-sms", Nickname: "短信User", Mobile: mobile, Token: "tok-sms"}
 	s.mu.Lock()
 	s.loggedIn = true
 	s.account = acc
@@ -334,7 +334,7 @@ func (s *stubRRService) SaveToken(ctx context.Context, token string) (rr.Account
 		}
 		return acc, err
 	}
-	acc := rr.Account{ID: "u-tok", Nickname: "Token用户", Token: token}
+	acc := rr.Account{ID: "u-tok", Nickname: "TokenUser", Token: token}
 	s.mu.Lock()
 	s.loggedIn = true
 	s.account = acc
@@ -616,8 +616,8 @@ func TestRRModeSwitchPersistenceAndSuspend(t *testing.T) {
 	}
 }
 
-// The 短剧 channel is a 猜你喜欢 flow and nothing else: its dramas show on
-// entry, and 加载更多 goes on from where the last batch ended.
+// The Short dramas channel is a 猜你Likes flow and nothing else: its dramas show on
+// entry, and Load more goes on from where the last batch ended.
 func TestRRHomeShowsInfoFlowChannel(t *testing.T) {
 	t.Parallel()
 	var asked []int
@@ -626,7 +626,7 @@ func TestRRHomeShowsInfoFlowChannel(t *testing.T) {
 			return []rr.Channel{{ID: "4495", Name: "Short dramas", Position: "CHANNEL_PLAYLET"}}, nil
 		},
 		homePageFn: func(_ context.Context, _ string, pageNum int) (rr.HomePage, error) {
-			return rr.HomePage{Page: pageNum, Flow: &rr.InfoFlow{ComponentID: "6972", Name: "猜你喜欢", Playlet: true}}, nil
+			return rr.HomePage{Page: pageNum, Flow: &rr.InfoFlow{ComponentID: "6972", Name: "猜你Likes", Playlet: true}}, nil
 		},
 		recommendFlowFn: func(_ context.Context, flow rr.InfoFlow, position int) (rr.FlowPage, error) {
 			if flow.ComponentID != "6972" || !flow.Playlet {
@@ -642,8 +642,8 @@ func TestRRHomeShowsInfoFlowChannel(t *testing.T) {
 	a, tt, _ := newRRTestApp(t, svc, nil)
 	a.switchMode(modeRenren)
 	waitRRPost(t, a, tt, func() bool { return tt.HasText("阎王出山") })
-	if !tt.HasText("猜你喜欢") || tt.HasText("No recommendations for this channel") {
-		t.Fatalf("短剧 channel texts = %q", tt.Texts())
+	if !tt.HasText("猜你Likes") || tt.HasText("No recommendations for this channel") {
+		t.Fatalf("Short dramas channel texts = %q", tt.Texts())
 	}
 	if err := tt.Click("Load more"); err != nil {
 		t.Fatal(err)
@@ -668,12 +668,12 @@ func TestRRBrowseHomeFilterRankAndSearch(t *testing.T) {
 				Page:    pageNum,
 				HasMore: false,
 				Banners: []rr.Banner{
-					{ID: "bn1", DramaID: "58458", Title: "首页巨幕热播"},
+					{ID: "bn1", DramaID: "58458", Title: "Home巨幕热播"},
 				},
 				Sections: []rr.Section{
 					{
 						ID:   "sec-hot",
-						Name: "本周必看美剧",
+						Name: "This week必看美剧",
 						Items: []rr.Drama{
 							{ID: "58458", Title: "绝命毒师", Area: "美国", Year: "2008", Score: "9.7"},
 						},
@@ -717,7 +717,7 @@ func TestRRBrowseHomeFilterRankAndSearch(t *testing.T) {
 					ID:   1,
 					Name: "热播榜",
 					Boards: []rr.RankBoard{
-						{ID: 101, Name: "全部热播"},
+						{ID: 101, Name: "All热播"},
 						{ID: 102, Name: "美剧热播"},
 					},
 				},
@@ -726,7 +726,7 @@ func TestRRBrowseHomeFilterRankAndSearch(t *testing.T) {
 		rankListFn: func(_ context.Context, topID int64, _, _ int) (rr.Page[rr.Drama], error) {
 			if topID == 102 {
 				return rr.Page[rr.Drama]{
-					Items: []rr.Drama{{ID: "70002", Title: "权力的游戏"}},
+					Items: []rr.Drama{{ID: "70002", Title: "权力的Games"}},
 				}, nil
 			}
 			return rr.Page[rr.Drama]{
@@ -755,7 +755,7 @@ func TestRRBrowseHomeFilterRankAndSearch(t *testing.T) {
 		feed := a.rr.homeFeed(rrChannelFeedKey(a.rr.channels[0]))
 		return feed.loaded && len(feed.banners) == 1 && len(feed.sections) == 1
 	})
-	if !tt.HasText("本周必看美剧") || !tt.HasText("绝命毒师") {
+	if !tt.HasText("This week必看美剧") || !tt.HasText("绝命毒师") {
 		t.Fatalf("expected home shelf rendered, texts=%q", tt.Texts())
 	}
 
@@ -785,8 +785,8 @@ func TestRRBrowseHomeFilterRankAndSearch(t *testing.T) {
 	waitRRPost(t, a, tt, func() bool {
 		return a.rr.rankList(102).loaded && len(a.rr.rankList(102).items) == 1
 	})
-	if got := a.rr.rankList(102).items[0].Title; got != "权力的游戏" {
-		t.Fatalf("board 102 item = %q, want 权力的游戏", got)
+	if got := a.rr.rankList(102).items[0].Title; got != "权力的Games" {
+		t.Fatalf("board 102 item = %q, want 权力的Games", got)
 	}
 
 	// Search: pushes search page, records in shared hub, deduplicates results by drama ID.
@@ -1011,10 +1011,10 @@ func TestRRQualityGatingVIPPreRollAndWebRestriction(t *testing.T) {
 		makeSvc := func(vip bool) *stubRRService {
 			return &stubRRService{
 				loggedIn: true,
-				account:  rr.Account{ID: "u1", Nickname: "会员测试", IsVIP: vip},
+				account:  rr.Account{ID: "u1", Nickname: "会员Test", IsVIP: vip},
 				dramaPageFn: func(_ context.Context, dramaID, _ string, _ bool) (rr.DramaDetail, error) {
 					return rr.DramaDetail{
-						Drama:    rr.Drama{ID: dramaID, Title: "带贴片剧集"},
+						Drama:    rr.Drama{ID: dramaID, Title: "带贴片Episodes"},
 						Episodes: []rr.Episode{{ID: "1", SID: "438434", EpisodeNo: 1}},
 						InitialPlay: &rr.Playback{
 							DramaID:        dramaID,
@@ -1059,7 +1059,7 @@ func TestRRQualityGatingVIPPreRollAndWebRestriction(t *testing.T) {
 					Drama:               rr.Drama{ID: dramaID, Title: "网页受限电影"},
 					AuthorityRestricted: 2,
 					Trailers: []rr.Trailer{
-						{ID: "tr1", Title: "官方预告片", URL: "https://cdn.example/trailer.mp4", Duration: 2 * time.Minute},
+						{ID: "tr1", Title: "官方Trailer", URL: "https://cdn.example/trailer.mp4", Duration: 2 * time.Minute},
 					},
 				}, nil
 			},
@@ -1073,7 +1073,7 @@ func TestRRQualityGatingVIPPreRollAndWebRestriction(t *testing.T) {
 			return opened.len() == 1 && a.rr.player != nil && a.rr.player.pl.vp != nil
 		})
 		rp := a.rr.player
-		if !rp.playingTrailer || rp.trailerTitle != "官方预告片" {
+		if !rp.playingTrailer || rp.trailerTitle != "官方Trailer" {
 			t.Fatalf("expected trailer fallback, playingTrailer=%v title=%q", rp.playingTrailer, rp.trailerTitle)
 		}
 		if opened.at(0).url != "https://cdn.example/trailer.mp4" {
@@ -1139,7 +1139,7 @@ func TestRREpisodeStepDanmakuCommentsAndCheckpoint(t *testing.T) {
 		danmakuFn: func(_ context.Context, epSID string, choiceOnly bool) ([]rr.Danmaku, error) {
 			if choiceOnly {
 				return []rr.Danmaku{
-					{ID: "dm-c1", At: 5 * time.Second, Text: "精选高能名场面"},
+					{ID: "dm-c1", At: 5 * time.Second, Text: "Featured高能名场面"},
 				}, nil
 			}
 			return []rr.Danmaku{
@@ -1152,7 +1152,7 @@ func TestRREpisodeStepDanmakuCommentsAndCheckpoint(t *testing.T) {
 				return rr.CommentPage{
 					Total: 2,
 					Items: []rr.Comment{
-						{ID: "c-new-1", Author: "新观众", Content: "刚刷完最新评论", ReplyCount: 2},
+						{ID: "c-new-1", Author: "新Viewer", Content: "刚刷完NewestComments", ReplyCount: 2},
 					},
 				}, nil
 			}
@@ -1190,7 +1190,7 @@ func TestRREpisodeStepDanmakuCommentsAndCheckpoint(t *testing.T) {
 	// Toggle danmaku to curated (choiceOnly=true), then back to all.
 	a.rrSetDanmakuChoice(rp, true)
 	waitRRPost(t, a, tt, func() bool {
-		return rp.dmLoaded && rp.dmChoiceOnly && len(rp.danmaku) == 1 && rp.danmaku[0].Text == "精选高能名场面"
+		return rp.dmLoaded && rp.dmChoiceOnly && len(rp.danmaku) == 1 && rp.danmaku[0].Text == "Featured高能名场面"
 	})
 	a.rrSetDanmakuChoice(rp, false)
 	waitRRPost(t, a, tt, func() bool {
@@ -1205,12 +1205,12 @@ func TestRREpisodeStepDanmakuCommentsAndCheckpoint(t *testing.T) {
 	rp.drawerTab = rrPlayerTabComments
 	tt.Frame()
 	if err := tt.Click("Newest"); err != nil {
-		t.Fatalf("click 最新 sort: %v, texts=%q", err, tt.Texts())
+		t.Fatalf("click Newest sort: %v, texts=%q", err, tt.Texts())
 	}
 	waitRRPost(t, a, tt, func() bool {
 		return rp.comments.loaded && rp.comments.sort == "createTime" && len(rp.comments.items) == 1 && rp.comments.items[0].ID == "c-new-1"
 	})
-	if err := tt.Click("共 2 条回复 ›"); err != nil {
+	if err := tt.Click("共 2 条Reply ›"); err != nil {
 		t.Fatalf("click reply thread: %v, texts=%q", err, tt.Texts())
 	}
 	waitRRPost(t, a, tt, func() bool {
@@ -1330,7 +1330,7 @@ func TestRRAuthSMSCaptchaQRAndWebLogin(t *testing.T) {
 		if qrStarts != 0 {
 			t.Fatalf("expected lazy QRStart on SMS default tab, got %d calls", qrStarts)
 		}
-		if tt.HasText("网页端 Token 登录") || tt.HasText("F12") {
+		if tt.HasText("网页端 Token Log in") || tt.HasText("F12") {
 			t.Fatalf("legacy manual token copy-paste UI should be removed, texts=%q", tt.Texts())
 		}
 
@@ -1338,7 +1338,7 @@ func TestRRAuthSMSCaptchaQRAndWebLogin(t *testing.T) {
 		a.rr.mobileDraft = "+86 138 0013 8000"
 		tt.Frame()
 		if err := tt.Click("Get code"); err != nil {
-			t.Fatalf("click 获取验证码: %v, texts=%q", err, tt.Texts())
+			t.Fatalf("click Get code: %v, texts=%q", err, tt.Texts())
 		}
 		waitRRPost(t, a, tt, func() bool {
 			return a.rr.captchaOpen && !a.rr.smsSending
@@ -1360,7 +1360,7 @@ func TestRRAuthSMSCaptchaQRAndWebLogin(t *testing.T) {
 		a.rr.smsCodeDraft = "654321"
 		tt.Frame()
 		if err := tt.Click("Log in"); err != nil {
-			t.Fatalf("click 登录: %v, texts=%q", err, tt.Texts())
+			t.Fatalf("click Log in: %v, texts=%q", err, tt.Texts())
 		}
 		waitRRPost(t, a, tt, func() bool {
 			return a.rr.signedIn && !a.rr.loginOpen && !a.rr.smsLoggingIn &&
@@ -1410,7 +1410,7 @@ func TestRRAuthSMSCaptchaQRAndWebLogin(t *testing.T) {
 						Account: rr.Account{ID: "u88", Nickname: "美剧达人", Level: 6, IsVIP: true},
 					}, nil
 				default:
-					return rr.QRPollResult{Status: rr.QRWaiting, Message: "等待扫码"}, nil
+					return rr.QRPollResult{Status: rr.QRWaiting, Message: "等待Scan"}, nil
 				}
 			},
 		}
@@ -1423,7 +1423,7 @@ func TestRRAuthSMSCaptchaQRAndWebLogin(t *testing.T) {
 		a.rrOpenLogin()
 		tt.Frame()
 		if err := tt.Click("Android QR login"); err != nil {
-			t.Fatalf("click 安卓扫码登录: %v, texts=%q", err, tt.Texts())
+			t.Fatalf("click Android QR login: %v, texts=%q", err, tt.Texts())
 		}
 		waitRRPost(t, a, tt, func() bool {
 			pollMu.Lock()
@@ -1483,14 +1483,14 @@ func TestRRAuthSMSCaptchaQRAndWebLogin(t *testing.T) {
 		a.rrOpenLogin()
 		tt.Frame()
 		if err := tt.Click("In-app web login"); err != nil {
-			t.Fatalf("click 应用内网页登录: %v, texts=%q", err, tt.Texts())
+			t.Fatalf("click In-app web login: %v, texts=%q", err, tt.Texts())
 		}
 		tt.Frame()
 		if a.rr.loginMode != rrLoginWeb {
 			t.Fatalf("loginMode = %v, want rrLoginWeb", a.rr.loginMode)
 		}
 		if err := tt.Click("Back to phone login"); err != nil {
-			t.Fatalf("click 返回手机号登录: %v, texts=%q", err, tt.Texts())
+			t.Fatalf("click Back to phone login: %v, texts=%q", err, tt.Texts())
 		}
 		tt.Frame()
 		if a.rr.loginMode != rrLoginSMS {
@@ -1699,7 +1699,7 @@ func TestRRSearchSharedQueryAndClear(t *testing.T) {
 
 	a.rr.suggestDelay = 10 * time.Millisecond
 	if err := tt.Click("Clear search"); err != nil {
-		t.Fatalf("click 清空搜索: %v", err)
+		t.Fatalf("click Clear search: %v", err)
 	}
 	tt.Frame()
 	if a.query != "" {
@@ -1716,7 +1716,7 @@ func TestRRSearchSharedQueryAndClear(t *testing.T) {
 		t.Fatal("timed out waiting for rrSuggest to start")
 	}
 	if err := tt.Click("Clear search"); err != nil {
-		t.Fatalf("click 清空搜索 during suggest: %v", err)
+		t.Fatalf("click Clear search during suggest: %v", err)
 	}
 	tt.Frame()
 	if a.query != "" {
@@ -1772,7 +1772,7 @@ func TestRRSearchRecentDropdownAndKeepFocus(t *testing.T) {
 	}
 	tt.Frame()
 	if !tt.Focused("Search Renren Video") {
-		t.Fatal("expected 搜索人人视频 to be focused")
+		t.Fatal("expected Search Renren Video to be focused")
 	}
 	for _, want := range []string{"Recent searches", "绝命毒师", "风骚律师", "Renren Video trending", "怪奇物语"} {
 		if !tt.HasText(want) {
@@ -1780,12 +1780,12 @@ func TestRRSearchRecentDropdownAndKeepFocus(t *testing.T) {
 		}
 	}
 
-	if err := tt.Click("删除 绝命毒师"); err != nil {
-		t.Fatalf("click 删除 绝命毒师: %v, texts=%q", err, tt.Texts())
+	if err := tt.Click("Delete 绝命毒师"); err != nil {
+		t.Fatalf("click Delete 绝命毒师: %v, texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
 	if !tt.Focused("Search Renren Video") {
-		t.Fatal("deleting one recent entry dropped focus from 搜索人人视频")
+		t.Fatal("deleting one recent entry dropped focus from Search Renren Video")
 	}
 	if tt.HasText("绝命毒师") || !tt.HasText("风骚律师") || !tt.HasText("Recent searches") {
 		t.Fatalf("after deleting one recent entry, texts=%q", tt.Texts())
@@ -1795,11 +1795,11 @@ func TestRRSearchRecentDropdownAndKeepFocus(t *testing.T) {
 	}
 
 	if err := tt.Click("Clear recent searches"); err != nil {
-		t.Fatalf("click 清空最近搜索: %v, texts=%q", err, tt.Texts())
+		t.Fatalf("click Clear recent searches: %v, texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
 	if !tt.Focused("Search Renren Video") {
-		t.Fatal("clearing recent searches dropped focus from 搜索人人视频")
+		t.Fatal("clearing recent searches dropped focus from Search Renren Video")
 	}
 	if len(a.hub.Searches(0)) != 0 || tt.HasText("Recent searches") || tt.HasText("风骚律师") {
 		t.Fatalf("after clearing recent searches: hub=%+v texts=%q", a.hub.Searches(0), tt.Texts())
@@ -1813,7 +1813,7 @@ func TestRRSearchPickRecentSuggestAndHubEverywhere(t *testing.T) {
 	svc := &stubRRService{
 		searchFn: func(_ context.Context, keyword, _ string, _ int) (rr.Page[rr.Drama], error) {
 			return rr.Page[rr.Drama]{
-				Items: []rr.Drama{{ID: "d-" + keyword, Title: keyword + " 精选剧集"}},
+				Items: []rr.Drama{{ID: "d-" + keyword, Title: keyword + " FeaturedEpisodes"}},
 			}, nil
 		},
 		suggestFn: func(_ context.Context, prefix string) ([]string, error) {
@@ -1844,7 +1844,7 @@ func TestRRSearchPickRecentSuggestAndHubEverywhere(t *testing.T) {
 	if a.query != "黑镜" {
 		t.Fatalf("a.query = %q, want 黑镜", a.query)
 	}
-	if !tt.HasText("黑镜 精选剧集") {
+	if !tt.HasText("黑镜 FeaturedEpisodes") {
 		t.Fatalf("expected search results for picked recent row, texts=%q", tt.Texts())
 	}
 	if got := a.hub.Searches(1); len(got) != 1 || got[0].Text != "黑镜" || got[0].Source != hub.Renren {
@@ -1853,7 +1853,7 @@ func TestRRSearchPickRecentSuggestAndHubEverywhere(t *testing.T) {
 
 	a.rr.suggestDelay = 10 * time.Millisecond
 	if err := tt.Click("Clear search"); err != nil {
-		t.Fatalf("click 清空搜索: %v", err)
+		t.Fatalf("click Clear search: %v", err)
 	}
 	tt.Frame()
 	if err := tt.Click("Search Renren Video"); err != nil {
@@ -1863,12 +1863,12 @@ func TestRRSearchPickRecentSuggestAndHubEverywhere(t *testing.T) {
 	waitRRPost(t, a, tt, func() bool {
 		return tt.HasText("老友记第一季")
 	})
-	if !tt.HasText("在所有来源中搜索「老友记」") {
+	if !tt.HasText("Search all sources for \"老友记」") {
 		t.Fatalf("expected hub search row in dropdown, texts=%q", tt.Texts())
 	}
 
 	if err := tt.Click("Search all sources"); err != nil {
-		t.Fatalf("click 在所有来源中搜索: %v, texts=%q", err, tt.Texts())
+		t.Fatalf("click Search all sources: %v, texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
 	if !a.hubUI.open || a.hubUI.mode != hubPanelSearch || a.hubUI.query != "老友记" {
@@ -1877,7 +1877,7 @@ func TestRRSearchPickRecentSuggestAndHubEverywhere(t *testing.T) {
 	waitRRPost(t, a, tt, func() bool {
 		return len(a.hubUI.pending) == 0
 	})
-	if !tt.HasText("Renren Video") || !tt.HasText("老友记 精选剧集") {
+	if !tt.HasText("Renren Video") || !tt.HasText("老友记 FeaturedEpisodes") {
 		t.Fatalf("expected Renren section in hub search panel, texts=%q", tt.Texts())
 	}
 }
@@ -1902,7 +1902,7 @@ func TestRRSeasonSwitcherLabelsAndNavigation(t *testing.T) {
 		case "/m-station/drama/secondary":
 			_, _ = io.WriteString(w, secondaryJSON)
 		case "/m-station/drama/intro":
-			_, _ = io.WriteString(w, `{"code":"0000","msg":"Success","data":{"intro":"前海豹突击队员展开调查。"}}`)
+			_, _ = io.WriteString(w, `{"code":"0000","msg":"Success","data":{"intro":"前海豹突击队员Expand调查。"}}`)
 		case "/m-station/drama/recommend":
 			_, _ = io.WriteString(w, `{"code":"0000","msg":"Success","data":{"content":[]}}`)
 		case "/m-station/comment/list":

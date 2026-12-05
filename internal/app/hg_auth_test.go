@@ -85,7 +85,7 @@ func (f *fakeHGAccount) QRComplete(context.Context, string) (hg.Account, error) 
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.loggedIn = true
-	f.account = hg.Account{BizUserID: "7001", Name: "追剧达人"}
+	f.account = hg.Account{BizUserID: "7001", Name: "Follows达人"}
 	return f.account, nil
 }
 func (f *fakeHGAccount) CompleteCookieLogin(ctx context.Context, cookies map[string]string) (hg.Account, error) {
@@ -200,7 +200,7 @@ func TestHGQRLoginModalSignsIn(t *testing.T) {
 	a, tt := newHGAuthTestApp(t, acct)
 
 	if err := tt.Click("Log in"); err != nil {
-		t.Fatalf("登录 pill: %v; texts=%q", err, tt.Texts())
+		t.Fatalf("Log in pill: %v; texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
 	if !a.hg.auth.loginOpen || !tt.HasText("Log in to Hongguo Short Dramas") {
@@ -208,10 +208,10 @@ func TestHGQRLoginModalSignsIn(t *testing.T) {
 	}
 	waitUntil(t, a, tt, "signed in", func() bool { return a.hg.auth.signedIn })
 	tt.Frame()
-	if a.hg.auth.loginOpen || !tt.HasText("已登录红果账号：追剧达人") {
+	if a.hg.auth.loginOpen || !tt.HasText("Logged in to Hongguo account: Follows达人") {
 		t.Fatalf("after login: open=%v texts=%q", a.hg.auth.loginOpen, tt.Texts())
 	}
-	if !tt.HasText("追剧达人") {
+	if !tt.HasText("Follows达人") {
 		t.Fatalf("account capsule missing: %q", tt.Texts())
 	}
 }
@@ -279,7 +279,7 @@ func TestHGWebLoginSignsInAndSyncsCloud(t *testing.T) {
 			if len(cookies) != 1 || cookies["sessionid"] != "fresh" {
 				t.Error("verification did not receive only the fresh official cookie")
 			}
-			return hg.Account{BizUserID: "7002", Name: "网页追剧用户"}, nil
+			return hg.Account{BizUserID: "7002", Name: "网页FollowsUser"}, nil
 		},
 	}
 	a, tt := newHGAuthTestApp(t, acct)
@@ -298,7 +298,7 @@ func TestHGWebLoginSignsInAndSyncsCloud(t *testing.T) {
 	waitUntil(t, a, tt, "account and cloud refresh", func() bool {
 		return a.hg.auth.signedIn && a.hg.auth.histLoaded && a.hg.auth.favLoaded && a.hg.auth.resvLoaded
 	})
-	if a.hg.auth.loginOpen || a.hg.auth.webCancel != nil || !tt.HasText("网页追剧用户") || len(a.hg.auth.favs) != 1 {
+	if a.hg.auth.loginOpen || a.hg.auth.webCancel != nil || !tt.HasText("网页FollowsUser") || len(a.hg.auth.favs) != 1 {
 		t.Fatalf("web login did not close and sync: %q", tt.Texts())
 	}
 	waitForHGQRCancel(t, acct)
@@ -374,7 +374,7 @@ func TestHGWebLoginFailureSurfacesAndRefreshRetries(t *testing.T) {
 		if attempts.Add(1) == 1 {
 			return hg.Account{}, hg.ErrAccountNotProvisioned
 		}
-		return hg.Account{BizUserID: "7003", Name: "重试成功"}, nil
+		return hg.Account{BizUserID: "7003", Name: "Retry成功"}, nil
 	}}
 	a, tt := newHGAuthTestApp(t, acct)
 	t.Cleanup(a.hgCloseLogin)
@@ -397,18 +397,18 @@ func TestHGWebLoginFailureSurfacesAndRefreshRetries(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "refreshed login", func() bool { return a.hg.auth.signedIn })
-	if attempts.Load() != 2 || clears.Load() != 3 || !tt.HasText("重试成功") {
+	if attempts.Load() != 2 || clears.Load() != 3 || !tt.HasText("Retry成功") {
 		t.Fatal("refresh did not start a fresh cookie verification")
 	}
 }
 
 func TestHGSettingsShowsHongguoAccount(t *testing.T) {
 	t.Parallel()
-	acct := &fakeHGAccount{loggedIn: true, account: hg.Account{BizUserID: "1", Name: "追剧达人"}}
+	acct := &fakeHGAccount{loggedIn: true, account: hg.Account{BizUserID: "1", Name: "Follows达人"}}
 	a, tt := newHGAuthTestApp(t, acct)
 	a.openSettings(settingsAccount)
 	tt.Frame()
-	if !tt.HasText("Hongguo account") || !tt.HasText("追剧达人") || !tt.HasText("Log out") || tt.HasText("Douyin account") {
+	if !tt.HasText("Hongguo account") || !tt.HasText("Follows达人") || !tt.HasText("Log out") || tt.HasText("Douyin account") {
 		t.Fatalf("account page: %q", tt.Texts())
 	}
 	a.openSettings(settingsHongguo)
@@ -418,7 +418,7 @@ func TestHGSettingsShowsHongguoAccount(t *testing.T) {
 	}
 }
 
-// Signed in, 追剧 is one page: each tab lists this device's and the
+// Signed in, Follows is one page: each tab lists this device's and the
 // account's entries together, a series once, and logging out leaves only
 // this device's.
 func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
@@ -434,7 +434,7 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 	)
 	acct := &fakeHGAccount{
 		loggedIn: true,
-		account:  hg.Account{BizUserID: "1", Name: "追剧达人"},
+		account:  hg.Account{BizUserID: "1", Name: "Follows达人"},
 		favs:     []hg.CloudFavorite{{Series: hg.Series{ID: cloudFav, Title: "云端追的剧", EpisodeCount: 80}, CollectedAt: now.Add(-time.Hour)}},
 		hist: []hg.CloudProgress{
 			{Series: hg.Series{ID: cloudFav, Title: "云端追的剧"}, EpisodeIndex: 12, Position: 75 * time.Second, UpdatedAt: now.Add(-time.Minute)},
@@ -470,13 +470,13 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 	if texts := tt.Texts(); slices.Contains(texts, "本机") || slices.Contains(texts, "Hongguo account") {
 		t.Fatalf("source switcher still shown: %q", texts)
 	}
-	for _, want := range []string{"我的追剧 (2)", "最近观看 (4)", "我的预约 (4)", "Refresh",
-		"云端追的剧", "看到第 12 集 · 01:15", "共80集", "本机追的剧", "This device only", "Sync to account"} {
+	for _, want := range []string{"My follows (2)", "Recently watched (4)", "My reservations (4)", "Refresh",
+		"云端追的剧", "Watched to ep  12 集 · 01:15", "共80集", "本机追的剧", "This device only", "Sync to account"} {
 		if !tt.HasText(want) {
-			t.Fatalf("我的追剧 lacks %q: %q", want, tt.Texts())
+			t.Fatalf("My follows lacks %q: %q", want, tt.Texts())
 		}
 	}
-	if r, ok := tt.Find("看到第 12 集 · 01:15"); !ok || r.W >= 200 {
+	if r, ok := tt.Find("Watched to ep  12 集 · 01:15"); !ok || r.W >= 200 {
 		t.Fatalf("progress pill stretched: %+v (%v)", r, ok)
 	}
 	if err := tt.Click("Sync to account"); err != nil {
@@ -487,26 +487,26 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 		t.Fatalf("writes = %v", w)
 	}
 
-	if err := tt.Click("最近观看 (4)"); err != nil {
+	if err := tt.Click("Recently watched (4)"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	for _, want := range []string{"两边都看的剧", "看到第 5 集 · 00:30", "单集漫剧", "看到第 1 集 · 00:42", "共1集", "Delete record"} {
+	for _, want := range []string{"两边都看的剧", "Watched to ep  5 集 · 00:30", "单集漫剧", "Watched to ep  1 集 · 00:42", "共1集", "Delete record"} {
 		if !tt.HasText(want) {
-			t.Fatalf("最近观看 lacks %q: %q", want, tt.Texts())
+			t.Fatalf("Recently watched lacks %q: %q", want, tt.Texts())
 		}
 	}
-	if tt.HasText("看到第 2 集 · 00:05") {
+	if tt.HasText("Watched to ep  2 集 · 00:05") {
 		t.Fatal("older device record shown over the account's newer one")
 	}
 
-	if err := tt.Click("我的预约 (4)"); err != nil {
+	if err := tt.Click("My reservations (4)"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	for _, want := range []string{"下月新剧", "12月8日上线", "云端待上线", "Enable local reminder", "本机待上线", "Cancel reservation", "已开播的剧", "Watch now"} {
 		if !tt.HasText(want) {
-			t.Fatalf("我的预约 lacks %q: %q", want, tt.Texts())
+			t.Fatalf("My reservations lacks %q: %q", want, tt.Texts())
 		}
 	}
 	_ = tt.Click("下月新剧")
@@ -532,22 +532,22 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 			t.Fatalf("account reservation %q left after logout: %q", gone, tt.Texts())
 		}
 	}
-	if !tt.HasText("我的预约 (2)") || !tt.HasText("本机待上线") || !tt.HasText("Cancel reservation") {
+	if !tt.HasText("My reservations (2)") || !tt.HasText("本机待上线") || !tt.HasText("Cancel reservation") {
 		t.Fatalf("device reservations after logout: %q", tt.Texts())
 	}
-	if !tt.HasText("我的追剧 (1)") || !tt.HasText("最近观看 (2)") {
+	if !tt.HasText("My follows (1)") || !tt.HasText("Recently watched (2)") {
 		t.Fatalf("tab counts after logout: %q", tt.Texts())
 	}
-	if err := tt.Click("最近观看 (2)"); err != nil {
+	if err := tt.Click("Recently watched (2)"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if tt.HasText("单集漫剧") || !tt.HasText("看到第 2 集 · 00:05") || !tt.HasText("本机追的剧") {
-		t.Fatalf("最近观看 after logout: %q", tt.Texts())
+	if tt.HasText("单集漫剧") || !tt.HasText("Watched to ep  2 集 · 00:05") || !tt.HasText("本机追的剧") {
+		t.Fatalf("Recently watched after logout: %q", tt.Texts())
 	}
 }
 
-// A series the phone put in 追剧 shows as 追剧 on the detail page, and taking
+// A series the phone put in Follows shows as Follows on the detail page, and taking
 // it out there takes it off the account.
 func TestHGCloudFavoriteOnDetailPage(t *testing.T) {
 	t.Parallel()
@@ -569,11 +569,11 @@ func TestHGCloudFavoriteOnDetailPage(t *testing.T) {
 	}
 	tt.Frame()
 	if tt.HasText("Following") {
-		t.Fatalf("still 已追剧 after removing: %q", tt.Texts())
+		t.Fatalf("still Following after removing: %q", tt.Texts())
 	}
 	waitUntil(t, a, tt, "removal written", func() bool { _, w, _ := acct.snapshot(); return slices.Equal(w, []string{"-" + id}) })
 	if a.hg.hist.IsFavorited(id) || hgIsFavorited(a.hg, id) {
-		t.Fatal("series still in 追剧")
+		t.Fatal("series still in Follows")
 	}
 }
 
@@ -675,7 +675,7 @@ func TestHGLogoutWipesAccountStateAndDropsLateReplies(t *testing.T) {
 	t.Parallel()
 	acct := &fakeHGAccount{
 		loggedIn: true,
-		account:  hg.Account{BizUserID: "1", Name: "追剧达人"},
+		account:  hg.Account{BizUserID: "1", Name: "Follows达人"},
 		hist:     []hg.CloudProgress{{Series: hg.Series{ID: "7300000000000000002"}, EpisodeIndex: 2, UpdatedAt: time.Now()}},
 		favs:     []hg.CloudFavorite{{Series: hg.Series{ID: "7300000000000000001", Title: "甲"}}},
 		uploadGo: make(chan struct{}),
@@ -726,7 +726,7 @@ func TestHGFavoriteToggleSyncsAccount(t *testing.T) {
 	acct.mu.Unlock()
 	a.hgToggleFavorite(s)
 	waitUntil(t, a, tt, "failure toast", func() bool {
-		return tt.HasText("红果账号追剧没同步上：收藏暂时未同步，请稍后重试")
+		return tt.HasText("Hongguo account follows failed to sync: Favorites aren't synced yet. Please retry later")
 	})
 	if _, w, _ := acct.snapshot(); !slices.Equal(w, []string{"+7300000000000000001", "-7300000000000000001"}) {
 		t.Fatalf("writes = %v", w)

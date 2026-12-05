@@ -31,9 +31,9 @@ func TestCaptionLinkInk(t *testing.T) {
 // A caption's #话题 and @某人 are found whole, with the Chinese punctuation
 // after them left out of the name.
 func TestSplitDescLinks(t *testing.T) {
-	text := "看 #风景#旅行@某人，还有 @甲　@乙#末。邮件 x@example.com 网站 https://example.com/#锚点"
+	text := "看 #风景#Travel@某人，还有 @甲　@乙#末。邮件 x@example.com 网站 https://example.com/#锚点"
 	got := splitDescLinks(text)
-	want := []string{"#风景", "#旅行", "@某人", "@甲", "@乙", "#末"}
+	want := []string{"#风景", "#Travel", "@某人", "@甲", "@乙", "#末"}
 	if len(got) != len(want) {
 		t.Fatalf("links = %+v", got)
 	}
@@ -42,7 +42,7 @@ func TestSplitDescLinks(t *testing.T) {
 			t.Fatalf("link %d = %+v, want %q", i, got[i], w)
 		}
 	}
-	for _, text := range []string{"", "没有标签也没有提到谁", "# @"} {
+	for _, text := range []string{"", "没有Tags也没有提到谁", "# @"} {
 		if links := splitDescLinks(text); len(links) != 0 {
 			t.Fatalf("%q found links: %+v", text, links)
 		}

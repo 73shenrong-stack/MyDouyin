@@ -10,11 +10,11 @@ import (
 	"douyin/internal/titletr"
 )
 
-// hgText is s as it is shown: its English translation when "Translate titles
+// trText is s as it is shown: its English translation when "Translate titles
 // to English" is on and the translation has arrived, else s itself. It never
 // blocks; a missing translation is fetched in the background and the window
 // redraws once it is there.
-func (a *app) hgText(s string) string {
+func (a *app) trText(s string) string {
 	if !a.translateTitles || s == "" {
 		return s
 	}

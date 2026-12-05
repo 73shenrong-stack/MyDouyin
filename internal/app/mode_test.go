@@ -139,7 +139,7 @@ func TestModeSwitchLazyHGAndDouyinRelease(t *testing.T) {
 	if !a.brandMenuOpen || !tt.HasText("Free short dramas · Comic dramas · Charts") {
 		t.Fatalf("brand popover did not open: open=%v texts=%q", a.brandMenuOpen, tt.Texts())
 	}
-	if err := tt.Click("切换到 MyHongguo"); err != nil {
+	if err := tt.Click("Switch to MyHongguo"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -183,7 +183,7 @@ func TestModeSwitchLazyHGAndDouyinRelease(t *testing.T) {
 
 func TestBrandMenuEscapeAndOutsideClick(t *testing.T) {
 	t.Parallel()
-	a := withRoots(&app{pages: []*page{stub("推荐", 1), stub("搜索：猫", 1)}})
+	a := withRoots(&app{pages: []*page{stub("推荐", 1), stub("Search: 猫", 1)}})
 	tt := newTester(a)
 	tt.Frame()
 
@@ -350,7 +350,7 @@ func TestHGSettingsReconfigureAndReset(t *testing.T) {
 	}
 	fake.mu.Unlock()
 
-	// 重置, the settings opened again, invokes ResetDevice asynchronously and posts toast.
+	// Reset, the settings opened again, invokes ResetDevice asynchronously and posts toast.
 	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
@@ -415,24 +415,24 @@ func TestBrandSwitcherPositionUnifiedAcrossModesAndPages(t *testing.T) {
 		return box.X, box.Y
 	}
 
-	dyOrbitX, dyOrbitY := measure("Douyin 引力场")
+	dyOrbitX, dyOrbitY := measure("Douyin Gravity Field")
 
 	a.root(picks)
-	dyPicksX, dyPicksY := measure("Douyin 精选")
+	dyPicksX, dyPicksY := measure("Douyin Featured")
 
 	a.switchMode(modeHongguo)
-	hgOrbitX, hgOrbitY := measure("Hongguo 引力场")
+	hgOrbitX, hgOrbitY := measure("Hongguo Gravity Field")
 
 	a.hgSelectRoot(hgRootDiscover)
-	hgDiscX, hgDiscY := measure("Hongguo 发现")
+	hgDiscX, hgDiscY := measure("Hongguo Discover")
 
 	for _, tc := range []struct {
 		name string
 		x, y float32
 	}{
-		{"Douyin 精选", dyPicksX, dyPicksY},
-		{"Hongguo 引力场", hgOrbitX, hgOrbitY},
-		{"Hongguo 发现", hgDiscX, hgDiscY},
+		{"Douyin Featured", dyPicksX, dyPicksY},
+		{"Hongguo Gravity Field", hgOrbitX, hgOrbitY},
+		{"Hongguo Discover", hgDiscX, hgDiscY},
 	} {
 		if tc.x != dyOrbitX || tc.y != dyOrbitY {
 			t.Fatalf("brand switcher jumped on %s: got (%v, %v), want (%v, %v)", tc.name, tc.x, tc.y, dyOrbitX, dyOrbitY)

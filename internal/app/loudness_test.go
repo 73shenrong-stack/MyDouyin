@@ -20,7 +20,7 @@ func resetLoudnessNorm(t *testing.T) {
 	t.Cleanup(func() { loudnessNormNow.Store(false) })
 }
 
-// 设置 → 播放 → 音量均衡 is off by default, turns levelling on for the
+// Settings → Play → Volume balancing is off by default, turns levelling on for the
 // streams it opens at once, and is kept in settings.json across launches.
 func TestLoudnessNormSettingsPersistence(t *testing.T) {
 	resetLoudnessNorm(t)
@@ -33,7 +33,7 @@ func TestLoudnessNormSettingsPersistence(t *testing.T) {
 	legacy := &app{}
 	legacy.loadSettings(legacyFile)
 	if legacy.loudnessNorm || loudnessNormNow.Load() {
-		t.Fatal("settings without loudnessNorm should leave 音量均衡 off")
+		t.Fatal("settings without loudnessNorm should leave Volume balancing off")
 	}
 
 	file := filepath.Join(dir, "settings.json")
@@ -45,17 +45,17 @@ func TestLoudnessNormSettingsPersistence(t *testing.T) {
 	}
 	tt.Frame()
 	if !tt.HasText("Volume balancing") {
-		t.Fatalf("play settings missing 音量均衡: %q", tt.Texts())
+		t.Fatalf("play settings missing Volume balancing: %q", tt.Texts())
 	}
 	if err := tt.Click("Volume balancing toggle"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !a.loudnessNorm || !loudnessNormNow.Load() {
-		t.Fatalf("clicking 音量均衡开关: loudnessNorm=%v now=%v, want both on", a.loudnessNorm, loudnessNormNow.Load())
+		t.Fatalf("clicking Volume balancing toggle: loudnessNorm=%v now=%v, want both on", a.loudnessNorm, loudnessNormNow.Load())
 	}
 	if opts := a.vodOptions(dy.Video{}); !opts.LoudnessNorm {
-		t.Fatal("a video opened after turning 音量均衡 on does not level")
+		t.Fatal("a video opened after turning Volume balancing on does not level")
 	}
 	flushTestSettings(t, a)
 	b, err := os.ReadFile(file)
@@ -67,7 +67,7 @@ func TestLoudnessNormSettingsPersistence(t *testing.T) {
 	reloaded := &app{}
 	reloaded.loadSettings(file)
 	if !reloaded.loudnessNorm || !loudnessNormNow.Load() {
-		t.Fatal("reloaded settings lost 音量均衡")
+		t.Fatal("reloaded settings lost Volume balancing")
 	}
 
 	if err := tt.Click("Volume balancing toggle"); err != nil {
@@ -75,7 +75,7 @@ func TestLoudnessNormSettingsPersistence(t *testing.T) {
 	}
 	tt.Frame()
 	if a.loudnessNorm || loudnessNormNow.Load() {
-		t.Fatal("clicking 音量均衡开关 again did not turn it off")
+		t.Fatal("clicking Volume balancing toggle again did not turn it off")
 	}
 	flushTestSettings(t, a)
 	b, _ = os.ReadFile(file)

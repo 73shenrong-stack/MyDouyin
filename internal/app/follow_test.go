@@ -45,7 +45,7 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
 				return 0, errors.New("网络异常")
 			}
 			if on {
-				return 2, nil // 互相关注
+				return 2, nil // Mutual follow
 			}
 			return 0, nil
 		},
@@ -98,7 +98,7 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
 		t.Fatal("a badge stayed under the avatar after the pointer left")
 	}
 
-	// Open the author's profile and verify it immediately reflects 互相关注.
+	// Open the author's profile and verify it immediately reflects Mutual follow.
 	if err := tt.Click("@博主甲"); err != nil {
 		t.Fatalf("open author profile: %v", err)
 	}
@@ -107,7 +107,7 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
 		t.Fatalf("profile header missing synced follow status: %q", tt.Texts())
 	}
 
-	// Failed unfollow reverts to 互相关注 and keeps follower count intact.
+	// Failed unfollow reverts to Mutual follow and keeps follower count intact.
 	failNext = true
 	if err := tt.Click("Unfollow"); err != nil {
 		t.Fatalf("click profile unfollow (fail): %v", err)
@@ -128,7 +128,7 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
 		t.Fatalf("unfollow state wrong: st=%d followers=%d following=%d", a.followStatus("sec-author", 0), a.cur().user.Followers, a.me.Following)
 	}
 	if !tt.HasText("Follow") {
-		t.Fatalf("profile button did not revert to 关注: %q", tt.Texts())
+		t.Fatalf("profile button did not revert to Follow: %q", tt.Texts())
 	}
 
 	a.back()
@@ -225,7 +225,7 @@ func TestDouyinUnfollowAfterOpeningFollowingVideo(t *testing.T) {
 		case "/aweme/v1/web/user/following/list/":
 			fmt.Fprint(w, `{"status_code":0,"followings":[{"sec_uid":"sec-author","uid":"42","nickname":"博主甲","follow_status":2}]}`)
 		case "/aweme/v1/web/follow/feed/":
-			fmt.Fprint(w, `{"status_code":0,"data":[{"aweme":{"aweme_id":"v1","desc":"关注的视频","author":{"sec_uid":"sec-author","nickname":"博主甲"},"video":{"play_addr":{"url_list":["https://example.test/aweme/v1/play/?id=video"]}}}}]}`)
+			fmt.Fprint(w, `{"status_code":0,"data":[{"aweme":{"aweme_id":"v1","desc":"Follow的Videos","author":{"sec_uid":"sec-author","nickname":"博主甲"},"video":{"play_addr":{"url_list":["https://example.test/aweme/v1/play/?id=video"]}}}}]}`)
 		case "/aweme/v1/web/user/profile/other/":
 			fmt.Fprint(w, `{"status_code":0,"user":{"sec_uid":"sec-author","nickname":"博主甲","follower_count":100}}`)
 		default:
@@ -248,7 +248,7 @@ func TestDouyinUnfollowAfterOpeningFollowingVideo(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, entry := range []string{"视频作者徽标", "Their posts", "Author profile"} {
+	for _, entry := range []string{"VideosAuthor徽标", "Their posts", "Author profile"} {
 		t.Run(entry, func(t *testing.T) {
 			p := stub("Follow", 1)
 			p.grid, p.list[0].v = true, vs[0]
@@ -281,9 +281,9 @@ func TestDouyinUnfollowAfterOpeningFollowingVideo(t *testing.T) {
 					t.Fatalf("still offers unfollow: %q", tt.Texts())
 				}
 			}
-			click("关注的视频")
+			click("Follow的Videos")
 			label := "Unfollow author"
-			if entry == "视频作者徽标" {
+			if entry == "VideosAuthor徽标" {
 				avatar, ok := tt.Find("Their posts")
 				if !ok {
 					t.Fatal("missing video author's avatar")
@@ -293,7 +293,7 @@ func TestDouyinUnfollowAfterOpeningFollowingVideo(t *testing.T) {
 				click("Their posts")
 				label = "Unfollow"
 				if entry == "Author profile" {
-					click("查看 博主甲 的主页")
+					click("View 博主甲's profile")
 				}
 			}
 			click(label)
@@ -313,7 +313,7 @@ func TestDouyinUnfollowAfterOpeningFollowingVideo(t *testing.T) {
 				click("Their posts")
 			}
 			assertUnfollowGone()
-			click("查看 博主甲 的主页")
+			click("View 博主甲's profile")
 			assertUnfollowGone()
 			click("Back")
 			click("Back")
@@ -326,7 +326,7 @@ func TestDouyinUnfollowAfterOpeningFollowingVideo(t *testing.T) {
 
 func TestFollowAndProfileLiveEntrances(t *testing.T) {
 	t.Parallel()
-	const owner = `{"id_str":"42","sec_uid":"sec-anchor","nickname":"主播甲","web_rid":"9001"}`
+	const owner = `{"id_str":"42","sec_uid":"sec-anchor","nickname":"Streamer甲","web_rid":"9001"}`
 	const stream = "https://example.test/live.m3u8"
 	var ended atomic.Bool
 	c, asked := fakeDouyin(t, func(w http.ResponseWriter, r *http.Request) {
@@ -342,7 +342,7 @@ func TestFollowAndProfileLiveEntrances(t *testing.T) {
 			}
 			fmt.Fprintf(w, `{"data":[{"web_rid":"9001","data":{"id_str":"123","status":%d,"owner":`+owner+`}}]}`, status)
 		case "/aweme/v1/web/user/profile/other/":
-			fmt.Fprintf(w, `{"user":{"sec_uid":"sec-anchor","uid":"42","nickname":"主播甲","live_status":1,"room_id_str":"123","room_data":%q}}`, `{"status":2,"owner":`+owner+`}`)
+			fmt.Fprintf(w, `{"user":{"sec_uid":"sec-anchor","uid":"42","nickname":"Streamer甲","live_status":1,"room_id_str":"123","room_data":%q}}`, `{"status":2,"owner":`+owner+`}`)
 		case "/aweme/v1/web/aweme/post/":
 			fmt.Fprint(w, `{"aweme_list":[]}`)
 		case "/webcast/room/web/enter/":
@@ -358,7 +358,7 @@ func TestFollowAndProfileLiveEntrances(t *testing.T) {
 	p := &page{title: "Follow", grid: true, done: true}
 	a := withRoots(&app{
 		c: c, pages: []*page{p}, follow: p, signedIn: true, skipLive: true,
-		follows: []dy.User{{ID: "sec-offline", Name: "离线作者"}, {ID: "sec-anchor", Name: "主播甲"}},
+		follows: []dy.User{{ID: "sec-offline", Name: "离线Author"}, {ID: "sec-anchor", Name: "Streamer甲"}},
 		posted:  make(chan func(), 8),
 		openLive: func(_ context.Context, address string, _ bool) (players, error) {
 			if address != stream {
@@ -391,13 +391,13 @@ func TestFollowAndProfileLiveEntrances(t *testing.T) {
 	tt.Frame()
 	drain(t, a, func() bool { return !a.followLiveSync.busy })
 	tt.Frame()
-	if !tt.HasText("Live") || !tt.HasText("离线作者") {
+	if !tt.HasText("Live") || !tt.HasText("离线Author") {
 		t.Fatalf("following row = %v", tt.Texts())
 	}
-	click("观看主播甲的直播")
+	click("WatchStreamer甲's live stream")
 	assertPlays()
 	click("Back")
-	click("主播甲")
+	click("Streamer甲")
 	drain(t, a, func() bool { return a.cur().user != nil })
 	tt.Frame()
 	if !tt.HasText("Live") {
@@ -424,7 +424,7 @@ func TestFollowAndProfileLiveEntrances(t *testing.T) {
 	click("Back")
 	drain(t, a, func() bool { return !a.followLiveSync.busy })
 	tt.Frame()
-	if tt.HasText("Live") || !tt.HasText("主播甲") {
+	if tt.HasText("Live") || !tt.HasText("Streamer甲") {
 		t.Fatalf("following row after the room ended = %v", tt.Texts())
 	}
 }
@@ -444,7 +444,7 @@ func TestSelfProfileHasNoFollowButton(t *testing.T) {
 	if _, ok := tt.Find("Unfollow"); ok {
 		t.Fatal("self profile must not show unfollow button")
 	}
-	// Only the stats label 关注 should exist, no profile-follow button on self.
+	// Only the stats label Follow should exist, no profile-follow button on self.
 	if a.followStatus("sec-me", 0) != 0 {
 		t.Fatal("unexpected follow state for self")
 	}

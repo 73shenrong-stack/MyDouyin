@@ -17,8 +17,8 @@ func TestConfigValidateAndNormalize(t *testing.T) {
 	if local.BaseURL != "http://127.0.0.1:8080/v1" {
 		t.Fatalf("normalized base URL = %q", local.BaseURL)
 	}
-	if local.TargetLang != "zh-CN" {
-		t.Fatalf("default target lang = %q, want zh-CN", local.TargetLang)
+	if local.TargetLang != "en" {
+		t.Fatalf("default target lang = %q, want en", local.TargetLang)
 	}
 	if err := local.Validate(); err != nil {
 		t.Fatalf("local server without API key should validate: %v", err)

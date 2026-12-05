@@ -134,7 +134,9 @@ func TestSubtitleConfigProbeAndLLMAlignment(t *testing.T) {
 	if message, err := NewEngine().TestConfig(t.Context(), cfg); err != nil || !strings.Contains(message, "connected") || probe.Load() != 1 || completion.Load() != 1 {
 		t.Fatalf("test config = %q, %v (probes %d, completions %d)", message, err, probe.Load(), completion.Load())
 	}
-	values, err := (translator{cfg: cfg, http: server.Client()}).translate(t.Context(), []Cue{{Text: "First"}, {Text: "已经是中文"}, {Text: "Second"}}, []string{"earlier", "previous"}, "English")
+	zhCfg := cfg
+	zhCfg.TargetLang = "zh-CN"
+	values, err := (translator{cfg: zhCfg, http: server.Client()}).translate(t.Context(), []Cue{{Text: "First"}, {Text: "已经是中文"}, {Text: "Second"}}, []string{"earlier", "previous"}, "English")
 	if err != nil || len(values) != 3 || values[0] != "第一句" || values[1] != "" || values[2] != "第二句" {
 		t.Fatalf("LLM alignment = %q, %v", values, err)
 	}

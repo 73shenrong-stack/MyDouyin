@@ -38,9 +38,9 @@ func makePerfComments(n, repliesPer int) *sheet {
 		cid := fmt.Sprintf("c%d", i)
 		cm := dy.Comment{
 			ID:      cid,
-			Author:  fmt.Sprintf("用户%d", i),
+			Author:  fmt.Sprintf("User%d", i),
 			Avatar:  fmt.Sprintf("avatar:%d", i),
-			Text:    fmt.Sprintf("这是一条测试评论 %d [微笑] 说得太好了 [捂脸] 哈哈哈哈", i),
+			Text:    fmt.Sprintf("这是一条TestComments %d [微笑] 说得太好了 [捂脸] 哈哈哈哈", i),
 			Place:   "广东",
 			Likes:   100 + i,
 			Replies: repliesPer,
@@ -52,10 +52,10 @@ func makePerfComments(n, repliesPer int) *sheet {
 			for j := range repliesPer {
 				th.items = append(th.items, dy.Comment{
 					ID:      fmt.Sprintf("r%d-%d", i, j),
-					Author:  fmt.Sprintf("回复者%d", j),
+					Author:  fmt.Sprintf("Reply者%d", j),
 					ReplyTo: cm.Author,
 					Avatar:  fmt.Sprintf("ravatar:%d:%d", i, j),
-					Text:    fmt.Sprintf("回复一下 %d [笑哭] 确实如此", j),
+					Text:    fmt.Sprintf("Reply一下 %d [笑哭] 确实如此", j),
 					Place:   "北京",
 					Likes:   j,
 					Time:    now.Add(-time.Duration(j) * time.Second),
@@ -72,7 +72,7 @@ func makePerfDanmaku(n int) []dy.Danmaku {
 	for i := range n {
 		out[i] = dy.Danmaku{
 			At:   time.Duration(i*150) * time.Millisecond,
-			Text: fmt.Sprintf("弹幕 %d [捂脸] 哈哈", i),
+			Text: fmt.Sprintf("Danmaku %d [捂脸] 哈哈", i),
 		}
 	}
 	return out
@@ -101,7 +101,7 @@ func BenchmarkViewFrames(b *testing.B) {
 
 	b.Run("StagePlain", func(b *testing.B) {
 		p := stub("推荐", 1)
-		p.list[0].v = dy.Video{ID: "v1", Author: "Author", Desc: "测试视频", Duration: time.Minute, Likes: 100, Comments: 200}
+		p.list[0].v = dy.Video{ID: "v1", Author: "Author", Desc: "TestVideos", Duration: time.Minute, Likes: 100, Comments: 200}
 		a := withRoots(&app{pages: []*page{p}, dmOff: true})
 		setupImages(a)
 		tt := newTester(a)
@@ -117,7 +117,7 @@ func BenchmarkViewFrames(b *testing.B) {
 	benchDanmaku := func(b *testing.B, comments int, rebuild bool) {
 		p := stub("推荐", 1)
 		s := p.list[0]
-		s.v = dy.Video{ID: "v1", Author: "Author", Desc: "测试视频", Duration: time.Minute, Likes: 100, Comments: comments * 10}
+		s.v = dy.Video{ID: "v1", Author: "Author", Desc: "TestVideos", Duration: time.Minute, Likes: 100, Comments: comments * 10}
 		s.vp = &fakeHGVideoPlayer{playing: !rebuild, dur: s.v.Duration}
 		s.danmaku = makePerfDanmaku(40)
 		s.resume = 4500 * time.Millisecond
@@ -176,7 +176,7 @@ func BenchmarkViewFrames(b *testing.B) {
 
 	b.Run("StageComments200", func(b *testing.B) {
 		p := stub("推荐", 1)
-		p.list[0].v = dy.Video{ID: "v1", Author: "Author", Desc: "测试视频", Duration: time.Minute, Likes: 100, Comments: 2000}
+		p.list[0].v = dy.Video{ID: "v1", Author: "Author", Desc: "TestVideos", Duration: time.Minute, Likes: 100, Comments: 2000}
 		sh := makePerfComments(200, 10)
 		p.list[0].comments = sh
 		a := withRoots(&app{pages: []*page{p}, sheet: sh, dmOff: true})
@@ -196,8 +196,8 @@ func BenchmarkViewFrames(b *testing.B) {
 		for i := range 120 {
 			p.list = append(p.list, &slot{v: dy.Video{
 				ID:       fmt.Sprintf("g%d", i),
-				Author:   fmt.Sprintf("作者%d", i),
-				Desc:     fmt.Sprintf("精选视频标题 %d 测试内容长度", i),
+				Author:   fmt.Sprintf("Author%d", i),
+				Desc:     fmt.Sprintf("FeaturedVideos标题 %d TestContent长度", i),
 				Cover:    fmt.Sprintf("cover:%d", i),
 				Likes:    i * 10,
 				Duration: time.Minute,
@@ -225,8 +225,8 @@ func TestImageRetentionInGridAndComments(t *testing.T) {
 	for i := range 120 {
 		p.list = append(p.list, &slot{v: dy.Video{
 			ID:       fmt.Sprintf("g%d", i),
-			Author:   fmt.Sprintf("作者%d", i),
-			Desc:     fmt.Sprintf("精选视频 %d", i),
+			Author:   fmt.Sprintf("Author%d", i),
+			Desc:     fmt.Sprintf("FeaturedVideos %d", i),
 			Cover:    fmt.Sprintf("cover:%d", i),
 			Duration: time.Minute,
 		}})

@@ -413,7 +413,7 @@ func (a *app) biliPGCCard(c *ui.Context, b *biliApp, s bili.PGCSeason) ui.Elemen
 				}
 			})
 		})
-		ui.Text(c, s.Title).FontSize(14).FontWeight(500).
+		ui.Text(c, a.trText(s.Title)).FontSize(14).FontWeight(500).
 			TextColor(onOff(card.Hovered(), pal.accent, pal.strong)).MaxLines(2)
 		if sub := biliFirstNonEmpty(s.SeasonType, s.Areas); sub != "" {
 			ui.Text(c, sub).FontSize(12).TextColor(pal.faint).SingleLine()

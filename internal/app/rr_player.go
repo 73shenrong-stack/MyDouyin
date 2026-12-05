@@ -1582,7 +1582,7 @@ func (a *app) rrPlayerView(c *ui.Context, r *rrApp, pg *rrPage) {
 func (a *app) rrWatchHeader(c *ui.Context, r *rrApp, rp *rrPlayer) {
 	ui.Column(c.Key("rr-watch-head")).Padding(0, 2, 10, 2).Gap(5).Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, rrFirstNonEmpty(rp.drama.Title, rp.drama.ID)).FontSize(18.5).FontWeight(700).
+			ui.Text(c, a.trText(rrFirstNonEmpty(rp.drama.Title, rp.drama.ID))).FontSize(18.5).FontWeight(700).
 				TextColor(pal.strong).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 			if rp.playingTrailer {
 				ui.Row(c).Height(22).PaddingX(8).Radius(6).AlignItems(ui.Center).Background(ui.Hex("#f59e0b").Alpha(0.18)).Children(func() {
@@ -1921,7 +1921,7 @@ func (a *app) rrStageTopOverlay(c *ui.Context, r *rrApp, rp *rrPlayer, alpha flo
 				a.setFullScreen(false)
 			}
 		}
-		ui.Text(c, rrFirstNonEmpty(rp.drama.Title, rp.drama.ID)).FontSize(15).FontWeight(700).TextColor(white).SingleLine().Shrink(1).MinWidth(0)
+		ui.Text(c, a.trText(rrFirstNonEmpty(rp.drama.Title, rp.drama.ID))).FontSize(15).FontWeight(700).TextColor(white).SingleLine().Shrink(1).MinWidth(0)
 		if rp.playingTrailer {
 			ui.Row(c).Height(24).PaddingX(9).Radius(12).AlignItems(ui.Center).Background(ui.Hex("#f59e0b").Alpha(0.28)).Children(func() {
 				ui.Text(c, "Trailer").FontSize(12).FontWeight(600).TextColor(white).SingleLine()
@@ -2339,7 +2339,7 @@ func (a *app) rrDrawer(c *ui.Context, r *rrApp, rp *rrPlayer, width float32) {
 				})
 			}
 			ui.Column(c).Gap(3).Grow(1).Shrink(1).MinWidth(0).Children(func() {
-				ui.Text(c, rrFirstNonEmpty(rp.drama.Title, rp.drama.ID)).FontSize(14).FontWeight(700).TextColor(pal.strong).SingleLine()
+				ui.Text(c, a.trText(rrFirstNonEmpty(rp.drama.Title, rp.drama.ID))).FontSize(14).FontWeight(700).TextColor(pal.strong).SingleLine()
 				var meta []string
 				if rp.drama.Score != "" && rp.drama.Score != "0" && rp.drama.Score != "0.0" {
 					meta = append(meta, "★ "+rp.drama.Score)

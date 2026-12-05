@@ -936,7 +936,7 @@ func (a *app) hubRow(c *ui.Context, key string, it hub.Item, when string, onForg
 	if it.ID == "" {
 		return
 	}
-	title := hubItemTitle(it)
+	title := a.trText(hubItemTitle(it))
 	wrap := ui.Box(c.Key("wrap:" + key))
 	hovered := wrap.Hovered()
 	wrap.Children(func() {
@@ -955,7 +955,7 @@ func (a *app) hubRow(c *ui.Context, key string, it hub.Item, when string, onForg
 				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 					hubSourceDot(c, it.Source)
 					meta := it.Source.Label()
-					if sub := hubItemSub(it); sub != "" {
+					if sub := a.trText(hubItemSub(it)); sub != "" {
 						meta += " · " + sub
 					}
 					ui.Text(c, meta).FontSize(12).TextColor(pal.muted).SingleLine().Shrink(1).MinWidth(0)

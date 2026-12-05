@@ -60,17 +60,13 @@ func (a *app) preferredSubtitleLang() string {
 	if a.subtitleLang != "" {
 		return a.subtitleLang
 	}
-	if strings.EqualFold(a.ttRegion, "TW") || strings.EqualFold(a.ttRegion, "HK") {
-		return "zh-Hant"
-	}
-	return "zh-Hans"
+	return "en"
 }
 
+// subtitleTranslateTarget is the language foreign subtitles, captions and
+// comments are translated to.
 func (a *app) subtitleTranslateTarget() string {
-	if strings.EqualFold(a.ttRegion, "TW") || strings.EqualFold(a.ttRegion, "HK") {
-		return "zh-TW"
-	}
-	return "zh-CN"
+	return "en"
 }
 
 func isChineseSubtitleLang(lang string) bool {
@@ -96,9 +92,9 @@ func (a *app) ensureSubtitle(s *slot) {
 		return
 	}
 
-	// If raw cues are already loaded, check whether we still need Chinese translation.
+	// If raw cues are already loaded, check whether we still need English translation.
 	if s.subLoadedURL == track.URL {
-		if !a.subTranslateOff && !isChineseSubtitleLang(track.Lang) && len(s.subRawCues) > 0 && len(s.subTransCues) == 0 && !s.subTranslating && !s.subTransFailed {
+		if a.wantSubTranslation(track.Lang) && len(s.subRawCues) > 0 && len(s.subTransCues) == 0 && !s.subTranslating && !s.subTransFailed {
 			a.translateSubtitleCues(s, track.URL, s.subRawCues)
 		}
 		return
@@ -116,7 +112,7 @@ func (a *app) ensureSubtitle(s *slot) {
 	s.subLoading = true
 	targetURL := track.URL
 	trackLang := track.Lang
-	wantTrans := !a.subTranslateOff && !isChineseSubtitleLang(trackLang)
+	wantTrans := a.wantSubTranslation(trackLang)
 	go func() {
 		cues, err := fetch(targetURL)
 		a.post(func() {
@@ -196,7 +192,7 @@ func (a *app) activeSubtitleCues(s *slot) []tiktok.SubtitleCue {
 	return s.subRawCues
 }
 
-// toggleDescTranslation translates s.v.Desc to Chinese or toggles back to the original caption.
+// toggleDescTranslation translates s.v.Desc to English or toggles back to the original caption.
 func (a *app) toggleDescTranslation(s *slot) {
 	if s == nil || s.descTranslating {
 		return
@@ -211,14 +207,13 @@ func (a *app) toggleDescTranslation(s *slot) {
 	}
 	itemID := s.v.ID
 	fn := a.translateText
-	if fn == nil && a.tt != nil {
+	if fn == nil && a.isTikTok() && a.tt != nil {
 		fn = func(text, target string) (string, error) {
 			return a.tt.TranslateDescription(itemID, text, target)
 		}
 	}
 	if fn == nil {
-		a.toast = "Translation service is unavailable right now"
-		return
+		fn = translateTextEN
 	}
 	s.descTranslating = true
 	target := a.subtitleTranslateTarget()
@@ -255,12 +250,11 @@ func (a *app) toggleCommentTranslation(sh *sheet, cm dy.Comment) {
 		return
 	}
 	fn := a.translateText
-	if fn == nil && a.tt != nil {
+	if fn == nil && a.isTikTok() && a.tt != nil {
 		fn = a.tt.TranslateText
 	}
 	if fn == nil {
-		a.toast = "Translation service is unavailable right now"
-		return
+		fn = translateTextEN
 	}
 	if sh.trans == nil {
 		sh.trans = map[string]*commentTrans{}
@@ -376,7 +370,7 @@ func (a *app) subtitleMenu(c *ui.Context, s *slot) {
 			}
 		}
 		if hasTikTokSubs {
-			if choice(c, "Auto-translate to Chinese", !a.aiSub.on && !a.subtitlesOff && !a.subTranslateOff).Clicked() {
+			if choice(c, "Auto-translate to English", !a.aiSub.on && !a.subtitlesOff && !a.subTranslateOff).Clicked() {
 				a.subtitleOpen = false
 				a.setAISubEnabled(false, key)
 				a.subtitlesOff = false

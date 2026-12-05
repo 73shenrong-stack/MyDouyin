@@ -12,9 +12,9 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 	t.Parallel()
 	p := stub("推荐", 2)
 	p.list[0].v.Duration = 60 * time.Second
-	p.list[0].v.Desc = "第一条测试视频"
+	p.list[0].v.Desc = "第一条TestVideos"
 	p.list[1].v.Duration = 60 * time.Second
-	p.list[1].v.Desc = "第二条测试视频"
+	p.list[1].v.Desc = "第二条TestVideos"
 	a := withRoots(&app{pages: []*page{p}})
 	tt := newTester(a)
 
@@ -29,7 +29,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 		if _, ok := tt.Find("Progress"); !ok {
 			t.Fatalf("%s: controls bar should be visible", ctx)
 		}
-		if _, ok := tt.Find("@作者"); !ok {
+		if _, ok := tt.Find("@Author"); !ok {
 			t.Fatalf("%s: author caption should be visible", ctx)
 		}
 		if !tt.HasText(desc) {
@@ -47,7 +47,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 		if _, ok := tt.Find("Progress"); ok {
 			t.Fatalf("%s: controls bar should be hidden", ctx)
 		}
-		if _, ok := tt.Find("@作者"); ok {
+		if _, ok := tt.Find("@Author"); ok {
 			t.Fatalf("%s: author caption should be hidden", ctx)
 		}
 		if tt.HasText(desc) {
@@ -69,51 +69,51 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 	if !ok {
 		t.Fatal("controls should show initially")
 	}
-	assertVisible("initial load", "第一条测试视频")
+	assertVisible("initial load", "第一条TestVideos")
 
 	// Idle while playing with pointer stationary over the video hides all overlays and cursor.
 	videoX, videoY := bar.X+bar.W/2, bar.Y-200
 	tt.Move(videoX, videoY)
 	settle(controlsHideAfter + 300*time.Millisecond)
-	assertHidden("idle over video", "第一条测试视频", true)
+	assertHidden("idle over video", "第一条TestVideos", true)
 
 	// Moving pointer over the video reveals all overlays and restores cursor.
 	tt.Move(videoX+20, videoY)
 	tt.Advance(250 * time.Millisecond)
 	tt.Frame()
-	assertVisible("pointer move over video", "第一条测试视频")
+	assertVisible("pointer move over video", "第一条TestVideos")
 
 	// Hovering over the bottom controls bar keeps HUD visible past timeout.
 	tt.Move(bar.X+bar.W/2, bar.Y+bar.H/2)
 	settle(controlsHideAfter + 500*time.Millisecond)
-	assertVisible("hovering controls bar", "第一条测试视频")
+	assertVisible("hovering controls bar", "第一条TestVideos")
 
 	// Hovering over the right action rail keeps HUD visible past timeout.
 	railBtn, ok := tt.Find("Listen to Douyin")
 	if !ok {
-		t.Fatal("expected 听抖音 rail button")
+		t.Fatal("expected Listen to Douyin rail button")
 	}
 	tt.Move(railBtn.X+railBtn.W/2, railBtn.Y+railBtn.H/2)
 	settle(controlsHideAfter + 500*time.Millisecond)
-	assertVisible("hovering rail", "第一条测试视频")
+	assertVisible("hovering rail", "第一条TestVideos")
 
 	// Hovering over the author caption button keeps HUD visible past timeout.
-	authorBtn, ok := tt.Find("@作者")
+	authorBtn, ok := tt.Find("@Author")
 	if !ok {
-		t.Fatal("expected @作者 caption button")
+		t.Fatal("expected @Author caption button")
 	}
 	tt.Move(authorBtn.X+authorBtn.W/2, authorBtn.Y+authorBtn.H/2)
 	settle(controlsHideAfter + 500*time.Millisecond)
-	assertVisible("hovering author button", "第一条测试视频")
+	assertVisible("hovering author button", "第一条TestVideos")
 
 	// Opening the share panel pins HUD visible past timeout even with pointer over the video.
 	if err := tt.Click("Share"); err != nil {
-		t.Fatalf("click 分享: %v", err)
+		t.Fatalf("click Share: %v", err)
 	}
 	tt.Frame()
 	tt.Move(videoX, videoY)
 	settle(controlsHideAfter + 500*time.Millisecond)
-	assertVisible("share panel open", "第一条测试视频")
+	assertVisible("share panel open", "第一条TestVideos")
 	a.shareOpen = false
 	tt.Frame()
 
@@ -122,55 +122,55 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 	tt.Frame()
 	tt.Advance(250 * time.Millisecond)
 	tt.Frame()
-	assertHidden("pointer off stage", "第一条测试视频", false)
+	assertHidden("pointer off stage", "第一条TestVideos", false)
 
 	// Pausing pins HUD visible and restores cursor even after idling over the video.
 	tt.Move(videoX, videoY)
 	settle(controlsHideAfter + 300*time.Millisecond)
-	assertHidden("idle before pause", "第一条测试视频", true)
+	assertHidden("idle before pause", "第一条TestVideos", true)
 	a.paused = true
 	tt.Frame()
 	tt.Advance(250 * time.Millisecond)
 	tt.Frame()
-	assertVisible("paused", "第一条测试视频")
+	assertVisible("paused", "第一条TestVideos")
 
 	// Switching videos reveals HUD for the timeout window, then auto-hides.
 	a.paused = false
 	a.step(1)
 	tt.Frame()
-	assertVisible("after video switch", "第二条测试视频")
+	assertVisible("after video switch", "第二条TestVideos")
 	settle(controlsHideAfter + 300*time.Millisecond)
-	assertHidden("idle after video switch", "第二条测试视频", true)
+	assertHidden("idle after video switch", "第二条TestVideos", true)
 
-	// With 清屏 enabled, pointer movement reveals controls and cursor while caption and rail stay hidden.
+	// With Clear screen enabled, pointer movement reveals controls and cursor while caption and rail stay hidden.
 	a.clear = true
 	tt.Move(videoX+10, videoY)
 	tt.Advance(250 * time.Millisecond)
 	tt.Frame()
 	if _, ok := tt.Find("Progress"); !ok {
-		t.Fatal("清屏: moving pointer should reveal controls")
+		t.Fatal("Clear screen: moving pointer should reveal controls")
 	}
 	if tt.Cursor() == ui.CursorNone {
-		t.Fatal("清屏: moving pointer should reveal cursor")
+		t.Fatal("Clear screen: moving pointer should reveal cursor")
 	}
-	if _, ok := tt.Find("@作者"); ok {
-		t.Fatal("清屏: author caption should stay hidden")
+	if _, ok := tt.Find("@Author"); ok {
+		t.Fatal("Clear screen: author caption should stay hidden")
 	}
-	if tt.HasText("第二条测试视频") {
-		t.Fatal("清屏: description should stay hidden")
+	if tt.HasText("第二条TestVideos") {
+		t.Fatal("Clear screen: description should stay hidden")
 	}
 	if _, ok := tt.Find("Listen to Douyin"); ok {
-		t.Fatal("清屏: rail should stay hidden")
+		t.Fatal("Clear screen: rail should stay hidden")
 	}
 	settle(controlsHideAfter + 300*time.Millisecond)
-	assertHidden("清屏 idle", "第二条测试视频", true)
+	assertHidden("Clear screen idle", "第二条TestVideos", true)
 }
 
 func TestControlsAutoHideSubtitleMenuPinned(t *testing.T) {
 	t.Parallel()
 	p := stub("推荐", 1)
 	p.list[0].v.Duration = 60 * time.Second
-	p.list[0].v.Desc = "字幕测试视频"
+	p.list[0].v.Desc = "SubtitlesTestVideos"
 	a := withRoots(&app{pages: []*page{p}})
 	tt := newTester(a)
 
@@ -241,7 +241,7 @@ func TestEscapeClosesStagePopovers(t *testing.T) {
 	}
 }
 
-// #143: with 沉浸播放 turned off in the settings, the overlays stay up as on
+// #143: with Immersive playback turned off in the settings, the overlays stay up as on
 // douyin.com instead of fading while the video plays, and stay off after a
 // restart.
 func TestControlsStayWithImmersiveOff(t *testing.T) {
@@ -257,7 +257,7 @@ func TestControlsStayWithImmersiveOff(t *testing.T) {
 	}
 	tt.Frame()
 	if err := tt.Click("Immersive playback toggle"); err != nil {
-		t.Fatalf("play settings missing 沉浸播放: %v", err)
+		t.Fatalf("play settings missing Immersive playback: %v", err)
 	}
 	a.settingsOpen = false
 	tt.Frame()
@@ -271,7 +271,7 @@ func TestControlsStayWithImmersiveOff(t *testing.T) {
 	tt.Frame()
 	tt.Advance(250 * time.Millisecond)
 	tt.Frame()
-	for _, name := range []string{"Progress", "@作者", "Listen to Douyin"} {
+	for _, name := range []string{"Progress", "@Author", "Listen to Douyin"} {
 		if _, ok := tt.Find(name); !ok {
 			t.Fatalf("immersive off: %s should stay visible past the timeout", name)
 		}
@@ -284,6 +284,6 @@ func TestControlsStayWithImmersiveOff(t *testing.T) {
 	reloaded := &app{}
 	reloaded.loadSettings(file)
 	if !reloaded.keepOverlay {
-		t.Fatal("reloaded settings lost 沉浸播放 off")
+		t.Fatal("reloaded settings lost Immersive playback off")
 	}
 }

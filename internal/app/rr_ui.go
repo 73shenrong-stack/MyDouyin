@@ -270,7 +270,7 @@ func (a *app) rrSearchList(c *ui.Context) {
 					numCol = ui.Hex("#f5b82e")
 				}
 				ui.Text(c, fmt.Sprint(i+1)).FontSize(12.5).FontWeight(700).TextColor(numCol).Width(18)
-				ui.Text(c, it.Title).FontSize(13).TextColor(pal.text).SingleLine().Grow(1).Shrink(1).MinWidth(0)
+				ui.Text(c, a.trText(it.Title)).FontSize(13).TextColor(pal.text).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 				if it.CornerMark != "" {
 					ui.Row(c).Height(18).PaddingX(5).Radius(4).AlignItems(ui.Center).Background(pal.accent.Alpha(0.14)).Children(func() {
 						ui.Text(c, it.CornerMark).FontSize(10).FontWeight(600).TextColor(pal.accent).SingleLine()
@@ -826,7 +826,7 @@ func (a *app) rrRankCard(c *ui.Context, r *rrApp, idx int, d rr.Drama) {
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Padding(2, 0).Gap(6).Justify(ui.SpaceBetween).Children(func() {
 			ui.Column(c).Gap(4).Children(func() {
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, d.Title).FontSize(15).FontWeight(700).
+					ui.Text(c, a.trText(d.Title)).FontSize(15).FontWeight(700).
 						TextColor(onOff(hovered, pal.accent, pal.strong)).SingleLine().Shrink(1).MinWidth(0)
 					if mark := rrDramaCornerBadge(d); mark != "" {
 						ui.Row(c).Height(18).PaddingX(6).Radius(4).AlignItems(ui.Center).Shrink(0).
@@ -1236,7 +1236,7 @@ func (a *app) rrDramaCard(c *ui.Context, r *rrApp, d rr.Drama, onRemove func(rr.
 			})
 
 			ui.Box(c).MinHeight(38).Children(func() {
-				ui.Text(c, d.Title).FontSize(13.5).FontWeight(600).LineHeight(1.38).
+				ui.Text(c, a.trText(d.Title)).FontSize(13.5).FontWeight(600).LineHeight(1.38).
 					TextColor(onOff(hovered, pal.accent, pal.text)).MaxLines(2)
 			})
 			if meta := rrDramaMeta(d); meta != "" {

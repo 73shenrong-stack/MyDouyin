@@ -25,14 +25,14 @@ func TestLiveRoomCommentsGiftsAndControls(t *testing.T) {
 	now := time.Now()
 	chat := &liveRoomView{room: s.v.Live, started: now.Add(-2 * time.Second), signedIn: true}
 	a.liveChat, a.signedIn = chat, true
-	comment := dy.LiveMessage{ID: 10, User: "阿文", Text: "晚上好", Badges: []dy.LiveBadge{{Kind: 1, Label: "荣誉 18"}, {Kind: 7, Label: "粉丝团 5"}}}
+	comment := dy.LiveMessage{ID: 10, User: "阿文", Text: "晚上好", Badges: []dy.LiveBadge{{Kind: 1, Label: "荣誉 18"}, {Kind: 7, Label: "Fan club 5"}}}
 	gift := dy.LiveMessage{ID: 11, User: "阿华", Text: "小心心", GiftCount: 3}
 	a.addLiveMessages(chat, s, []dy.LiveMessage{comment, gift, comment}, now)
 	if len(chat.messages) != 2 || len(s.danmaku) != 1 || s.danmaku[0].Text != comment.Text {
 		t.Fatalf("messages %v, danmaku %v", chat.messages, s.danmaku)
 	}
 	tt := newTester(a)
-	if !tt.HasText("荣誉 18 粉丝团 5 阿文：晚上好") || !tt.HasText("阿华 送出 小心心 ×3") {
+	if !tt.HasText("荣誉 18 followers团 5 阿文：晚上好") || !tt.HasText("阿华 送出 小心心 ×3") {
 		t.Fatalf("interaction panel: %v", tt.Texts())
 	}
 	if err := tt.Click("Danmaku"); err != nil || !a.dmOff || len(s.danmaku) != 0 {
@@ -72,17 +72,17 @@ func TestLiveLotteryShowsOnStageUntilDraw(t *testing.T) {
 	lottery := dy.LiveLottery{ID: 42, DrawAt: now.Add(35 * time.Second), Prize: "小礼物"}
 	a.addLiveMessages(chat, s, []dy.LiveMessage{{Lottery: lottery}}, now)
 	tt := newTester(a)
-	if !tt.HasText("福袋 · 00:35") || !tt.HasText("小礼物") || len(s.danmaku) != 0 {
+	if !tt.HasText("Lucky bag · 00:35") || !tt.HasText("小礼物") || len(s.danmaku) != 0 {
 		t.Fatalf("stage: %q, danmaku %v", tt.Texts(), s.danmaku)
 	}
 	now = now.Add(10 * time.Second)
 	tt.Frame()
-	if !tt.HasText("福袋 · 00:25") {
+	if !tt.HasText("Lucky bag · 00:25") {
 		t.Fatalf("countdown: %q", tt.Texts())
 	}
 	a.addLiveMessages(chat, s, []dy.LiveMessage{{Lottery: dy.LiveLottery{ID: lottery.ID}}}, now)
 	tt.Frame()
-	if tt.HasText("福袋 · 00:25") || tt.HasText("小礼物") {
+	if tt.HasText("Lucky bag · 00:25") || tt.HasText("小礼物") {
 		t.Fatalf("after draw: %q", tt.Texts())
 	}
 }
@@ -134,8 +134,8 @@ func TestLiveCommentSendRetainsDraftAndDeduplicatesEcho(t *testing.T) {
 		}
 	}
 	awaitSend()
-	finish(errors.New("本直播间暂时无法发言"))
-	if !tt.HasText("本直播间暂时无法发言") || chat.draft != "晚上好 👋" || len(chat.messages) != 0 {
+	finish(errors.New("本Live间暂时无法发言"))
+	if !tt.HasText("本Live间暂时无法发言") || chat.draft != "晚上好 👋" || len(chat.messages) != 0 {
 		t.Fatal("the send error should retain the draft and leave the feed alone")
 	}
 	if err := tt.Click("Send live comment"); err != nil {
@@ -177,7 +177,7 @@ func TestLiveCandidatesOrderAndDedup(t *testing.T) {
 		"https://cdn.test/fallback.m3u8",
 	}
 	if !slices.Equal(got, want) {
-		t.Fatalf("preferH264 selected 超清:\ngot  %v\nwant %v", got, want)
+		t.Fatalf("preferH264 selected UHD:\ngot  %v\nwant %v", got, want)
 	}
 
 	gotNonNative := liveCandidates(v, "Smart", false)
@@ -192,7 +192,7 @@ func TestLiveCandidatesOrderAndDedup(t *testing.T) {
 		"https://cdn.test/fallback.m3u8",
 	}
 	if !slices.Equal(gotNonNative, wantNonNative) {
-		t.Fatalf("non-native 智能:\ngot  %v\nwant %v", gotNonNative, wantNonNative)
+		t.Fatalf("non-native Smart:\ngot  %v\nwant %v", gotNonNative, wantNonNative)
 	}
 
 	// When no H.264 stream is advertised, fall back to HLS and non-H.264 streams as last resort.
@@ -289,7 +289,7 @@ func TestLiveQualityMenuAndSwitch(t *testing.T) {
 		},
 	})
 	tt := newTester(a)
-	if err := tt.Click("清晰度：智能"); err != nil {
+	if err := tt.Click("Quality: Smart"); err != nil {
 		t.Fatalf("live quality chip missing: %v (texts=%v)", err, tt.Texts())
 	}
 	tt.Frame()
@@ -310,7 +310,7 @@ func TestLiveQualityMenuAndSwitch(t *testing.T) {
 	select {
 	case u := <-openedURLs:
 		if u != "https://cdn.test/hd.m3u8" {
-			t.Fatalf("reopened with %q, want 超清 URL", u)
+			t.Fatalf("reopened with %q, want UHD URL", u)
 		}
 	case <-time.After(time.Second):
 		t.Fatal("quality switch did not trigger reload")
@@ -328,10 +328,10 @@ func TestLiveQualityMenuAndSwitch(t *testing.T) {
 	if a.liveQuality != "UHD" || s.vp == nil {
 		t.Fatalf("VOD setQuality affected live slot: liveQuality=%q vp=%v", a.liveQuality, s.vp)
 	}
-	// If the current room lacks the chosen liveQuality, the chip shows 智能 while preserving a.liveQuality.
+	// If the current room lacks the chosen liveQuality, the chip shows Smart while preserving a.liveQuality.
 	s.v.Qualities = []dy.Quality{{Name: "HD", URL: "https://cdn.test/sd.m3u8"}}
 	tt.Frame()
-	if err := tt.Click("清晰度：智能"); err != nil || a.liveQuality != "UHD" {
+	if err := tt.Click("Quality: Smart"); err != nil || a.liveQuality != "UHD" {
 		t.Fatalf("fallback chip: err=%v liveQuality=%q", err, a.liveQuality)
 	}
 }
@@ -411,7 +411,7 @@ func TestLiveRoomRefreshFailoverEndedAndRetry(t *testing.T) {
 	s.vp.Close()
 	s.vp = nil
 
-	// 2. ErrLiveEnded fails immediately without opening any stream and shows 主播已下播; retry clears liveFreshAt and refetches.
+	// 2. ErrLiveEnded fails immediately without opening any stream and shows The streamer has gone offline; retry clears liveFreshAt and refetches.
 	s.liveFreshAt = time.Time{}
 	opened = nil
 	fetchErr = dy.ErrLiveEnded
@@ -490,7 +490,7 @@ func TestLiveQualitySettingsPersistence(t *testing.T) {
 
 // A live room whose stream fails before its first picture plays the next
 // one, the failure not shown meanwhile; once none is left the failure
-// shows, and 重新加载 starts over from the first.
+// shows, and Reload starts over from the first.
 func TestLiveRoomSwitchesStreamWithoutPicture(t *testing.T) {
 	if runtime.GOOS == "linux" && testing.Short() {
 		t.Skip("GStreamer runtime is skipped in short Linux CI")

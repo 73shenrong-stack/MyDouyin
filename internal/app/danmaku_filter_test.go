@@ -136,7 +136,7 @@ func TestDanmakuMergeLive(t *testing.T) {
 	}
 }
 
-// The player's 弹幕设置 opens the settings' 弹幕 page from 屏蔽词, which adds a
+// The player's Danmaku settings opens the settings' Danmaku page from Blocked words, which adds a
 // blocked word with Enter, removes it with its chip, turns merging off, and
 // the next launch reads both back.
 func TestDanmakuFilterSettings(t *testing.T) {
@@ -172,7 +172,7 @@ func TestDanmakuFilterSettings(t *testing.T) {
 	if !slices.Equal(a.dmBlock, []string{"剧透", "Ads"}) || a.dmBlockText != "" {
 		t.Fatalf("blocked %q, box %q", a.dmBlock, a.dmBlockText)
 	}
-	if err := tt.Click("移除屏蔽词 广告"); err != nil {
+	if err := tt.Click("Remove blocked word Ads"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

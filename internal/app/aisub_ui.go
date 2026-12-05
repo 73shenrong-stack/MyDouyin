@@ -38,9 +38,9 @@ var aiSubTranslateChoices = []struct {
 }
 
 var aiSubTargetChoices = []aiSubOption{
+	{label: "English", value: "en"},
 	{label: "Simplified Chinese", value: "zh-CN"},
 	{label: "Traditional Chinese", value: "zh-TW"},
-	{label: "English", value: "en"},
 }
 
 // aiSubState owns the single active AI subtitle session and its Settings UI

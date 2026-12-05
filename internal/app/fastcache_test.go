@@ -23,7 +23,7 @@ func TestOrbitFastCacheSavesUnseenRingAndRestoresInstantly(t *testing.T) {
 	orbitPage := &page{title: "Featured", grid: true}
 	for i := range 16 {
 		orbitPage.list = append(orbitPage.list, &slot{
-			v: dy.Video{ID: fmt.Sprintf("v%d", i), Desc: fmt.Sprintf("视频 %d", i)},
+			v: dy.Video{ID: fmt.Sprintf("v%d", i), Desc: fmt.Sprintf("Videos %d", i)},
 		})
 	}
 	a := &app{
@@ -70,8 +70,8 @@ func TestHGDiscoverStaleWhileRevalidateCache(t *testing.T) {
 		SavedAt: time.Now(),
 		Channel: hgDiscoverChannels[0],
 		Items: []hg.Series{
-			{ID: "c1", Title: "缓存短剧一"},
-			{ID: "c2", Title: "缓存短剧二"},
+			{ID: "c1", Title: "缓存Short dramas一"},
+			{ID: "c2", Title: "缓存Short dramas二"},
 		},
 	}
 	writeJSONAtomic(filepath.Join(dir, "hg-discover.json"), snap)
@@ -82,8 +82,8 @@ func TestHGDiscoverStaleWhileRevalidateCache(t *testing.T) {
 			<-gate
 			return hg.Page[hg.Series]{
 				Items: []hg.Series{
-					{ID: "f1", Title: "最新短剧一"},
-					{ID: "f2", Title: "最新短剧二"},
+					{ID: "f1", Title: "NewestShort dramas一"},
+					{ID: "f2", Title: "NewestShort dramas二"},
 				},
 				Cursor:  "next-cur",
 				HasMore: true,
@@ -143,7 +143,7 @@ func TestHGDiscoverStaleCacheKeptOnRefreshError(t *testing.T) {
 	writeJSONAtomic(filepath.Join(dir, "hg-discover.json"), hgDiscoverSnapshot{
 		SavedAt: time.Now(),
 		Channel: hgDiscoverChannels[0],
-		Items:   []hg.Series{{ID: "c1", Title: "离线兜底短剧"}},
+		Items:   []hg.Series{{ID: "c1", Title: "离线兜底Short dramas"}},
 	})
 
 	svc := &stubHGService{

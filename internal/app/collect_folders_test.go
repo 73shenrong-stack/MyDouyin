@@ -24,32 +24,32 @@ func TestCollectFolderHover(t *testing.T) {
 	tt.Frame()
 	star, ok := tt.Find("Favorites")
 	if !ok {
-		t.Fatal("播放页没有收藏按钮")
+		t.Fatal("Play页没有Favorites按钮")
 	}
 	tt.Move(star.X+star.W/2, star.Y+star.H/2)
 	tt.Advance(550 * time.Millisecond)
 	if tt.HasText("Choose folder") {
-		t.Fatal("悬停 550 毫秒就弹出了收藏夹")
+		t.Fatal("悬停 550 毫秒就弹出了Favorites folders")
 	}
 	tt.Advance(100 * time.Millisecond)
 	if !tt.HasText("Choose folder") {
-		t.Fatal("悬停 650 毫秒后没有弹出收藏夹")
+		t.Fatal("悬停 650 毫秒后没有弹出Favorites folders")
 	}
 	tt.Key(0, ui.KeyEscape)
 	tt.Advance(1100 * time.Millisecond)
 	if tt.HasText("Choose folder") {
-		t.Fatal("按 Esc 关闭后，鼠标没移开就再次弹出了收藏夹")
+		t.Fatal("按 Esc Close后，鼠标没移开就再次弹出了Favorites folders")
 	}
 	tt.Move(500, 300)
 	tt.Move(star.X+star.W/2, star.Y+star.H/2)
 	tt.Advance(650 * time.Millisecond)
 	if !tt.HasText("Choose folder") {
-		t.Fatal("再次悬停没有弹出收藏夹")
+		t.Fatal("再次悬停没有弹出Favorites folders")
 	}
 	a.step(1)
 	tt.Frame()
 	if tt.HasText("Choose folder") || p.idx != 1 {
-		t.Fatal("切换作品后，上一条作品的收藏夹仍然打开")
+		t.Fatal("SwitchPosts后，上一条Posts的Favorites folders仍然Open")
 	}
 }
 
@@ -62,9 +62,9 @@ func TestCollectIntoFolder(t *testing.T) {
 		name, moveReply, wantToast string
 		alreadySaved               bool
 	}{
-		{"album", `{"status_code":0}`, "已收藏到 2 个收藏夹", false},
-		{"saved", `{"status_code":0}`, "已收藏到 2 个收藏夹", true},
-		{"move failed", `{"status_code":7}`, "已加入 1 个收藏夹，未能加入「稍后 & 再看」", false},
+		{"album", `{"status_code":0}`, "Saved到 2 个Favorites folders", false},
+		{"saved", `{"status_code":0}`, "Saved到 2 个Favorites folders", true},
+		{"move failed", `{"status_code":7}`, "已Join 1 个Favorites folders，未能Join「Later & 再看」", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p := stub("推荐", 1)
@@ -78,18 +78,18 @@ func TestCollectIntoFolder(t *testing.T) {
 			tt.Frame()
 			star, ok := tt.Find(onOff(tc.alreadySaved, "Remove favorite", "Favorites"))
 			if !ok {
-				t.Fatal("播放页没有收藏按钮")
+				t.Fatal("Play页没有Favorites按钮")
 			}
 			tt.Move(star.X+star.W/2, star.Y+star.H/2)
 			tt.Advance(1100 * time.Millisecond)
-			waitFor(t, a, tt, func() bool { return tt.HasText("稍后 & 再看") })
-			row, ok := tt.Find("稍后 & 再看")
+			waitFor(t, a, tt, func() bool { return tt.HasText("Later & 再看") })
+			row, ok := tt.Find("Later & 再看")
 			if !ok || row.X+row.W >= star.X {
-				t.Fatalf("收藏夹不在收藏按钮左侧：%+v，按钮 %+v", row, star)
+				t.Fatalf("Favorites folders不在Favorites按钮左侧：%+v，按钮 %+v", row, star)
 			}
 			tt.Move(row.X+row.W/2, row.Y+row.H/2)
 			tt.Advance(400 * time.Millisecond)
-			for _, label := range []string{"稍后 & 再看", "Travel", "Travel", "Travel"} {
+			for _, label := range []string{"Later & 再看", "Travel", "Travel", "Travel"} {
 				if err := tt.Click(label); err != nil {
 					t.Fatal(err)
 				}
@@ -97,7 +97,7 @@ func TestCollectIntoFolder(t *testing.T) {
 			tt.Move(500, 300)
 			tt.Advance(400 * time.Millisecond)
 			if !tt.HasText("Choose folder") || s.saving || !slices.Equal(web.requests, []string{"list:0", "list:20"}) {
-				t.Fatal("勾选过程中不应关闭菜单或发出收藏请求")
+				t.Fatal("勾选过程中不应Close菜单或发出Favorites请求")
 			}
 			if err := tt.Click("Save"); err != nil {
 				t.Fatal(err)
@@ -107,14 +107,14 @@ func TestCollectIntoFolder(t *testing.T) {
 				f()
 				tt.Frame()
 			case <-time.After(5 * time.Second):
-				t.Fatal("收藏操作没有结束")
+				t.Fatal("Favorites操作没有结束")
 			}
 			want := []string{"list:0", "list:20"}
 			if !tc.alreadySaved {
 				want = append(want, "save:action=1&aweme_id=71&aweme_type=68")
 			}
-			want = append(want, "move:71/2/1/旅行/true/1,9223372036854775900/",
-				"move:71/2/9223372036854775900/稍后 & 再看/true/1,9223372036854775900/")
+			want = append(want, "move:71/2/1/Travel/true/1,9223372036854775900/",
+				"move:71/2/9223372036854775900/Later & 再看/true/1,9223372036854775900/")
 			if tc.name == "move failed" {
 				want = append(want, want[len(want)-1], want[len(want)-1])
 			}
@@ -140,7 +140,7 @@ func TestNewCollectFolder(t *testing.T) {
 	tt.Frame()
 	star, ok := tt.Find("Favorites")
 	if !ok {
-		t.Fatal("播放页没有收藏按钮")
+		t.Fatal("Play页没有Favorites按钮")
 	}
 	tt.Move(star.X+star.W/2, star.Y+star.H/2)
 	tt.Advance(1100 * time.Millisecond)
@@ -158,14 +158,14 @@ func TestNewCollectFolder(t *testing.T) {
 	}
 	waitFor(t, a, tt, func() bool { return slices.Contains(tt.Texts(), "海边") })
 	if p.list[0].v.Saved || !slices.Equal(web.requests, []string{"list:0", "list:20", "new:1/海边/1/"}) {
-		t.Fatalf("新建完成前后不应触发收藏：%q", web.requests)
+		t.Fatalf("New完成前后不应触发Favorites：%q", web.requests)
 	}
 	if err := tt.Click("Save"); err != nil {
 		t.Fatal(err)
 	}
-	waitFor(t, a, tt, func() bool { return tt.HasText("已收藏到「海边」") })
+	waitFor(t, a, tt, func() bool { return tt.HasText("Saved to \"海边」") })
 	if !slices.Contains(web.requests, "move:71/2/3/海边/true/3/") {
-		t.Fatalf("新建的收藏夹应自动勾选：%q", web.requests)
+		t.Fatalf("New的Favorites folders应Auto勾选：%q", web.requests)
 	}
 }
 
@@ -202,7 +202,7 @@ func (w *collectFolderWeb) Eval(_ context.Context, js string) ([]byte, error) {
 		if cursor == "0" {
 			response = `{"status_code":0,"collects_list":[{"collects_id_str":"1","collects_name":"Travel"}],"cursor":20,"has_more":1}`
 		} else {
-			response = `{"status_code":0,"collects_list":[{"collects_id_str":"9223372036854775900","collects_name":"稍后 & 再看"}],"has_more":false}`
+			response = `{"status_code":0,"collects_list":[{"collects_id_str":"9223372036854775900","collects_name":"Later & 再看"}],"has_more":false}`
 		}
 	case "/aweme/v1/web/aweme/collect/":
 		w.requests = append(w.requests, "save:"+body)

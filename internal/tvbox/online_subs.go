@@ -46,12 +46,12 @@ const (
 // codes (big-5-code among them) fall back to a huge all-language listing
 // when the title has none, which takes longer than a player can wait.
 var subf2mLangs = []struct{ code, lang, label string }{
-	{"chinese-bg-code", "zh-CN", "简体中文"},
 	{"english", "en", "英文"},
+	{"chinese-bg-code", "zh-CN", "简体中文"},
 }
 
 // SearchOnlineSubtitles searches public online subtitle sources and returns
-// downloadable tracks ordered with Chinese subtitles first.
+// downloadable tracks ordered with English subtitles first.
 func (c *Client) SearchOnlineSubtitles(ctx context.Context, q OnlineSubQuery) ([]SubtitleTrack, error) {
 	q.Title = strings.TrimSpace(q.Title)
 	q.TMDBID, q.IMDbID = strings.TrimSpace(q.TMDBID), strings.TrimSpace(q.IMDbID)
@@ -311,7 +311,7 @@ func rankOnlineSubs(tracks []SubtitleTrack) []SubtitleTrack {
 }
 
 // subLangRank ranks a subtitle by language from its code and name (or file
-// name): 0 简体, 1 中文, 2 繁體, 3 English, 4 anything else.
+// name): 0 English, 1 简体, 2 中文, 3 繁體, 4 anything else.
 func subLangRank(lang, name string) int {
 	text := strings.ToLower(lang + " " + name)
 	tok := map[string]bool{}
@@ -339,13 +339,13 @@ func subLangRank(lang, name string) int {
 	zh := hasTok("zh", "chi", "zho", "chinese") || han("中")
 	switch {
 	case han("简", "簡") || hasTok("chs", "gbk", "hans", "simplified") || (zh && hasTok("cn", "sg", "sc", "gb", "bg")):
-		return 0
-	case han("繁") || hasTok("cht", "big5", "hant", "traditional", "zt") || strings.Contains(text, "big-5") || (zh && hasTok("tw", "hk", "tc")):
-		return 2
-	case zh:
 		return 1
-	case hasTok("en", "eng", "english") || han("英"):
+	case han("繁") || hasTok("cht", "big5", "hant", "traditional", "zt") || strings.Contains(text, "big-5") || (zh && hasTok("tw", "hk", "tc")):
 		return 3
+	case zh:
+		return 2
+	case hasTok("en", "eng", "english") || han("英"):
+		return 0
 	}
 	return 4
 }

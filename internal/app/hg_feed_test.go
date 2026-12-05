@@ -11,7 +11,7 @@ import (
 	"douyin/internal/hg"
 )
 
-// 刷剧 (#47) plays a random drama from 发现 at once; ↓ and the wheel play
+// Browse dramas (#47) plays a random drama from Discover at once; ↓ and the wheel play
 // another one, ↑ the one before, and Back leaves for the root it came from.
 func TestHGFeedSwipesDramas(t *testing.T) {
 	t.Parallel()
@@ -42,10 +42,10 @@ func TestHGFeedSwipesDramas(t *testing.T) {
 		}
 		return ""
 	}
-	waitUntil(t, a, tt, "a drama playing in 刷剧", func() bool { return playing() != "" })
+	waitUntil(t, a, tt, "a drama playing in Browse dramas", func() bool { return playing() != "" })
 	first := playing()
 	if !tt.HasText("Scroll or ↑↓") || !tt.HasText("Another drama") {
-		t.Fatalf("刷剧 does not say how to move on: %q", tt.Texts())
+		t.Fatalf("Browse dramas does not say how to move on: %q", tt.Texts())
 	}
 
 	tt.Key(0, ui.KeyDown)
@@ -64,11 +64,11 @@ func TestHGFeedSwipesDramas(t *testing.T) {
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
 	if a.hg.root != hgRootDiscover || a.hg.top() != nil || a.hg.player != nil {
-		t.Fatalf("Back from 刷剧: root %v, page %+v", a.hg.root, a.hg.top())
+		t.Fatalf("Back from Browse dramas: root %v, page %+v", a.hg.root, a.hg.top())
 	}
 }
 
-// 刷剧 (#62) stays in 网页全屏 from one drama to the next; its 选集 panel does
+// Browse dramas (#62) stays in Web fullscreen from one drama to the next; its Episodes panel does
 // not open by itself on each drama, but stays as the user left it; and set to
 // 漫剧 it plays only 漫剧, at once and after, kept for the next launch.
 func TestHGFeedKeepsScreenPanelAndScope(t *testing.T) {
@@ -110,25 +110,25 @@ func TestHGFeedKeepsScreenPanelAndScope(t *testing.T) {
 		waitUntil(t, a, tt, what, func() bool { return playing() != "" && playing() != before })
 		return playing()
 	}
-	waitUntil(t, a, tt, "a drama playing in 刷剧", func() bool { return playing() != "" })
+	waitUntil(t, a, tt, "a drama playing in Browse dramas", func() bool { return playing() != "" })
 	if a.hg.player.drawerOpen {
-		t.Fatal("刷剧 opened 选集 by itself")
+		t.Fatal("Browse dramas opened Episodes by itself")
 	}
 
 	a.toggleTheater()
-	next("another drama in 网页全屏")
+	next("another drama in Web fullscreen")
 	if !a.theater || a.hg.player.drawerOpen {
-		t.Fatalf("after ↓: 网页全屏 %v, 选集 open %v", a.theater, a.hg.player.drawerOpen)
+		t.Fatalf("after ↓: Web fullscreen %v, Episodes open %v", a.theater, a.hg.player.drawerOpen)
 	}
-	a.hg.player.drawerOpen, a.hg.player.drawerTab = true, hgDrawerTabEpisodes // as its 选集 chip opens it
-	next("another drama with 选集 open")
+	a.hg.player.drawerOpen, a.hg.player.drawerTab = true, hgDrawerTabEpisodes // as its Episodes chip opens it
+	next("another drama with Episodes open")
 	if hp := a.hg.player; !a.theater || !hp.drawerOpen || hp.drawerTab != hgDrawerTabEpisodes {
-		t.Fatalf("after ↓ with 选集 open: 网页全屏 %v, open %v tab %d", a.theater, hp.drawerOpen, hp.drawerTab)
+		t.Fatalf("after ↓ with Episodes open: Web fullscreen %v, open %v tab %d", a.theater, hp.drawerOpen, hp.drawerTab)
 	}
 
 	tt.Move(400, 200) // the top bar shows
 	tt.Frame()
-	if err := tt.Click("刷剧范围：漫剧"); err != nil {
+	if err := tt.Click("Browse range：漫剧"); err != nil {
 		t.Fatalf("%v: %q", err, tt.Texts())
 	}
 	tt.Frame()
@@ -136,7 +136,7 @@ func TestHGFeedKeepsScreenPanelAndScope(t *testing.T) {
 	waitUntil(t, a, tt, "a 漫剧 at once", isComic)
 	for range 2 {
 		if next("the next 漫剧"); !isComic() {
-			t.Fatalf("刷剧 set to 漫剧 played %s", playing())
+			t.Fatalf("Browse dramas set to 漫剧 played %s", playing())
 		}
 	}
 	if a.current().HGFeedScope != "漫剧" {
@@ -144,7 +144,7 @@ func TestHGFeedKeepsScreenPanelAndScope(t *testing.T) {
 	}
 }
 
-// 刷剧 set to 换一集 (#62): the wheel and ↑/↓ go through a drama's episodes,
+// Browse dramas set to Another episode (#62): the wheel and ↑/↓ go through a drama's episodes,
 // past its last to the next drama and before its first back to the one
 // before; the choice is kept for the next launch.
 func TestHGFeedSwipesEpisodes(t *testing.T) {
@@ -170,10 +170,10 @@ func TestHGFeedSwipesEpisodes(t *testing.T) {
 		}
 		return ""
 	}
-	waitUntil(t, a, tt, "a drama playing in 刷剧", func() bool { return at() != "" })
+	waitUntil(t, a, tt, "a drama playing in Browse dramas", func() bool { return at() != "" })
 	tt.Move(400, 200) // the top bar shows
 	tt.Frame()
-	if err := tt.Click("刷剧下滑：换一集"); err != nil {
+	if err := tt.Click("Swipe down to browse dramas：Another episode"); err != nil {
 		t.Fatalf("%v: %q", err, tt.Texts())
 	}
 	swipe := func(key ui.Key, what string, want func(before, now string) bool) string {
@@ -194,6 +194,6 @@ func TestHGFeedSwipesEpisodes(t *testing.T) {
 	swipe(ui.KeyDown, "past the last episode, the next drama", func(b, n string) bool { return drama(n) != drama(b) && n[3:] == "0" })
 	swipe(ui.KeyUp, "before the first episode, the drama before", func(b, n string) bool { return drama(n) == drama(first) })
 	if !a.current().HGFeedEpisodes {
-		t.Fatal("换一集 not kept")
+		t.Fatal("Another episode not kept")
 	}
 }

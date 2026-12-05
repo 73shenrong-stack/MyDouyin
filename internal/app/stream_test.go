@@ -166,9 +166,9 @@ func stallFor(p *streamPlayer, from time.Time, d time.Duration) {
 }
 
 // #121: an on-demand stream that stops sending on a reused connection
-// waits out timeouts past the 20 s before 重新加载 shows. The feed opens it
+// waits out timeouts past the 20 s before Reload shows. The feed opens it
 // again on its own after 10 s with no picture, once: a reopened stream
-// that stalls as well shows 重新加载.
+// that stalls as well shows Reload.
 func TestFeedReopensVideoThatShowsNoPicture(t *testing.T) {
 	if testing.Short() {
 		t.Skip("opens a real stream")
@@ -218,6 +218,6 @@ func TestFeedReopensVideoThatShowsNoPicture(t *testing.T) {
 	}
 	stallFor(again, t0.Add(12*time.Second), 10*time.Second)
 	if a.switchStream(s) {
-		t.Fatal("reopened again right after a reopen: 重新加载 never shows")
+		t.Fatal("reopened again right after a reopen: Reload never shows")
 	}
 }

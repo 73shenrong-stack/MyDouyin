@@ -49,13 +49,13 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
 	if !ok || e.SeasonLabel != "第2季" || e.ExpectedText != "预计12月3日上线" || !e.ExpectedPublishAt.Equal(publish) || e.Title != "逆袭千金" {
 		t.Fatalf("reservation = %+v, %v", e, ok)
 	}
-	if !tt.HasText("第2季 · 已预约") || !tt.HasText("Reserved. You'll be reminded when it's released") {
+	if !tt.HasText("第2季 · Reserved") || !tt.HasText("Reserved. You'll be reminded when it's released") {
 		t.Fatalf("after reserving: %q", tt.Texts())
 	}
 	a.hgPop()
 	a.hgSelectRoot(hgRootNew)
 	tt.Frame()
-	waitUntil(t, a, tt, "上新 card marked", func() bool { return tt.HasText("已预约 · 12-03上线") })
+	waitUntil(t, a, tt, "New card marked", func() bool { return tt.HasText("Reserved · 12-03上线") })
 	a.hgOpenDetail(hg.Series{ID: "2002", Title: "逆袭千金", ReleaseStatus: hg.ReleaseUpcoming})
 	tt.Frame()
 
@@ -69,7 +69,7 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
 }
 
 // The check finds a reserved series out: the user is told once, the dock
-// marks 追剧 until it is watched, and 我的预约 lists it to watch above what
+// marks Follows until it is watched, and My reservations lists it to watch above what
 // is still to come.
 func TestHGReleaseCheck(t *testing.T) {
 	t.Parallel()
@@ -101,11 +101,11 @@ func TestHGReleaseCheck(t *testing.T) {
 		waitUntil(t, a, tt, "check done", func() bool { return !a.hg.resChecking })
 	}
 	check()
-	if !tt.HasText("预约新剧已上线：《神医归来》") {
+	if !tt.HasText("A reserved drama is now out: \"神医归来》") {
 		t.Fatalf("no toast: %q", tt.Texts())
 	}
-	if !tt.HasText("1 部预约已上线") {
-		t.Fatalf("no dot on 追剧: %q", tt.Texts())
+	if !tt.HasText("1 部预约Released") {
+		t.Fatalf("no dot on Follows: %q", tt.Texts())
 	}
 	check()
 	if !tt.HasText("The reserved drama is not released yet") {
@@ -117,15 +117,15 @@ func TestHGReleaseCheck(t *testing.T) {
 	}
 	mu.Unlock()
 
-	a.hgSelectRoot(hgRootTrack) // the dock's 追剧; 引力场 has a 追剧 of its own
+	a.hgSelectRoot(hgRootTrack) // the dock's Follows; Gravity Field has a Follows of its own
 	tt.Frame()
-	if err := tt.Click("我的预约 · 1 部上线"); err != nil {
+	if err := tt.Click("My reservations · 1 部上线"); err != nil {
 		t.Fatalf("%v; texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
-	for _, s := range []string{"1 部待上线 · 1 部已上线", "已上线 · 共12集", "Watch now", "待上线", "预计12月8日上线", "Cancel reservation", "Check releases"} {
+	for _, s := range []string{"1 部待上线 · 1 部Released", "Released · 共12集", "Watch now", "待上线", "预计12月8日上线", "Cancel reservation", "Check releases"} {
 		if !tt.HasText(s) {
-			t.Fatalf("我的预约 lacks %q: %q", s, tt.Texts())
+			t.Fatalf("My reservations lacks %q: %q", s, tt.Texts())
 		}
 	}
 	if err := tt.Click("Watch now"); err != nil {
@@ -133,20 +133,20 @@ func TestHGReleaseCheck(t *testing.T) {
 	}
 	tt.Frame()
 	if e, _ := a.hg.res.Get("3001"); !e.SeenOnline || a.hg.top() == nil || a.hg.top().kind != hgPagePlayer {
-		t.Fatalf("立即观看: seen %v, top %+v", e.SeenOnline, a.hg.top())
+		t.Fatalf("Watch now: seen %v, top %+v", e.SeenOnline, a.hg.top())
 	}
-	if tt.HasText("1 部预约已上线") {
+	if tt.HasText("1 部预约Released") {
 		t.Fatal("the dot stays after watching")
 	}
 }
 
-// A click on the release notification opens the series in 红果, from any mode.
+// A click on the release notification opens the series in Hongguo, from any mode.
 func TestHGReleaseNoticeOpensDetail(t *testing.T) {
 	t.Parallel()
 	a, tt := newHGTestApp(t, &stubHGService{})
 	tt.Frame()
 	if a.hgOpenReleaseNotice("chat:ada") || a.mode == modeHongguo {
-		t.Fatal("another notification opened 红果")
+		t.Fatal("another notification opened Hongguo")
 	}
 	if !a.hgOpenReleaseNotice(hgReleaseNotice + "4001") {
 		t.Fatal("release notification not handled")
@@ -160,7 +160,7 @@ func TestHGReleaseNoticeOpensDetail(t *testing.T) {
 	}
 }
 
-// The timer starts 红果 outside it only for reservations still to come.
+// The timer starts Hongguo outside it only for reservations still to come.
 func TestHGReleaseTick(t *testing.T) {
 	t.Parallel()
 	asked := make(chan []string, 1)
@@ -172,7 +172,7 @@ func TestHGReleaseTick(t *testing.T) {
 	tt.Frame()
 	a.hgReleaseTick()
 	if a.hg != nil {
-		t.Fatal("the timer started 红果 with nothing reserved")
+		t.Fatal("the timer started Hongguo with nothing reserved")
 	}
 
 	res, err := hg.NewReservationStore(filepath.Join(a.hgDir(), hgReservationsFile))
@@ -192,7 +192,7 @@ func TestHGReleaseTick(t *testing.T) {
 		t.Fatal("the timer did not check")
 	}
 	if a.mode == modeHongguo {
-		t.Fatal("the timer switched to 红果")
+		t.Fatal("the timer switched to Hongguo")
 	}
 }
 
@@ -203,11 +203,11 @@ func TestHGReserveSyncsCloudAndCloudOnlineNotifiesOnce(t *testing.T) {
 	t.Parallel()
 	acct := &fakeHGAccount{
 		loggedIn: true,
-		account:  hg.Account{BizUserID: "1", Name: "追剧达人"},
+		account:  hg.Account{BizUserID: "1", Name: "Follows达人"},
 	}
 	svc := &stubHGService{
 		getSeriesFn: func(_ context.Context, id string) (hg.Series, error) {
-			return hg.Series{ID: id, Title: "新季测试", ReleaseStatus: hg.ReleaseUpcoming}, nil
+			return hg.Series{ID: id, Title: "新季Test", ReleaseStatus: hg.ReleaseUpcoming}, nil
 		},
 		episodesFn: func(context.Context, string) ([]hg.Episode, error) { return nil, nil },
 		seasonsFn: func(context.Context, string) ([]hg.Season, error) {
@@ -223,7 +223,7 @@ func TestHGReserveSyncsCloudAndCloudOnlineNotifiesOnce(t *testing.T) {
 	tt.Frame()
 	waitUntil(t, a, tt, "initial cloud sync", func() bool { return a.hg.auth.resvLoaded })
 
-	a.hgOpenDetail(hg.Series{ID: "6002", Title: "新季测试", ReleaseStatus: hg.ReleaseUpcoming})
+	a.hgOpenDetail(hg.Series{ID: "6002", Title: "新季Test", ReleaseStatus: hg.ReleaseUpcoming})
 	tt.Frame()
 	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
 	if err := tt.Click("Remind me on release"); err != nil {
@@ -237,7 +237,7 @@ func TestHGReserveSyncsCloudAndCloudOnlineNotifiesOnce(t *testing.T) {
 	if _, ok := a.hg.res.Get("6002"); !ok {
 		t.Fatal("local reservation missing after signed-in reserve")
 	}
-	if !tt.HasText("已预约「新季测试」") {
+	if !tt.HasText("Reserved \"新季Test」") {
 		t.Fatalf("expected cloud confirmation toast, got %q", tt.Texts())
 	}
 
@@ -245,7 +245,7 @@ func TestHGReserveSyncsCloudAndCloudOnlineNotifiesOnce(t *testing.T) {
 	acct.mu.Lock()
 	acct.upcoming = nil
 	acct.online = []hg.CloudReservation{{
-		Series:   hg.Series{ID: "6002", Title: "新季测试", EpisodeCount: 24},
+		Series:   hg.Series{ID: "6002", Title: "新季Test", EpisodeCount: 24},
 		Online:   true,
 		Playable: true,
 	}}
@@ -257,7 +257,7 @@ func TestHGReserveSyncsCloudAndCloudOnlineNotifiesOnce(t *testing.T) {
 	if !ok || !e.Online() || e.EpisodeCount != 24 {
 		t.Fatalf("expected local reservation marked online from cloud, got %+v (%v)", e, ok)
 	}
-	if a.hg.res.UnreadOnlineCount() != 1 || !tt.HasText("预约新剧已上线：《新季测试》") {
+	if a.hg.res.UnreadOnlineCount() != 1 || !tt.HasText("A reserved drama is now out: \"新季Test》") {
 		t.Fatalf("expected unread badge and toast, unread=%d texts=%q", a.hg.res.UnreadOnlineCount(), tt.Texts())
 	}
 

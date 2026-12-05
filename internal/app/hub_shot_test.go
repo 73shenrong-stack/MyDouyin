@@ -17,7 +17,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TestHubShot renders the 历史 and 全部来源 panels to PNGs for a look by eye,
+// TestHubShot renders the History and AllSource panels to PNGs for a look by eye,
 // with upright and wide covers drawn here. It runs only with DY_HUB_SHOT=dir.
 func TestHubShot(t *testing.T) {
 	dir := os.Getenv("DY_HUB_SHOT")
@@ -30,7 +30,7 @@ func TestHubShot(t *testing.T) {
 	seed := []hub.Item{
 		{Source: hub.Douyin, ID: "d1", Title: "猫猫大战扫地机器人，全程高能", Author: "喵星日常", Cover: "tall:#e07a5f", Duration: 45 * time.Second, Progress: 20 * time.Second, WatchedAt: ago(2 * time.Minute)},
 		{Source: hub.Hongguo, ID: "h1", Title: "总裁的替嫁新娘", Cover: "poster:#9b5de5", Episode: 12, Duration: 6 * time.Minute, Progress: 2 * time.Minute, WatchedAt: ago(10 * time.Minute)},
-		{Source: hub.Bili, ID: "BV1xx", Title: "【4K】这可能是今年最好的动画短片，看完久久不能平静", Author: "动画研究所", Cover: "wide:#3d5a80", Duration: 12 * time.Minute, Progress: 3 * time.Minute, WatchedAt: ago(40 * time.Minute)},
+		{Source: hub.Bili, ID: "BV1xx", Title: "【4K】这可能是今年最好的Animation短片，看完久久不能平静", Author: "Animation研究所", Cover: "wide:#3d5a80", Duration: 12 * time.Minute, Progress: 3 * time.Minute, WatchedAt: ago(40 * time.Minute)},
 		{Source: hub.Bili, ID: "ss4321", Ref: 99, Title: "葬送的芙莉莲", Episode: 5, Cover: "wide:#2a9d8f", Duration: 24 * time.Minute, Progress: 24 * time.Minute, WatchedAt: ago(70 * time.Minute)},
 		{Source: hub.YouTube, ID: "yt1", Title: "How CPUs work, explained simply", Author: "Tech Explained", Cover: "wide:#264653", Duration: 18 * time.Minute, Progress: 7 * time.Minute, WatchedAt: ago(26 * time.Hour)},
 		{Source: hub.TikTok, ID: "t1", Title: "POV: your cat judges you", Author: "catmemes", Cover: "tall:#f4a261", Duration: 22 * time.Second, Progress: 5 * time.Second, WatchedAt: ago(27 * time.Hour)},
@@ -50,9 +50,9 @@ func TestHubShot(t *testing.T) {
 		t.Fatal(err)
 	}
 	drainPost(t, a)
-	// What 观看历史 on the server adds, with no time: after the timed ones.
+	// What Watch History on the server adds, with no time: after the timed ones.
 	a.hubUI.items = hub.Merge(a.hubUI.items, []hub.Item{
-		{Source: hub.Douyin, ID: "srv1", Title: "账号里更早看过的一条抖音", Author: "旅行日记", Cover: "tall:#457b9d", Duration: 61 * time.Second},
+		{Source: hub.Douyin, ID: "srv1", Title: "Account里EarlierWatched的一条Douyin", Author: "Travel日记", Cover: "tall:#457b9d", Duration: 61 * time.Second},
 		{Source: hub.YouTube, ID: "srv2", Title: "Lo-fi beats to study to", Author: "Lofi Girl", Cover: "wide:#6d597a", Live: true},
 	})
 	a.hubUI.itemsRev++

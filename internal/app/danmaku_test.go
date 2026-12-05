@@ -23,7 +23,7 @@ func TestDanmakuFieldPruneBounded(t *testing.T) {
 	for i := range total {
 		list[i] = dy.Danmaku{
 			At:   time.Duration(i) * 100 * time.Millisecond,
-			Text: fmt.Sprintf("弹幕内容-%d", i),
+			Text: fmt.Sprintf("Danmaku text-%d", i),
 		}
 	}
 
@@ -43,7 +43,7 @@ func TestDanmakuFieldPruneBounded(t *testing.T) {
 	}
 
 	// Verify held comments are preserved by prune until released.
-	heldDM := dy.Danmaku{At: 0, Text: "悬停保留弹幕"}
+	heldDM := dy.Danmaku{At: 0, Text: "悬停保留Danmaku"}
 	f.lane[heldDM] = 0
 	f.group[heldDM] = &dmGroup{d: heldDM, n: 1}
 	f.held = map[dy.Danmaku]*dmHeld{heldDM: {since: time.Second, still: true}}
@@ -78,7 +78,7 @@ func TestBiliLiveDanmakuTrimPrunesField(t *testing.T) {
 		a.biliHandleLiveEvent(lp, bili.LiveEvent{
 			Kind:  bili.LiveEventDanmaku,
 			User:  "Viewer",
-			Text:  fmt.Sprintf("直播弹幕-%d", i),
+			Text:  fmt.Sprintf("LiveDanmaku-%d", i),
 			Color: 0xFFFFFF,
 		})
 		if i%20 == 0 {
@@ -107,7 +107,7 @@ func TestDanmakuClearCanvasesOnModeSwitchAndStop(t *testing.T) {
 	t.Parallel()
 	a, _, _ := newBiliTestApp(t, &stubBiliService{})
 	seedCaches := func() {
-		sh := a.danmakuText("测试弹幕画布释放")
+		sh := a.danmakuText("TestDanmaku画布释放")
 		if a.dmSprites.m == nil {
 			a.dmSprites.m = map[*dmShaped]*dmSprite{}
 		}
@@ -158,8 +158,8 @@ func TestDanmakuClearCanvasesOnModeSwitchAndStop(t *testing.T) {
 
 func TestHGFeedReplacementReleasesDanmakuCanvases(t *testing.T) {
 	comments := []hg.Danmaku{
-		{At: time.Second, Text: "重叠弹幕"},
-		{At: 1100 * time.Millisecond, Text: "重叠弹幕"},
+		{At: time.Second, Text: "重叠Danmaku"},
+		{At: 1100 * time.Millisecond, Text: "重叠Danmaku"},
 	}
 	old := &hgPlayer{
 		series:   hg.Series{ID: "old"},
@@ -183,7 +183,7 @@ func TestHGFeedReplacementReleasesDanmakuCanvases(t *testing.T) {
 	a.hgFeedOpen(hg.Series{ID: "next"})
 	next := a.hg.player
 	if next == old || next.series.ID != "next" || !next.feed {
-		t.Fatal("刷剧 did not replace the drama player")
+		t.Fatal("Browse dramas did not replace the drama player")
 	}
 	if len(a.dmSprites.m) != 0 || len(a.dmBadges) != 0 {
 		t.Errorf("replacing the drama retained %d sprites and %d badges", len(a.dmSprites.m), len(a.dmBadges))
@@ -219,10 +219,10 @@ func (p *delayedSeekPlayer) completeSeek() {
 
 func TestLongVideoReplayResetsDanmakuLanes(t *testing.T) {
 	const end = 12 * time.Minute
-	opening := dy.Danmaku{At: time.Second, Text: "片头弹幕"}
+	opening := dy.Danmaku{At: time.Second, Text: "IntroDanmaku"}
 	comments := []dy.Danmaku{opening}
 	for i := range dmLanesMax {
-		comments = append(comments, dy.Danmaku{At: end - time.Second, Text: fmt.Sprintf("片尾弹幕-%d", i)})
+		comments = append(comments, dy.Danmaku{At: end - time.Second, Text: fmt.Sprintf("OutroDanmaku-%d", i)})
 	}
 
 	for _, name := range []string{"Bilibili", "Hongguo", "Renren"} {

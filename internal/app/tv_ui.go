@@ -1050,10 +1050,10 @@ func (a *app) tvPosterButton(c *ui.Context, t *tvApp, p tvPoster, onClick func()
 			}
 		})
 		ui.Box(c).MinHeight(38).Children(func() {
-			ui.Text(c, p.title).FontSize(13.5).FontWeight(600).LineHeight(1.38).TextColor(onOff(hovered, pal.accent, pal.text)).MaxLines(2)
+			ui.Text(c, a.trText(p.title)).FontSize(13.5).FontWeight(600).LineHeight(1.38).TextColor(onOff(hovered, pal.accent, pal.text)).MaxLines(2)
 		})
 		if p.meta != "" {
-			ui.Text(c, p.meta).FontSize(11.5).TextColor(pal.faint).SingleLine()
+			ui.Text(c, a.trText(p.meta)).FontSize(11.5).TextColor(pal.faint).SingleLine()
 		}
 	})
 	// A long press or a right click searches every source for the title; the
@@ -1927,7 +1927,7 @@ func (a *app) tvHistoryCard(c *ui.Context, t *tvApp, h tvbox.HistoryEntry) ui.El
 					})
 				}
 			})
-			ui.Text(c, h.Title).FontSize(13.5).FontWeight(600).TextColor(onOff(hovered, pal.accent, pal.text)).MaxLines(2)
+			ui.Text(c, a.trText(h.Title)).FontSize(13.5).FontWeight(600).TextColor(onOff(hovered, pal.accent, pal.text)).MaxLines(2)
 			ui.Text(c, tvJoin(h.SiteName, biliClock(h.Position))).FontSize(11.5).TextColor(pal.faint).SingleLine()
 		})
 		if btn.Clicked() {

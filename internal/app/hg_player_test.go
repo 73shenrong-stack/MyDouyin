@@ -245,7 +245,7 @@ func TestHGPlayerEncryptedStreamDecryptKeyAndStart(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	series := hg.Series{ID: "ser-1", Title: "加密短剧", EpisodeCount: 2}
+	series := hg.Series{ID: "ser-1", Title: "加密Short dramas", EpisodeCount: 2}
 	eps := []hg.Episode{
 		{ID: "ep-1", Index: 1, Duration: 90 * time.Second},
 		{ID: "ep-2", Index: 2, Duration: 90 * time.Second},
@@ -295,7 +295,7 @@ func TestHGPlayerDrawerSwitchCheckpointsAndClosesOutgoing(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	series := hg.Series{ID: "ser-2", Title: "切换选集测试", EpisodeCount: 3}
+	series := hg.Series{ID: "ser-2", Title: "SwitchEpisodesTest", EpisodeCount: 3}
 	eps := []hg.Episode{
 		{ID: "ep-1", Index: 1, Duration: 120 * time.Second},
 		{ID: "ep-2", Index: 2, Duration: 120 * time.Second},
@@ -421,7 +421,7 @@ func TestHGDetailPreResolvesTargetEpisodeAndCachesDetail(t *testing.T) {
 	svc := &playerStubHGService{
 		stubHGService: stubHGService{
 			getSeriesFn: func(_ context.Context, id string) (hg.Series, error) {
-				return hg.Series{ID: id, Title: "秒开短剧", EpisodeCount: 2}, nil
+				return hg.Series{ID: id, Title: "秒开Short dramas", EpisodeCount: 2}, nil
 			},
 			episodesFn: func(_ context.Context, id string) ([]hg.Episode, error) {
 				return []hg.Episode{
@@ -447,7 +447,7 @@ func TestHGDetailPreResolvesTargetEpisodeAndCachesDetail(t *testing.T) {
 	tt.Frame()
 
 	// Opening detail page loads episodes and pre-resolves episode 1 in background.
-	a.hgOpenDetail(hg.Series{ID: "ser-instant", Title: "秒开短剧"})
+	a.hgOpenDetail(hg.Series{ID: "ser-instant", Title: "秒开Short dramas"})
 	tt.Frame()
 	waitUntil(t, a, tt, "detail pre-resolved ep-1", func() bool {
 		top := a.hg.top()
@@ -471,7 +471,7 @@ func TestHGDetailPreResolvesTargetEpisodeAndCachesDetail(t *testing.T) {
 	// Pop player and detail, then reopen detail -> episodes must be populated synchronously from detailCache.
 	a.hgPop()
 	a.hgPop()
-	a.hgOpenDetail(hg.Series{ID: "ser-instant", Title: "秒开短剧"})
+	a.hgOpenDetail(hg.Series{ID: "ser-instant", Title: "秒开Short dramas"})
 	reopened := a.hg.top()
 	if reopened == nil || len(reopened.episodes) != 2 {
 		t.Fatalf("reopened detail page did not hydrate episodes synchronously from cache: %+v", reopened)
@@ -497,7 +497,7 @@ func TestHGPlayerEOFAutoNextAndFinalEpisodeToast(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	series := hg.Series{ID: "ser-eof", Title: "自动连播剧", EpisodeCount: 2}
+	series := hg.Series{ID: "ser-eof", Title: "Autoplay剧", EpisodeCount: 2}
 	eps := []hg.Episode{
 		{ID: "ep-1", Index: 1, Duration: 60 * time.Second},
 		{ID: "ep-2", Index: 2, Duration: 60 * time.Second},
@@ -546,7 +546,7 @@ func TestHGPlayerEOFAutoNextAndFinalEpisodeToast(t *testing.T) {
 		t.Fatalf("expected final episode to pause at end: paused=%v finished=%v", a.hg.player.paused, a.hg.player.finished)
 	}
 	if !tt.HasText("Series finished") && a.toast != "Series finished" {
-		t.Fatalf("expected toast 全剧播放完毕, toast=%q texts=%q", a.toast, tt.Texts())
+		t.Fatalf("expected toast Series finished, toast=%q texts=%q", a.toast, tt.Texts())
 	}
 }
 
@@ -596,7 +596,7 @@ func TestHGPlayerExpiredPrefetchAndFailedOpenReResolves(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	series := hg.Series{ID: "ser-exp", Title: "过期重解析", EpisodeCount: 2}
+	series := hg.Series{ID: "ser-exp", Title: "Expired重解析", EpisodeCount: 2}
 	eps := []hg.Episode{
 		{ID: "ep-1", Index: 1, Duration: 60 * time.Second},
 		{ID: "ep-2", Index: 2, Duration: 60 * time.Second},
@@ -655,7 +655,7 @@ func TestHGPlayerModeSwitchSuspendsReleasesAndResumes(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	series := hg.Series{ID: "ser-mode", Title: "模式切换续播", EpisodeCount: 2}
+	series := hg.Series{ID: "ser-mode", Title: "模式SwitchResume", EpisodeCount: 2}
 	eps := []hg.Episode{{ID: "ep-1", Index: 1, Duration: 120 * time.Second}}
 	a.hgOpenPlayer(series, eps, 0)
 	tt.Frame()
@@ -790,7 +790,7 @@ func TestHGPlayerDashDualTrackBridgesToMediaDASH(t *testing.T) {
 	// Quality menu must also hide the bytevc2-only 720p option.
 	qOpts := a.hg.player.qualityOptions()
 	if !slices.Equal(qOpts, []string{"Smart", "1080p"}) {
-		t.Fatalf("qualityOptions = %v, want [智能 1080p]", qOpts)
+		t.Fatalf("qualityOptions = %v, want [Smart 1080p]", qOpts)
 	}
 }
 
@@ -808,7 +808,7 @@ func TestHGPlayerDanmakuRenderAndToggle(t *testing.T) {
 		danmakuFn: func(_ context.Context, seriesID, epID string, startMs int64, cursor string) (hg.DanmakuPage, error) {
 			return hg.DanmakuPage{
 				Items: []hg.Danmaku{
-					{At: 8 * time.Second, Text: "高能预警弹幕"},
+					{At: 8 * time.Second, Text: "高能预警Danmaku"},
 					{At: 9 * time.Second, Text: "太爽了吧"},
 				},
 			}, nil
@@ -819,7 +819,7 @@ func TestHGPlayerDanmakuRenderAndToggle(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	a.hgOpenPlayer(hg.Series{ID: "ser-dm", Title: "弹幕剧"}, []hg.Episode{{ID: "ep-dm1", Index: 1, Duration: 90 * time.Second}}, 0)
+	a.hgOpenPlayer(hg.Series{ID: "ser-dm", Title: "Danmaku剧"}, []hg.Episode{{ID: "ep-dm1", Index: 1, Duration: 90 * time.Second}}, 0)
 	tt.Frame()
 
 	waitUntil(t, a, tt, "stream and danmaku loaded", func() bool {
@@ -846,12 +846,12 @@ func TestHGPlayerDanmakuRenderAndToggle(t *testing.T) {
 			changed++
 		}
 	}
-	if changed < 1000 { // the 弹幕 chip alone changes about 130
+	if changed < 1000 { // the Danmaku chip alone changes about 130
 		t.Fatalf("expected the bullets' pixels gone when a.dmOff=true, %d changed", changed)
 	}
 }
 
-// The bar's 弹幕 input posts to the 红果 account where the episode plays, and
+// The bar's Danmaku input posts to the Hongguo account where the episode plays, and
 // the bullet flies at once; a refused one leaves the screen and its text
 // returns to the input (#120).
 func TestHGPlayerSendsDanmaku(t *testing.T) {
@@ -871,21 +871,21 @@ func TestHGPlayerSendsDanmaku(t *testing.T) {
 	a.newHGAccount = func(hg.Service) hgAccountAPI { return acct }
 	a.switchMode(modeHongguo)
 	tt.Frame()
-	a.hgOpenPlayer(hg.Series{ID: "71", Title: "弹幕剧"}, []hg.Episode{{ID: "72", Index: 1, Duration: 90 * time.Second}}, 0)
+	a.hgOpenPlayer(hg.Series{ID: "71", Title: "Danmaku剧"}, []hg.Episode{{ID: "72", Index: 1, Duration: 90 * time.Second}}, 0)
 	waitUntil(t, a, tt, "player ready", func() bool { return a.hg.player != nil && a.hg.player.pl.vp != nil })
 	mu.Lock()
 	vp := (*opened)[0].player
 	mu.Unlock()
 	vp.setPos(20 * time.Second)
 	hp := a.hg.player
-	tt.SetSize(1600, 900) // room in the bar for the input beside the open 选集
+	tt.SetSize(1600, 900) // room in the bar for the input beside the open Episodes
 
 	send := func(text string) {
 		t.Helper()
 		hp.dmDraft = text
 		tt.Frame()
 		if err := tt.Click("Send danmaku"); err != nil {
-			t.Fatalf("发送弹幕: %v; texts=%q", err, tt.Texts())
+			t.Fatalf("Send danmaku: %v; texts=%q", err, tt.Texts())
 		}
 		waitUntil(t, a, tt, "sent", func() bool { return !hp.dmSending })
 	}
@@ -904,11 +904,11 @@ func TestHGPlayerSendsDanmaku(t *testing.T) {
 	}
 
 	acct.mu.Lock()
-	acct.danmakuErr = errors.New("弹幕长度不正确")
+	acct.danmakuErr = errors.New("Danmaku长度不正确")
 	acct.mu.Unlock()
 	send("发不出去的")
 	tt.Frame()
-	if slices.ContainsFunc(hp.danmaku, func(d hg.Danmaku) bool { return d.Text == "发不出去的" }) || hp.dmDraft != "发不出去的" || !tt.HasText("弹幕没发出去：弹幕长度不正确") {
+	if slices.ContainsFunc(hp.danmaku, func(d hg.Danmaku) bool { return d.Text == "发不出去的" }) || hp.dmDraft != "发不出去的" || !tt.HasText("Danmaku was not sent: Danmaku长度不正确") {
 		t.Fatalf("after refusal: danmaku %+v draft %q texts %q", hp.danmaku, hp.dmDraft, tt.Texts())
 	}
 }
@@ -930,7 +930,7 @@ func TestHGPlayerVolumeSpeedTheaterAndEscape(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	a.hgOpenPlayer(hg.Series{ID: "ser-ctl", Title: "控制测试"}, []hg.Episode{
+	a.hgOpenPlayer(hg.Series{ID: "ser-ctl", Title: "控制Test"}, []hg.Episode{
 		{ID: "ep-1", Index: 1, Duration: 90 * time.Second},
 		{ID: "ep-2", Index: 2, Duration: 90 * time.Second},
 	}, 0)
@@ -1056,14 +1056,14 @@ func TestHGTrackOneClickResumeFetchesEpisodesAndPlays(t *testing.T) {
 	tt.Frame()
 
 	// Seed history on ep-2 at 27s and mark favorited.
-	s := hg.Series{ID: "ser-track", Title: "追剧直达", EpisodeCount: 2}
+	s := hg.Series{ID: "ser-track", Title: "Follows直达", EpisodeCount: 2}
 	_, _ = a.hg.hist.ToggleFavorite(s)
 	_ = a.hg.hist.RecordProgress(s, hg.Episode{ID: "ep-2", Index: 2}, 27*time.Second)
 
 	a.hgSelectRoot(hgRootTrack)
 	tt.Frame()
 	if err := tt.Click("Continue watching"); err != nil {
-		t.Fatalf("click 继续观看: %v (texts=%q)", err, tt.Texts())
+		t.Fatalf("click Continue watching: %v (texts=%q)", err, tt.Texts())
 	}
 	tt.Frame()
 
@@ -1102,11 +1102,11 @@ func TestHGPlayerDanmakuDrawerTabAndClickToSeek(t *testing.T) {
 	}
 
 	a, tt, opened, mu := newHGPlayerTestEnv(t, svc, 120*time.Second)
-	a.dmOff = true // Screen bullets off: switching to 弹幕 tab must still load list.
+	a.dmOff = true // Screen bullets off: switching to Danmaku tab must still load list.
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	series := hg.Series{ID: "ser-dm-tab", Title: "弹幕列表测试", EpisodeCount: 1}
+	series := hg.Series{ID: "ser-dm-tab", Title: "DanmakuListTest", EpisodeCount: 1}
 	eps := []hg.Episode{{ID: "ep-1", Index: 1, Duration: 120 * time.Second}}
 	a.hgOpenPlayer(series, eps, 0)
 	tt.Frame()
@@ -1117,7 +1117,7 @@ func TestHGPlayerDanmakuDrawerTabAndClickToSeek(t *testing.T) {
 	tt.Frame()
 
 	if err := tt.Click("Danmaku"); err != nil {
-		t.Fatalf("click 弹幕 tab: %v (texts=%q)", err, tt.Texts())
+		t.Fatalf("click Danmaku tab: %v (texts=%q)", err, tt.Texts())
 	}
 	tt.Frame()
 	waitUntil(t, a, tt, "danmaku loaded in drawer", func() bool {
@@ -1179,7 +1179,7 @@ func TestHGPlayerRendersDouyinAndHongguoEmojiAliases(t *testing.T) {
 
 	a.switchMode(modeHongguo)
 	tt.Frame()
-	a.hgOpenPlayer(hg.Series{ID: "ser-emoji", Title: "表情测试", EpisodeCount: 1}, []hg.Episode{{ID: "ep-1", Index: 1, Duration: 90 * time.Second}}, 0)
+	a.hgOpenPlayer(hg.Series{ID: "ser-emoji", Title: "表情Test", EpisodeCount: 1}, []hg.Episode{{ID: "ep-1", Index: 1, Duration: 90 * time.Second}}, 0)
 	tt.Frame()
 	waitUntil(t, a, tt, "emoji danmaku loaded", func() bool {
 		return a.hg.player != nil && a.hg.player.pl.vp != nil && len(a.hg.player.danmaku) == 1
@@ -1203,14 +1203,14 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
 				if epID == "ep-2" {
 					return hg.CommentPage{
 						Total: 1,
-						Items: []hg.Comment{{ID: "c-ep2", Author: "二集观众", Text: "第二集反转绝了[爽]", Likes: 9}},
+						Items: []hg.Comment{{ID: "c-ep2", Author: "二集Viewer", Text: "第二集反转绝了[爽]", Likes: 9}},
 					}, nil
 				}
 				return hg.CommentPage{
 					Total:   120,
 					HasMore: false,
 					Items: []hg.Comment{
-						{ID: "c-1", Author: "热心观众", Text: "开头太炸了[爱慕]", Likes: 88, ReplyCount: 2, CreatedAt: time.Now().Add(-10 * time.Minute)},
+						{ID: "c-1", Author: "热心Viewer", Text: "开头太炸了[爱慕]", Likes: 88, ReplyCount: 2, CreatedAt: time.Now().Add(-10 * time.Minute)},
 					},
 				}, nil
 			},
@@ -1224,7 +1224,7 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
 						HasMore: true,
 						Cursor:  "10",
 						Items: []hg.Comment{
-							{ID: "r-1", Author: "回复人A", Text: "我也觉得[捂脸]", Likes: 5},
+							{ID: "r-1", Author: "Reply人A", Text: "我也觉得[捂脸]", Likes: 5},
 						},
 					}, nil
 				}
@@ -1232,7 +1232,7 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
 					Total:   2,
 					HasMore: false,
 					Items: []hg.Comment{
-						{ID: "r-2", Author: "回复人B", ReplyTo: "回复人A", Text: "二刷打卡[赞]", Likes: 3},
+						{ID: "r-2", Author: "Reply人B", ReplyTo: "Reply人A", Text: "二刷打卡[赞]", Likes: 3},
 					},
 				}, nil
 			},
@@ -1242,7 +1242,7 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
 					Score:      "9.4",
 					ScoreCount: 1500,
 					Items: []hg.Comment{
-						{ID: "sr-1", Author: "专业剧评", Score: "10", Text: "全剧无尿点，节奏极佳", Likes: 210, ReplyCount: 1},
+						{ID: "sr-1", Author: "专业Reviews", Score: "10", Text: "全剧无尿点，节奏极佳", Likes: 210, ReplyCount: 1},
 					},
 				}, nil
 			},
@@ -1281,11 +1281,11 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
 		return a.hg.player != nil && a.hg.player.epComments != nil && len(a.hg.player.epComments.items) == 1
 	})
 
-	// Switch right drawer to 评论 tab.
+	// Switch right drawer to Comments tab.
 	a.hg.player.drawerOpen = true
 	tt.Frame()
-	if err := tt.Click("评论 120"); err != nil {
-		t.Fatalf("expected 评论 120 tab button: %v, texts=%q", err, tt.Texts())
+	if err := tt.Click("Comments 120"); err != nil {
+		t.Fatalf("expected Comments 120 tab button: %v, texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
 	if !slices.Contains(tt.Texts(), "开头太炸了[爱慕]") {
@@ -1293,7 +1293,7 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
 	}
 
 	// Expand reply thread and load next page of replies.
-	if err := tt.Click("展开 2 条回复"); err != nil {
+	if err := tt.Click("Expand 2 条Reply"); err != nil {
 		t.Fatalf("expected expand replies button: %v, texts=%q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "first reply loaded", func() bool {
@@ -1312,13 +1312,13 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
 		return th != nil && len(th.items) == 2
 	})
 	tt.Frame()
-	if !slices.Contains(tt.Texts(), "回复人B ▸ 回复人A") || !slices.Contains(tt.Texts(), "二刷打卡[赞]") {
+	if !slices.Contains(tt.Texts(), "Reply人B ▸ Reply人A") || !slices.Contains(tt.Texts(), "二刷打卡[赞]") {
 		t.Fatalf("expected nested reply target + text rendered, texts=%q", tt.Texts())
 	}
 
-	// Switch to 剧评 sub-tab and verify series average score + review content.
+	// Switch to Reviews sub-tab and verify series average score + review content.
 	if err := tt.Click("Reviews"); err != nil {
-		t.Fatalf("expected 剧评 sub-tab pill: %v, texts=%q", err, tt.Texts())
+		t.Fatalf("expected Reviews sub-tab pill: %v, texts=%q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "series reviews loaded", func() bool {
 		return a.hg.player.seriesComments != nil && len(a.hg.player.seriesComments.items) == 1
@@ -1462,7 +1462,7 @@ func TestHGPlayerUpcomingSeasonKeepsPlaybackAndEmptySeriesShowsNotice(t *testing
 	if tt.HasText("Loading episode list…") {
 		t.Fatalf("empty/unreleased series stuck on loading: %q", tt.Texts())
 	}
-	if !tt.HasText("该剧暂未上线，上线后即可观看") {
+	if !tt.HasText("This dramaNot released yet; watch it once it is") {
 		t.Fatalf("missing upcoming notice on stage/drawer: %q", tt.Texts())
 	}
 }
@@ -1532,7 +1532,7 @@ func TestHGPlayerForwardsServiceMediaClientToStreamOptions(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	series := hg.Series{ID: "ser-direct", Title: "直连测试", EpisodeCount: 1}
+	series := hg.Series{ID: "ser-direct", Title: "直连Test", EpisodeCount: 1}
 	eps := []hg.Episode{{ID: "ep-1", Index: 1, Duration: 60 * time.Second}}
 	a.hgOpenPlayer(series, eps, 0)
 	tt.Frame()
@@ -1572,7 +1572,7 @@ func TestHGInvalidMediaTypeTriesNextRendition(t *testing.T) {
 				return open(ctx, u, opts, native)
 			}
 			a.switchMode(modeHongguo)
-			a.hgOpenPlayer(hg.Series{ID: "s", Title: "测试剧"}, []hg.Episode{{ID: "ep", Index: 1}}, 0)
+			a.hgOpenPlayer(hg.Series{ID: "s", Title: "Test剧"}, []hg.Episode{{ID: "ep", Index: 1}}, 0)
 			waitUntil(t, a, tt, "first rendition", func() bool { return a.hg.player.pl.vp != nil })
 			first := a.hg.player.pl.vp.(*fakeHGVideoPlayer)
 			failure := errors.New("video: Media Foundation could not play the video (error 4, 0xc00d36b4)")
@@ -1625,7 +1625,7 @@ func TestHGPlayerFallsBackToSourceReaderOnWindows(t *testing.T) {
 				return pl, err
 			}
 			a.switchMode(modeHongguo)
-			a.hgOpenPlayer(hg.Series{ID: "s", Title: "测试剧"}, []hg.Episode{{ID: "ep", Index: 1}}, 0)
+			a.hgOpenPlayer(hg.Series{ID: "s", Title: "Test剧"}, []hg.Episode{{ID: "ep", Index: 1}}, 0)
 			var wantPos time.Duration
 			if tc.late {
 				waitUntil(t, a, tt, "Media Engine opened", func() bool { return a.hg.player.pl.vp != nil })
@@ -1657,7 +1657,7 @@ func TestHGPlayerFallsBackToSourceReaderOnWindows(t *testing.T) {
 	}
 }
 
-// Once Media Engine rejected 红果's HEVC, the next episode and the first one
+// Once Media Engine rejected Hongguo's HEVC, the next episode and the first one
 // after a restart open with Source Reader without trying Media Engine (#52).
 func TestHGPlayerRemembersSourceReaderOnWindows(t *testing.T) {
 	if runtime.GOOS != "windows" {
@@ -1695,7 +1695,7 @@ func TestHGPlayerRemembersSourceReaderOnWindows(t *testing.T) {
 		}
 		return out
 	}
-	series := hg.Series{ID: "s", Title: "测试剧"}
+	series := hg.Series{ID: "s", Title: "Test剧"}
 	eps := []hg.Episode{{ID: "e1", Index: 1}, {ID: "e2", Index: 2}}
 
 	a, tt, opened, mu := newHGPlayerTestEnv(t, svc, time.Minute)
@@ -1778,7 +1778,7 @@ func TestHGPlayerAutoRecoversOnceOnPlaybackNetworkErrorAndStopsOnCodecError(t *t
 	a.switchMode(modeHongguo)
 	tt.Frame()
 
-	series := hg.Series{ID: "ser-recover", Title: "自动恢复测试", EpisodeCount: 1}
+	series := hg.Series{ID: "ser-recover", Title: "Auto恢复Test", EpisodeCount: 1}
 	eps := []hg.Episode{{ID: "ep-1", Index: 1, Duration: 90 * time.Second}}
 	a.hgOpenPlayer(series, eps, 0)
 	tt.Frame()
@@ -1840,21 +1840,21 @@ func TestHGPlayerAutoRecoversOnceOnPlaybackNetworkErrorAndStopsOnCodecError(t *t
 	mu.Unlock()
 	vp3.setErr(errors.New("video: Media Foundation could not play the video (error 4, 0xc00d5212)"))
 	tt.Frame()
-	waitUntil(t, a, tt, "HEVC extension guidance", func() bool { return !a.hg.player.loading && tt.HasText("HEVC 视频扩展") })
+	waitUntil(t, a, tt, "HEVC extension guidance", func() bool { return !a.hg.player.loading && tt.HasText("HEVC Videos扩展") })
 	if resolves.Load() != beforeCodec {
 		t.Fatalf("codec error should not trigger auto-retry: resolves %d -> %d", beforeCodec, resolves.Load())
 	}
-	if !tt.HasText("HEVC 视频扩展") {
+	if !tt.HasText("HEVC Videos扩展") {
 		t.Fatalf("expected HEVC extension guidance banner, got texts=%q", tt.Texts())
 	}
 
-	// 一键安装 installs the free extension, then replays the episode on its own.
+	// One-click install installs the free extension, then replays the episode on its own.
 	a.installHEVCExt = func(_ context.Context, _ bool, progress func(int)) (bool, error) {
 		progress(60)
 		return false, nil
 	}
 	if err := tt.Click("One-click install"); err != nil {
-		t.Fatalf("no 一键安装 on the codec banner: %v (texts=%q)", err, tt.Texts())
+		t.Fatalf("no One-click install on the codec banner: %v (texts=%q)", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "replay after the install", func() bool {
 		mu.Lock()
@@ -1877,7 +1877,7 @@ func TestHGPlayerAutoRecoversOnceOnPlaybackNetworkErrorAndStopsOnCodecError(t *t
 		t.Fatalf("installed banner lacks the error code: %q", tt.Texts())
 	}
 
-	// An extension Windows refuses as unlicensed (#84): 一键修复 replaces it.
+	// An extension Windows refuses as unlicensed (#84): One-click fix replaces it.
 	if runtime.GOOS == "windows" {
 		if !tt.HasText("Diagnostics") {
 			t.Fatal("diagnostics missing after both decoders failed")
@@ -1895,7 +1895,7 @@ func TestHGPlayerAutoRecoversOnceOnPlaybackNetworkErrorAndStopsOnCodecError(t *t
 		return false, nil
 	}
 	if err := tt.Click("One-click fix"); err != nil {
-		t.Fatalf("no 一键修复 on the unlicensed banner: %v (texts=%q)", err, tt.Texts())
+		t.Fatalf("no One-click fix on the unlicensed banner: %v (texts=%q)", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "replay after the replace", func() bool {
 		mu.Lock()
@@ -1904,12 +1904,12 @@ func TestHGPlayerAutoRecoversOnceOnPlaybackNetworkErrorAndStopsOnCodecError(t *t
 		return n >= 5 && a.hg.player.pl.vp != nil && !a.hg.player.loading
 	})
 	if !replaced {
-		t.Fatal("一键修复 installed without replacing the refused extension")
+		t.Fatal("One-click fix installed without replacing the refused extension")
 	}
 }
 
-// In 网页全屏 a vertical drama's window can be as narrow as the video (#12):
-// the bar keeps the episode buttons and 选集, gives up the rest, and stays
+// In Web fullscreen a vertical drama's window can be as narrow as the video (#12):
+// the bar keeps the episode buttons and Episodes, gives up the rest, and stays
 // inside the window; the episodes, opened, float over the video.
 func TestHGPlayerNarrowTheaterBar(t *testing.T) {
 	t.Parallel()
@@ -1922,7 +1922,7 @@ func TestHGPlayerNarrowTheaterBar(t *testing.T) {
 	a, tt, _, _ := newHGPlayerTestEnv(t, svc, 90*time.Second)
 	a.switchMode(modeHongguo)
 	tt.Frame()
-	a.hgOpenPlayer(hg.Series{ID: "ser-narrow", Title: "竖屏短剧"}, []hg.Episode{{ID: "ep-1", Index: 1, Duration: 90 * time.Second}, {ID: "ep-2", Index: 2, Duration: 90 * time.Second}}, 0)
+	a.hgOpenPlayer(hg.Series{ID: "ser-narrow", Title: "PortraitShort dramas"}, []hg.Episode{{ID: "ep-1", Index: 1, Duration: 90 * time.Second}, {ID: "ep-2", Index: 2, Duration: 90 * time.Second}}, 0)
 	tt.Frame()
 	waitUntil(t, a, tt, "player ready", func() bool { return a.hg.player != nil && a.hg.player.pl.vp != nil && !a.hg.player.loading })
 	a.hg.player.drawerOpen, a.hg.player.paused, a.theater = false, true, true
@@ -1932,7 +1932,7 @@ func TestHGPlayerNarrowTheaterBar(t *testing.T) {
 	tt.Frame()
 	tt.Frame()
 	if _, ok := tt.Access("Remove black bars: fit the window to the video ratio"); ok {
-		t.Fatal("去黑边 shows though the window already fits the 9:16 picture")
+		t.Fatal("Remove black bars shows though the window already fits the 9:16 picture")
 	}
 	for _, name := range []string{"Next episode", "Episodes", "Fullscreen"} {
 		ai, ok := tt.Access(name)
@@ -1944,10 +1944,10 @@ func TestHGPlayerNarrowTheaterBar(t *testing.T) {
 		}
 	}
 	if _, ok := tt.Access("Clear screen"); ok {
-		t.Fatalf("清屏 kept on a %d px bar", w)
+		t.Fatalf("Clear screen kept on a %d px bar", w)
 	}
 
-	// 选集 open floats over the video, which keeps the window's width.
+	// Episodes open floats over the video, which keeps the window's width.
 	a.hg.player.drawerOpen = true
 	tt.Frame()
 	tt.Frame()
@@ -1996,7 +1996,7 @@ func TestPlanFit(t *testing.T) {
 	}
 }
 
-// 去黑边 in 网页全屏, from the window sizes that broke it: the episodes never
+// Remove black bars in Web fullscreen, from the window sizes that broke it: the episodes never
 // end up over the picture, and once the window fits, the button goes and the
 // bar keeps its buttons inside the stage.
 func TestHGTheaterFitWindow(t *testing.T) {
@@ -2024,22 +2024,22 @@ func TestHGTheaterFitWindow(t *testing.T) {
 			a, tt, _, _ := newHGPlayerTestEnv(t, svc, 90*time.Second)
 			a.switchMode(modeHongguo)
 			tt.Frame()
-			a.hgOpenPlayer(hg.Series{ID: "ser-fit", Title: "竖屏短剧"}, []hg.Episode{{ID: "ep-1", Index: 1, Duration: 90 * time.Second}, {ID: "ep-2", Index: 2, Duration: 90 * time.Second}}, 0)
+			a.hgOpenPlayer(hg.Series{ID: "ser-fit", Title: "PortraitShort dramas"}, []hg.Episode{{ID: "ep-1", Index: 1, Duration: 90 * time.Second}, {ID: "ep-2", Index: 2, Duration: 90 * time.Second}}, 0)
 			tt.Frame()
 			waitUntil(t, a, tt, "player ready", func() bool { return a.hg.player != nil && a.hg.player.pl.vp != nil && !a.hg.player.loading })
 			hp := a.hg.player
 			hp.drawerOpen, hp.drawerInit, hp.paused, a.theater = tc.drawer, true, true, true
-			a.uiScale = tc.zoom // 界面大小, which the view zooms by
+			a.uiScale = tc.zoom // Interface size, which the view zooms by
 			tt.SetSize(tc.w, tc.h)
 			tt.Frame()
 			tt.Frame()
 
 			if err := tt.Click(fitLabel); err != nil {
-				t.Fatalf("去黑边 missing: %v; texts=%q", err, tt.Texts())
+				t.Fatalf("Remove black bars missing: %v; texts=%q", err, tt.Texts())
 			}
 			tt.Frame()
 			if hp.drawerOpen != tc.keepsOpen {
-				t.Fatalf("after 去黑边 drawerOpen = %v, want %v", hp.drawerOpen, tc.keepsOpen)
+				t.Fatalf("after Remove black bars drawerOpen = %v, want %v", hp.drawerOpen, tc.keepsOpen)
 			}
 			// The window takes the plan: the tester has no window to resize.
 			view := [2]float32{float32(tc.w) / tc.zoom, float32(tc.h) / tc.zoom}
@@ -2056,7 +2056,7 @@ func TestHGTheaterFitWindow(t *testing.T) {
 				stageW -= hgDrawerWidth + 32
 			}
 			if _, ok := tt.Access(fitLabel); ok {
-				t.Fatalf("去黑边 still shows at %.0f×%.0f, where it does nothing", p.w, p.h)
+				t.Fatalf("Remove black bars still shows at %.0f×%.0f, where it does nothing", p.w, p.h)
 			}
 			for _, name := range []string{"Previous episode", "Next episode", "Episodes", "Web fullscreen", "Fullscreen"} {
 				if name == "Web fullscreen" {
@@ -2074,8 +2074,8 @@ func TestHGTheaterFitWindow(t *testing.T) {
 	}
 }
 
-// #150: 红果's bar has 小窗, which plays the episode over other windows; the
-// main window shows 小窗播放中 meanwhile, 小窗 pauses it, and leaving 红果
+// #150: Hongguo's bar has Mini window, which plays the episode over other windows; the
+// main window shows Mini-window playing meanwhile, Mini window pauses it, and leaving Hongguo
 // closes it.
 func TestHGPlayerPip(t *testing.T) {
 	t.Parallel()
@@ -2094,16 +2094,16 @@ func TestHGPlayerPip(t *testing.T) {
 		return a.hg.player != nil && a.hg.player.pl.vp != nil && !a.hg.player.loading
 	})
 	if err := tt.Click("Mini window"); err != nil {
-		t.Fatalf("no 小窗 on 红果's bar: %v", err)
+		t.Fatalf("no Mini window on Hongguo's bar: %v", err)
 	}
 	tt.Frame()
 	if !a.pipOn || !tt.HasText("Mini-window playing") {
-		t.Fatalf("小窗 on: %v, main window %q", a.pipOn, tt.Texts())
+		t.Fatalf("Mini window on: %v, main window %q", a.pipOn, tt.Texts())
 	}
 	pip := newPipTester(a, 320, 180)
 	pip.Frame()
-	if pip.HasText("在主窗口里") {
-		t.Fatalf("小窗 plays nothing: %q", pip.Texts())
+	if pip.HasText("在主Window里") {
+		t.Fatalf("Mini window plays nothing: %q", pip.Texts())
 	}
 	pip.Move(160, 90) // its bar shows under the pointer
 	pip.Frame()
@@ -2112,29 +2112,29 @@ func TestHGPlayerPip(t *testing.T) {
 	}
 	pip.Frame()
 	if !a.hg.player.paused || !pip.HasText("闪婚总裁 · 第2集") {
-		t.Fatalf("小窗 暂停: paused %v, %q", a.hg.player.paused, pip.Texts())
+		t.Fatalf("Mini window Pause: paused %v, %q", a.hg.player.paused, pip.Texts())
 	}
 	if err := tt.Click("Play here"); err != nil {
-		t.Fatalf("click 回到这里播放: %v", err)
+		t.Fatalf("click Play here: %v", err)
 	}
 	tt.Frame()
 	if a.pipOn {
-		t.Fatal("回到这里播放 did not close 小窗")
+		t.Fatal("Play here did not close Mini window")
 	}
 	if err := tt.Click("Mini window"); err != nil {
-		t.Fatalf("reopen 小窗: %v", err)
+		t.Fatalf("reopen Mini window: %v", err)
 	}
 	tt.Frame()
 	if !a.pipOn {
-		t.Fatal("reopen 小窗 failed")
+		t.Fatal("reopen Mini window failed")
 	}
 	a.switchMode(modeDouyin)
 	if a.pipOn {
-		t.Fatal("小窗 stayed open out of 红果")
+		t.Fatal("Mini window stayed open out of Hongguo")
 	}
 }
 
-// #178: 红果's 小窗 has the progress and 上一集/下一集 on its bar, and flies the
+// #178: Hongguo's Mini window has the progress and Previous episode/Next episode on its bar, and flies the
 // episode's bullet comments, which the main window flies no more meanwhile.
 func TestHGPipControlsAndDanmaku(t *testing.T) {
 	t.Parallel()
@@ -2144,7 +2144,7 @@ func TestHGPipControlsAndDanmaku(t *testing.T) {
 				Streams: []hg.Stream{{Definition: "720p", Codec: "h264", URL: "https://cdn.example/" + epID + ".mp4", Height: 720}}}, nil
 		},
 		danmakuFn: func(_ context.Context, seriesID, epID string, startMs int64, cursor string) (hg.DanmakuPage, error) {
-			return hg.DanmakuPage{Items: []hg.Danmaku{{At: 8 * time.Second, Text: "高能预警弹幕"}, {At: 9 * time.Second, Text: "太爽了吧"}}}, nil
+			return hg.DanmakuPage{Items: []hg.Danmaku{{At: 8 * time.Second, Text: "高能预警Danmaku"}, {At: 9 * time.Second, Text: "太爽了吧"}}}, nil
 		},
 	}
 	a, tt, opened, mu := newHGPlayerTestEnv(t, svc, 90*time.Second)
@@ -2164,17 +2164,17 @@ func TestHGPipControlsAndDanmaku(t *testing.T) {
 	vp.setPos(10 * time.Second)
 	tt.Frame()
 	if n := len(a.hg.player.dm.lane); n != 0 {
-		t.Fatalf("the main window flies %d comments with 小窗 on", n)
+		t.Fatalf("the main window flies %d comments with Mini window on", n)
 	}
 	pip := newPipTester(a, 480, 270)
 	pip.Move(240, 100)
 	pip.Frame()
 	if n := len(a.hg.player.dm.lane); n != 2 {
-		t.Fatalf("小窗 flies %d comments, want 2", n)
+		t.Fatalf("Mini window flies %d comments, want 2", n)
 	}
 	r, ok := pip.Find("Progress")
 	if !ok {
-		t.Fatalf("no progress in 小窗: %q", pip.Texts())
+		t.Fatalf("no progress in Mini window: %q", pip.Texts())
 	}
 	pip.Press(r.X+r.W/2, r.Y+r.H/2)
 	pip.Frame()
@@ -2187,17 +2187,17 @@ func TestHGPipControlsAndDanmaku(t *testing.T) {
 		t.Fatalf("a press mid-progress seeks to %v, want 45s", seeks)
 	}
 	if ai, ok := pip.Access("Previous episode"); !ok || !ai.Disabled {
-		t.Fatalf("上一集 on the first episode: %+v, found %v", ai, ok)
+		t.Fatalf("Previous episode on the first episode: %+v, found %v", ai, ok)
 	}
 	if err := pip.Click("Next episode"); err != nil {
 		t.Fatal(err)
 	}
 	if a.hg.player.epIdx != 1 || !a.pipOn {
-		t.Fatalf("下一集: episode %d, 小窗 %v", a.hg.player.epIdx, a.pipOn)
+		t.Fatalf("Next episode: episode %d, Mini window %v", a.hg.player.epIdx, a.pipOn)
 	}
 }
 
-// #177: 小窗 minimizes the main window, which builds no frame meanwhile; the
+// #177: Mini window minimizes the main window, which builds no frame meanwhile; the
 // episode moves on to the next as it ends all the same.
 func TestMinimizedHGMovesOnAsEpisodeEnds(t *testing.T) {
 	t.Parallel()

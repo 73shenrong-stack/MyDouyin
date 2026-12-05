@@ -275,7 +275,7 @@ func TestLoginLostKeepsLoginUnlessInvalid(t *testing.T) {
 			if a.signedIn != tc.wantSignedIn {
 				t.Fatalf("signedIn=%v want=%v toast=%q", a.signedIn, tc.wantSignedIn, a.toast)
 			}
-			if tc.wantSignedIn && !strings.Contains(a.toast, "登录还在") {
+			if tc.wantSignedIn && !strings.Contains(a.toast, "Log in还在") {
 				t.Fatalf("expected keep-login toast, got %q", a.toast)
 			}
 		})
@@ -335,7 +335,7 @@ func TestLoginPanelSlowFallback(t *testing.T) {
 	}
 	tt.Frame()
 	if !a.login.verify || !tt.HasText("Finish logging in or verifying below") {
-		t.Fatalf("clicking 网页登录 did not enter web view: verify=%v texts=%q", a.login.verify, tt.Texts())
+		t.Fatalf("clicking Web login did not enter web view: verify=%v texts=%q", a.login.verify, tt.Texts())
 	}
 }
 
@@ -358,7 +358,7 @@ func TestLoginPanelOffersWebLoginOnceQRLoaded(t *testing.T) {
 	}
 	tt.Frame()
 	if !a.login.verify || !tt.HasText("Finish logging in or verifying below") {
-		t.Fatalf("clicking 网页登录 with QR did not enter web view: verify=%v texts=%q", a.login.verify, tt.Texts())
+		t.Fatalf("clicking Web login with QR did not enter web view: verify=%v texts=%q", a.login.verify, tt.Texts())
 	}
 }
 

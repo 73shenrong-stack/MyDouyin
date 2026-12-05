@@ -44,7 +44,7 @@ func BenchmarkUIFastpaths(b *testing.B) {
 	b.Run("HGTrack2000", func(b *testing.B) {
 		store, _ := hg.NewHistoryStore("")
 		for i := range 2000 {
-			series := hg.Series{ID: fmt.Sprint(i), Title: "最近观看剧集"}
+			series := hg.Series{ID: fmt.Sprint(i), Title: "Recently watchedEpisodes"}
 			if err := store.RecordProgress(series, hg.Episode{ID: "ep", Index: 1}, time.Minute); err != nil {
 				b.Fatal(err)
 			}
@@ -52,7 +52,7 @@ func BenchmarkUIFastpaths(b *testing.B) {
 		h := &hgApp{hist: store, trackTab: 1, trackPicked: true}
 		a := &app{hg: h}
 		tt := ui.NewTester(func(c *ui.Context) { a.hgTrackView(c, h) }, 1100, 760)
-		if !tt.HasText("最近观看剧集") {
+		if !tt.HasText("Recently watchedEpisodes") {
 			b.Fatal("history not displayed")
 		}
 		b.ReportAllocs()
@@ -70,7 +70,7 @@ func BenchmarkUIFastpaths(b *testing.B) {
 		ds := make([]rr.Drama, 240)
 		for i := range ds {
 			id := fmt.Sprint(i)
-			ds[i] = rr.Drama{ID: id, Title: "剧集 " + id, CoverURL: id}
+			ds[i] = rr.Drama{ID: id, Title: "Episodes " + id, CoverURL: id}
 			r.img.m[id] = &picture{bmp: pic, bytes: 160 * 240 * 4}
 			r.img.bytes += 160 * 240 * 4
 		}
@@ -107,11 +107,11 @@ func BenchmarkUIFastpaths(b *testing.B) {
 		b.ReportAllocs()
 		var stable int
 		for b.Loop() {
-			original := a.danmakuText("正在飞的弹幕")
+			original := a.danmakuText("正在飞的Danmaku")
 			for _, s := range text {
 				a.emojiSpans(s, 13, 0)
 			}
-			if a.danmakuText("正在飞的弹幕") == original {
+			if a.danmakuText("正在飞的Danmaku") == original {
 				stable++
 			}
 		}

@@ -11,7 +11,7 @@ import (
 
 func TestPinBadgeOnlyOnWorks(t *testing.T) {
 	t.Parallel()
-	p := stub("@作者", 3)
+	p := stub("@Author", 3)
 	p.grid, p.authorID = true, "author"
 	p.list[0].v.Pinned, p.list[1].v.Pinned = true, true
 	tt := newTester(withRoots(&app{pages: []*page{p}}))
@@ -51,7 +51,7 @@ func TestCommentInlineLinkClickAndGroupEscape(t *testing.T) {
 	a.group = groupPreview{open: true, data: &groupDetails{group: dy.CommentGroup{Name: "车友群", Members: 12}}}
 	a.group.data.group.Owner.Name, a.group.data.group.Owner.SecUID = "小王", "owner-id"
 	tt.Frame()
-	if !tt.HasText("群主 · 小王") || !tt.HasText("车友群 · 12 人") {
+	if !tt.HasText("Owner · 小王") || !tt.HasText("车友群 · 12 人") {
 		t.Fatalf("group preview: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyEscape)
@@ -73,7 +73,7 @@ func TestCommentAuthorAvatarAndNameOpenProfile(t *testing.T) {
 		done: true,
 		items: []dy.Comment{{
 			ID:       "c1",
-			Author:   "评论甲",
+			Author:   "Comments甲",
 			AuthorID: "sec-jia",
 			Text:     "你好",
 			Replies:  1,
@@ -84,9 +84,9 @@ func TestCommentAuthorAvatarAndNameOpenProfile(t *testing.T) {
 				done: true,
 				items: []dy.Comment{{
 					ID:        "r1",
-					Author:    "回复乙",
+					Author:    "Reply乙",
 					AuthorID:  "sec-yi",
-					ReplyTo:   "被回复丙",
+					ReplyTo:   "被Reply丙",
 					ReplyToID: "sec-bing",
 					Text:      "回你",
 				}},
@@ -96,10 +96,10 @@ func TestCommentAuthorAvatarAndNameOpenProfile(t *testing.T) {
 	a.sheet = sh
 	tt := newTester(a)
 
-	if err := tt.Click("评论甲"); err != nil {
+	if err := tt.Click("Comments甲"); err != nil {
 		t.Fatalf("click comment author name: %v", err)
 	}
-	if cur := a.cur(); cur.authorID != "sec-jia" || cur.title != "@评论甲" || a.sheet != nil {
+	if cur := a.cur(); cur.authorID != "sec-jia" || cur.title != "@Comments甲" || a.sheet != nil {
 		t.Fatalf("author page not opened from name: cur=%+v sheet=%v", cur, a.sheet != nil)
 	}
 
@@ -107,10 +107,10 @@ func TestCommentAuthorAvatarAndNameOpenProfile(t *testing.T) {
 	a.back()
 	a.sheet = sh
 	tt.Frame()
-	if err := tt.Click("查看 回复乙 主页"); err != nil {
+	if err := tt.Click("View Reply乙 profile"); err != nil {
 		t.Fatalf("click reply avatar: %v", err)
 	}
-	if cur := a.cur(); cur.authorID != "sec-yi" || cur.title != "@回复乙" {
+	if cur := a.cur(); cur.authorID != "sec-yi" || cur.title != "@Reply乙" {
 		t.Fatalf("author page not opened from reply avatar: cur=%+v", cur)
 	}
 
@@ -118,10 +118,10 @@ func TestCommentAuthorAvatarAndNameOpenProfile(t *testing.T) {
 	a.back()
 	a.sheet = sh
 	tt.Frame()
-	if err := tt.Click("被回复丙"); err != nil {
+	if err := tt.Click("被Reply丙"); err != nil {
 		t.Fatalf("click reply-to name: %v", err)
 	}
-	if cur := a.cur(); cur.authorID != "sec-bing" || cur.title != "@被回复丙" {
+	if cur := a.cur(); cur.authorID != "sec-bing" || cur.title != "@被Reply丙" {
 		t.Fatalf("author page not opened from reply-to name: cur=%+v", cur)
 	}
 }

@@ -39,7 +39,7 @@ func TestCommentAndNoticeLinkHover(t *testing.T) {
 			}
 
 			a.group.open = true
-			a.group.data = &groupDetails{group: dy.CommentGroup{Name: "测试群"}}
+			a.group.data = &groupDetails{group: dy.CommentGroup{Name: "Test群"}}
 			a.group.data.group.Owner.Name = "Owner"
 			a.group.data.group.Owner.SecUID = "owner"
 			group := ui.NewTester(func(c *ui.Context) {
@@ -47,10 +47,10 @@ func TestCommentAndNoticeLinkHover(t *testing.T) {
 				a.commentGroupDialog(c)
 			}, 520, 480)
 			t.Run("群主", func(t *testing.T) {
-				checkHoverPixels(t, group, "群主 · Owner", p.raised)
+				checkHoverPixels(t, group, "Owner · Owner", p.raised)
 				var opened string
 				a.openAuthorFn = func(_ *page, _, id string) { opened = id }
-				if err := group.Click("群主 · Owner"); err != nil {
+				if err := group.Click("Owner · Owner"); err != nil {
 					t.Fatal(err)
 				}
 				if opened != "owner" || a.group.open {

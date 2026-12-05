@@ -869,7 +869,7 @@ func (a *app) biliVideoCard(c *ui.Context, b *biliApp, v bili.Video) ui.Element 
 				titleColor = pal.accent
 			}
 			ui.Box(c).MinHeight(44).Children(func() {
-				ui.Text(c, v.Title).FontSize(15).FontWeight(500).LineHeight(1.45).TextColor(titleColor).MaxLines(2)
+				ui.Text(c, a.trText(v.Title)).FontSize(15).FontWeight(500).LineHeight(1.45).TextColor(titleColor).MaxLines(2)
 			})
 		})
 		if mainBtn.Clicked() {

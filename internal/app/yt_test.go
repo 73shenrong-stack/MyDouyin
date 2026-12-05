@@ -367,7 +367,7 @@ func TestYTModeSwitchLazyInitAndPersistence(t *testing.T) {
 					Author:       "Google for Developers",
 					ChannelID:    "UC_x5XG1OV2P6uZZ5FSM9Ttw",
 					DurationText: "22:16",
-					ViewText:     "100万次观看",
+					ViewText:     "100万次Watch",
 				}},
 			}, nil
 		},
@@ -525,7 +525,7 @@ func TestYTDirectVideoURLOpensSABRPlayerWithSubtitlesAndChapters(t *testing.T) {
 						ChannelID:   "UCdemo123",
 						DurationSec: 300,
 					},
-					SubCountText:    "120万订阅",
+					SubCountText:    "120万Subscriptions",
 					LikesText:       "5.2万",
 					FullDescription: "0:00 Intro\n1:30 Architecture",
 					Chapters: []yt.Chapter{
@@ -677,7 +677,7 @@ func TestYTProxyPropagationAndDeviceOAuthLogin(t *testing.T) {
 					Account: yt.Account{Name: "YouTube Tester", Handle: "@yttester"},
 				}, nil
 			default:
-				return yt.DeviceAuthPollResult{Status: yt.DeviceAuthWaiting, Message: "等待授权"}, nil
+				return yt.DeviceAuthPollResult{Status: yt.DeviceAuthWaiting, Message: "等待Authorize"}, nil
 			}
 		},
 		channelFn: func(_ context.Context, cid, _ string) (yt.ChannelInfo, error) {
@@ -685,7 +685,7 @@ func TestYTProxyPropagationAndDeviceOAuthLogin(t *testing.T) {
 				ID:           cid,
 				Name:         "Veritasium",
 				Handle:       "@veritasium",
-				SubCountText: "1600万订阅",
+				SubCountText: "1600万Subscriptions",
 				Videos: []yt.Video{
 					{ID: "abc12345678", Title: "Physics Deep Dive", Author: "Veritasium", ChannelID: cid},
 				},
@@ -727,7 +727,7 @@ func TestYTProxyPropagationAndDeviceOAuthLogin(t *testing.T) {
 		return a.yt.loginOpen && a.yt.authUserCode == "ABC-DEF-GHI" && a.yt.authQRBmp != nil
 	})
 	if err := tt.Click("Log in via browser in one click"); err != nil {
-		t.Fatalf("click 一键前往浏览器登录: %v", err)
+		t.Fatalf("click Log in via browser in one click: %v", err)
 	}
 	waitYTPost(t, a, tt, func() bool {
 		openedMu.Lock()
@@ -910,10 +910,10 @@ func TestYTWatchBelowStageScrollAndStageHeight(t *testing.T) {
 						Title:       "Haute & Freddy - Film Noir (Official Music Video)",
 						Author:      "Haute & Freddy",
 						ChannelID:   "UCtest123",
-						ViewText:    "60万次观看",
+						ViewText:    "60万次Watch",
 						PublishText: "1个月前",
 					},
-					SubCountText:    "9.38万位订阅者",
+					SubCountText:    "9.38万位Subscriptions者",
 					LikesText:       "1.2万",
 					FullDescription: lyrics.String(),
 				},
@@ -955,12 +955,12 @@ func TestYTWatchBelowStageScrollAndStageHeight(t *testing.T) {
 		t.Fatal("expected description collapsed initially")
 	}
 	if err := tt.Click("Description"); err != nil {
-		t.Fatalf("click 简介: %v", err)
+		t.Fatalf("click Description: %v", err)
 	}
 	tt.Frame()
 
 	if !a.yt.player.descOpen {
-		t.Fatal("expected description expanded after clicking 简介")
+		t.Fatal("expected description expanded after clicking Description")
 	}
 
 	subRect, ok := tt.Find("Description")
@@ -995,11 +995,11 @@ func TestYTWatchBelowStageScrollAndStageHeight(t *testing.T) {
 	a.yt.player.belowScroll.Y = 0
 	tt.Frame()
 	if err := tt.Click("Description"); err != nil {
-		t.Fatalf("click 简介: %v", err)
+		t.Fatalf("click Description: %v", err)
 	}
 	tt.Frame()
 	if a.yt.player.descOpen {
-		t.Fatal("expected description collapsed after clicking 简介 again")
+		t.Fatal("expected description collapsed after clicking Description again")
 	}
 }
 
@@ -1094,8 +1094,8 @@ func TestYTSignInRefusalOffersVerify(t *testing.T) {
 		ws     yt.WatchSession
 		verify bool
 	}{
-		{"bot check", yt.WatchSession{PlayabilityErr: "请登录，以便我们确认你不是聊天机器人", NeedSignIn: true}, true},
-		{"unavailable", yt.WatchSession{PlayabilityErr: "此视频无法播放"}, false},
+		{"bot check", yt.WatchSession{PlayabilityErr: "请Log in，以便我们Confirm你不是聊天机器人", NeedSignIn: true}, true},
+		{"unavailable", yt.WatchSession{PlayabilityErr: "此Videos无法Play"}, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			svc := &stubYTService{watchFn: func(_ context.Context, videoID string) (*yt.WatchSession, error) {
@@ -1118,7 +1118,7 @@ func TestYTSignInRefusalOffersVerify(t *testing.T) {
 			waitYTPost(t, a, tt, func() bool { return a.yt.player.errMsg != "" })
 			tt.Frame()
 			if got := tt.HasText("Login verification"); got != tc.verify {
-				t.Fatalf("登录验证 shown = %v, want %v; texts %q", got, tc.verify, tt.Texts())
+				t.Fatalf("Login verification shown = %v, want %v; texts %q", got, tc.verify, tt.Texts())
 			}
 		})
 	}
@@ -1204,7 +1204,7 @@ func TestYTWatchStartsStreamBeforeDetailArrives(t *testing.T) {
 		watchDetailFn: func(context.Context, string, string, bool) (yt.VideoDetail, error) {
 			<-releaseDetail
 			return yt.VideoDetail{
-				SubCountText:  "120万订阅",
+				SubCountText:  "120万Subscriptions",
 				LikesText:     "9.8万",
 				Liked:         true,
 				Subscribed:    true,
@@ -1245,7 +1245,7 @@ func TestYTWatchStartsStreamBeforeDetailArrives(t *testing.T) {
 	waitYTPost(t, a, tt, func() bool {
 		return len(a.yt.player.detail.Related) == 1 && len(a.yt.player.comments.items) == 1
 	})
-	if d := a.yt.player.detail; !d.Liked || !d.Subscribed || d.SubCountText != "120万订阅" || d.LikesText != "9.8万" {
+	if d := a.yt.player.detail; !d.Liked || !d.Subscribed || d.SubCountText != "120万Subscriptions" || d.LikesText != "9.8万" {
 		t.Fatalf("WatchDetail not merged: %+v", d)
 	}
 }
@@ -1480,7 +1480,7 @@ func (s downloadYTService) Image(context.Context, string) ([]byte, error) {
 	return []byte{0xff, 0xd8, 0xff, 0xe0}, nil
 }
 func (s downloadYTService) FetchSubtitles(context.Context, yt.SubtitleTrack) ([]yt.SubtitleCue, error) {
-	return []yt.SubtitleCue{{Start: time.Second + 234*time.Millisecond, End: 3 * time.Second, Text: "字幕内容"}}, nil
+	return []yt.SubtitleCue{{Start: time.Second + 234*time.Millisecond, End: 3 * time.Second, Text: "SubtitlesContent"}}, nil
 }
 
 func TestYTDownloadOptionsAndResumeFromList(t *testing.T) {
@@ -1493,7 +1493,7 @@ func TestYTDownloadOptionsAndResumeFromList(t *testing.T) {
 	const videoID = "dQw4w9WgXcQ"
 	stub := a.yt.svc.(*stubYTService)
 	ws, _ := stub.Watch(t.Context(), videoID)
-	ws.Detail.Video = yt.Video{ID: videoID, Title: "下载测试", Cover: "https://example.test/cover", Author: "Channels"}
+	ws.Detail.Video = yt.Video{ID: videoID, Title: "DownloadTest", Cover: "https://example.test/cover", Author: "Channels"}
 	ws.Subtitles = []yt.SubtitleTrack{{Name: "中文", Lang: "zh", BaseURL: "https://example.test/subtitle"}}
 	svc := downloadYTService{stub, ws}
 	a.yt.svc = svc
@@ -1524,7 +1524,7 @@ func TestYTDownloadOptionsAndResumeFromList(t *testing.T) {
 	click(tt, "Subtitles")
 	click(tt, "1. 中文")
 	click(tt, "Start download")
-	waitYTPost(t, a, tt, func() bool { return tt.HasText("下载中 50%") })
+	waitYTPost(t, a, tt, func() bool { return tt.HasText("Downloading 50%") })
 	click(tt, "Pause")
 	waitYTPost(t, a, tt, func() bool { return tt.HasText("Waiting to resume") })
 
@@ -1540,10 +1540,10 @@ func TestYTDownloadOptionsAndResumeFromList(t *testing.T) {
 	click(tt2, "Download list")
 	click(tt2, "Resume download")
 	waitYTPost(t, a2, tt2, func() bool { return tt2.HasText("Completed") })
-	if _, err := os.Stat(filepath.Join(dir, "YouTube-频道-"+videoID+"-720p.jpg")); err != nil {
+	if _, err := os.Stat(filepath.Join(dir, "YouTube-Channels-"+videoID+"-720p.jpg")); err != nil {
 		t.Fatal(err)
 	}
-	if body, err := os.ReadFile(filepath.Join(dir, "YouTube-频道-"+videoID+"-720p.srt")); err != nil || !strings.Contains(string(body), "00:00:01,234 --> 00:00:03,000\n字幕内容") {
+	if body, err := os.ReadFile(filepath.Join(dir, "YouTube-Channels-"+videoID+"-720p.srt")); err != nil || !strings.Contains(string(body), "00:00:01,234 --> 00:00:03,000\nSubtitlesContent") {
 		t.Fatalf("subtitle: %s, %v", body, err)
 	}
 }
@@ -1561,7 +1561,7 @@ func TestYTFixedQualityCarriesToNextVideos(t *testing.T) {
 	a, tt, opened := ytPlayerHarness(t, file, map[string][]yt.Format{"low": low}, nil)
 
 	if yp := ytOpenAndWait(t, a, tt, "first"); yp.curHeight != 1080 {
-		t.Fatalf("自动 should start at the top, got %dp", yp.curHeight)
+		t.Fatalf("Auto should start at the top, got %dp", yp.curHeight)
 	}
 	a.yt.player.qualityOpen = true
 	tt.Frame()
@@ -1576,7 +1576,7 @@ func TestYTFixedQualityCarriesToNextVideos(t *testing.T) {
 	yp := ytOpenAndWait(t, a, tt, "low")
 	yp.qualityOpen = true
 	tt.Frame()
-	if yp.curHeight != 480 || !tt.HasText("本片没有 720P，已回退到 480P") {
+	if yp.curHeight != 480 || !tt.HasText("This video has no 720P; fell back to 480P") {
 		t.Fatalf("a video without 720p should play 480p and say so, got %dp, texts %q", yp.curHeight, tt.Texts())
 	}
 
@@ -1584,13 +1584,13 @@ func TestYTFixedQualityCarriesToNextVideos(t *testing.T) {
 	a2 := &app{}
 	a2.loadSettings(file)
 	if a2.ytQuality != 720 {
-		t.Fatalf("固定画质 not kept for the next launch: %d", a2.ytQuality)
+		t.Fatalf("Fixed quality not kept for the next launch: %d", a2.ytQuality)
 	}
 }
 
-// With 默认剧场模式 a video opens filling the window, its side panel shut
-// until 展开栏; Escape leaves 剧场 without changing the default, the player's
-// own toggle (Y, the 剧场 button, a double click) changes it (#130).
+// With Default theater mode a video opens filling the window, its side panel shut
+// until Expand panel; Escape leaves Theater without changing the default, the player's
+// own toggle (Y, the Theater button, a double click) changes it (#130).
 func TestYTDefaultTheaterOpensWithoutSidePanel(t *testing.T) {
 	t.Parallel()
 	a, tt, _ := ytPlayerHarness(t, filepath.Join(t.TempDir(), "settings.json"), nil, nil)
@@ -1599,33 +1599,33 @@ func TestYTDefaultTheaterOpensWithoutSidePanel(t *testing.T) {
 	ytOpenAndWait(t, a, tt, "first")
 	tt.Frame()
 	if !a.theater {
-		t.Fatal("默认剧场模式 should open the video in 剧场")
+		t.Fatal("Default theater mode should open the video in Theater")
 	}
 	if _, ok := tt.Find("Collapse sidebar"); ok {
-		t.Fatal("剧场 should open with the side panel shut")
+		t.Fatal("Theater should open with the side panel shut")
 	}
 	if err := tt.Click("Expand panel"); err != nil {
-		t.Fatalf("剧场 needs a way to the side panel: %v (texts %q)", err, tt.Texts())
+		t.Fatalf("Theater needs a way to the side panel: %v (texts %q)", err, tt.Texts())
 	}
 	tt.Frame()
 	if _, ok := tt.Find("Collapse sidebar"); !ok {
-		t.Fatal("展开栏 should open the side panel")
+		t.Fatal("Expand panel should open the side panel")
 	}
 
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
 	if a.theater || !a.ytTheater {
-		t.Fatalf("Escape leaves 剧场 but keeps the default: theater %v, default %v", a.theater, a.ytTheater)
+		t.Fatalf("Escape leaves Theater but keeps the default: theater %v, default %v", a.theater, a.ytTheater)
 	}
 	if _, ok := tt.Find("Collapse sidebar"); !ok {
-		t.Fatal("out of 剧场 the side panel comes back for a wide window")
+		t.Fatal("out of Theater the side panel comes back for a wide window")
 	}
 
 	tt.Key(0, ui.KeyY)
 	tt.Key(0, ui.KeyY)
 	tt.Frame()
 	if a.theater || a.ytTheater {
-		t.Fatalf("leaving 剧场 by its toggle should turn the default off: theater %v, default %v", a.theater, a.ytTheater)
+		t.Fatalf("leaving Theater by its toggle should turn the default off: theater %v, default %v", a.theater, a.ytTheater)
 	}
 	ytOpenAndWait(t, a, tt, "second")
 	if a.theater {
@@ -1643,14 +1643,14 @@ func TestYTPreRollWaitCountsDown(t *testing.T) {
 		<-release
 	})
 	a.ytOpenVideo(yt.Video{ID: "ad", Title: "with an ad"})
-	waitYTPost(t, a, tt, func() bool { return tt.HasText("前贴片广告已跳过，YouTube 要求再等 12 秒才给正片") })
+	waitYTPost(t, a, tt, func() bool { return tt.HasText("前贴片Ads已跳过，YouTube 要求再等 12 秒才给Main feature") })
 	tt.Advance(5 * time.Second)
-	if !tt.HasText("前贴片广告已跳过，YouTube 要求再等 7 秒才给正片") {
+	if !tt.HasText("前贴片Ads已跳过，YouTube 要求再等 7 秒才给Main feature") {
 		t.Fatalf("5 s on the countdown should read 7: %q", tt.Texts())
 	}
 	close(release)
 	waitYTPost(t, a, tt, func() bool { return a.yt.player.pl.vp != nil && !a.yt.player.loading })
-	if tt.HasText("前贴片广告已跳过，YouTube 要求再等 12 秒才给正片") {
+	if tt.HasText("前贴片Ads已跳过，YouTube 要求再等 12 秒才给Main feature") {
 		t.Fatal("the countdown should go once the video plays")
 	}
 }

@@ -265,7 +265,7 @@ func TestDouyinOrbitPaginationAfterSwitchToTikTok(t *testing.T) {
 
 	a.cycleOrbit()
 	if !p.fetching {
-		t.Fatal("换一批 did not start pagination")
+		t.Fatal("Shuffle did not start pagination")
 	}
 	a.switchMode(modeTikTok)
 	close(release)

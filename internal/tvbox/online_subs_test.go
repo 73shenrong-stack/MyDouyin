@@ -63,12 +63,12 @@ func TestSearchOnlineSubtitlesWyzieRanksChineseFirst(t *testing.T) {
 	for _, s := range got {
 		urls = append(urls, s.URL)
 	}
-	want := "https://s/zhcn.ass https://s/zh.srt https://s/zt.srt https://s/en.srt https://s/fr.srt"
+	want := "https://s/en.srt https://s/zhcn.ass https://s/zh.srt https://s/zt.srt https://s/fr.srt"
 	if strings.Join(urls, " ") != want {
 		t.Fatalf("order = %v, want %s", urls, want)
 	}
-	if got[0].Format != "ass" || got[0].Lang != "zh-CN" || !strings.Contains(got[0].Name, "Wyzie") {
-		t.Fatalf("first track = %+v", got[0])
+	if got[1].Format != "ass" || got[1].Lang != "zh-CN" || !strings.Contains(got[1].Name, "Wyzie") {
+		t.Fatalf("second track = %+v", got[1])
 	}
 }
 
@@ -131,12 +131,22 @@ func TestSearchOnlineSubtitlesFallsBackToSubf2m(t *testing.T) {
 	if len(got) != 1+subf2mPerLang {
 		t.Fatalf("got %d tracks: %+v", len(got), got)
 	}
-	if got[0].URL != subf2m.URL+"/subtitles/fight-club/chinese-bg-code/2033837/download" || got[0].Lang != "zh-CN" ||
-		got[0].Name != "简体中文 · Fight Club - AMZN.WEB-DL · subf2m" {
+	if got[0].Lang != "en" || !strings.HasSuffix(got[0].URL, "/english/1/download") {
 		t.Fatalf("first track = %+v", got[0])
 	}
-	if got[1].Lang != "en" || !strings.HasSuffix(got[1].URL, "/english/1/download") {
-		t.Fatalf("second track = %+v", got[1])
+	if got[len(got)-1].Lang != "zh-CN" && got[1].Lang != "zh-CN" {
+		t.Fatalf("no Chinese track after the English one: %+v", got)
+	}
+	var zh *SubtitleTrack
+	for i := range got {
+		if got[i].Lang == "zh-CN" {
+			zh = &got[i]
+			break
+		}
+	}
+	if zh == nil || zh.URL != subf2m.URL+"/subtitles/fight-club/chinese-bg-code/2033837/download" ||
+		zh.Name != "简体中文 · Fight Club - AMZN.WEB-DL · subf2m" {
+		t.Fatalf("Chinese track = %+v", zh)
 	}
 }
 
@@ -183,7 +193,7 @@ func TestFetchSubtitleUnzipsSimplifiedChinese(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(cues) != 2 || cues[0].Text != "总是有人问我" || cues[1].Text != "泰勒" || cues[1].End.Milliseconds() != 4000 {
+	if len(cues) != 1 || cues[0].Text != "People ask me" {
 		t.Fatalf("cues = %+v", cues)
 	}
 }

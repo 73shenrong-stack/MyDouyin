@@ -35,7 +35,7 @@ func TestStreamPlaybackRoundTrip(t *testing.T) {
 	f.Close()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { http.ServeFile(w, r, path) }))
 	defer srv.Close()
-	s := &slot{v: dy.Video{ID: "test", Author: "播放回归测试", PlayURL: srv.URL + "/video.mp4", Duration: duration}}
+	s := &slot{v: dy.Video{ID: "test", Author: "Play回归Test", PlayURL: srv.URL + "/video.mp4", Duration: duration}}
 	p := &page{title: "推荐", done: true, list: []*slot{s}}
 	a := &app{pages: []*page{p}, feed: p, posted: make(chan func(), 100), speed: 1, dmOff: true}
 	a.setSpeed(1)

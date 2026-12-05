@@ -79,11 +79,11 @@ func TestSeekingDoesNotAutoAdvance(t *testing.T) {
 
 func TestProfileSelectionBeforeQueuedAutoNext(t *testing.T) {
 	t.Parallel()
-	p := stub("@作者", 3)
+	p := stub("@Author", 3)
 	p.grid, p.playing = true, true
-	p.list[0].v.Desc = "第一条作品"
-	p.list[1].v.Desc = "第二条作品"
-	p.list[2].v.Desc = "第三条作品"
+	p.list[0].v.Desc = "第一条Posts"
+	p.list[1].v.Desc = "第二条Posts"
+	p.list[2].v.Desc = "第三条Posts"
 	a := withRoots(&app{pages: []*page{stub("推荐", 1), p}, autoNext: true, posted: make(chan func(), 8)})
 	s := p.list[0]
 	ready(t, s)
@@ -106,7 +106,7 @@ func TestProfileSelectionBeforeQueuedAutoNext(t *testing.T) {
 	}
 	a.back()
 	tt.Frame()
-	if err := tt.Click("第二条作品"); err != nil {
+	if err := tt.Click("第二条Posts"); err != nil {
 		t.Fatal(err)
 	}
 	advance()
@@ -135,7 +135,7 @@ func TestPlaybackShowsCoverUntilFirstPicture(t *testing.T) {
 		pixel := tt.Image().RGBAAt(650, 380)
 		return pixel.R > 200 && pixel.B > 150 && pixel.G < 20
 	}
-	if !coverVisible() || tt.HasText("视频载入中") {
+	if !coverVisible() || tt.HasText("Videos载入中") {
 		t.Fatal("loading stage should show the cover without a loading label")
 	}
 	tt.ClickAt(650, 380)
@@ -311,7 +311,7 @@ func BenchmarkPictureDecode(b *testing.B) {
 	}
 }
 
-// #153: a minimized window builds no frame, yet 连播 moves on as the video
+// #153: a minimized window builds no frame, yet Autoplay moves on as the video
 // loops, not once the window shows again.
 func TestMinimizedFeedMovesOnAsVideoLoops(t *testing.T) {
 	t.Parallel()
@@ -328,7 +328,7 @@ func TestMinimizedFeedMovesOnAsVideoLoops(t *testing.T) {
 	case advance := <-a.posted:
 		advance()
 	default:
-		t.Fatal("the video looped while minimized and 连播 did not move on")
+		t.Fatal("the video looped while minimized and Autoplay did not move on")
 	}
 	if p.idx != 1 {
 		t.Fatalf("playing video %d, want the next one", p.idx)

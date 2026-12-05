@@ -62,7 +62,7 @@ func TestCommentComposeEmojiAndReplyFlow(t *testing.T) {
 		v:     dy.Video{ID: "vid1"},
 		total: 1,
 		done:  true,
-		items: []dy.Comment{{ID: "c1", Author: "甲", Text: "原评论"}},
+		items: []dy.Comment{{ID: "c1", Author: "甲", Text: "原Comments"}},
 	}
 	a.sheet = sh
 	tt := newTester(a)
@@ -114,7 +114,7 @@ func TestCommentComposeEmojiAndReplyFlow(t *testing.T) {
 		t.Fatalf("comment not prepended cleanly: total=%d items=%d draft=%q", sh.total, len(sh.items), sh.draft.buf.String())
 	}
 
-	// Click 回复 on original comment c1 and send a reply.
+	// Click Reply on original comment c1 and send a reply.
 	if err := tt.Click("Reply"); err != nil {
 		t.Fatalf("click reply: %v", err)
 	}
@@ -159,7 +159,7 @@ func TestCommentComposeImageUploadAndErrorRetention(t *testing.T) {
 			publishedReq = req
 			if failOnce {
 				failOnce = false
-				return dy.Comment{}, errors.New("暂时无法评论")
+				return dy.Comment{}, errors.New("暂时无法Comments")
 			}
 			return dy.Comment{
 				ID:     "img-c1",
@@ -185,7 +185,7 @@ func TestCommentComposeImageUploadAndErrorRetention(t *testing.T) {
 	}
 	drainPosted(t, a.posted)
 	tt.Frame()
-	if sh.draft.image == nil || sh.draft.err != "暂时无法评论" {
+	if sh.draft.image == nil || sh.draft.err != "暂时无法Comments" {
 		t.Fatalf("failed publish must keep image and show error: img=%v err=%q", sh.draft.image != nil, sh.draft.err)
 	}
 
@@ -250,7 +250,7 @@ func TestCommentComposerAlignmentAndEmojiPopoverBounds(t *testing.T) {
 		total: 2,
 		done:  true,
 		items: []dy.Comment{
-			{ID: "c1", Author: "甲", Text: "带图评论[赞]", Pics: []dy.CommentPic{{Thumb: "p:thumb", Origin: "p:origin"}}},
+			{ID: "c1", Author: "甲", Text: "带图Comments[赞]", Pics: []dy.CommentPic{{Thumb: "p:thumb", Origin: "p:origin"}}},
 		},
 	}
 	sh.draft.reply = &replyTarget{rootID: "c1", author: "甲"}
@@ -295,7 +295,7 @@ func TestCommentComposerAlignmentAndEmojiPopoverBounds(t *testing.T) {
 	if !ok {
 		t.Fatal("emoji popover not rendered")
 	}
-	replyBarRect, ok := tt.Find("回复 @甲")
+	replyBarRect, ok := tt.Find("Reply @甲")
 	if !ok {
 		t.Fatal("reply bar not rendered")
 	}

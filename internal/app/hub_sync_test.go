@@ -22,7 +22,7 @@ func TestHubBiliProgressThrottleAndFinish(t *testing.T) {
 			AID:      101,
 			BVID:     "BV1sync12345",
 			CID:      202,
-			Title:    "B站进度同步测试",
+			Title:    "B站Progress同步Test",
 			Owner:    bili.Author{Name: "Uploader"},
 			Duration: dur,
 		},
@@ -51,7 +51,7 @@ func TestHubBiliProgressThrottleAndFinish(t *testing.T) {
 	}
 
 	// Reaching the end of the video must force-report completion to Hub so the
-	// card shows 已看完 instead of staying at the last throttled timestamp.
+	// card shows Watched instead of staying at the last throttled timestamp.
 	vp.pos = dur - 100*time.Millisecond
 	a.biliTick(bp, dur-100*time.Millisecond, dur)
 	if !bp.finished {
@@ -69,7 +69,7 @@ func TestHubBiliProgressThrottleAndFinish(t *testing.T) {
 		t.Fatalf("finished item duration=%v progress=%v, want both %v", it.Duration, it.Progress, dur)
 	}
 	if txt := hubProgressText(it); txt != "Watched" {
-		t.Fatalf("hubProgressText = %q, want 已看完", txt)
+		t.Fatalf("hubProgressText = %q, want Watched", txt)
 	}
 }
 
@@ -83,7 +83,7 @@ func TestHubYouTubeCheckpointLiveSeekAndFinish(t *testing.T) {
 	liveYP := &ytPlayer{
 		video: yt.Video{
 			ID:     "yt-live-1",
-			Title:  "YouTube 直播测试",
+			Title:  "YouTube LiveTest",
 			Author: "LiveChannel",
 			IsLive: true,
 		},
@@ -108,7 +108,7 @@ func TestHubYouTubeCheckpointLiveSeekAndFinish(t *testing.T) {
 		t.Fatalf("live item leaked VOD progress: %+v", items[0])
 	}
 	if txt := hubProgressText(items[0]); txt != "Live" {
-		t.Fatalf("live hubProgressText = %q, want 直播", txt)
+		t.Fatalf("live hubProgressText = %q, want Live", txt)
 	}
 
 	// 2. VOD: periodic throttle, seek checkpoint, and finish completion.
@@ -117,7 +117,7 @@ func TestHubYouTubeCheckpointLiveSeekAndFinish(t *testing.T) {
 	vodYP := &ytPlayer{
 		video: yt.Video{
 			ID:          "yt-vod-1",
-			Title:       "YouTube 点播测试",
+			Title:       "YouTube 点播Test",
 			Author:      "Creator",
 			DurationSec: int(dur / time.Second),
 		},
@@ -188,7 +188,7 @@ func TestHubYouTubeCheckpointLiveSeekAndFinish(t *testing.T) {
 		t.Fatalf("finished vod item progress=%v dur=%v, want both %v", vodItem.Progress, vodItem.Duration, dur)
 	}
 	if txt := hubProgressText(vodItem); txt != "Watched" {
-		t.Fatalf("finished vod hubProgressText = %q, want 已看完", txt)
+		t.Fatalf("finished vod hubProgressText = %q, want Watched", txt)
 	}
 }
 
@@ -200,7 +200,7 @@ func TestHubHongguoRecordsDuration(t *testing.T) {
 
 	dur := 90 * time.Second
 	vp := &fakeHGVideoPlayer{playing: true, pos: 30 * time.Second, dur: dur}
-	series := hg.Series{ID: "hg-s1", Title: "红果测试短剧", CoverURL: "https://example.com/c.jpg"}
+	series := hg.Series{ID: "hg-s1", Title: "HongguoTestShort dramas", CoverURL: "https://example.com/c.jpg"}
 	ep := hg.Episode{ID: "ep-1", Index: 1, Title: "第1集"}
 	hp := &hgPlayer{
 		series:   series,
@@ -223,8 +223,8 @@ func TestHubHongguoRecordsDuration(t *testing.T) {
 	if it.Duration != dur || it.Progress != 30*time.Second {
 		t.Fatalf("hub item duration=%v progress=%v, want %v / 30s", it.Duration, it.Progress, dur)
 	}
-	if txt := hubProgressText(it); txt != "看到 00:30 / 01:30" {
-		t.Fatalf("hubProgressText = %q, want 看到 00:30 / 01:30", txt)
+	if txt := hubProgressText(it); txt != "Watched to 00:30 / 01:30" {
+		t.Fatalf("hubProgressText = %q, want Watched to 00:30 / 01:30", txt)
 	}
 
 	// HistoryStore should also preserve Duration so hgHubItem returns it.
@@ -247,7 +247,7 @@ func TestHubHongguoRecordsDuration(t *testing.T) {
 		t.Fatalf("finished hongguo hub item = %+v, want progress=dur=%v", items, dur)
 	}
 	if txt := hubProgressText(items[0]); txt != "Watched" {
-		t.Fatalf("finished hongguo hubProgressText = %q, want 已看完", txt)
+		t.Fatalf("finished hongguo hubProgressText = %q, want Watched", txt)
 	}
 	if err := h.hist.Flush(); err != nil {
 		t.Fatalf("flush hongguo history: %v", err)

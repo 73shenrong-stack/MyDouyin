@@ -1375,7 +1375,7 @@ func (a *app) biliPlayerView(c *ui.Context, b *biliApp, p *biliPage) {
 func (a *app) biliWatchHeader(c *ui.Context, bp *biliPlayer) {
 	ui.Column(c.Key("bili-watch-head")).Padding(0, 2, 10, 2).Gap(5).Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, biliFirstNonEmpty(bp.video.Title, bp.video.BVID)).FontSize(18.5).FontWeight(700).
+			ui.Text(c, a.trText(biliFirstNonEmpty(bp.video.Title, bp.video.BVID))).FontSize(18.5).FontWeight(700).
 				TextColor(pal.strong).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 			if ep, ok := bp.currentPGCEpisode(); ok {
 				ui.Row(c).Height(22).PaddingX(8).Radius(6).AlignItems(ui.Center).Background(pal.accent.Alpha(0.14)).Children(func() {
@@ -1706,7 +1706,7 @@ func (a *app) biliStageTopOverlay(c *ui.Context, bp *biliPlayer, alpha float32, 
 				a.setFullScreen(false)
 			}
 		}
-		ui.Text(c, biliFirstNonEmpty(bp.video.Title, bp.video.BVID)).FontSize(15).FontWeight(700).TextColor(white).SingleLine().Shrink(1).MinWidth(0)
+		ui.Text(c, a.trText(biliFirstNonEmpty(bp.video.Title, bp.video.BVID))).FontSize(15).FontWeight(700).TextColor(white).SingleLine().Shrink(1).MinWidth(0)
 		if ep, ok := bp.currentPGCEpisode(); ok {
 			ui.Row(c).Height(24).PaddingX(9).Radius(12).AlignItems(ui.Center).Background(ui.RGBA(255, 255, 255, 0.16)).Children(func() {
 				ui.Text(c, pgcEpisodeLabel(ep)).FontSize(12).FontWeight(600).TextColor(white).SingleLine().MaxWidth(240)
@@ -2091,7 +2091,7 @@ func (a *app) biliDrawer(c *ui.Context, b *biliApp, bp *biliPlayer, sideW float3
 					})
 				}
 				ui.Column(c).Gap(3).Grow(1).Shrink(1).MinWidth(0).Children(func() {
-					ui.Text(c, biliFirstNonEmpty(bp.pgc.Title, bp.video.Title)).FontSize(14).FontWeight(700).TextColor(pal.strong).SingleLine()
+					ui.Text(c, a.trText(biliFirstNonEmpty(bp.pgc.Title, bp.video.Title))).FontSize(14).FontWeight(700).TextColor(pal.strong).SingleLine()
 					meta := biliFirstNonEmpty(bp.pgc.IndexShow, bp.pgc.Areas)
 					if bp.pgc.Score != "" {
 						meta = fmt.Sprintf("★ %s · %s", bp.pgc.Score, meta)

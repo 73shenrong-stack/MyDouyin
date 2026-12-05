@@ -17,7 +17,7 @@ func TestDanmakuSpriteCacheReuseAndOpacity(t *testing.T) {
 	s := &slot{danmaku: []dy.Danmaku{
 		{At: 0, Text: "来了"},
 		{At: 50 * time.Millisecond, Text: "来了"},
-		{At: 100 * time.Millisecond, Text: "透明描边弹幕测试"},
+		{At: 100 * time.Millisecond, Text: "透明OutlineDanmakuTest"},
 	}}
 	a := &app{}
 	a.setDanmakuStyle(danmakuStyle{Speed: 1, Size: 18, Weight: 700, Stroke: dmStrokeShadow, Opacity: 0.55, Area: 0.5})
@@ -42,7 +42,7 @@ func TestDanmakuSpriteCacheReuseAndOpacity(t *testing.T) {
 	if dimLuma < 80 || dimLuma > 180 {
 		t.Fatalf("opacity 0.55 peak channel = %d, want dimmed range [80, 180]", dimLuma)
 	}
-	sh := a.danmakuText("透明描边弹幕测试")
+	sh := a.danmakuText("透明OutlineDanmakuTest")
 	sp0 := a.dmSprites.m[sh]
 	if sp0 == nil || sp0.cv == nil {
 		t.Fatal("expected cached sprite canvas for flying comment")
@@ -79,7 +79,7 @@ func TestDanmakuSpriteCacheReuseAndOpacity(t *testing.T) {
 		t.Fatalf("changing stroke left %d stale sprites", len(a.dmSprites.m))
 	}
 	tt.Frame()
-	shThick := a.danmakuText("透明描边弹幕测试")
+	shThick := a.danmakuText("透明OutlineDanmakuTest")
 	spThick := a.dmSprites.m[shThick]
 	if spThick == nil || spThick.scale != 1 {
 		t.Fatalf("expected re-baked sprite at scale 1, got %+v", spThick)
@@ -150,7 +150,7 @@ func TestDanmakuSpriteCacheBounded(t *testing.T) {
 	a := &app{}
 	var list []dy.Danmaku
 	for i := range dmMaxSprites + 40 {
-		list = append(list, dy.Danmaku{At: time.Duration(i) * 100 * time.Millisecond, Text: fmt.Sprintf("弹幕 #%d", i)})
+		list = append(list, dy.Danmaku{At: time.Duration(i) * 100 * time.Millisecond, Text: fmt.Sprintf("Danmaku #%d", i)})
 	}
 	s := &slot{danmaku: list}
 	at := time.Second
@@ -179,9 +179,9 @@ func TestDanmakuSpriteRecoveryRepaintAfterAtlasGrowth(t *testing.T) {
 		{At: 0, Text: "前方高能名场面来了全场起立致敬"},
 		{At: 50 * time.Millisecond, Text: "哈哈哈哈太真实了简直演我日常状态"},
 		{At: 80 * time.Millisecond, Text: "摄影构图配色节奏剪辑全都在线"},
-		{At: 110 * time.Millisecond, Text: "看到最后泪目反转伏笔细节拉满"},
-		{At: 150 * time.Millisecond, Text: "片尾曲旋律响起瞬间鸡皮疙瘩起来了"},
-		{At: 200 * time.Millisecond, Text: "45°投影 + 92%不透明度 1234567890 ABCDEFG"},
+		{At: 110 * time.Millisecond, Text: "Watched to最后泪目反转伏笔细节拉满"},
+		{At: 150 * time.Millisecond, Text: "Outro曲旋律响起瞬间鸡皮疙瘩起来了"},
+		{At: 200 * time.Millisecond, Text: "45° projection + 92%Opacity 1234567890 ABCDEFG"},
 	}
 	for _, scale := range []float32{1, 2} {
 		t.Run(fmt.Sprintf("scale_%gx", scale), func(t *testing.T) {

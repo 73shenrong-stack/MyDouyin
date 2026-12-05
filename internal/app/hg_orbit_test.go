@@ -85,10 +85,10 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 		},
 		hotSearchFn: func(context.Context) (hg.HotSearch, error) {
 			return hg.HotSearch{
-				Guesses: []string{"逆袭短剧"},
+				Guesses: []string{"逆袭Short dramas"},
 				Boards: []hg.HotBoard{{
 					Name:  "Short drama trending chart",
-					Items: []hg.HotItem{{Word: "热搜第一短剧", Score: "2000万"}},
+					Items: []hg.HotItem{{Word: "Trending第一Short dramas", Score: "2000万"}},
 				}},
 			}, nil
 		},
@@ -127,8 +127,8 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 		t.Fatalf("wheel up did not return to offset 0: offset=%d", a.hg.orbit.offset)
 	}
 
-	// Clicking wing label 「只看漫剧」 switches to pure 漫剧 8-poster orbit.
-	if err := tt.Click("只看漫剧"); err != nil {
+	// Clicking wing label 「Only 漫剧」 switches to pure 漫剧 8-poster orbit.
+	if err := tt.Click("Only 漫剧"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -136,7 +136,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 		t.Fatalf("switching to pure 漫剧 failed: src=%v texts=%q", a.hg.orbit.source, tt.Texts())
 	}
 
-	// Switch back to 双星, open hot search popover, then close with Escape.
+	// Switch back to Binary Star, open hot search popover, then close with Escape.
 	if err := tt.Click("Binary Star"); err != nil {
 		t.Fatal(err)
 	}
@@ -145,7 +145,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.hg.orbit.hotOpen || !tt.HasText("热搜第一短剧") {
+	if !a.hg.orbit.hotOpen || !tt.HasText("Trending第一Short dramas") {
 		t.Fatalf("hot search popover did not open: open=%v texts=%q", a.hg.orbit.hotOpen, tt.Texts())
 	}
 	tt.Key(0, ui.KeyEscape)

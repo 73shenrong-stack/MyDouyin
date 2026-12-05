@@ -43,7 +43,7 @@ func TestMyTikTokModeIsolatesState(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("切换到 MyTikTok"); err != nil {
+	if err := tt.Click("Switch to MyTikTok"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -126,7 +126,7 @@ func TestTikTokPhase2CapabilitiesAndUI(t *testing.T) {
 		t.Fatalf("TikTok videoURL = %q", got)
 	}
 
-	// Build TikTok "Me" tabs and verify only 作品/喜欢/收藏 are present.
+	// Build TikTok "Me" tabs and verify only Posts/Likes/Favorites are present.
 	ttMine := a.buildTikTokMine(dy.User{ID: "MS4w_me", Name: "Me"})
 	if len(ttMine) != 3 || ttMine["Posts"] == nil || ttMine["Likes"] == nil || ttMine["Favorites"] == nil {
 		t.Fatalf("unexpected TikTok mine tabs: %+v", ttMine)
@@ -138,20 +138,20 @@ func TestTikTokPhase2CapabilitiesAndUI(t *testing.T) {
 	// Verify TikTok playback UI trims Douyin-only controls.
 	tt := newTester(a)
 	tt.Frame()
-	if tt.HasText("Listen to Douyin") || tt.HasText("输入弹幕") {
+	if tt.HasText("Listen to Douyin") || tt.HasText("输入Danmaku") {
 		t.Fatalf("TikTok stage should hide Douyin-only labels, got: %q", tt.Texts())
 	}
 	if !tt.HasText("Audio only") || !tt.HasText("Log in") {
-		t.Fatalf("TikTok stage should show 听音频 and 登录, got: %q", tt.Texts())
+		t.Fatalf("TikTok stage should show Audio only and Log in, got: %q", tt.Texts())
 	}
 
-	// Verify TikTok comment panel hides 相关推荐 and uses Unicode emoji picker.
+	// Verify TikTok comment panel hides Related and uses Unicode emoji picker.
 	a.signedIn = true
 	a.sheet = &sheet{v: v, total: 1, items: []dy.Comment{{ID: "c1", Author: "Bob", Text: "nice 🔥"}}}
 	a.sheet.draft.emojiOpen = true
 	tt.Frame()
 	if tt.HasText("Related") {
-		t.Fatalf("TikTok comment panel should hide 相关推荐, got: %q", tt.Texts())
+		t.Fatalf("TikTok comment panel should hide Related, got: %q", tt.Texts())
 	}
 	if !tt.HasText("😂") {
 		t.Fatalf("TikTok emoji popover should render Unicode emojis, got: %q", tt.Texts())
@@ -164,8 +164,8 @@ func TestTikTokPhase2CapabilitiesAndUI(t *testing.T) {
 	}
 }
 
-// A foreign TikTok comment has 翻译 under it, which shows the translation in
-// its place, and 原文 brings the text back; a Chinese one has none (#51).
+// A foreign TikTok comment has Translate under it, which shows the translation in
+// its place, and Original brings the text back; a Chinese one has none (#51).
 func TestTikTokCommentTranslation(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	v := dy.Video{ID: "741", Desc: "你好", Author: "Alice"}
@@ -180,12 +180,12 @@ func TestTikTokCommentTranslation(t *testing.T) {
 	}
 	a.sheet = &sheet{v: v, total: 2, done: true, items: []dy.Comment{
 		{ID: "c1", Author: "Bob", Text: "so beautiful"},
-		{ID: "c2", Author: "小明", Text: "中文评论不用翻译"},
+		{ID: "c2", Author: "小明", Text: "中文Comments不用Translate"},
 	}}
 	tt := newTester(a)
 	tt.Frame()
 	if n := len(slices.DeleteFunc(tt.Texts(), func(s string) bool { return s != "Translate" })); n != 2 { // one button: its label and its text
-		t.Fatalf("want one 翻译, under the English comment only, got: %q", tt.Texts())
+		t.Fatalf("want one Translate, under the English comment only, got: %q", tt.Texts())
 	}
 	if err := tt.Click("Translate"); err != nil {
 		t.Fatal(err)
@@ -201,21 +201,21 @@ func TestTikTokCommentTranslation(t *testing.T) {
 	}
 	tt.Frame()
 	if !tt.HasText("太好看了") || tt.HasText("so beautiful") || !tt.HasText("Original") {
-		t.Fatalf("after 翻译: %q", tt.Texts())
+		t.Fatalf("after Translate: %q", tt.Texts())
 	}
 	if err := tt.Click("Original"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !tt.HasText("so beautiful") || tt.HasText("太好看了") {
-		t.Fatalf("after 原文: %q", tt.Texts())
+		t.Fatalf("after Original: %q", tt.Texts())
 	}
 	if err := tt.Click("Translate"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !tt.HasText("太好看了") || asked != 1 {
-		t.Fatalf("second 翻译 should reuse the translation, asked %d times: %q", asked, tt.Texts())
+		t.Fatalf("second Translate should reuse the translation, asked %d times: %q", asked, tt.Texts())
 	}
 }
 
@@ -291,12 +291,12 @@ func TestTikTokPhase3SubtitlesAndLive(t *testing.T) {
 		t.Fatalf("expected translated Chinese subtitle to render on stage, got: %q", tt.Texts())
 	}
 	if !tt.HasText("View translation") {
-		t.Fatalf("expected 查看翻译 button for non-Chinese caption, got: %q", tt.Texts())
+		t.Fatalf("expected View translation button for non-Chinese caption, got: %q", tt.Texts())
 	}
 
-	// Clicking 查看翻译 switches caption to translated Chinese and button to 查看原文.
+	// Clicking View translation switches caption to translated Chinese and button to View original.
 	if err := tt.Click("View translation"); err != nil {
-		t.Fatalf("click 查看翻译: %v", err)
+		t.Fatalf("click View translation: %v", err)
 	}
 	deadline := time.After(time.Second)
 	for s.descTranslating {
@@ -309,7 +309,7 @@ func TestTikTokPhase3SubtitlesAndLive(t *testing.T) {
 	}
 	tt.Frame()
 	if !tt.HasText("你我之间的绝对规则。") || !tt.HasText("View original") {
-		t.Fatalf("expected translated caption and 查看原文, got: %q", tt.Texts())
+		t.Fatalf("expected translated caption and View original, got: %q", tt.Texts())
 	}
 
 	// Turning auto-translate off falls back to original English subtitle.
@@ -331,7 +331,7 @@ func TestTikTokAutoLoginRestoresSession(t *testing.T) {
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/passport/web/account/info/" {
-			_, _ = w.Write([]byte(`{"message":"success","data":{"user_id_str":"998877","sec_user_id":"MS4w_me","username":"ikun","screen_name":"测试账号"}}`))
+			_, _ = w.Write([]byte(`{"message":"success","data":{"user_id_str":"998877","sec_user_id":"MS4w_me","username":"ikun","screen_name":"TestAccount"}}`))
 			return
 		}
 		w.WriteHeader(http.StatusNotFound)
@@ -371,12 +371,12 @@ func TestTikTokAutoLoginRestoresSession(t *testing.T) {
 			t.Fatal("loadTikTokAccount did not populate a.me")
 		}
 	}
-	if a.me.Name != "测试账号" || a.me.ID != "MS4w_me" || a.mine["Posts"] == nil {
+	if a.me.Name != "TestAccount" || a.me.ID != "MS4w_me" || a.mine["Posts"] == nil {
 		t.Fatalf("unexpected TikTok auto-login account: me=%+v mine=%v", a.me, a.mine)
 	}
 }
 
-// #19: MyTikTok's 关注 shows the accounts followed along its top, as Douyin's
+// #19: MyTikTok's Follow shows the accounts followed along its top, as Douyin's
 // does, and one opens that account's page; a failed load says why.
 func TestTikTokFollowPageShowsAccountsFollowed(t *testing.T) {
 	t.Parallel()
@@ -384,15 +384,15 @@ func TestTikTokFollowPageShowsAccountsFollowed(t *testing.T) {
 	var opened string
 	a := withRoots(&app{pages: []*page{f}, posted: make(chan func(), 8), signedIn: true})
 	a.mode, a.ttFollow = modeTikTok, f
-	a.follows = []dy.User{{ID: "dy-sec", Name: "抖音的关注"}}
+	a.follows = []dy.User{{ID: "dy-sec", Name: "Douyin的Follow"}}
 	a.ttFollows = []dy.User{{ID: "MS4w_bob", Name: "Bob", Handle: "bob"}, {ID: "MS4w_carol", Name: "Carol", Handle: "carol"}}
 	a.openAuthorFn = func(_ *page, name, id string) { opened = name + "|" + id }
 	tt := newTester(a)
 	if dir := os.Getenv("DY_TT_FOLLOW_SHOT"); dir != "" {
 		shoot(t, tt, filepath.Join(dir, "tt-follows.png"))
 	}
-	if !tt.HasText("Bob") || !tt.HasText("Carol") || tt.HasText("抖音的关注") {
-		t.Fatal("关注 should show the TikTok accounts followed, not Douyin's")
+	if !tt.HasText("Bob") || !tt.HasText("Carol") || tt.HasText("Douyin的Follow") {
+		t.Fatal("Follow should show the TikTok accounts followed, not Douyin's")
 	}
 	if err := tt.Click("Carol"); err != nil {
 		t.Fatal(err)
@@ -401,17 +401,17 @@ func TestTikTokFollowPageShowsAccountsFollowed(t *testing.T) {
 		t.Fatalf("opened %q", opened)
 	}
 
-	a.ttFollows, a.ttFollowMsg = nil, "关注列表没载入：tiktok: need login"
+	a.ttFollows, a.ttFollowMsg = nil, "FollowListFailed to load: tiktok: need login"
 	tt.Frame()
-	if !tt.HasText("关注列表没载入：tiktok: need login") {
+	if !tt.HasText("FollowListFailed to load: tiktok: need login") {
 		t.Fatal("a failed load should say why")
 	}
 }
 
 // #25: a follow made on the phone shows in MyTikTok without a restart. The
-// account card fetches the counts anew as it opens and 关注 the accounts
+// account card fetches the counts anew as it opens and Follow the accounts
 // followed as it is entered, each at most once in accountCooldown and with
-// 我的's tabs kept; a follow made here fetches 关注's list at once.
+// Me's tabs kept; a follow made here fetches Follow's list at once.
 func TestTikTokAccountRefreshes(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("APPDATA", t.TempDir())
@@ -465,7 +465,7 @@ func TestTikTokAccountRefreshes(t *testing.T) {
 	hover()
 	drain(t, a, func() bool { return a.me.Following == 5 })
 	if a.mine["Posts"] != works {
-		t.Fatal("a refresh rebuilt 我的's tabs")
+		t.Fatal("a refresh rebuilt Me's tabs")
 	}
 	leave()
 	hover()
@@ -474,13 +474,13 @@ func TestTikTokAccountRefreshes(t *testing.T) {
 		t.Fatalf("profile fetched %d times, want 2: once at login, once as the card opened", n)
 	}
 
-	// 关注 entered: the list anew, the counts not again within the cooldown.
+	// Follow entered: the list anew, the counts not again within the cooldown.
 	if err := tt.Click("Follow"); err != nil {
 		t.Fatal(err)
 	}
 	drain(t, a, func() bool { return len(a.ttFollows) == 2 })
 	if details.Load() != 2 {
-		t.Fatal("关注 fetched the counts again within the cooldown")
+		t.Fatal("Follow fetched the counts again within the cooldown")
 	}
 
 	// Followed here: the list again at once, cooldown or not.
@@ -494,18 +494,18 @@ func TestTikTokAccountRefreshes(t *testing.T) {
 	hover()
 	drain(t, a, func() bool { return details.Load() == 3 })
 
-	// Signed in again as the same account: 我的's tabs stay as they were.
+	// Signed in again as the same account: Me's tabs stay as they were.
 	n := lists.Load()
 	a.loadTikTokAccount()
 	drain(t, a, func() bool { return lists.Load() > n && len(a.posted) == 0 })
 	if a.mine["Posts"] != works {
-		t.Fatal("signing in again rebuilt 我的's tabs")
+		t.Fatal("signing in again rebuilt Me's tabs")
 	}
 }
 
 // A TikTok author's videos TikTok answers empty, as it does a device it has
 // flagged, say so rather than TikTok's raw reply, on the author's page and
-// in TA的作品 beside a video (#60, #51's screenshot).
+// in Their posts beside a video (#60, #51's screenshot).
 func TestTikTokAuthorVideosHeldBack(t *testing.T) {
 	t.Setenv("HOME", t.TempDir()) // tiktok.New reads TikTok/cookies.json under it
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -532,13 +532,13 @@ func TestTikTokAuthorVideosHeldBack(t *testing.T) {
 	a.showSheetTab(sh, sheetTabAuthor)
 	drain(t, a, func() bool { return sh.author.msg != "" })
 	if sh.author.msg != ttPostsHeldBack {
-		t.Fatalf("TA的作品: %q", sh.author.msg)
+		t.Fatalf("Their posts: %q", sh.author.msg)
 	}
 }
 
-// In MyTikTok (#42): 收藏 sends the author's secUid as TikTok's web app does;
+// In MyTikTok (#42): Favorites sends the author's secUid as TikTok's web app does;
 // the LIVE list, whose API TikTok took away, says so and stops asking; what
-// is watched or put in 稍后再看 is not written to Douyin.
+// is watched or put in Watch Later is not written to Douyin.
 func TestTikTokWritesAndGoneAPI(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	var collect string
@@ -580,7 +580,7 @@ func TestTikTokWritesAndGoneAPI(t *testing.T) {
 		live.done = false
 		a.more(live)
 		drain(t, a, func() bool { return !live.fetching })
-		if !live.done || !strings.Contains(live.msg, "直播列表没拿到") {
+		if !live.done || !strings.Contains(live.msg, "LiveList没拿到") {
 			t.Fatalf("live page: done %v, msg %q", live.done, live.msg)
 		}
 	}

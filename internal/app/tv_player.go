@@ -1359,7 +1359,7 @@ func (a *app) tvSelectLine(tp *tvPlayer, idx int) {
 func tvPickSubtitle(subs []tvbox.SubtitleTrack) int {
 	for i, s := range subs {
 		l := strings.ToLower(s.Lang + " " + s.Name)
-		for _, k := range []string{"zh", "chi", "chs", "cht", "中", "简", "繁"} {
+		for _, k := range []string{"en", "eng", "english", "英"} {
 			if strings.Contains(l, k) {
 				return i
 			}
@@ -1397,6 +1397,21 @@ func (a *app) tvLoadSubtitle(tp *tvPlayer, idx int) {
 				return
 			}
 			tp.cues, tp.cueIndex = cues, index
+		})
+		lang := track.Lang + " " + track.Name
+		if err != nil || len(cues) == 0 || !a.wantSubTranslation(lang) {
+			return
+		}
+		translated, terr := translateTVCues(lang, cues)
+		if terr != nil {
+			return
+		}
+		tindex := tvbox.IndexSubtitles(translated)
+		a.post(func() {
+			if a.tv != t || tp.subGen != gen {
+				return
+			}
+			tp.cues, tp.cueIndex = translated, tindex
 		})
 	}()
 }
@@ -1629,7 +1644,7 @@ func (a *app) tvPlayerView(c *ui.Context, t *tvApp) {
 func (a *app) tvWatchHeader(c *ui.Context, tp *tvPlayer) {
 	ui.Row(c.Key("tv-watch-head")).Gap(10).AlignItems(ui.Center).Children(func() {
 		ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).Children(func() {
-			ui.Text(c, tp.title()).FontSize(17).FontWeight(700).TextColor(pal.strong).SingleLine()
+			ui.Text(c, a.trText(tp.title())).FontSize(17).FontWeight(700).TextColor(pal.strong).SingleLine()
 			var meta string
 			if tp.live {
 				meta = tvJoin(tp.channel.Group, fmt.Sprintf("Line %d/%d", tp.lineIdx+1, len(tp.channel.URLs)))
@@ -1791,10 +1806,10 @@ func (a *app) tvStageTop(c *ui.Context, tp *tvPlayer, alpha float32, active bool
 						a.setFullScreen(false)
 					}
 				}
-				ui.Text(c, tp.title()).FontSize(15).FontWeight(700).TextColor(white).SingleLine().Shrink(1).MinWidth(0)
+				ui.Text(c, a.trText(tp.title())).FontSize(15).FontWeight(700).TextColor(white).SingleLine().Shrink(1).MinWidth(0)
 				if ep, ok := tp.episode(); ok && !tp.live {
 					ui.Row(c).Height(24).PaddingX(9).Radius(12).AlignItems(ui.Center).Background(ui.RGBA(255, 255, 255, 0.16)).Children(func() {
-						ui.Text(c, ep.Name).FontSize(12).FontWeight(600).TextColor(white).SingleLine().MaxWidth(240)
+						ui.Text(c, a.trText(ep.Name)).FontSize(12).FontWeight(600).TextColor(white).SingleLine().MaxWidth(240)
 					})
 				}
 			})
@@ -3011,11 +3026,11 @@ func (a *app) tvDetailBody(c *ui.Context, t *tvApp, tp *tvPlayer) {
 				})
 			})
 		})
-		tvDetailLine(c, "Director", v.Director)
-		tvDetailLine(c, "Starring", v.Actor)
+		tvDetailLine(c, "Director", a.trText(v.Director))
+		tvDetailLine(c, "Starring", a.trText(v.Actor))
 		if s := strings.TrimSpace(v.Content); s != "" {
 			ui.Text(c, "Description").FontSize(12).FontWeight(600).TextColor(pal.faint)
-			ui.Text(c, s).FontSize(13).LineHeight(1.55).TextColor(pal.text)
+			ui.Text(c, a.trText(s)).FontSize(13).LineHeight(1.55).TextColor(pal.text)
 		}
 		ui.Box(c).FillWidth().Height(1).Background(pal.hairline)
 		info := tp.sourceLabel()

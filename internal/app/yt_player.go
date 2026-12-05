@@ -1117,15 +1117,15 @@ func pickYTSubtitleTrack(tracks []yt.SubtitleTrack) int {
 	if len(tracks) == 0 {
 		return -1
 	}
-	// 1. Prefer official Chinese human captions.
+	// 1. Prefer English human captions: they need no translation.
 	for i, tr := range tracks {
-		if !tr.Auto && isChineseSubtitleLang(tr.Lang) {
+		if !tr.Auto && isEnglishSubtitleLang(tr.Lang) {
 			return i
 		}
 	}
-	// 2. Prefer English human captions (cleanest to auto-translate).
+	// 2. Then English auto-generated captions.
 	for i, tr := range tracks {
-		if !tr.Auto && strings.HasPrefix(strings.ToLower(tr.Lang), "en") {
+		if isEnglishSubtitleLang(tr.Lang) {
 			return i
 		}
 	}
@@ -1159,7 +1159,7 @@ func (a *app) ytSelectSubtitle(yp *ytPlayer, idx int) {
 	gen := yp.subGen
 	tr := yp.subtitles[idx]
 	svc := y.svc
-	wantTrans := !a.subTranslateOff && !isChineseSubtitleLang(tr.Lang)
+	wantTrans := a.wantSubTranslation(tr.Lang)
 	targetLang := a.subtitleTranslateTarget()
 
 	go func() {
@@ -1949,7 +1949,7 @@ func watchFootMaxHeight(winH float32, descOpen bool) float32 {
 // B 站's (biliWatchHeader).
 func (a *app) ytWatchHeader(c *ui.Context, yp *ytPlayer) {
 	ui.Column(c.Key("yt-watch-head")).Padding(0, 2, 10, 2).Gap(5).Children(func() {
-		ui.Text(c, ytFirstNonEmpty(yp.detail.Title, yp.video.Title, yp.video.ID)).FontSize(18.5).FontWeight(700).
+		ui.Text(c, a.trText(ytFirstNonEmpty(yp.detail.Title, yp.video.Title, yp.video.ID))).FontSize(18.5).FontWeight(700).
 			TextColor(pal.strong).SingleLine()
 		ui.Row(c).Gap(14).AlignItems(ui.Center).Children(func() {
 			if v := ytFirstNonEmpty(yp.detail.ViewText, yp.video.ViewText); v != "" {

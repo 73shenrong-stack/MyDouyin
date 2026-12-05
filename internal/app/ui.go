@@ -19,7 +19,6 @@ import (
 	"douyin/internal/dy"
 	"douyin/internal/hg"
 	"douyin/internal/media"
-	"douyin/internal/tiktok"
 )
 
 // The window is laid out as Douyin's own, with less in it: a floating dock
@@ -1138,7 +1137,7 @@ func (a *app) card(c *ui.Context, p *page, i int, s *slot) ui.Element {
 				ui.Text(c, lengthLabel(v)).FontSize(12).FontWeight(500).TextColor(white)
 			})
 		})
-		title := ui.Text(c, v.Desc).FontSize(14).TextColor(pal.text).MaxLines(2)
+		title := ui.Text(c, a.trText(v.Desc)).FontSize(14).TextColor(pal.text).MaxLines(2)
 		if b.Hovered() {
 			title.TextColor(pal.strong)
 		}
@@ -1182,7 +1181,7 @@ func (a *app) bigCard(c *ui.Context, p *page, s *slot, width, height float32, vi
 		ui.Column(c).Absolute().Left(0).Right(0).Bottom(0).Padding(60, 18, 16, 18).Gap(6).
 			Gradient(ui.RGBA(0, 0, 0, 0), ui.RGBA(0, 0, 0, 0.6), 180).Children(func() {
 			a.cardByline(c, p, v, 15, 700, ui.RGBA(255, 255, 255, 0.88), white)
-			ui.Text(c, v.Desc).FontSize(13.5).TextColor(ui.RGBA(255, 255, 255, 0.85)).MaxLines(2)
+			ui.Text(c, a.trText(v.Desc)).FontSize(13.5).TextColor(ui.RGBA(255, 255, 255, 0.85)).MaxLines(2)
 		})
 	})
 	if b.Clicked() {
@@ -1604,7 +1603,7 @@ func (a *app) caption(c *ui.Context, p *page, s *slot, alpha float32, active boo
 			ui.Text(c, "· "+when).FontSize(12.5).TextColor(ui.RGBA(255, 255, 255, 0.6))
 		})
 		descText := s.v.Desc
-		if a.isTikTok() && s.descShowTrans && s.descTrans != "" {
+		if s.descShowTrans && s.descTrans != "" {
 			descText = s.descTrans
 		}
 		captionInk := ui.RGBA(255, 255, 255, 0.88)
@@ -1613,7 +1612,7 @@ func (a *app) caption(c *ui.Context, p *page, s *slot, alpha float32, active boo
 		} else {
 			a.descText(c, p, s, descText, 14, captionInk, white, &hovered)
 		}
-		if a.isTikTok() && strings.TrimSpace(s.v.Desc) != "" && !tiktok.IsMostlyChinese(s.v.Desc) {
+		if strings.TrimSpace(s.v.Desc) != "" && needsEnglish(s.v.Desc) {
 			label := "View translation"
 			switch {
 			case s.descTranslating:
@@ -3381,7 +3380,7 @@ func (a *app) commentText(c *ui.Context, sh *sheet, cm dy.Comment, size float32,
 	}
 	ui.Row(c.Key("meta")).Gap(4).AlignItems(ui.Center).Children(func() {
 		ui.Text(c, meta).FontSize(cmSmall).TextColor(pal.faint).Grow(1).SingleLine()
-		if a.isTikTok() && strings.TrimSpace(cm.Text) != "" && !tiktok.IsMostlyChinese(cm.Text) {
+		if strings.TrimSpace(cm.Text) != "" && needsEnglish(cm.Text) {
 			label := "Translate"
 			switch {
 			case tr != nil && tr.busy:

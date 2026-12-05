@@ -64,7 +64,7 @@ func TestVideoRotationControls(t *testing.T) {
 	tt.Key(0, ui.KeyDown)
 	wantAngle(90)
 	if p.idx != 2 {
-		t.Fatal("Down did not advance with 保持角度 enabled")
+		t.Fatal("Down did not advance with Keep angle enabled")
 	}
 	a.settingsOpen = true
 	tt.Frame()

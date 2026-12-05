@@ -251,7 +251,7 @@ func PickSubtitleTrack(tracks []dy.SubtitleTrack, preferredLang string) int {
 			return i
 		}
 	}
-	for _, fallback := range []string{"zh-Hans", "zh-Hant", "en"} {
+	for _, fallback := range []string{"en", "zh-Hans", "zh-Hant"} {
 		if i := find(fallback); i >= 0 {
 			return i
 		}

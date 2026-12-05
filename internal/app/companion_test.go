@@ -11,7 +11,7 @@ import (
 	"douyin/internal/tvbox"
 )
 
-// Turning on 客厅伴侣服务 serves a TV that pairs by the code shown: it gets
+// Turning on Living room companion service serves a TV that pairs by the code shown: it gets
 // this machine's sign-ins, and the setting is saved.
 func TestCompanionServiceServesAPairedTV(t *testing.T) {
 	home := t.TempDir()

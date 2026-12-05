@@ -192,3 +192,28 @@ func translateLLM(ctx context.Context, client *http.Client, cfg Config, precedin
 	}
 	return nil, errors.New("AI translation did not return one line per source subtitle line. Check that the model follows the JSON output requirement")
 }
+
+// TranslateTexts translates plain text lines with the built-in free
+// translator (the same provider chain AI subtitles use). source may be "auto".
+// A line that comes back empty is returned unchanged.
+func TranslateTexts(ctx context.Context, texts []string, source, target string) ([]string, error) {
+	in := make([]yt.SubtitleCue, len(texts))
+	for i, s := range texts {
+		in[i].Text = s
+	}
+	if source == "" {
+		source = "auto"
+	}
+	res, err := freeTranslation.TranslateSubtitlesFrom(ctx, in, source, target)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]string, len(texts))
+	for i := range texts {
+		out[i] = texts[i]
+		if i < len(res) && strings.TrimSpace(res[i].Translated) != "" {
+			out[i] = res[i].Translated
+		}
+	}
+	return out, nil
+}

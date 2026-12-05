@@ -455,7 +455,7 @@ func TestParseTikTokLiveRoomsAndMultiQuality(t *testing.T) {
 	if lv.HLS != "https://pull.tiktokcdn.com/origin.m3u8" || lv.H264HLS != "https://pull.tiktokcdn.com/origin.m3u8" {
 		t.Fatalf("expected HTTPS upgraded origin H264 HLS, got %+v", lv)
 	}
-	if len(lv.Streams) != 2 || lv.Streams[0].Name != "原画" || lv.Streams[1].Name != "超清" {
+	if len(lv.Streams) != 2 || lv.Streams[0].Name != "Original" || lv.Streams[1].Name != "UHD" {
 		t.Fatalf("unexpected live streams: %+v", lv.Streams)
 	}
 }

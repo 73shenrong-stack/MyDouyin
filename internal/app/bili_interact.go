@@ -118,6 +118,19 @@ func (a *app) biliSelectSubtitle(bp *biliPlayer, idx int) {
 			}
 			bp.subCues = cues
 		})
+		if err != nil || len(cues) == 0 || !a.wantSubTranslation(track.Lang) {
+			return
+		}
+		translated, terr := translateBiliCues(track.Lang, cues)
+		if terr != nil {
+			return
+		}
+		a.post(func() {
+			if a.bili != b || b.player != bp || bp.subGen != gen {
+				return
+			}
+			bp.subCues = translated
+		})
 	}()
 }
 

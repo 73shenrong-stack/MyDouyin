@@ -16,15 +16,15 @@ func TestCardAuthorOpensAuthorNotVideo(t *testing.T) {
 				a.picks = p
 			}
 			a.open(p)
-			p.list[0].v = dy.Video{ID: "v1", Desc: "第一个", Author: "作者甲", AuthorID: "u1"}
+			p.list[0].v = dy.Video{ID: "v1", Desc: "第一个", Author: "Author甲", AuthorID: "u1"}
 			p.list[1].v = dy.Video{ID: "v2", Desc: "第二个"}
 			var opened []string
 			a.openAuthorFn = func(_ *page, name, id string) { opened = append(opened, name+" "+id) }
 			tt := newTester(a)
-			if err := tt.Click("@作者甲"); err != nil {
+			if err := tt.Click("@Author甲"); err != nil {
 				t.Fatal(err)
 			}
-			if len(opened) != 1 || opened[0] != "作者甲 u1" || p.playing {
+			if len(opened) != 1 || opened[0] != "Author甲 u1" || p.playing {
 				t.Fatalf("author presses = %q, playing = %v", opened, p.playing)
 			}
 
@@ -48,7 +48,7 @@ func TestCardAuthorOpensAuthorNotVideo(t *testing.T) {
 			a.back()
 			p.list[0].v.AuthorID = ""
 			tt.Frame()
-			name, ok := tt.Find("@作者甲")
+			name, ok := tt.Find("@Author甲")
 			if !ok {
 				t.Fatal("missing byline for an author without an ID")
 			}

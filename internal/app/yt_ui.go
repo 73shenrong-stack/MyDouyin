@@ -576,7 +576,7 @@ func (a *app) ytVideoCard(c *ui.Context, y *ytApp, v yt.Video) ui.Element {
 				titleColor = pal.accent
 			}
 			ui.Box(c).MinHeight(38).Children(func() {
-				ui.Text(c, v.Title).FontSize(14).FontWeight(500).TextColor(titleColor).MaxLines(2)
+				ui.Text(c, a.trText(v.Title)).FontSize(14).FontWeight(500).TextColor(titleColor).MaxLines(2)
 			})
 		})
 		if mainBtn.Hovered() {

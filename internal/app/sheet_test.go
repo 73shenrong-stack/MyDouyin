@@ -124,7 +124,7 @@ func TestStepKeepsSheetTabAndFeeds(t *testing.T) {
 	}
 }
 
-// A video pressed in 合集 or TA的作品 plays at once, the panel staying open
+// A video pressed in Collection or Their posts plays at once, the panel staying open
 // on that tab with the list and the one playing tinted; another pressed
 // plays in the same page.
 func TestSheetVideoClickKeepsPanel(t *testing.T) {
@@ -132,13 +132,13 @@ func TestSheetVideoClickKeepsPanel(t *testing.T) {
 	for _, tc := range []struct {
 		tab   sheetTab
 		title string
-	}{{sheetTabMix, "合集：某剧"}, {sheetTabAuthor, "@作者"}} {
+	}{{sheetTabMix, "Collection: 某剧"}, {sheetTabAuthor, "@Author"}} {
 		t.Run(tc.title, func(t *testing.T) {
 			mix := dy.Mix{ID: "m", Name: "某剧"}
 			ep := func(n int) dy.Video {
 				m := mix
 				m.Episode = n
-				return dy.Video{ID: fmt.Sprint("e", n), Desc: fmt.Sprintf("第%d集正片", n), Author: "Author", AuthorID: "au", Mix: m}
+				return dy.Video{ID: fmt.Sprint("e", n), Desc: fmt.Sprintf("Ep %dMain feature", n), Author: "Author", AuthorID: "au", Mix: m}
 			}
 			p := stub("推荐", 1)
 			p.list[0].v = ep(1)
@@ -150,7 +150,7 @@ func TestSheetVideoClickKeepsPanel(t *testing.T) {
 			a.sheet.tab = tc.tab
 			tt := newTester(a)
 
-			if err := tt.Click("第2集正片"); err != nil {
+			if err := tt.Click("第2集Main feature"); err != nil {
 				t.Fatal(err)
 			}
 			tt.Frame()
@@ -158,11 +158,11 @@ func TestSheetVideoClickKeepsPanel(t *testing.T) {
 			if len(a.pages) != 2 || q.title != tc.title || q.idx != 1 || len(q.list) != 3 {
 				t.Fatalf("after a click: %d pages, %q idx %d of %d", len(a.pages), q.title, q.idx, len(q.list))
 			}
-			if a.sheet == nil || a.sheet.tab != tc.tab || a.sheet.v.ID != "e2" || !tt.HasText("第3集正片") {
+			if a.sheet == nil || a.sheet.tab != tc.tab || a.sheet.v.ID != "e2" || !tt.HasText("第3集Main feature") {
 				t.Fatalf("panel after a click: %+v, texts %q", a.sheet, tt.Texts())
 			}
 
-			if err := tt.Click("第3集正片"); err != nil {
+			if err := tt.Click("第3集Main feature"); err != nil {
 				t.Fatal(err)
 			}
 			tt.Frame()
@@ -173,9 +173,9 @@ func TestSheetVideoClickKeepsPanel(t *testing.T) {
 	}
 }
 
-// TA的作品 asks for the logged-in user's own works as theirs (MyPosts), which
+// Their posts asks for the logged-in user's own works as theirs (MyPosts), which
 // Douyin gives none of asked for as another's; a series late in its run
-// starts near the episode playing, 查看更早剧集 from its first.
+// starts near the episode playing, ViewEarlierEpisodes from its first.
 func TestSheetFeedRequests(t *testing.T) {
 	t.Parallel()
 	c, asked := fakeDouyin(t, func(w http.ResponseWriter, r *http.Request) {
@@ -340,7 +340,7 @@ func TestVideoSheetShortcuts(t *testing.T) {
 			p := stub("推荐", 1)
 			s := p.list[0]
 			s.v = dy.Video{ID: "video", Author: "Author", AuthorID: "author", Comments: 1}
-			s.comments = &sheet{v: s.v, total: 1, done: true, items: []dy.Comment{{Text: "这一条视频的评论"}}}
+			s.comments = &sheet{v: s.v, total: 1, done: true, items: []dy.Comment{{Text: "这一条Videos的Comments"}}}
 			ready(t, s)
 			player := s.vp
 			a := withRoots(&app{pages: []*page{p}, theater: theater})
@@ -370,10 +370,10 @@ func TestVideoSheetShortcuts(t *testing.T) {
 			if !ok || moving.X <= settled.X || !tt.HasText("No posts yet") {
 				t.Fatalf("works did not slide in: from %+v to %+v, texts %q", moving, settled, tt.Texts())
 			}
-			press(ui.KeyX, "这一条视频的评论")
+			press(ui.KeyX, "这一条Videos的Comments")
 			press(ui.KeyF, "No posts yet")
 			press(ui.KeyF, "")
-			press(ui.KeyX, "这一条视频的评论")
+			press(ui.KeyX, "这一条Videos的Comments")
 			press(ui.KeyX, "")
 		})
 	}
@@ -435,7 +435,7 @@ func TestSheetTabsDissolve(t *testing.T) {
 	}
 }
 
-// TA的作品 heads its grid with the author: their counts, asked for once for
+// Their posts heads its grid with the author: their counts, asked for once for
 // all their videos, and the follow press, which one's own works lack. A
 // cover pressed plays it, the panel staying on the grid, three to a row.
 func TestWorksTab(t *testing.T) {
@@ -447,7 +447,7 @@ func TestWorksTab(t *testing.T) {
 		}
 		var list []string
 		for i := 1; i <= 4; i++ {
-			list = append(list, fmt.Sprintf(`{"aweme_id":"w%d","desc":"作品%d","author":{"sec_uid":"au","nickname":"Author"},"video":{"play_addr":{"url_list":["https://x/aweme/v1/play/?id=w%d"]}}}`, i, i, i))
+			list = append(list, fmt.Sprintf(`{"aweme_id":"w%d","desc":"Posts%d","author":{"sec_uid":"au","nickname":"Author"},"video":{"play_addr":{"url_list":["https://x/aweme/v1/play/?id=w%d"]}}}`, i, i, i))
 		}
 		fmt.Fprint(w, `{"status_code":0,"has_more":0,"aweme_list":[`+strings.Join(list, ",")+`]}`)
 	})
@@ -467,7 +467,7 @@ func TestWorksTab(t *testing.T) {
 	}, 1100, 760)
 	drain(t, a, func() bool { return f.profile.Followers > 0 })
 	tt.Frame()
-	if !tt.HasText(count(12345)+" 粉丝 · "+count(67890)+" likes") || !tt.HasText("Follow") {
+	if !tt.HasText(count(12345)+" Followers · "+count(67890)+" likes") || !tt.HasText("Follow") {
 		t.Fatalf("head: %q", tt.Texts())
 	}
 	var cells []ui.Rect
@@ -482,11 +482,11 @@ func TestWorksTab(t *testing.T) {
 		t.Fatalf("grid %+v", cells)
 	}
 
-	if err := tt.Click("作品2"); err != nil {
+	if err := tt.Click("Posts2"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if q := a.cur(); q.title != "@作者" || q.idx != 1 || a.sheet == nil || a.sheet.v.ID != "w2" || a.sheet.tab != sheetTabAuthor || a.sheet.author != f || !tt.HasText("Playing") {
+	if q := a.cur(); q.title != "@Author" || q.idx != 1 || a.sheet == nil || a.sheet.v.ID != "w2" || a.sheet.tab != sheetTabAuthor || a.sheet.author != f || !tt.HasText("Playing") {
 		t.Fatalf("after a press: page %q idx %d, sheet %+v", q.title, q.idx, a.sheet)
 	}
 	sh := a.sheet
@@ -531,8 +531,8 @@ func TestSheetHeadsReadInBothThemes(t *testing.T) {
 			tab   sheetTab
 			texts []string
 		}{
-			{sheetTabAuthor, []string{"@作者", count(12345) + " 粉丝 · " + count(67890) + " likes", "Their posts"}},
-			{sheetTabMix, []string{"合集 · 某剧", "更新至第 40 集", "View earlier episodes (from ep 1)"}},
+			{sheetTabAuthor, []string{"@Author", count(12345) + " Followers · " + count(67890) + " likes", "Their posts"}},
+			{sheetTabMix, []string{"Collection · 某剧", "Updates至第 40 集", "View earlier episodes (from ep 1)"}},
 		} {
 			sh.tab = tc.tab
 			f := sh.feed(tc.tab)
@@ -565,7 +565,7 @@ func TestSheetHeadsReadInBothThemes(t *testing.T) {
 // ellipsis, its likes beside it on the same line, whole.
 func TestSubLineKeepsLikes(t *testing.T) {
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
-	long := "@" + strings.Repeat("很长的作者名字", 8)
+	long := "@" + strings.Repeat("很长的Author名字", 8)
 	sh := &sheet{done: true, tab: sheetTabRelated, v: dy.Video{ID: "v"}}
 	sh.rel = &sheetFeed{done: true, items: []dy.Video{{ID: "r", Desc: "相关", Author: long[1:], Likes: 123456}}}
 	tt := ui.NewTester(func(c *ui.Context) { a.commentPanel(c, sh) }, 1100, 760)
@@ -576,8 +576,8 @@ func TestSubLineKeepsLikes(t *testing.T) {
 	}
 }
 
-// A first page of 相关推荐 too short to scroll never brings the list near
-// its end by scrolling: 更多 is there, and pressing it loads the next page
+// A first page of Related too short to scroll never brings the list near
+// its end by scrolling: More is there, and pressing it loads the next page
 // (#165 loads on scroll otherwise).
 func TestShortSheetListOffersMore(t *testing.T) {
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}, posted: make(chan func(), 8)})
@@ -588,11 +588,11 @@ func TestShortSheetListOffersMore(t *testing.T) {
 	}
 	tt := ui.NewTester(func(c *ui.Context) { a.commentPanel(c, sh) }, 1100, 760)
 	if err := tt.Click("More"); err != nil {
-		t.Fatalf("no 更多 under a short list: %v; texts %q", err, tt.Texts())
+		t.Fatalf("no More under a short list: %v; texts %q", err, tt.Texts())
 	}
 	(<-a.posted)()
 	if len(sh.rel.items) != 3 {
-		t.Fatalf("更多 loaded %d videos, want 3", len(sh.rel.items))
+		t.Fatalf("More loaded %d videos, want 3", len(sh.rel.items))
 	}
 }
 
@@ -612,9 +612,9 @@ func TestCommentSearchLinkIcon(t *testing.T) {
 	columns := func(kind dy.CommentLinkKind) (blues, yellows [][2]int) {
 		a := &app{emoji: map[string]string{"[赞]": "e"}, posted: make(chan func(), 64)}
 		a.img = newImages(func(string) ([]byte, error) { return buf.Bytes(), nil }, func(fn func()) { a.posted <- fn })
-		text := "[赞]搜索词[赞]"
-		start := strings.Index(text, "搜索词")
-		cm := dy.Comment{Text: text, Links: []dy.CommentLink{{Start: start, End: start + len("搜索词"), Kind: kind, Target: "搜索词"}}}
+		text := "[赞]Search词[赞]"
+		start := strings.Index(text, "Search词")
+		cm := dy.Comment{Text: text, Links: []dy.CommentLink{{Start: start, End: start + len("Search词"), Kind: kind, Target: "Search词"}}}
 		tt := ui.NewTester(func(c *ui.Context) {
 			ui.Column(c).Padding(20).Children(func() { a.commentRichText(c, &sheet{}, cm, 20) })
 		}, 400, 100)
@@ -623,7 +623,7 @@ func TestCommentSearchLinkIcon(t *testing.T) {
 		tt.Frame()
 		img := tt.Image()
 		sx := float32(img.Bounds().Dx()) / 400
-		r, ok := tt.Find("搜索词")
+		r, ok := tt.Find("Search词")
 		if !ok {
 			t.Fatalf("no text: %q", tt.Texts())
 		}

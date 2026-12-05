@@ -25,7 +25,7 @@ var errTranslationCooling = errors.New("yt: translation provider in cooldown")
 
 // TranslateSubtitles translates unique cues in bounded batches and restores them to cue order.
 func (c *Client) TranslateSubtitles(ctx context.Context, cues []SubtitleCue, targetLang string) ([]SubtitleCue, error) {
-	return c.TranslateSubtitlesFrom(ctx, cues, "en", targetLang)
+	return c.TranslateSubtitlesFrom(ctx, cues, "auto", targetLang)
 }
 
 // TranslateSubtitlesFrom supplies the source language for providers that require it.

@@ -75,7 +75,7 @@ func TestSettings(t *testing.T) {
 	}
 	tt.Frame()
 	if !tt.HasText("Dev build") || !tt.HasText("This build is not an official package and can't auto-update") || tt.HasText("Auto-play next when finished") {
-		t.Fatalf("更新 page: %q", tt.Texts())
+		t.Fatalf("Updates page: %q", tt.Texts())
 	}
 	if err := tt.Click("Play"); err != nil {
 		t.Fatal(err)
@@ -124,7 +124,7 @@ func TestSeeThroughKeys(t *testing.T) {
 	tt := newTester(a)
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyBracketRight)
 	tt.Frame()
-	if !a.alwaysOnTop || !tt.HasText("透明度 10%") {
+	if !a.alwaysOnTop || !tt.HasText("Opacity 10%") {
 		t.Fatalf("after ⌘⇧]: pinned %v, texts %q", a.alwaysOnTop, tt.Texts())
 	}
 	for range 9 {
@@ -132,8 +132,8 @@ func TestSeeThroughKeys(t *testing.T) {
 	}
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyBracketLeft)
 	tt.Frame()
-	if !tt.HasText("透明度 60%") {
-		t.Fatalf("past the most see-through and one back: texts %q, want 透明度 60%%", tt.Texts())
+	if !tt.HasText("Opacity 60%") {
+		t.Fatalf("past the most see-through and one back: texts %q, want Opacity 60%%", tt.Texts())
 	}
 	flushTestSettings(t, a)
 	next := &app{}
@@ -143,7 +143,7 @@ func TestSeeThroughKeys(t *testing.T) {
 	}
 }
 
-// The pin button's context menu picks a 透明度 and pins the window; 不透明
+// The pin button's context menu picks a Opacity and pins the window; Opaque
 // takes it back. The settings' slider sets it without pinning.
 func TestSeeThroughMenuAndSlider(t *testing.T) {
 	t.Parallel()
@@ -155,16 +155,16 @@ func TestSeeThroughMenuAndSlider(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if got := fmt.Sprint(tt.Menu()); got != "[不透明 透明度 20% 透明度 40% 透明度 60%]" {
+	if got := fmt.Sprint(tt.Menu()); got != "[Opaque Opacity 20% Opacity 40% Opacity 60%]" {
 		t.Fatalf("pin menu: %s", got)
 	}
-	if err := tt.ChooseMenuItem("透明度 40%"); err != nil {
+	if err := tt.ChooseMenuItem("Opacity 40%"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	tt.Frame()
 	if !a.alwaysOnTop || a.seeThrough != 0.4 {
-		t.Fatalf("after 透明度 40%%: pinned %v, see-through %v", a.alwaysOnTop, a.seeThrough)
+		t.Fatalf("after Opacity 40%%: pinned %v, see-through %v", a.alwaysOnTop, a.seeThrough)
 	}
 	if err := tt.RightClick("Unpin"); err != nil {
 		t.Fatal(err)
@@ -176,14 +176,14 @@ func TestSeeThroughMenuAndSlider(t *testing.T) {
 	tt.Frame()
 	tt.Frame()
 	if a.seeThrough != 0 {
-		t.Fatalf("after 不透明: see-through %v", a.seeThrough)
+		t.Fatalf("after Opaque: see-through %v", a.seeThrough)
 	}
 
 	a.alwaysOnTop = false
 	a.openSettings(settingsPlay)
 	tt.Frame()
 	if !tt.HasText("Opacity") || !tt.HasText("0%") {
-		t.Fatalf("settings 窗口 group: %q", tt.Texts())
+		t.Fatalf("settings Window group: %q", tt.Texts())
 	}
 	// Under the fold of a short window: scrolled to, as by hand.
 	page, _ := tt.Find("Speed step") // a row of the page, not of the player behind it
@@ -237,8 +237,8 @@ func TestPlaybackSpeedSettings(t *testing.T) {
 	}
 }
 
-// 调速步进 is chosen in 设置 → 播放 and kept for the next launch; a speed the
-// keys set between the presets shows in 全局倍速 as it is.
+// Speed step is chosen in Settings → Play and kept for the next launch; a speed the
+// keys set between the presets shows in Global speed as it is.
 func TestSpeedStepSetting(t *testing.T) {
 	t.Parallel()
 	file := filepath.Join(t.TempDir(), "settings.json")
@@ -252,7 +252,7 @@ func TestSpeedStepSetting(t *testing.T) {
 	tt := newTester(a)
 	tt.Frame()
 	if !tt.HasText("1.1x") {
-		t.Fatalf("全局倍速 at 1.1x: %q", tt.Texts())
+		t.Fatalf("Global speed at 1.1x: %q", tt.Texts())
 	}
 	if err := tt.Click("Speed step selection"); err != nil {
 		t.Fatal(err)
@@ -277,10 +277,10 @@ func TestSpeedStepSetting(t *testing.T) {
 	}
 }
 
-// 快捷键 binds a key as it is pressed: a modifier alone waits, a key the app
-// keeps is refused, one another action has asks to 交换, and Esc cancels
-// without closing 设置. Only the changed keys are saved, read back on the next
-// launch, until 恢复默认.
+// Shortcuts binds a key as it is pressed: a modifier alone waits, a key the app
+// keeps is refused, one another action has asks to Swap, and Esc cancels
+// without closing Settings. Only the changed keys are saved, read back on the next
+// launch, until Restore defaults.
 func TestKeyBindingSettings(t *testing.T) {
 	t.Parallel()
 	file := filepath.Join(t.TempDir(), "settings.json")
@@ -299,25 +299,25 @@ func TestKeyBindingSettings(t *testing.T) {
 	a.openSettings(settingsKeys)
 	tt := newTester(a)
 	tt.Frame()
-	tvClickScrolled(t, a, tt, "修改加速的快捷键")
+	tvClickScrolled(t, a, tt, "EditSpeed up shortcuts")
 	tt.Frame()
 	tt.Key(ui.Shift, ui.KeyUnknown)
 	tt.Key(0, ui.KeyW)
 	tt.Frame()
-	if a.keyRec == nil || !tt.HasText("W 留给了「上一个/下一个」") {
+	if a.keyRec == nil || !tt.HasText("W is reserved for \"Previous/Next」") {
 		t.Fatalf("W while recording: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyJ)
 	tt.Frame()
-	if !tt.HasText("J 已用于「清屏」") {
+	if !tt.HasText("J is already used for \"Clear screen」") {
 		t.Fatalf("J while recording: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
 	if a.keyRec != nil || !a.settingsOpen || a.bound(actSpeedUp).name != "]" {
-		t.Fatalf("Esc at 交换: recording %v, 设置 open %v", a.keyRec, a.settingsOpen)
+		t.Fatalf("Esc at Swap: recording %v, Settings open %v", a.keyRec, a.settingsOpen)
 	}
-	tvClickScrolled(t, a, tt, "修改加速的快捷键")
+	tvClickScrolled(t, a, tt, "EditSpeed up shortcuts")
 	tt.Frame()
 	tt.Key(0, ui.KeyJ)
 	tt.Frame()
@@ -326,15 +326,15 @@ func TestKeyBindingSettings(t *testing.T) {
 	}
 	tt.Frame()
 	if a.keyRec != nil || a.bound(actSpeedUp).name != "J" || a.bound(actClear).name != "]" {
-		t.Fatalf("after 交换: 加速 %q, 清屏 %q", a.bound(actSpeedUp).name, a.bound(actClear).name)
+		t.Fatalf("after Swap: Speed up %q, Clear screen %q", a.bound(actSpeedUp).name, a.bound(actClear).name)
 	}
 
-	tvClickScrolled(t, a, tt, "修改减速的快捷键")
+	tvClickScrolled(t, a, tt, "EditSlow down shortcuts")
 	tt.Frame()
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
 	if a.keyRec != nil || !a.settingsOpen || a.bound(actSpeedDown).name != "[" {
-		t.Fatalf("Esc: recording %v, 设置 open %v", a.keyRec, a.settingsOpen)
+		t.Fatalf("Esc: recording %v, Settings open %v", a.keyRec, a.settingsOpen)
 	}
 
 	flushTestSettings(t, a)
@@ -348,56 +348,56 @@ func TestKeyBindingSettings(t *testing.T) {
 	tt.Frame()
 	flushTestSettings(t, a)
 	if b, _ := os.ReadFile(file); strings.Contains(string(b), "keyBindings") || a.bound(actSpeedUp).name != "]" {
-		t.Fatalf("after 恢复默认: %s", b)
+		t.Fatalf("after Restore defaults: %s", b)
 	}
 
 	// Keys with ⌘ (Ctrl off macOS) can be bound, but for the window's and
 	// the system's own (#48).
-	tt.Scroll(550, 200, 0, -5000) // back to the top of 快捷键
+	tt.Scroll(550, 200, 0, -5000) // back to the top of Shortcuts
 	tt.Advance(time.Second)
 	tt.Frame()
-	tvClickScrolled(t, a, tt, "修改清屏的快捷键")
+	tvClickScrolled(t, a, tt, "EditClear screen shortcuts")
 	tt.Frame()
 	tt.Key(ui.Cmd, ui.Key1)
 	tt.Frame()
-	if !tt.HasText("留给了「窗口快捷键」") {
+	if !tt.HasText("留给了「Window shortcuts」") {
 		t.Fatalf("⌘1 while recording: %q", tt.Texts())
 	}
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyJ)
 	tt.Frame()
 	if a.keyRec != nil || a.bound(actClear).combos[0] != (keyCombo{ui.Cmd | ui.Shift, ui.KeyJ}) {
-		t.Fatalf("⌘⇧J while recording: 清屏 %q, %q", a.bound(actClear).name, tt.Texts())
+		t.Fatalf("⌘⇧J while recording: Clear screen %q, %q", a.bound(actClear).name, tt.Texts())
 	}
 
-	// 老板键 has no key until one is bound, and only one another app's
+	// Boss key has no key until one is bound, and only one another app's
 	// typing cannot need: with Ctrl, Alt or ⌘, or an F key.
 	if a.bound(actBoss).name != "Not set" {
-		t.Fatalf("老板键 by default: %q", a.bound(actBoss).name)
+		t.Fatalf("Boss key by default: %q", a.bound(actBoss).name)
 	}
-	tvClickScrolled(t, a, tt, "修改老板键的快捷键")
+	tvClickScrolled(t, a, tt, "EditBoss key shortcuts")
 	tt.Frame()
 	tt.Key(0, ui.KeyB)
 	tt.Frame()
-	if a.keyRec == nil || !tt.HasText("老板键在别的程序里也生效") {
-		t.Fatalf("B for 老板键: %q", tt.Texts())
+	if a.keyRec == nil || !tt.HasText("Boss key在别的程序里也生效") {
+		t.Fatalf("B for Boss key: %q", tt.Texts())
 	}
 	tt.Key(ui.Ctrl|ui.Alt, ui.KeyB)
 	tt.Frame()
 	if a.keyRec != nil || a.bound(actBoss).combos[0].accelerator() != "Ctrl+Alt+B" {
-		t.Fatalf("Ctrl+Alt+B for 老板键: %v", a.bound(actBoss).combos)
+		t.Fatalf("Ctrl+Alt+B for Boss key: %v", a.bound(actBoss).combos)
 	}
 	flushTestSettings(t, a)
 	again := &app{}
 	again.loadSettings(file)
 	if again.bound(actBoss).name != a.bound(actBoss).name {
-		t.Fatalf("老板键 read back as %q", again.bound(actBoss).name)
+		t.Fatalf("Boss key read back as %q", again.bound(actBoss).name)
 	}
-	tvClickScrolled(t, a, tt, "修改老板键的快捷键")
+	tvClickScrolled(t, a, tt, "EditBoss key shortcuts")
 	tt.Frame()
 	tt.Key(0, ui.KeyBackspace)
 	tt.Frame()
 	if a.keyRec != nil || a.bound(actBoss).name != "Not set" {
-		t.Fatalf("⌫ for 老板键: %q", a.bound(actBoss).name)
+		t.Fatalf("⌫ for Boss key: %q", a.bound(actBoss).name)
 	}
 	tvClickScrolled(t, a, tt, "Restore defaults")
 	tt.Frame()
@@ -502,7 +502,7 @@ func TestLoginPanel(t *testing.T) {
 	}
 	tt.Frame()
 	if a.loginOpen || tt.HasText("Scan to log in to Douyin") {
-		t.Fatal("以后再说 left it open")
+		t.Fatal("Later left it open")
 	}
 }
 
@@ -520,7 +520,7 @@ func TestSettingsSelectPopupBackgroundOpaque(t *testing.T) {
 				t.Fatal(err)
 			}
 			tt.Frame()
-			if err := tt.Click("弹幕描边"); err != nil {
+			if err := tt.Click("DanmakuOutline"); err != nil {
 				t.Fatal(err)
 			}
 			tt.Frame()
@@ -550,7 +550,7 @@ func TestSettingsSelectPopupBackgroundOpaque(t *testing.T) {
 	}
 }
 
-// In 红果 the account page is 红果's, not the Douyin login behind it.
+// In Hongguo the account page is Hongguo's, not the Douyin login behind it.
 func TestHongguoSettingsAccount(t *testing.T) {
 	t.Parallel()
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}, c: &dy.Client{}, mode: modeHongguo})
@@ -558,16 +558,16 @@ func TestHongguoSettingsAccount(t *testing.T) {
 	a.openSettings(settingsAccount)
 	tt.Frame()
 	if !tt.HasText("Hongguo account") {
-		t.Fatalf("红果 account page: %q", tt.Texts())
+		t.Fatalf("Hongguo account page: %q", tt.Texts())
 	}
 	for _, s := range []string{"Douyin account", "TikTok account"} {
 		if tt.HasText(s) {
-			t.Fatalf("红果 account page shows %s: %q", s, tt.Texts())
+			t.Fatalf("Hongguo account page shows %s: %q", s, tt.Texts())
 		}
 	}
 }
 
-// #151: 侧栏显示文字 puts each dock entry's name under its icon with the
+// #151: Show sidebar labels puts each dock entry's name under its icon with the
 // pointer away, the dock no wider than at rest, and it stays on after a restart.
 func TestDockLabelsSetting(t *testing.T) {
 	t.Parallel()
@@ -578,7 +578,7 @@ func TestDockLabelsSetting(t *testing.T) {
 	tt.Frame()
 	names := func() int { return strings.Count(strings.Join(tt.Texts(), "\n"), "Featured") }
 	if n := names(); n != 1 {
-		t.Fatalf("dock at rest should name 精选 once, for its button: %d in %q", n, tt.Texts())
+		t.Fatalf("dock at rest should name Featured once, for its button: %d in %q", n, tt.Texts())
 	}
 	rest, _ := tt.Find("Featured")
 
@@ -587,9 +587,9 @@ func TestDockLabelsSetting(t *testing.T) {
 	}
 	tt.Frame()
 	body, _ := tt.Find("Auto-play next when finished")
-	for i := 0; tt.Click("Sidebar labels toggle") != nil; i++ { // in 窗口, below the fold
+	for i := 0; tt.Click("Sidebar labels toggle") != nil; i++ { // in Window, below the fold
 		if i == 10 {
-			t.Fatalf("settings missing 侧栏显示文字: %q", tt.Texts())
+			t.Fatalf("settings missing Show sidebar labels: %q", tt.Texts())
 		}
 		tt.Scroll(body.X, body.Y, 0, 200)
 		tt.Frame()
@@ -598,16 +598,16 @@ func TestDockLabelsSetting(t *testing.T) {
 	tt.Move(600, 400)
 	tt.Frame()
 	if n := names(); n != 2 {
-		t.Fatalf("侧栏显示文字 on: 精选 should show as text under its icon: %d in %q", n, tt.Texts())
+		t.Fatalf("Show sidebar labels on: Featured should show as text under its icon: %d in %q", n, tt.Texts())
 	}
 	if on, _ := tt.Find("Featured"); on.W > rest.W+0.5 {
-		t.Fatalf("侧栏显示文字 widened the dock: %v, at rest %v", on.W, rest.W)
+		t.Fatalf("Show sidebar labels widened the dock: %v, at rest %v", on.W, rest.W)
 	}
 
 	flushTestSettings(t, a)
 	reloaded := &app{}
 	reloaded.loadSettings(file)
 	if !reloaded.dockLabels {
-		t.Fatal("reloaded settings lost 侧栏显示文字")
+		t.Fatal("reloaded settings lost Show sidebar labels")
 	}
 }

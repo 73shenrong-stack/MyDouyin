@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The 引力场 search shows nothing under its tabs until it is typed in: no
+// The Gravity Field search shows nothing under its tabs until it is typed in: no
 // empty box, and the recent searches only once the box has the focus.
 func TestOrbitSearchShowsNothingUntilFocused(t *testing.T) {
 	home := &page{title: "Gravity Field", grid: true}

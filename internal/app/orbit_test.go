@@ -56,7 +56,7 @@ func TestOrbitHomeInteractions(t *testing.T) {
 		picks.list = append(picks.list, &slot{
 			v: dy.Video{
 				ID:       fmt.Sprintf("v%d", i),
-				Desc:     fmt.Sprintf("测试视频 %d 号作品", i),
+				Desc:     fmt.Sprintf("TestVideos %d 号Posts", i),
 				Author:   fmt.Sprintf("博主%d", i),
 				Duration: time.Duration(90+i*30) * time.Second,
 				Created:  time.Now().Add(-time.Duration(i+1) * time.Hour),
@@ -71,10 +71,10 @@ func TestOrbitHomeInteractions(t *testing.T) {
 		feed:  stub("推荐", 2),
 		pages: []*page{home},
 		orbit: orbitState{source: orbitPicks},
-		hot:   []dy.Hot{{Word: "热搜第一", Value: 120000}},
+		hot:   []dy.Hot{{Word: "Trending第一", Value: 120000}},
 	}
 	tt := newTesterSized(a, 1280, 820)
-	if !tt.HasText("测试视频 0 号作品") {
+	if !tt.HasText("TestVideos 0 号Posts") {
 		t.Fatal("missing surrounding orbit video card")
 	}
 
@@ -83,26 +83,26 @@ func TestOrbitHomeInteractions(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.orbit.hidden || tt.HasText("测试视频 0 号作品") {
+	if !a.orbit.hidden || tt.HasText("TestVideos 0 号Posts") {
 		t.Fatal("expected surrounding cards hidden")
 	}
 	if err := tt.Click("Show surrounding visuals"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if a.orbit.hidden || !tt.HasText("测试视频 0 号作品") {
+	if a.orbit.hidden || !tt.HasText("TestVideos 0 号Posts") {
 		t.Fatal("expected surrounding cards restored")
 	}
 
 	// Hot search popover opens on demand and closes on Escape
-	if tt.HasText("热搜第一") {
+	if tt.HasText("Trending第一") {
 		t.Fatal("hot search should stay hidden by default")
 	}
 	if err := tt.Click("Trending periscope"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.orbit.hotOpen || !tt.HasText("热搜第一") {
+	if !a.orbit.hotOpen || !tt.HasText("Trending第一") {
 		t.Fatal("hot search popover did not open")
 	}
 	tt.Key(0, ui.KeyEscape)
@@ -131,7 +131,7 @@ func TestOrbitHomeInteractions(t *testing.T) {
 	}
 
 	// Clicking an orbiting card plays it, and Escape returns straight to Orbital Home
-	if err := tt.Click("测试视频 0 号作品"); err != nil {
+	if err := tt.Click("TestVideos 0 号Posts"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -145,8 +145,8 @@ func TestOrbitHomeInteractions(t *testing.T) {
 	}
 }
 
-// A video played from 引力场 goes on into what its source fetches next, and
-// what it fetched is the source's too, each page fetched once: 换一批 goes on
+// A video played from Gravity Field goes on into what its source fetches next, and
+// what it fetched is the source's too, each page fetched once: Shuffle goes on
 // after it rather than skipping it.
 func TestOrbitPlayFetchesThroughSource(t *testing.T) {
 	t.Parallel()
@@ -191,7 +191,7 @@ func TestOrbitPicksDefaultFirstAndInfiniteNonRepeating(t *testing.T) {
 		t.Fatalf("orbitPicks must be first and default: sources=%+v default=%v", orbitSources, (orbitState{}).source)
 	}
 
-	// Sidebar 精选 already holds p1 and p2; orbit stream must never repeat them,
+	// Sidebar Featured already holds p1 and p2; orbit stream must never repeat them,
 	// nor repeat duplicates returned across category tabs or infinite fallback.
 	sidebarIDs := map[string]bool{"p1": true, "p2": true}
 	tab1Done := false
@@ -209,7 +209,7 @@ func TestOrbitPicksDefaultFirstAndInfiniteNonRepeating(t *testing.T) {
 	tab2 := func() ([]dy.Video, error) {
 		tab2Calls++
 		if tab2Calls == 1 {
-			// Overlaps heavily with tab1 and sidebar 精选; only b1..b3 are new.
+			// Overlaps heavily with tab1 and sidebar Featured; only b1..b3 are new.
 			return []dy.Video{{ID: "p2"}, {ID: "a1"}, {ID: "b1"}, {ID: "b2"}, {ID: "b3"}}, nil
 		}
 		return nil, nil
@@ -277,7 +277,7 @@ func TestCycleOrbitWaitsForFreshBatchInsteadOfWrapping(t *testing.T) {
 		posted:     make(chan func(), 16),
 	}
 
-	// Clicking 换一批 when only 1 ring is loaded must NOT wrap back to 0; it waits for fresh videos.
+	// Clicking Shuffle when only 1 ring is loaded must NOT wrap back to 0; it waits for fresh videos.
 	a.cycleOrbit()
 	if a.orbit.offset != 0 || !a.orbit.pendingAdvance {
 		t.Fatalf("expected pendingAdvance while fetching: offset=%d pending=%v", a.orbit.offset, a.orbit.pendingAdvance)
@@ -304,8 +304,8 @@ func newOrbitScrollTestApp(n int) (*app, *ui.Tester) {
 		picks.list = append(picks.list, &slot{
 			v: dy.Video{
 				ID:     fmt.Sprintf("v%d", i),
-				Desc:   fmt.Sprintf("环视频 %d 号", i),
-				Author: fmt.Sprintf("作者%d", i),
+				Desc:   fmt.Sprintf("环Videos %d 号", i),
+				Author: fmt.Sprintf("Author%d", i),
 			},
 			loading: true,
 		})
@@ -325,15 +325,15 @@ func newOrbitScrollTestApp(n int) (*app, *ui.Tester) {
 func TestOrbitWheelCyclesAndRespectsCooldown(t *testing.T) {
 	t.Parallel()
 	a, tt := newOrbitScrollTestApp(24)
-	if !tt.HasText("环视频 0 号") || tt.HasText("环视频 8 号") {
+	if !tt.HasText("环Videos 0 号") || tt.HasText("环Videos 8 号") {
 		t.Fatalf("expected ring 0 visible initially")
 	}
 
 	// Wheel down advances from ring 0 to ring 1.
 	tt.Wheel(400, 300, 0, 40)
 	tt.Frame()
-	if a.orbit.offset != orbitRing || !tt.HasText("环视频 8 号") {
-		t.Fatalf("wheel down did not advance to ring 1: offset=%d has8=%v", a.orbit.offset, tt.HasText("环视频 8 号"))
+	if a.orbit.offset != orbitRing || !tt.HasText("环Videos 8 号") {
+		t.Fatalf("wheel down did not advance to ring 1: offset=%d has8=%v", a.orbit.offset, tt.HasText("环Videos 8 号"))
 	}
 
 	// Rapid wheel notches inside the 400ms cooldown only advance once.
@@ -342,16 +342,16 @@ func TestOrbitWheelCyclesAndRespectsCooldown(t *testing.T) {
 	tt.Advance(100 * time.Millisecond)
 	tt.Wheel(400, 300, 0, 40)
 	tt.Frame()
-	if a.orbit.offset != orbitRing || tt.HasText("环视频 16 号") {
-		t.Fatalf("rapid notches inside cooldown should not advance: offset=%d has16=%v", a.orbit.offset, tt.HasText("环视频 16 号"))
+	if a.orbit.offset != orbitRing || tt.HasText("环Videos 16 号") {
+		t.Fatalf("rapid notches inside cooldown should not advance: offset=%d has16=%v", a.orbit.offset, tt.HasText("环Videos 16 号"))
 	}
 
 	// After cooldown elapses, next wheel notch advances to ring 2.
 	tt.Advance(450 * time.Millisecond)
 	tt.Wheel(400, 300, 0, 40)
 	tt.Frame()
-	if a.orbit.offset != 2*orbitRing || !tt.HasText("环视频 16 号") {
-		t.Fatalf("wheel down after cooldown did not advance to ring 2: offset=%d has16=%v", a.orbit.offset, tt.HasText("环视频 16 号"))
+	if a.orbit.offset != 2*orbitRing || !tt.HasText("环Videos 16 号") {
+		t.Fatalf("wheel down after cooldown did not advance to ring 2: offset=%d has16=%v", a.orbit.offset, tt.HasText("环Videos 16 号"))
 	}
 }
 
@@ -370,8 +370,8 @@ func TestOrbitWheelUpReturnsAndZeroDoesNotBurnCooldown(t *testing.T) {
 	tt.Advance(450 * time.Millisecond)
 	tt.Wheel(400, 300, 0, -40)
 	tt.Frame()
-	if a.orbit.offset != 0 || !tt.HasText("环视频 0 号") {
-		t.Fatalf("wheel up did not return to ring 0: offset=%d has0=%v", a.orbit.offset, tt.HasText("环视频 0 号"))
+	if a.orbit.offset != 0 || !tt.HasText("环Videos 0 号") {
+		t.Fatalf("wheel up did not return to ring 0: offset=%d has0=%v", a.orbit.offset, tt.HasText("环Videos 0 号"))
 	}
 
 	// Wait past cooldown, wheel up at ring 0 -> stays at ring 0 and must not burn cooldown.
@@ -385,8 +385,8 @@ func TestOrbitWheelUpReturnsAndZeroDoesNotBurnCooldown(t *testing.T) {
 	// Immediate wheel down right after must advance immediately.
 	tt.Wheel(400, 300, 0, 40)
 	tt.Frame()
-	if a.orbit.offset != orbitRing || !tt.HasText("环视频 8 号") {
-		t.Fatalf("wheel up at ring 0 burned cooldown: offset=%d has8=%v", a.orbit.offset, tt.HasText("环视频 8 号"))
+	if a.orbit.offset != orbitRing || !tt.HasText("环Videos 8 号") {
+		t.Fatalf("wheel up at ring 0 burned cooldown: offset=%d has8=%v", a.orbit.offset, tt.HasText("环Videos 8 号"))
 	}
 }
 
@@ -405,15 +405,15 @@ func TestOrbitTrackpadSwipeAdvancesOncePerSwipe(t *testing.T) {
 	}
 
 	swipe()
-	if a.orbit.offset != orbitRing || !tt.HasText("环视频 8 号") || tt.HasText("环视频 16 号") {
-		t.Fatalf("first swipe should advance one ring: offset=%d has8=%v has16=%v", a.orbit.offset, tt.HasText("环视频 8 号"), tt.HasText("环视频 16 号"))
+	if a.orbit.offset != orbitRing || !tt.HasText("环Videos 8 号") || tt.HasText("环Videos 16 号") {
+		t.Fatalf("first swipe should advance one ring: offset=%d has8=%v has16=%v", a.orbit.offset, tt.HasText("环Videos 8 号"), tt.HasText("环Videos 16 号"))
 	}
 
 	// Pause 300ms (>= 200ms swipe gap; total since commit is > 400ms cooldown).
 	tt.Advance(300 * time.Millisecond)
 	swipe()
-	if a.orbit.offset != 2*orbitRing || !tt.HasText("环视频 16 号") {
-		t.Fatalf("second swipe should advance one more ring: offset=%d has16=%v", a.orbit.offset, tt.HasText("环视频 16 号"))
+	if a.orbit.offset != 2*orbitRing || !tt.HasText("环Videos 16 号") {
+		t.Fatalf("second swipe should advance one more ring: offset=%d has16=%v", a.orbit.offset, tt.HasText("环Videos 16 号"))
 	}
 }
 
@@ -435,30 +435,30 @@ func TestOrbitScrollIgnoredWhenHiddenOrOverSidePanel(t *testing.T) {
 	var items []dy.Notice
 	for i := range 20 {
 		items = append(items, dy.Notice{
-			User:   dy.User{ID: fmt.Sprintf("u%d", i), Name: fmt.Sprintf("通知用户%d", i)},
+			User:   dy.User{ID: fmt.Sprintf("u%d", i), Name: fmt.Sprintf("NotificationsUser%d", i)},
 			Action: "liked your post",
-			Text:   fmt.Sprintf("通知内容 %d", i),
+			Text:   fmt.Sprintf("NotificationsContent %d", i),
 			Time:   time.Now().Add(-time.Duration(i+1) * time.Minute),
 		})
 	}
 	a.notes = &notes{items: items, done: true}
 	tt.Frame()
-	if !tt.HasText("通知用户0") {
+	if !tt.HasText("NotificationsUser0") {
 		t.Fatal("notification side panel did not render")
 	}
 
 	// Scroll over the side panel (top=60..802, right=18, width=360 -> x in 902..1262).
 	tt.Wheel(1080, 400, 0, 120)
 	tt.Frame()
-	if a.orbit.offset != 0 || tt.HasText("环视频 8 号") {
-		t.Fatalf("scrolling over side panel cycled background orbit: offset=%d has8=%v", a.orbit.offset, tt.HasText("环视频 8 号"))
+	if a.orbit.offset != 0 || tt.HasText("环Videos 8 号") {
+		t.Fatalf("scrolling over side panel cycled background orbit: offset=%d has8=%v", a.orbit.offset, tt.HasText("环Videos 8 号"))
 	}
 
 	// Scrolling over the open canvas still cycles the orbit.
 	tt.Wheel(400, 300, 0, 40)
 	tt.Frame()
-	if a.orbit.offset != orbitRing || !tt.HasText("环视频 8 号") {
-		t.Fatalf("scrolling on orbit canvas with side panel open did not cycle: offset=%d has8=%v", a.orbit.offset, tt.HasText("环视频 8 号"))
+	if a.orbit.offset != orbitRing || !tt.HasText("环Videos 8 号") {
+		t.Fatalf("scrolling on orbit canvas with side panel open did not cycle: offset=%d has8=%v", a.orbit.offset, tt.HasText("环Videos 8 号"))
 	}
 }
 
@@ -477,7 +477,7 @@ func TestTikTokAccountCard(t *testing.T) {
 	}
 	tt.Move(pic.X+pic.W/2, pic.Y+pic.H/2)
 	tt.Frame()
-	if !tt.HasText("@ikun") || tt.HasText("抖音号 ikun") {
+	if !tt.HasText("@ikun") || tt.HasText("Douyin ID ikun") {
 		t.Fatalf("the card should name the account by its @handle: %q", tt.Texts())
 	}
 	if !tt.HasText("My favorites") || !tt.HasText("My posts") || tt.HasText("Watch History") || tt.HasText("Watch Later") {
@@ -485,7 +485,7 @@ func TestTikTokAccountCard(t *testing.T) {
 	}
 }
 
-// #25: 关注 and 粉丝 on the account card, and on 我的's own header, open
+// #25: Follow and Followers on the account card, and on Me's own header, open
 // the lists, each fetched as its tab first shows and a page more as it
 // scrolls to its end. An account in them is a press away from its videos,
 // and its button follows or unfollows it.
@@ -542,11 +542,11 @@ func TestRelationsDialog(t *testing.T) {
 		drain(t, a, func() bool { tt.Frame(); return done() })
 	}
 
-	// From the card: 粉丝, its first page alone.
+	// From the card: followers, its first page alone.
 	pic, _ := tt.Find("Me")
 	tt.Move(pic.X+pic.W/2, pic.Y+pic.H/2)
 	tt.Frame()
-	if err := tt.Click("查看粉丝"); err != nil {
+	if err := tt.Click("ViewFollowers"); err != nil {
 		t.Fatal(err)
 	}
 	pump(func() bool { return tt.HasText("Fan0") })
@@ -565,8 +565,8 @@ func TestRelationsDialog(t *testing.T) {
 	tt.Scroll(box.X, box.Y+100, 0, 600)
 	pump(func() bool { return tt.HasText("Carol") })
 
-	// 关注: fetched as its tab shows; each account's button unfollows it.
-	if err := tt.Click("关注列表"); err != nil {
+	// Follow: fetched as its tab shows; each account's button unfollows it.
+	if err := tt.Click("FollowList"); err != nil {
 		t.Fatal(err)
 	}
 	pump(func() bool { return tt.HasText("Dave") })
@@ -576,7 +576,7 @@ func TestRelationsDialog(t *testing.T) {
 	}
 	tt.Frame()
 	if following.Load() != 1 || tt.HasText("Loading…") {
-		t.Fatalf("关注 fetched %d times: its end should be known without asking again", following.Load())
+		t.Fatalf("Follow fetched %d times: its end should be known without asking again", following.Load())
 	}
 	if err := tt.Click("Unfollow"); err != nil {
 		t.Fatal(err)
@@ -595,21 +595,21 @@ func TestRelationsDialog(t *testing.T) {
 		t.Fatalf("opened %q, dialog open %v", opened, a.relations.open)
 	}
 
-	// 我的's own header opens it too.
+	// Me's own header opens it too.
 	a.pages = []*page{a.mine["Posts"]}
 	a.mineTab = "Posts"
 	tt.Move(10, 700)
 	tt.Frame()
-	if err := tt.Click("查看关注"); err != nil {
+	if err := tt.Click("ViewFollow"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !a.relations.open || a.relations.tab != relFollowing {
-		t.Fatalf("我的's 关注 did not open its list: %+v", a.relations)
+		t.Fatalf("Me's Follow did not open its list: %+v", a.relations)
 	}
 }
 
-// On Douyin the card's 粉丝 lists the account's followers too, past the
+// On Douyin the card's Followers lists the account's followers too, past the
 // empty first page Douyin answers.
 func TestDouyinFollowersFromCard(t *testing.T) {
 	t.Parallel()
@@ -630,7 +630,7 @@ func TestDouyinFollowersFromCard(t *testing.T) {
 	pic, _ := tt.Find("Me")
 	tt.Move(pic.X+pic.W/2, pic.Y+pic.H/2)
 	tt.Frame()
-	if err := tt.Click("查看粉丝"); err != nil {
+	if err := tt.Click("ViewFollowers"); err != nil {
 		t.Fatal(err)
 	}
 	drain(t, a, func() bool { tt.Frame(); return tt.HasText("甲") && tt.HasText("签名") })

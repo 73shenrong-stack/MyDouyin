@@ -66,39 +66,39 @@ func TestDanmakuHoverHolds(t *testing.T) {
 func TestDanmakuHoverLetGoFliesAcross(t *testing.T) {
 	t.Parallel()
 	a := &app{}
-	list := []dy.Danmaku{{At: 0, Text: "第一条弹幕"}, {At: 2 * time.Second, Text: "第二条弹幕"}}
+	list := []dy.Danmaku{{At: 0, Text: "第一条Danmaku"}, {At: 2 * time.Second, Text: "第二条Danmaku"}}
 	fly := hoverFly(a, &dmField{}, &list)
 	at := fly(3*time.Second, dmPointer{})
-	if at["第一条弹幕"].y != at["第二条弹幕"].y {
+	if at["第一条Danmaku"].y != at["第二条Danmaku"].y {
 		t.Fatalf("not one lane: %v", at)
 	}
-	stood := fly(3*time.Second, pointerOn(at["第一条弹幕"]))["第一条弹幕"]
-	if held := fly(5*time.Second, pointerOn(stood)); held["第一条弹幕"].x != stood.x || held["第二条弹幕"].d.Text == "" {
+	stood := fly(3*time.Second, pointerOn(at["第一条Danmaku"]))["第一条Danmaku"]
+	if held := fly(5*time.Second, pointerOn(stood)); held["第一条Danmaku"].x != stood.x || held["第二条Danmaku"].d.Text == "" {
 		t.Fatalf("not held with the next coming up on it: %v, stood at %+v", held, stood)
 	}
 	let := fly(5*time.Second, dmPointer{})
-	if got := let["第一条弹幕"]; got.x != stood.x || let["第二条弹幕"].d.Text == "" {
+	if got := let["第一条Danmaku"]; got.x != stood.x || let["第二条Danmaku"].d.Text == "" {
 		t.Fatalf("let go: %v, stood at %+v", let, stood)
 	}
-	if let["第一条弹幕"].y == let["第二条弹幕"].y {
+	if let["第一条Danmaku"].y == let["第二条Danmaku"].y {
 		t.Fatalf("let go over the one that came up on it: %v", let)
 	}
-	tw := a.danmakuText("第一条弹幕").w
+	tw := a.danmakuText("第一条Danmaku").w
 	across := time.Duration(float64(stood.x+tw) / float64(1280+tw) * float64(flight)) // from where it stood until all of it has left
-	if got := fly(5*time.Second+across-100*time.Millisecond, dmPointer{})["第一条弹幕"]; got.d.Text == "" || got.x > 0 {
+	if got := fly(5*time.Second+across-100*time.Millisecond, dmPointer{})["第一条Danmaku"]; got.d.Text == "" || got.x > 0 {
 		t.Fatalf("gone before reaching the left edge: %+v", got)
 	}
-	if got := fly(5*time.Second+across+100*time.Millisecond, dmPointer{})["第一条弹幕"]; got.d.Text != "" {
+	if got := fly(5*time.Second+across+100*time.Millisecond, dmPointer{})["第一条Danmaku"]; got.d.Text != "" {
 		t.Fatalf("still shown past the left edge: %+v", got)
 	}
 
-	list = []dy.Danmaku{{At: 0, Text: "第一条弹幕"}}
+	list = []dy.Danmaku{{At: 0, Text: "第一条Danmaku"}}
 	fly = hoverFly(a, &dmField{}, &list)
-	held := fly(300*time.Millisecond, dmPointer{})["第一条弹幕"]
+	held := fly(300*time.Millisecond, dmPointer{})["第一条Danmaku"]
 	fly(300*time.Millisecond, pointerOn(held))
 	fly(time.Second, dmPointer{})
-	list = append(list, dy.Danmaku{At: 1100 * time.Millisecond, Text: "第三条弹幕"})
-	if got := fly(1200*time.Millisecond, dmPointer{}); got["第三条弹幕"].y == got["第一条弹幕"].y {
+	list = append(list, dy.Danmaku{At: 1100 * time.Millisecond, Text: "第三条Danmaku"})
+	if got := fly(1200*time.Millisecond, dmPointer{}); got["第三条Danmaku"].y == got["第一条Danmaku"].y {
 		t.Fatalf("set off over the one let go: %v", got)
 	}
 }
@@ -119,7 +119,7 @@ func TestDanmakuHoverInPlayer(t *testing.T) {
 	tt.Frame()
 	scale := float32(tt.Image().Rect.Dx()) / 1100
 	// shown is where the layer paints, in DIPs: what differs with comments off
-	// in the top half, where they fly, the bar's 弹幕 switch being below.
+	// in the top half, where they fly, the bar's Danmaku switch being below.
 	shown := func() (r image.Rectangle) {
 		on := slices.Clone(tt.Image().Pix)
 		a.dmOff = true

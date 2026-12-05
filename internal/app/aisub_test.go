@@ -102,7 +102,7 @@ func TestAISubSettingsPresetPersistAndTestConnection(t *testing.T) {
 	tt.Frame()
 
 	// Clicking a preset fills BaseURL and Model without downloading anything.
-	if err := tt.Click("填入 Groq 模板"); err != nil {
+	if err := tt.Click("Fill in Groq template"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -143,7 +143,7 @@ func TestAISubSettingsPresetPersistAndTestConnection(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "test connection finished", func() bool {
-		return !a.aiSub.testBusy && tt.HasText("可用：Groq 接口正常")
+		return !a.aiSub.testBusy && tt.HasText("Available: Groq 接口正常")
 	})
 
 	flushTestSettings(t, a)
@@ -183,8 +183,8 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
 	tt := newTester(a)
 	tt.Frame()
 
-	// Unconfigured click on AI 实时字幕 opens 设置 -> AI 字幕 instead of failing silently.
-	if err := tt.Click("字幕：字幕"); err != nil {
+	// Unconfigured click on AI live subtitles opens Settings -> AI subtitles instead of failing silently.
+	if err := tt.Click("Subtitles: Subtitles"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -193,7 +193,7 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
 	}
 	tt.Frame()
 	if !a.settingsOpen || a.settingsPage != settingsAISub {
-		t.Fatalf("expected settings dialog on AI 字幕 page, open=%v page=%v", a.settingsOpen, a.settingsPage)
+		t.Fatalf("expected settings dialog on AI subtitles page, open=%v page=%v", a.settingsOpen, a.settingsPage)
 	}
 
 	// Configure endpoint + bilingual display, close settings, and enable AI subtitles.
@@ -205,7 +205,7 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
 	a.settingsOpen = false
 	tt.Frame()
 
-	if err := tt.Click("字幕：字幕"); err != nil {
+	if err := tt.Click("Subtitles: Subtitles"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -232,7 +232,7 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
 	}
 
 	// Turning off closes the session and hides the overlay.
-	if err := tt.Click("字幕：AI 字幕"); err != nil {
+	if err := tt.Click("Subtitles: AI subtitles"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

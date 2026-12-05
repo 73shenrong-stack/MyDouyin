@@ -28,7 +28,7 @@ type Config struct {
 	Language string `json:"language,omitempty"` // "" = auto-detect, or ISO-639-1 ("en", "ja", ...)
 
 	TranslateMode TranslateMode `json:"translateMode,omitempty"`
-	TargetLang    string        `json:"targetLang,omitempty"` // default "zh-CN"
+	TargetLang    string        `json:"targetLang,omitempty"` // default "en"
 	Bilingual     bool          `json:"bilingual,omitempty"`
 
 	LLMBaseURL string `json:"llmBaseUrl,omitempty"`
@@ -93,7 +93,7 @@ func (c Config) Normalized() Config {
 		out.TranslateMode = TranslateFree
 	}
 	if out.TargetLang == "" {
-		out.TargetLang = "zh-CN"
+		out.TargetLang = "en"
 	}
 	return out
 }
@@ -105,7 +105,7 @@ func (c Config) IsZero() bool {
 		strings.TrimSpace(c.Model) == "" &&
 		strings.TrimSpace(c.Language) == "" &&
 		c.TranslateMode == TranslateFree &&
-		(strings.TrimSpace(c.TargetLang) == "" || strings.TrimSpace(c.TargetLang) == "zh-CN") &&
+		(strings.TrimSpace(c.TargetLang) == "" || strings.TrimSpace(c.TargetLang) == "en") &&
 		!c.Bilingual &&
 		strings.TrimSpace(c.LLMBaseURL) == "" &&
 		strings.TrimSpace(c.LLMAPIKey) == "" &&

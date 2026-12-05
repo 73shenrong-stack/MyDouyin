@@ -391,7 +391,7 @@ func (a *app) hgReservationsView(c *ui.Context, h *hgApp, items []hgReservation)
 	ui.List(c.Key("hg-res-list"), &h.resList, len(items), func(row int) {
 		it := items[row]
 		s := it.Series
-		title := s.Title
+		title := a.trText(s.Title)
 		if it.SeasonLabel != "" {
 			title = hgFirstNonEmpty(title, "Untitled drama") + " · " + it.SeasonLabel
 		}

@@ -23,7 +23,7 @@ import (
 	"douyin/internal/media"
 )
 
-// fakeMusic is a 图文 post's music that plays nothing, keeping what it was told.
+// fakeMusic is a Image post post's music that plays nothing, keeping what it was told.
 type fakeMusic struct {
 	mu                   sync.Mutex
 	url                  string
@@ -92,7 +92,7 @@ func albumServer(t *testing.T, detail func(id string) string) (*dy.Client, func(
 	}
 }
 
-// newAlbumApp is 推荐 showing vs, the first a 图文 post, opened as the window
+// newAlbumApp is 推荐 showing vs, the first a Image post post, opened as the window
 // would: its music, if any, a fakeMusic.
 func newAlbumApp(t *testing.T, vs ...dy.Video) (*app, *ui.Tester, *fakeMusic) {
 	t.Helper()
@@ -145,7 +145,7 @@ func run(a *app, tt *ui.Tester, d time.Duration) {
 	tt.Frame()
 }
 
-// A 图文 post plays its pictures one after another with its music under
+// A Image post post plays its pictures one after another with its music under
 // them, looping to the first; a pause holds both.
 func TestAlbumSlideshow(t *testing.T) {
 	t.Parallel()
@@ -266,7 +266,7 @@ func TestAlbumProgress(t *testing.T) {
 	}
 }
 
-// With 连播 the last picture's dwell goes to the next video, the post's
+// With Autoplay the last picture's dwell goes to the next video, the post's
 // music closed with it.
 func TestAlbumAutoNext(t *testing.T) {
 	t.Parallel()
@@ -279,7 +279,7 @@ func TestAlbumAutoNext(t *testing.T) {
 }
 
 // A silent post plays as long and is as watched: its comments fetched a
-// second in, Douyin told of it as a 图文 post two seconds in.
+// second in, Douyin told of it as a Image post post two seconds in.
 func TestAlbumSilentWatched(t *testing.T) {
 	t.Parallel()
 	a, tt, fm := newAlbumApp(t, albumVideo("p", 3, ""))
@@ -369,7 +369,7 @@ func TestAlbumRefreshesExpiredAddresses(t *testing.T) {
 	waitFor(t, a, tt, func() bool { return strings.Contains(p.list[1].v.Album.Photos[0].URL, "/fresh/") })
 }
 
-// Cards say 图文 · n where a video's say its length, 精选's big card shows
+// Cards say Image post · n where a video's say its length, Featured's big card shows
 // the cover and opens nothing.
 func TestAlbumCards(t *testing.T) {
 	t.Parallel()
@@ -385,7 +385,7 @@ func TestAlbumCards(t *testing.T) {
 	a.root(a.picks)
 	tt.Frame()
 	texts := tt.Texts()
-	if !slices.Contains(texts, "图文 · 9") || !slices.Contains(texts, "Image post") || !slices.Contains(texts, "00:15") || slices.Contains(texts, "00:00") {
+	if !slices.Contains(texts, "Image post · 9") || !slices.Contains(texts, "Image post") || !slices.Contains(texts, "00:15") || slices.Contains(texts, "00:00") {
 		t.Fatalf("cards: %q", texts)
 	}
 	if s := a.picks.list[0]; s.loading || s.opened() || opened != 0 {
@@ -393,7 +393,7 @@ func TestAlbumCards(t *testing.T) {
 	}
 }
 
-// Before the next item, a 图文 post's first picture loads; a video's stream
+// Before the next item, a Image post post's first picture loads; a video's stream
 // warms as before, which a window does.
 func TestPreloadNextAlbum(t *testing.T) {
 	t.Parallel()
@@ -410,7 +410,7 @@ func TestPreloadNextAlbum(t *testing.T) {
 		t.Fatalf("loading %v, want the first picture alone", keysOf(a.photos.m))
 	}
 	if a.preload.asset != nil {
-		t.Fatal("a stream warmed for a 图文 post")
+		t.Fatal("a stream warmed for a Image post post")
 	}
 }
 
@@ -422,7 +422,7 @@ func keysOf(m map[string]*picture) []string {
 	return ks
 }
 
-// 小窗 shows the picture shown, and goes on to the next as the main window does.
+// Mini window shows the picture shown, and goes on to the next as the main window does.
 func TestPipShowsAlbum(t *testing.T) {
 	t.Parallel()
 	a, tt, _ := newAlbumApp(t, albumVideo("p", 3, ""))
@@ -433,16 +433,16 @@ func TestPipShowsAlbum(t *testing.T) {
 	s.clock.since = pip.Now() // its clock now pip's
 	pip.Frame()
 	if pip.HasText("Pick a video in the main window to play") {
-		t.Fatal("小窗 shows no post")
+		t.Fatal("Mini window shows no post")
 	}
 	pip.Advance(albumDwell + 100*time.Millisecond) // the main window draws nothing meanwhile
 	if s.clock.idx != 1 {
-		t.Fatalf("小窗 alone: picture %d, want 1", s.clock.idx)
+		t.Fatalf("Mini window alone: picture %d, want 1", s.clock.idx)
 	}
 	_ = tt
 }
 
-// A 图文 post's link is its /note/ page.
+// A Image post post's link is its /note/ page.
 func TestAlbumLink(t *testing.T) {
 	t.Parallel()
 	if u := videoURL(albumVideo("7", 2, "")); u != "https://www.douyin.com/note/7" {
@@ -453,14 +453,14 @@ func TestAlbumLink(t *testing.T) {
 	}
 }
 
-// 保存全部图片 puts every picture in Downloads/抖音-<author>-<id>/; 保存当前
-// 图片 the one shown.
+// Save all images puts every picture in Downloads/Douyin-<author>-<id>/; Save当前
+// Image the one shown.
 func TestSaveAlbumPhotos(t *testing.T) {
 	a, tt, _ := newAlbumApp(t, albumVideo("p", 3, ""))
 	home := t.TempDir()
 	useDownloads(t, filepath.Join(home, "Downloads"))
 	s := a.cur().list[0]
-	dir := filepath.Join(home, "Downloads", "抖音-作者-p")
+	dir := filepath.Join(home, "Downloads", "Douyin-Author-p")
 	a.save(s)
 	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "Saved to") })
 	names := func() []string {
@@ -493,7 +493,7 @@ func TestSaveAlbumPhotos(t *testing.T) {
 	}
 }
 
-// Hovering the album nav buttons pins the stage HUD; 查看原图 pauses and opens
+// Hovering the album nav buttons pins the stage HUD; View original image pauses and opens
 // the viewer at photoEdge with photo labels instead of comment labels.
 func TestAlbumNavPinsHUDAndPhotoViewer(t *testing.T) {
 	t.Parallel()
@@ -507,12 +507,12 @@ func TestAlbumNavPinsHUDAndPhotoViewer(t *testing.T) {
 		}
 	}
 	if nextBounds.W == 0 {
-		t.Fatal("下一张 button not found")
+		t.Fatal("Next button not found")
 	}
 	tt.Move(nextBounds.X+nextBounds.W/2, nextBounds.Y+nextBounds.H/2)
 	tt.Frame()
 	if !a.stageHUD.overlayHovered {
-		t.Fatal("hovering 下一张 did not pin stage HUD")
+		t.Fatal("hovering Next did not pin stage HUD")
 	}
 	if err := tt.Click("View original image"); err != nil {
 		t.Fatal(err)
@@ -526,7 +526,7 @@ func TestAlbumNavPinsHUDAndPhotoViewer(t *testing.T) {
 	}
 }
 
-// 收藏 tells Douyin it is a 图文 post (aweme_type 68).
+// Favorites tells Douyin it is a Image post post (aweme_type 68).
 func TestCollectAlbum(t *testing.T) {
 	t.Parallel()
 	a, tt, _ := newAlbumApp(t, albumVideo("p", 2, ""))
@@ -579,7 +579,7 @@ func TestAlbumLifecycle(t *testing.T) {
 	}
 }
 
-// B and the speed keys say why they do nothing on a 图文 post.
+// B and the speed keys say why they do nothing on a Image post post.
 func TestAlbumKeysSayWhy(t *testing.T) {
 	t.Parallel()
 	a, tt, _ := newAlbumApp(t, albumVideo("p", 2, ""))
@@ -593,7 +593,7 @@ func TestAlbumKeysSayWhy(t *testing.T) {
 	}
 }
 
-// redFrames is what a 实况 clip shows in these tests: red. Its player
+// redFrames is what a Live Photo clip shows in these tests: red. Its player
 // closes it, a moment after the player is closed.
 type redFrames struct{ closed atomic.Bool }
 
@@ -607,7 +607,7 @@ func (*redFrames) Next() (ui.VideoFrame, error) {
 func (*redFrames) Rewind() error  { return nil }
 func (f *redFrames) Close() error { f.closed.Store(true); return nil }
 
-// fakeClip is a 实况 clip opened: its player, which shows red, and whether
+// fakeClip is a Live Photo clip opened: its player, which shows red, and whether
 // it was let go.
 type fakeClip struct {
 	vp  *ui.VideoPlayer
@@ -688,7 +688,7 @@ func (o *clipOpener) byURL(url string) *fakeClip {
 	return nil
 }
 
-// liveAlbum is albumVideo with picture i of each in lives a 实况 one, its
+// liveAlbum is albumVideo with picture i of each in lives a Live Photo one, its
 // clip as long as lives says.
 func liveAlbum(id string, n int, music string, lives map[int]time.Duration) dy.Video {
 	v := albumVideo(id, n, music)
@@ -705,9 +705,9 @@ func showsClip(tt *ui.Tester, x, y int) bool {
 	return c.R > 200 && c.G < 60 && c.B < 60
 }
 
-// A 实况 picture plays its clip, silent, the music going on under it, and
-// shows the 实况 badge; it shows the clip through, up to maxLiveDwell,
-// before the next. A still picture opens no clip, and leaving the 实况 one
+// A Live Photo picture plays its clip, silent, the music going on under it, and
+// shows the Live Photo badge; it shows the clip through, up to maxLiveDwell,
+// before the next. A still picture opens no clip, and leaving the Live Photo one
 // lets its clip go.
 func TestLivePhotoPlaysClip(t *testing.T) {
 	t.Parallel()
@@ -726,7 +726,7 @@ func TestLivePhotoPlaysClip(t *testing.T) {
 		t.Fatalf("on picture %d: %d clips", s.clock.idx, len(all))
 	}
 	if !tt.HasText("Live Photo") || !showsClip(tt, 400, 300) || !fm.Playing() || fm.muted || len(open) != 1 {
-		t.Fatalf("实况 picture: badge %v, clip shown %v, music playing %v muted %v", tt.HasText("Live Photo"), showsClip(tt, 400, 300), fm.Playing(), fm.muted)
+		t.Fatalf("Live Photo picture: badge %v, clip shown %v, music playing %v muted %v", tt.HasText("Live Photo"), showsClip(tt, 400, 300), fm.Playing(), fm.muted)
 	}
 	run(a, tt, albumDwell) // past a still's dwell, within the clip's 5 s
 	if s.clock.idx != 1 {
@@ -753,7 +753,7 @@ func TestLivePhotoPlaysClip(t *testing.T) {
 	}
 }
 
-// A 实况 clip shorter than its picture's dwell plays once; then the
+// A Live Photo clip shorter than its picture's dwell plays once; then the
 // picture shows still, the clip paused, till the next picture (#59).
 func TestLivePhotoClipPlaysOnce(t *testing.T) {
 	t.Parallel()
@@ -805,7 +805,7 @@ func TestLivePhotoWaitsForSlowClip(t *testing.T) {
 	}
 }
 
-// The 实况 badge plays a clip played through again from its start (#69):
+// The Live Photo badge plays a clip played through again from its start (#69):
 // paused, it plays once and the picture shows still again, the slideshow
 // still paused; playing, the picture waits for it to end before the next.
 func TestLivePhotoReplay(t *testing.T) {
@@ -849,8 +849,8 @@ func TestLivePhotoReplay(t *testing.T) {
 	}
 }
 
-// A pause, by Space, a press on the picture or 查看原图, holds the clip, the
-// slideshow and the music together; playing again plays them together. 清屏
+// A pause, by Space, a press on the picture or View original image, holds the clip, the
+// slideshow and the music together; playing again plays them together. Clear screen
 // hides the badge.
 func TestLivePhotoPausesWithSlideshow(t *testing.T) {
 	t.Parallel()
@@ -891,14 +891,14 @@ func TestLivePhotoPausesWithSlideshow(t *testing.T) {
 	a.clear = true
 	tt.Frame()
 	if tt.HasText("Live Photo") {
-		t.Fatal("清屏 shows the 实况 badge")
+		t.Fatal("Clear screen shows the Live Photo badge")
 	}
 	if all, _ := o.clips(); len(all) != 1 {
 		t.Fatalf("pausing opened %d clips, want the one", len(all))
 	}
 }
 
-// 听抖音, the next item, a page over the post and another root each let the
+// Listen to Douyin, the next item, a page over the post and another root each let the
 // clip go, none left open; coming back opens it again.
 func TestLivePhotoClipLetGo(t *testing.T) {
 	t.Parallel()
@@ -926,7 +926,7 @@ func TestLivePhotoClipLetGo(t *testing.T) {
 	if err := tt.Click("Listen to Douyin"); err != nil {
 		t.Fatal(err)
 	}
-	back("听抖音 off")
+	back("Listen to Douyin off")
 	a.lastNav = time.Time{}
 	a.step(1)
 	gone("the next item")
@@ -944,7 +944,7 @@ func TestLivePhotoClipLetGo(t *testing.T) {
 	}
 }
 
-// Leaving a 实况 picture while its clip opens stops the open; one that opens
+// Leaving a Live Photo picture while its clip opens stops the open; one that opens
 // anyway after is let go at once.
 func TestLivePhotoOpenCancelled(t *testing.T) {
 	t.Parallel()
@@ -1029,7 +1029,7 @@ func TestLivePhotoMusicVolume(t *testing.T) {
 	}
 }
 
-// 小窗 shows a 实况 picture's clip once it opens, the picture till then.
+// Mini window shows a Live Photo picture's clip once it opens, the picture till then.
 func TestPipShowsLivePhoto(t *testing.T) {
 	t.Parallel()
 	o := &clipOpener{gate: make(chan struct{})}
@@ -1038,7 +1038,7 @@ func TestPipShowsLivePhoto(t *testing.T) {
 	pip := newPipTester(a, 320, 180)
 	pip.Frame()
 	if showsClip(pip, 160, 90) || pip.HasText("Pick a video in the main window to play") {
-		t.Fatal("小窗 shows a clip still opening")
+		t.Fatal("Mini window shows a clip still opening")
 	}
 	close(o.gate)
 	waitFor(t, a, pip, func() bool {
@@ -1047,16 +1047,16 @@ func TestPipShowsLivePhoto(t *testing.T) {
 	})
 }
 
-// Cards of a post with a 实况 picture say 实况.
+// Cards of a post with a Live Photo picture say Live Photo.
 func TestLivePhotoCards(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
 		v    dy.Video
 		want string
 	}{
-		{liveAlbum("p", 3, "", map[int]time.Duration{1: time.Second}), "实况 · 3"},
+		{liveAlbum("p", 3, "", map[int]time.Duration{1: time.Second}), "Live Photo · 3"},
 		{liveAlbum("q", 1, "", map[int]time.Duration{0: time.Second}), "Live Photo"},
-		{albumVideo("r", 3, ""), "图文 · 3"},
+		{albumVideo("r", 3, ""), "Image post · 3"},
 	} {
 		if got := lengthLabel(tc.v); got != tc.want {
 			t.Errorf("%s: %q, want %q", tc.v.ID, got, tc.want)
@@ -1064,8 +1064,8 @@ func TestLivePhotoCards(t *testing.T) {
 	}
 }
 
-// 更多's 保存实况视频, on a 实况 picture alone, puts its clip beside the
-// picture in Downloads/抖音-<author>-<id>/.
+// More's Save Live Photo video, on a Live Photo picture alone, puts its clip beside the
+// picture in Downloads/Douyin-<author>-<id>/.
 func TestSaveLiveClip(t *testing.T) {
 	o := &clipOpener{}
 	a, tt, _ := newAlbumAppWith(t, func(a *app) { a.openLivePhoto = o.open }, liveAlbum("p", 3, "", map[int]time.Duration{1: 2 * time.Second}))
@@ -1077,7 +1077,7 @@ func TestSaveLiveClip(t *testing.T) {
 	}
 	tt.Frame()
 	if tt.HasText("Save Live Photo video") {
-		t.Fatal("保存实况视频 on a still picture")
+		t.Fatal("Save Live Photo video on a still picture")
 	}
 	a.moreOpen = false
 	tt.Key(0, ui.KeyRight)
@@ -1090,13 +1090,13 @@ func TestSaveLiveClip(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "Saved to") })
-	got, err := os.ReadFile(filepath.Join(home, "Downloads", "抖音-作者-p", "02.mp4"))
-	if err != nil || len(got) == 0 || s.saved != "已存到 下载/抖音-作者-p/02.mp4" {
+	got, err := os.ReadFile(filepath.Join(home, "Downloads", "Douyin-Author-p", "02.mp4"))
+	if err != nil || len(got) == 0 || s.saved != "Saved to Downloads/Douyin-Author-p/02.mp4" {
 		t.Fatalf("saved %q: %d bytes, %v", s.saved, len(got), err)
 	}
 }
 
-// Auto-advancing onto or off a 实况 slide updates the badge and clip in the
+// Auto-advancing onto or off a Live Photo slide updates the badge and clip in the
 // same frame as the bottom counter instead of lagging by one timer tick.
 func TestLivePhotoSameFrameTransition(t *testing.T) {
 	t.Parallel()
@@ -1210,7 +1210,7 @@ func (p *clipPreloader) isClosed(idx int) bool {
 	return flag.Load()
 }
 
-// Viewing slide 0 (still or live) when slide 1 is a 实况 photo preloads slide
+// Viewing slide 0 (still or live) when slide 1 is a Live Photo photo preloads slide
 // 1 once without opening a second decoder; advancing to slide 1 consumes that
 // WarmVideo and closes it once open completes.
 func TestLivePhotoPreloadsNextSlide(t *testing.T) {
@@ -1265,7 +1265,7 @@ func TestLivePhotoPreloadsNextSlide(t *testing.T) {
 	}
 }
 
-// Pausing, entering 听抖音, or leaving the album immediately cancels/closes
+// Pausing, entering Listen to Douyin, or leaving the album immediately cancels/closes
 // the preloaded WarmVideo.
 func TestLivePhotoPreloadCancelled(t *testing.T) {
 	t.Parallel()
@@ -1293,17 +1293,17 @@ func TestLivePhotoPreloadCancelled(t *testing.T) {
 	tt.Frame()
 	pl.waitStarted(t, 1)
 
-	// Entering 听抖音 cancels/closes the preload immediately.
+	// Entering Listen to Douyin cancels/closes the preload immediately.
 	if err := tt.Click("Listen to Douyin"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if a.clipPreload.asset != nil {
-		t.Fatal("听抖音 left clipPreload active")
+		t.Fatal("Listen to Douyin left clipPreload active")
 	}
 	waitFor(t, a, tt, func() bool { return pl.isClosed(1) })
 
-	// Leaving 听抖音 preloads slide 1 again.
+	// Leaving Listen to Douyin preloads slide 1 again.
 	if err := tt.Click("Listen to Douyin"); err != nil {
 		t.Fatal(err)
 	}

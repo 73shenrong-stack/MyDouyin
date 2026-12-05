@@ -79,7 +79,7 @@ func newPlayingShortVideo(t *testing.T) (*app, *ui.Tester, *slot) {
 	return a, tt, s
 }
 
-// Keys bound in 快捷键 replace the defaults: 播放/暂停 on P, and 前进 on .,
+// Keys bound in Shortcuts replace the defaults: Play/Pause on P, and 前进 on .,
 // which keeps 前进's hold to play at 2x.
 func TestReboundPlayerKeys(t *testing.T) {
 	t.Parallel()
@@ -135,7 +135,7 @@ func TestRecommendDefaultPreservesCustomP(t *testing.T) {
 	}
 }
 
-// MyTV's player takes rebound keys: 播放/暂停, 网页全屏 and 加速.
+// MyTV's player takes rebound keys: Play/Pause, Web fullscreen and Speed up.
 func TestReboundKeysMyTV(t *testing.T) {
 	t.Parallel()
 	svc := newFakeTVService()
@@ -154,11 +154,11 @@ func TestReboundKeysMyTV(t *testing.T) {
 		tt.Frame()
 	}
 	if !a.tv.player.paused || !a.theater || a.speed != 1.25 {
-		t.Fatalf("P, T, =: paused %v, 网页全屏 %v, %gx", a.tv.player.paused, a.theater, a.speed)
+		t.Fatalf("P, T, =: paused %v, Web fullscreen %v, %gx", a.tv.player.paused, a.theater, a.speed)
 	}
 }
 
-// 哔哩哔哩's player seeks with 前进's keys too, and holding one plays at 2x.
+// Bilibili's player seeks with 前进's keys too, and holding one plays at 2x.
 func TestReboundSeekBili(t *testing.T) {
 	t.Parallel()
 	a, tt := newBiliPlayingApp(t, &stubBiliService{})
@@ -168,7 +168,7 @@ func TestReboundSeekBili(t *testing.T) {
 	tt.KeyRepeat(0, ui.KeyPeriod)
 	tt.Frame()
 	if a.rate() != 2 {
-		t.Fatalf(". held in 哔哩哔哩: %gx", a.rate())
+		t.Fatalf(". held in Bilibili: %gx", a.rate())
 	}
 	tt.KeyUp(ui.KeyPeriod)
 	tt.Frame()
@@ -177,15 +177,15 @@ func TestReboundSeekBili(t *testing.T) {
 	}
 }
 
-// ] and [ change the speed by 调速步进 within 0.25x to 4x and \ goes back to
-// 1x, each saying so; a live room keeps to 1x; ⌘⇧[ stays 透明度's.
+// ] and [ change the speed by Speed step within 0.25x to 4x and \ goes back to
+// 1x, each saying so; a live room keeps to 1x; ⌘⇧[ stays Opacity's.
 func TestSpeedKeys(t *testing.T) {
 	t.Parallel()
 	a := withRoots(&app{pages: []*page{stub("推荐", 2)}, speed: 1})
 	a.speedStep = 0.1
 	tt := newTester(a)
 	tt.Frame()
-	// The stage's indicator: its label alone, the speed button's being "倍速：…".
+	// The stage's indicator: its label alone, the speed button's being "Speed: …".
 	says := func(value string) bool { return tt.HasText("Speed") && tt.HasText(value) }
 
 	before := a.speedBits.Load()
@@ -218,7 +218,7 @@ func TestSpeedKeys(t *testing.T) {
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyBracketRight)
 	tt.Frame()
 	if a.speed != minSpeed || a.seeThrough == 0 {
-		t.Fatalf("⌘⇧]: speed %g, 透明度 %g", a.speed, a.seeThrough)
+		t.Fatalf("⌘⇧]: speed %g, Opacity %g", a.speed, a.seeThrough)
 	}
 
 	a.cur().list[0].v.Live = &dy.Live{}
@@ -309,7 +309,7 @@ func TestSeekKeysIndicator(t *testing.T) {
 	t.Parallel()
 	a, tt, s := newPlayingShortVideo(t)
 
-	// Short tap → seeks +5s and shows 快进 +5秒 indicator.
+	// Short tap → seeks +5s and shows Fast forward +5秒 indicator.
 	s.seeking, s.seekTarget = false, 0
 	tt.Key(0, ui.KeyRight)
 	tt.Frame()
@@ -319,10 +319,10 @@ func TestSeekKeysIndicator(t *testing.T) {
 		t.Fatalf("→ tapped: seeking %v to %v; want 5s", s.seeking, s.seekTarget)
 	}
 	if !tt.HasText("Fast forward") || !tt.HasText("+5s") {
-		t.Fatalf("→ tapped: expected 快进 +5秒 indicator, texts %q", tt.Texts())
+		t.Fatalf("→ tapped: expected Fast forward +5秒 indicator, texts %q", tt.Texts())
 	}
 
-	// Short tap ← seeks -5s and shows 快退 -5秒 indicator.
+	// Short tap ← seeks -5s and shows Rewind -5秒 indicator.
 	beforeGen := s.dmGen
 	s.seeking, s.seekTarget = false, time.Second
 	tt.Key(0, ui.KeyLeft)
@@ -332,10 +332,10 @@ func TestSeekKeysIndicator(t *testing.T) {
 	}
 	tt.Frame()
 	if !tt.HasText("Rewind") || !tt.HasText("-5s") {
-		t.Fatalf("← tapped: expected 快退 -5秒 indicator, texts %q", tt.Texts())
+		t.Fatalf("← tapped: expected Rewind -5秒 indicator, texts %q", tt.Texts())
 	}
 
-	// Holding → for 2x boost and releasing should not trigger 快进 +5秒 indicator.
+	// Holding → for 2x boost and releasing should not trigger Fast forward +5秒 indicator.
 	a.indicator = indicator{}
 	s.seeking, s.seekTarget = false, 0
 	tt.KeyDown(ui.KeyRight)
