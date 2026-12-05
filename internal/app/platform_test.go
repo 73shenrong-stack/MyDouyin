@@ -581,7 +581,7 @@ func TestTikTokWritesAndGoneAPI(t *testing.T) {
 		live.done = false
 		a.more(live)
 		drain(t, a, func() bool { return !live.fetching })
-		if !live.done || !strings.Contains(live.msg, "LiveList没拿到") {
+		if !live.done || !strings.Contains(live.msg, "TikTok live list could not be fetched") {
 			t.Fatalf("live page: done %v, msg %q", live.done, live.msg)
 		}
 	}

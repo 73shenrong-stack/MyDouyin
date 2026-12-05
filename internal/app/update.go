@@ -221,7 +221,7 @@ func (a *app) updatePill(c *ui.Context) {
 	compact := w > 0 && w < 1200
 	text := "New v" + u.found.Version
 	if compact {
-		text = "New version"
+		text = "Update"
 	}
 	switch {
 	case u.busy && u.progress < 1:

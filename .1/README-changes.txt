@@ -65,3 +65,14 @@ KNOWN GAPS
   - Android TV app: strings translated in the patch but never rebuilt.
   - Not done: Hongguo episode names / search suggestions / filter chips, a title glossary,
     pinyin for actor names, first-run privacy notice.
+
+
+--- Added after the 0.2.86 merge ---
+* ui.go: barWidth table widened for English labels ({76,61,72,80,119,101,39,39,36,270});
+  fitButtonW 90 and the visible label "Fit video"; rail caption "Listen" (the accessible label stays "Listen to Douyin").
+* bili_player.go: bar widths for Speed/Subtitle/Clear screen widened for English.
+* update.go: compact update pill reads "Update".
+* Test fixes: tests that need the whole English bar use a 1400x820 window; hg/core tests restored to the Chinese data they match.
+* Helper scripts: translate_tests.py, audit_matching.py (alongside translate_new_strings.py, find_untranslated.py).
+Known failures that are not English-related: TestCompanionServiceServesAPairedTV and core login tests (real local login files),
+Windows 0600 file-mode tests, and network/timing tests (TestStreamPlayerDrawsAndLoops, TestNewCollectFolder, YT tests, ...).

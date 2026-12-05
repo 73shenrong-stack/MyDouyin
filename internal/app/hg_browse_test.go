@@ -333,7 +333,7 @@ func TestHGLazyDiscoverHotSearchAndThemes(t *testing.T) {
 		return a.hg != nil && a.hg.hotLoaded && a.hg.discoverList("推荐").loaded
 	})
 
-	if !tt.HasText("逆袭龙王") || !tt.HasText("全80集") || !tt.HasText("2550万热度") {
+	if !tt.HasText("逆袭龙王") || !tt.HasText("80 eps") || !tt.HasText("2550万热度") {
 		t.Fatalf("discover card missing expected text: %q", tt.Texts())
 	}
 
@@ -422,7 +422,7 @@ func TestHGDiscoverChannelCacheAndDeduplication(t *testing.T) {
 		t.Fatalf("expected 漫剧 content, got %q", tt.Texts())
 	}
 
-	if err := tt.Click("推荐"); err != nil {
+	if err := tt.Click("Recommended"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -550,7 +550,7 @@ func TestHGRankBoardSwitchSeriesAndActorNavigation(t *testing.T) {
 		top := a.hg.top()
 		return top != nil && top.kind == hgPagePerson && top.works.loaded && !top.personLoading
 	})
-	if !tt.HasText("好一个乖乖女") || !tt.HasText("12 部Posts") {
+	if !tt.HasText("好一个乖乖女") || !tt.HasText("12 works") {
 		t.Fatalf("person page missing expected profile/works: %q", tt.Texts())
 	}
 }
@@ -995,10 +995,10 @@ func TestHGDetailPageRendersSeriesReviewsAndReplies(t *testing.T) {
 		return top != nil && top.reviews != nil && len(top.reviews.items) == 1
 	})
 	tt.Frame()
-	if !tt.HasText("9.5 分") || !tt.HasText("制作精良值得追") {
+	if !tt.HasText("9.5 pts") || !tt.HasText("制作精良值得追") {
 		t.Fatalf("expected detail page review & score rendered, texts=%q", tt.Texts())
 	}
-	if err := tt.Click("Expand 1 条Reply"); err != nil {
+	if err := tt.Click("Expand 1 replies"); err != nil {
 		t.Fatalf("expected expand button on detail review: %v, texts=%q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "detail review reply loaded", func() bool {
@@ -1022,7 +1022,7 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
 				return hg.Series{
 					ID:            "s4",
 					Title:         "保镖第四季",
-					StatusText:    "is not out yet",
+					StatusText:    "待上线",
 					ReleaseStatus: hg.ReleaseUpcoming,
 					Abstract:      "第四季Plot预告",
 				}, nil
@@ -1030,7 +1030,7 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
 				return hg.Series{
 					ID:            "nr-up",
 					Title:         "许你向阳",
-					StatusText:    "暂未上线",
+					StatusText:    "待上线",
 					ReleaseStatus: hg.ReleaseUpcoming,
 					Abstract:      "即将上线新剧",
 				}, nil
@@ -1075,12 +1075,12 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
 		return top != nil && top.kind == hgPageDetail && !top.loading && !top.epLoading && !top.seasonsLoading
 	})
 	tt.Frame()
-	if !tt.HasText("第4季 · 待上线") {
+	if !tt.HasText("第4季 · Upcoming") {
 		t.Fatalf("expected upcoming season pill label, texts=%q", tt.Texts())
 	}
 
 	// Switch to upcoming season 4: no ListEpisodes call, no loading/error text, CTA disabled to 暂未上线.
-	if err := tt.Click("第4季 · 待上线"); err != nil {
+	if err := tt.Click("第4季 · Upcoming"); err != nil {
 		t.Fatalf("click upcoming season pill failed: %v, texts=%q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "s4 detail loaded", func() bool {
@@ -1098,7 +1098,7 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
 	if tt.HasText("Loading episode list…") || tt.HasText("Start playing") || tt.HasText("Updates至0集") {
 		t.Fatalf("unexpected loading/play/0-ep text on upcoming season: %q", tt.Texts())
 	}
-	for _, want := range []string{"保镖第四季", "is not out yet", "This seasonNot released yet; watch it once it is", "Follows"} {
+	for _, want := range []string{"保镖第四季", "Upcoming", "This season is not released yet; watch it once it is", "Follows"} {
 		if !tt.HasText(want) {
 			t.Fatalf("upcoming season detail missing %q: %q", want, tt.Texts())
 		}
@@ -1120,7 +1120,7 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
 		return top != nil && top.seriesID == "nr-up" && !top.loading
 	})
 	tt.Frame()
-	for _, want := range []string{"预计12月4日上线", "This dramais not out yet（预计12月4日上线），上线后即可Watch"} {
+	for _, want := range []string{"预计12/4上线", "This drama is not yet released (预计12/4上线); you can watch it once it is"} {
 		if !tt.HasText(want) {
 			t.Fatalf("upcoming new release detail missing %q: %q", want, tt.Texts())
 		}

@@ -672,7 +672,7 @@ func (a *app) tvVodView(c *ui.Context, t *tvApp) {
 			a.tvSelectCategory("")
 		}
 		for _, cat := range t.categories {
-			if a.rrPill(c, "tv-cat:"+cat.ID, cat.Name, cat.ID == t.catID) {
+			if a.rrPill(c, "tv-cat:"+cat.ID, a.trText(cat.Name), cat.ID == t.catID) {
 				a.tvSelectCategory(cat.ID)
 			}
 		}
@@ -711,7 +711,7 @@ func (a *app) tvFolderCrumbs(c *ui.Context, t *tvApp, inset float32) {
 		}
 		root := "Recommended"
 		if cat, ok := t.activeCategory(); ok {
-			root = cat.Name
+			root = a.trText(cat.Name)
 		}
 		crumb("tv-folder:root", root, 0, false)
 		for i, f := range t.folders {
@@ -731,11 +731,11 @@ func (a *app) tvFilterRows(c *ui.Context, t *tvApp, cat tvbox.Category, inset fl
 		for ri, f := range rows {
 			sel, chosen := t.filterSel[f.Key]
 			ui.Row(c.Key(fmt.Sprintf("tv-frow:%d:%s", ri, f.Key))).Gap(10).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, f.Name).FontSize(12).FontWeight(600).TextColor(pal.faint).Width(44).SingleLine()
+				ui.Text(c, a.trText(f.Name)).FontSize(12).FontWeight(600).TextColor(pal.faint).Width(60).SingleLine()
 				ui.ScrollHorizontal(c.Key("tv-fopts:"+f.Key)).Grow(1).Height(28+barGutter).Padding(0, 0, barGutter, 0).Gap(4).AlignItems(ui.Center).Children(func() {
 					for oi, o := range f.Options {
 						on := (chosen && o.Value == sel) || (!chosen && oi == 0)
-						if tvFilterChip(c, fmt.Sprintf("tv-fopt:%s:%d", f.Key, oi), o.Name, on) {
+						if tvFilterChip(c, fmt.Sprintf("tv-fopt:%s:%d", f.Key, oi), a.trText(o.Name), on) {
 							a.tvSelectFilter(f.Key, o.Value)
 						}
 					}
@@ -1167,7 +1167,7 @@ func (a *app) tvDiscoverView(c *ui.Context, t *tvApp) {
 	if cats := tvbox.DiscoverCategories(); len(cats) > 0 {
 		ui.ScrollHorizontal(c.Key("tv-disc-cats")).Height(34+barGutter).Padding(10, inset+barGutter, barGutter, inset).Gap(6).AlignItems(ui.Center).Children(func() {
 			for _, cat := range cats {
-				if a.rrPill(c, "tv-dcat:"+cat.ID, cat.Name, t.discMood == "" && cat.ID == t.discCatID) {
+				if a.rrPill(c, "tv-dcat:"+cat.ID, a.trText(cat.Name), t.discMood == "" && cat.ID == t.discCatID) {
 					a.tvSelectDiscoverCat(cat.ID)
 				}
 			}
@@ -1178,7 +1178,7 @@ func (a *app) tvDiscoverView(c *ui.Context, t *tvApp) {
 			ui.Text(c, "Mood / Scene").FontSize(12).FontWeight(600).TextColor(pal.faint).SingleLine().Shrink(0)
 			ui.ScrollHorizontal(c.Key("tv-disc-mood-row")).Grow(1).Height(28+barGutter).Padding(0, 0, barGutter, 0).Gap(4).AlignItems(ui.Center).Children(func() {
 				for i, m := range moods {
-					if tvFilterChip(c, fmt.Sprintf("tv-mood:%d", i), m.Label, t.discMood == m.Label) {
+					if tvFilterChip(c, fmt.Sprintf("tv-mood:%d", i), a.trText(m.Label), t.discMood == m.Label) {
 						a.tvPickMood(m)
 					}
 				}

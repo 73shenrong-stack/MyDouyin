@@ -32,7 +32,7 @@ func TestLiveRoomCommentsGiftsAndControls(t *testing.T) {
 		t.Fatalf("messages %v, danmaku %v", chat.messages, s.danmaku)
 	}
 	tt := newTester(a)
-	if !tt.HasText("荣誉 18 followers团 5 阿文：晚上好") || !tt.HasText("阿华 送出 小心心 ×3") {
+	if !tt.HasText("荣誉 18 Fan club 5 阿文: 晚上好") || !tt.HasText("阿华 sent 小心心 ×3") {
 		t.Fatalf("interaction panel: %v", tt.Texts())
 	}
 	if err := tt.Click("Danmaku"); err != nil || !a.dmOff || len(s.danmaku) != 0 {
@@ -145,7 +145,7 @@ func TestLiveCommentSendRetainsDraftAndDeduplicatesEcho(t *testing.T) {
 	finish(nil)
 	a.addLiveMessages(chat, s, []dy.LiveMessage{{ID: 42, User: "Me", Text: "晚上好 👋", Badges: []dy.LiveBadge{{Kind: 1, Label: "荣誉 8"}}}}, time.Now())
 	tt.Frame()
-	if chat.draft != "" || len(chat.messages) != 1 || !tt.HasText("荣誉 8 我：晚上好 👋") || len(attempts) != 0 {
+	if chat.draft != "" || len(chat.messages) != 1 || !tt.HasText("荣誉 8 Me: 晚上好 👋") || len(attempts) != 0 {
 		t.Fatalf("draft %q, messages %v, extra sends %d", chat.draft, chat.messages, len(attempts))
 	}
 }

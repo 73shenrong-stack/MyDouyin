@@ -1863,7 +1863,7 @@ func TestRRSearchPickRecentSuggestAndHubEverywhere(t *testing.T) {
 	waitRRPost(t, a, tt, func() bool {
 		return tt.HasText("老友记第一季")
 	})
-	if !tt.HasText("Search all sources for \"老友记」") {
+	if !tt.HasText("Search all sources for \"老友记\"") {
 		t.Fatalf("expected hub search row in dropdown, texts=%q", tt.Texts())
 	}
 

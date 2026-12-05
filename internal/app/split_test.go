@@ -55,14 +55,14 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
 	tt.Move(400, 400)
 	tt.Frame()
 	shot(t, tt, "hg-single.png")
-	click("分屏") // in the player's bar
+	click("Split screen") // in the player's bar
 	if !a.split.on || a.split.side != modeHongguo || a.mode != modeDouyin {
-		t.Fatalf("分屏: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
+		t.Fatalf("Split screen: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
 	}
 	if n := len(streams()); n != 1 || ep1.closed || !ep1.Playing() {
 		t.Fatalf("the drama moving beside 抖音: %d streams opened, closed %v, playing %v", n, ep1.closed, ep1.Playing())
 	}
-	if !tt.HasText("Split screen短剧 · 第1集") || !tt.HasText("MyHongguo") {
+	if !tt.HasText("Split screen短剧 · Ep 1") || !tt.HasText("MyHongguo") {
 		t.Fatalf("the side pane shows %q", tt.Texts())
 	}
 	if _, ok := tt.Find("Split divider"); !ok {
@@ -73,10 +73,10 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
 	// Each pane's mute is its own: the main pane's leaves the side playing aloud.
 	click("Mute side pane")
 	if !ep1.muted || a.muted {
-		t.Fatalf("副栏静音: side muted %v, main muted %v", ep1.muted, a.muted)
+		t.Fatalf("Mute side pane: side muted %v, main muted %v", ep1.muted, a.muted)
 	}
 	a.setVolume(a.volume, true)
-	click("副栏取消静音")
+	click("Unmute side pane")
 	if ep1.muted || !a.muted {
 		t.Fatalf("main muted, side unmuted: side muted %v, main muted %v", ep1.muted, a.muted)
 	}
@@ -87,13 +87,13 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
 	waitUntil(t, a, tt, "episode 2 playing beside", func() bool {
 		return len(streams()) == 2 && a.hg.player.pl.vp != nil && !a.hg.player.loading
 	})
-	if !ep1.closed || a.hg.player.epIdx != 1 || a.mode != modeDouyin || !tt.HasText("Split screen短剧 · 第2集") {
-		t.Fatalf("副栏下一集: episode 1 closed %v, episode %d, main %v, texts %q", ep1.closed, a.hg.player.epIdx, a.mode, tt.Texts())
+	if !ep1.closed || a.hg.player.epIdx != 1 || a.mode != modeDouyin || !tt.HasText("Split screen短剧 · Ep 2") {
+		t.Fatalf("Side pane next episode: episode 1 closed %v, episode %d, main %v, texts %q", ep1.closed, a.hg.player.epIdx, a.mode, tt.Texts())
 	}
 	ep2 := streams()[1].player
-	click("副栏暂停")
+	click("Pause side pane")
 	if !a.hg.player.paused || ep2.Playing() {
-		t.Fatalf("副栏暂停: paused %v, playing %v", a.hg.player.paused, ep2.Playing())
+		t.Fatalf("Pause side pane: paused %v, playing %v", a.hg.player.paused, ep2.Playing())
 	}
 	click("Play side pane")
 
@@ -109,7 +109,7 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
 
 	// 副栏全屏 shows the side alone until Escape.
 	click("Side pane fullscreen")
-	if _, ok := tt.Find("Split divider"); ok || !tt.HasText("Split screen短剧 · 第2集") {
+	if _, ok := tt.Find("Split divider"); ok || !tt.HasText("Split screen短剧 · Ep 2") {
 		t.Fatalf("Side pane fullscreen shows %q", tt.Texts())
 	}
 	a.escape()
@@ -120,7 +120,7 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
 
 	// 红果 in the main pane plays on there; 抖音 stays out of the side.
 	click("Switch mode")
-	click("切换到 MyHongguo")
+	click("Switch to MyHongguo")
 	if a.mode != modeHongguo || a.split.side != modeNone || len(streams()) != 2 || ep2.closed {
 		t.Fatalf("红果 to the main pane: main %v, side %v, %d streams, closed %v", a.mode, a.split.side, len(streams()), ep2.closed)
 	}
@@ -129,15 +129,15 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
 	tt.Frame()
 	click("Pin to split screen") // in the player's bar
 	if a.mode != modeDouyin || a.split.side != modeHongguo || len(streams()) != 2 || ep2.closed {
-		t.Fatalf("固定到分屏: main %v, side %v, %d streams, closed %v", a.mode, a.split.side, len(streams()), ep2.closed)
+		t.Fatalf("Pin to split screen: main %v, side %v, %d streams, closed %v", a.mode, a.split.side, len(streams()), ep2.closed)
 	}
 
 	click("Close split screen")
 	if a.split.on || !ep2.closed || a.hg.player.pl.vp != nil {
-		t.Fatalf("关闭分屏: on %v, stream closed %v, player %v", a.split.on, ep2.closed, a.hg.player.pl.vp)
+		t.Fatalf("Close split screen: on %v, stream closed %v, player %v", a.split.on, ep2.closed, a.hg.player.pl.vp)
 	}
-	if _, ok := tt.Find("Split divider"); ok || tt.HasText("Split screen短剧 · 第2集") {
-		t.Fatalf("after 关闭分屏 the window shows %q", tt.Texts())
+	if _, ok := tt.Find("Split divider"); ok || tt.HasText("Split screen短剧 · Ep 2") {
+		t.Fatalf("after Close split screen the window shows %q", tt.Texts())
 	}
 }
 
@@ -150,9 +150,9 @@ func TestSplitFromDouyinOffersTheSide(t *testing.T) {
 	a.splitOpen()
 	tt.Frame()
 	if !a.split.on || a.split.side != modeHongguo || a.mode != modeDouyin {
-		t.Fatalf("分屏 from 抖音: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
+		t.Fatalf("Split screen from 抖音: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
 	}
-	if !tt.HasText("MyHongguo 现在没有在播") || !tt.HasText("副栏看 MyBili") {
+	if !tt.HasText("MyHongguo is not playing right now") || !tt.HasText("Side pane: MyBili") {
 		t.Fatalf("the empty side shows %q", tt.Texts())
 	}
 	shot(t, tt, "split-empty.png")

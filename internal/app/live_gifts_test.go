@@ -41,7 +41,7 @@ func TestLiveGiftRequiresNativeConfirmation(t *testing.T) {
 	click("Send gift")
 	update()
 	click("小心心 · 1 diamonds")
-	if len(tt.OpenedURLs()) != 0 || len(sent) != 0 || !tt.HasText("Gift to Streamer甲") || !tt.HasText("扣除 1 钻") {
+	if len(tt.OpenedURLs()) != 0 || len(sent) != 0 || !tt.HasText("Gift to Streamer甲") || !tt.HasText("小心心 ×1 · deducts 1 diamonds") {
 		t.Fatalf("gift selection must only display confirmation: %v", tt.Texts())
 	}
 	click("Cancel")
@@ -49,12 +49,12 @@ func TestLiveGiftRequiresNativeConfirmation(t *testing.T) {
 	click("Confirm send")
 	a.confirmLiveGift(chat)
 	update()
-	if len(sent) != 1 || <-sent != gift || !tt.HasText("未收到Send giftConfirm") || tt.HasText("Confirm send") {
+	if len(sent) != 1 || <-sent != gift || !tt.HasText("No gift confirmation received. Check the gift record or diamond balance") || tt.HasText("Confirm send") {
 		t.Fatalf("uncertain purchase must stay blocked: %v", tt.Texts())
 	}
 	tt.Key(0, ui.KeyEscape)
 	click("Send gift")
-	if !tt.HasText("未收到Send giftConfirm") || tt.HasText("Confirm send") {
+	if !tt.HasText("No gift confirmation received. Check the gift record or diamond balance") || tt.HasText("Confirm send") {
 		t.Fatal("reopening the dialog removed the unconfirmed purchase warning")
 	}
 }

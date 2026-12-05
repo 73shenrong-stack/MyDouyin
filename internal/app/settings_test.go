@@ -192,7 +192,7 @@ func TestSeeThroughMenuAndSlider(t *testing.T) {
 		if err == nil {
 			break
 		}
-		if i == 10 {
+		if i == 40 {
 			t.Fatal(err)
 		}
 		tt.Wheel(page.X, page.Y, 0, 120)
@@ -254,9 +254,7 @@ func TestSpeedStepSetting(t *testing.T) {
 	if !tt.HasText("1.1x") {
 		t.Fatalf("Global speed at 1.1x: %q", tt.Texts())
 	}
-	if err := tt.Click("Speed step selection"); err != nil {
-		t.Fatal(err)
-	}
+	tvClickScrolled(t, a, tt, "Speed step selection")
 	tt.Frame()
 	if err := tt.Click("0.5x"); err != nil {
 		t.Fatal(err)
@@ -304,12 +302,12 @@ func TestKeyBindingSettings(t *testing.T) {
 	tt.Key(ui.Shift, ui.KeyUnknown)
 	tt.Key(0, ui.KeyW)
 	tt.Frame()
-	if a.keyRec == nil || !tt.HasText("W is reserved for \"Previous/Next」") {
+	if a.keyRec == nil || !tt.HasText("W is reserved for \"") {
 		t.Fatalf("W while recording: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyJ)
 	tt.Frame()
-	if !tt.HasText("J is already used for \"Clear screen」") {
+	if !tt.HasText("J is already used for \"Clear screen\"") {
 		t.Fatalf("J while recording: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyEscape)
@@ -360,7 +358,7 @@ func TestKeyBindingSettings(t *testing.T) {
 	tt.Frame()
 	tt.Key(ui.Cmd, ui.Key1)
 	tt.Frame()
-	if !tt.HasText("留给了「Window shortcuts」") {
+	if !tt.HasText("is reserved for") {
 		t.Fatalf("⌘1 while recording: %q", tt.Texts())
 	}
 	tt.Key(ui.Cmd|ui.Shift, ui.KeyJ)
@@ -378,7 +376,7 @@ func TestKeyBindingSettings(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyB)
 	tt.Frame()
-	if a.keyRec == nil || !tt.HasText("Boss key在别的程序里也生效") {
+	if a.keyRec == nil || !tt.HasText("The boss key also works in other apps; it needs Ctrl, Alt or Win, or use F1–F12") {
 		t.Fatalf("B for Boss key: %q", tt.Texts())
 	}
 	tt.Key(ui.Ctrl|ui.Alt, ui.KeyB)

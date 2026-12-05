@@ -387,7 +387,7 @@ func (a *app) extPlayerSettings(c *ui.Context, group func(string, func()), row f
 			})
 		})
 		for _, pr := range extPresets(runtime.GOOS) {
-			row(pr.name+"（mpv）", pr.note, func() {
+			row(pr.name+" (mpv)", pr.note, func() {
 				on := strings.TrimSpace(a.ext.args) == pr.args
 				if ui.Button(c.Key("ext-preset:"+pr.name), onOff(on, "Filled in", "Fill in")).Disabled(on).Clicked() {
 					a.ext.args = pr.args

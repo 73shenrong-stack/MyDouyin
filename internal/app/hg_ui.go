@@ -416,7 +416,7 @@ func (a *app) hgErrorBanner(c *ui.Context, key string, info hg.ErrorInfo, onRetr
 func (a *app) hgDiscoverView(c *ui.Context, h *hgApp) {
 	ui.Row(c.Key("hg-disc-tabs")).Height(42).PaddingX(24).Gap(24).AlignItems(ui.Center).Children(func() {
 		for _, ch := range hgDiscoverChannels {
-			if a.hgUnderlineTab(c, "disc:"+ch, ch, h.discChannel == ch) {
+			if a.hgUnderlineTab(c, "disc:"+ch, hgChannelLabel(ch), h.discChannel == ch) {
 				a.hgSelectDiscoverChannel(ch)
 			}
 		}
@@ -1324,4 +1324,18 @@ func (a *app) hgAvatar(c *ui.Context, h *hgApp, url, name string, size float32) 
 		}
 		ui.Text(c, ch).FontSize(size * 0.42).FontWeight(600).TextColor(pal.muted)
 	})
+}
+
+// hgChannelLabel is a discover channel as it is shown; the channel itself stays
+// the Chinese name Hongguo uses.
+func hgChannelLabel(ch string) string {
+	switch ch {
+	case "推荐":
+		return "Recommended"
+	case "真人剧":
+		return "Live-action"
+	case "漫剧":
+		return "Comic"
+	}
+	return ch
 }

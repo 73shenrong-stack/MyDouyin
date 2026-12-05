@@ -65,7 +65,7 @@ func tvDetectPanProvider(msg string) string {
 // fresh login (clearing existing cookies first) rather than reusing the same one.
 func tvNeedsPanRelogin(msg string) bool {
 	lower := strings.ToLower(msg)
-	for _, kw := range []string{"Insufficient space", "Insufficient capacity", "Capacity full", "Space full", "Expired", "Expired", "expired", "Log in again"} {
+	for _, kw := range []string{"空间不足", "容量不足", "容量已满", "空间已满", "已失效", "过期", "expired", "重新登录", "insufficient", "quota", "log in again", "login expired"} {
 		if strings.Contains(lower, kw) {
 			return true
 		}

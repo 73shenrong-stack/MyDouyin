@@ -436,9 +436,9 @@ func TestSelfProfileHasNoFollowButton(t *testing.T) {
 		signedIn: true,
 		me:       dy.User{ID: "sec-me", Name: "我自己"},
 	})
-	a.mine = map[string]*page{"Posts": {title: "Me", grid: true, done: true}}
-	a.mineTab = "Posts"
-	a.pages = []*page{a.mine["Posts"]}
+	a.mine = map[string]*page{"Their posts": {title: "Me", grid: true, done: true}}
+	a.mineTab = "Their posts"
+	a.pages = []*page{a.mine["Their posts"]}
 	tt := newTester(a)
 	tt.Frame()
 	if _, ok := tt.Find("Unfollow"); ok {

@@ -619,7 +619,7 @@ func TestHGPlayerLastEpisodeGoesOnToNextSeason(t *testing.T) {
 			return a.hg.player.epIdx == 1 && a.hg.player.pl.vp != nil && !a.hg.player.loading
 		})
 		end() // the next season is not out yet
-		if hp := a.hg.player; hp.series.ID != "ser-s2" || !hp.paused || !toasted(a, tt, "Season finished, 第3季is not out yet") {
+		if hp := a.hg.player; hp.series.ID != "ser-s2" || !hp.paused || !toasted(a, tt, "Season finished, 第3季 is not out yet") {
 			t.Fatalf("after season 2: series=%s paused=%v texts=%q", hp.series.ID, hp.paused, tt.Texts())
 		}
 	})
@@ -910,7 +910,7 @@ func TestHGPlayerDanmakuRenderAndToggle(t *testing.T) {
 		danmakuFn: func(_ context.Context, seriesID, epID string, startMs int64, cursor string) (hg.DanmakuPage, error) {
 			return hg.DanmakuPage{
 				Items: []hg.Danmaku{
-					{At: 8 * time.Second, Text: "高能预警Danmaku"},
+					{At: 8 * time.Second, Text: "高能预警弹幕"},
 					{At: 9 * time.Second, Text: "太爽了吧"},
 				},
 			}, nil
@@ -1427,7 +1427,7 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
 	})
 	tt.Frame()
 	texts := tt.Texts()
-	if !slices.Contains(texts, "9.4 分") || !slices.Contains(texts, "全剧无尿点，节奏极佳") {
+	if !slices.Contains(texts, "9.4 pts") || !slices.Contains(texts, "全剧无尿点，节奏极佳") {
 		t.Fatalf("expected series score and review rendered, texts=%q", texts)
 	}
 
@@ -1526,10 +1526,10 @@ func TestHGPlayerUpcomingSeasonKeepsPlaybackAndEmptySeriesShowsNotice(t *testing
 	})
 	tt.Frame()
 
-	if !tt.HasText("第4季 · 待上线") {
+	if !tt.HasText("第4季 · Upcoming") {
 		t.Fatalf("player drawer missing upcoming season pill: %q", tt.Texts())
 	}
-	if err := tt.Click("第4季 · 待上线"); err != nil {
+	if err := tt.Click("第4季 · Upcoming"); err != nil {
 		t.Fatalf("click upcoming season pill in drawer failed: %v", err)
 	}
 	tt.Frame()
@@ -1538,8 +1538,8 @@ func TestHGPlayerUpcomingSeasonKeepsPlaybackAndEmptySeriesShowsNotice(t *testing
 	if a.hg.player.series.ID != "s3" || a.hg.player.pl.vp == nil {
 		t.Fatalf("active playback interrupted: series=%s vp=%v", a.hg.player.series.ID, a.hg.player.pl.vp)
 	}
-	if !tt.HasText("第4季暂未上线") && a.toast != "第4季暂未上线" {
-		t.Fatalf("expected toast %q, toast=%q texts=%q", "第4季暂未上线", a.toast, tt.Texts())
+	if !tt.HasText("第4季 is not released yet") && a.toast != "第4季 is not released yet" {
+		t.Fatalf("expected toast %q, toast=%q texts=%q", "第4季 is not released yet", a.toast, tt.Texts())
 	}
 	if epCalls.Load() != 0 {
 		t.Fatalf("ListEpisodes called %d times on upcoming season click, want 0", epCalls.Load())
@@ -1564,7 +1564,7 @@ func TestHGPlayerUpcomingSeasonKeepsPlaybackAndEmptySeriesShowsNotice(t *testing
 	if tt.HasText("Loading episode list…") {
 		t.Fatalf("empty/unreleased series stuck on loading: %q", tt.Texts())
 	}
-	if !tt.HasText("This dramaNot released yet; watch it once it is") {
+	if !tt.HasText("This drama is not released yet; watch it once it is") {
 		t.Fatalf("missing upcoming notice on stage/drawer: %q", tt.Texts())
 	}
 }
@@ -1942,11 +1942,11 @@ func TestHGPlayerAutoRecoversOnceOnPlaybackNetworkErrorAndStopsOnCodecError(t *t
 	mu.Unlock()
 	vp3.setErr(errors.New("video: Media Foundation could not play the video (error 4, 0xc00d5212)"))
 	tt.Frame()
-	waitUntil(t, a, tt, "HEVC extension guidance", func() bool { return !a.hg.player.loading && tt.HasText("HEVC Videos扩展") })
+	waitUntil(t, a, tt, "HEVC extension guidance", func() bool { return !a.hg.player.loading && tt.HasText("HEVC Video Extensions") })
 	if resolves.Load() != beforeCodec {
 		t.Fatalf("codec error should not trigger auto-retry: resolves %d -> %d", beforeCodec, resolves.Load())
 	}
-	if !tt.HasText("HEVC Videos扩展") {
+	if !tt.HasText("HEVC Video Extensions") {
 		t.Fatalf("expected HEVC extension guidance banner, got texts=%q", tt.Texts())
 	}
 
@@ -1974,8 +1974,8 @@ func TestHGPlayerAutoRecoversOnceOnPlaybackNetworkErrorAndStopsOnCodecError(t *t
 	mu.Unlock()
 	vp4.setErr(errors.New("video: Media Foundation could not play the video (error 4, 0xc00d36b4)"))
 	tt.Frame()
-	waitUntil(t, a, tt, "installed extension diagnostic", func() bool { return !a.hg.player.loading && tt.HasText("错误码 0xc00d36b4") })
-	if !tt.HasText("错误码 0xc00d36b4") || !tt.HasText("Diagnostics") {
+	waitUntil(t, a, tt, "installed extension diagnostic", func() bool { return !a.hg.player.loading && tt.HasText("error code 0xc00d36b4") })
+	if !tt.HasText("error code 0xc00d36b4") || !tt.HasText("Diagnostics") {
 		t.Fatalf("installed banner lacks the error code: %q", tt.Texts())
 	}
 
@@ -2213,7 +2213,7 @@ func TestHGPlayerPip(t *testing.T) {
 		t.Fatal(err)
 	}
 	pip.Frame()
-	if !a.hg.player.paused || !pip.HasText("闪婚总裁 · 第2集") {
+	if !a.hg.player.paused || !pip.HasText("闪婚总裁 · Ep 2") {
 		t.Fatalf("Mini window Pause: paused %v, %q", a.hg.player.paused, pip.Texts())
 	}
 	if err := tt.Click("Play here"); err != nil {
@@ -2246,7 +2246,7 @@ func TestHGPipControlsAndDanmaku(t *testing.T) {
 				Streams: []hg.Stream{{Definition: "720p", Codec: "h264", URL: "https://cdn.example/" + epID + ".mp4", Height: 720}}}, nil
 		},
 		danmakuFn: func(_ context.Context, seriesID, epID string, startMs int64, cursor string) (hg.DanmakuPage, error) {
-			return hg.DanmakuPage{Items: []hg.Danmaku{{At: 8 * time.Second, Text: "高能预警Danmaku"}, {At: 9 * time.Second, Text: "太爽了吧"}}}, nil
+			return hg.DanmakuPage{Items: []hg.Danmaku{{At: 8 * time.Second, Text: "高能预警弹幕"}, {At: 9 * time.Second, Text: "太爽了吧"}}}, nil
 		},
 	}
 	a, tt, opened, mu := newHGPlayerTestEnv(t, svc, 90*time.Second)
@@ -2547,7 +2547,7 @@ func TestEdgeModeDock(t *testing.T) {
 	}
 
 	rest(2, 300*time.Millisecond)
-	if err := tt.Click("切换到 MyDouyin"); err != nil {
+	if err := tt.Click("Switch to MyDouyin"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -2579,16 +2579,16 @@ func TestEdgeModeDockInSplit(t *testing.T) {
 	a.splitOpen()
 	tt.Frame()
 	if !a.split.on || a.split.side != modeHongguo || a.mode != modeDouyin {
-		t.Fatalf("分屏: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
+		t.Fatalf("Split screen: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
 	}
 	tt.Move(2, 380)
 	tt.Frame()
 	tt.Advance(300 * time.Millisecond)
 	tt.Frame()
-	if !tt.HasText("红果·副") {
+	if !tt.HasText("Hongguo (side)") {
 		t.Fatalf("the dock does not mark 红果 beside: %q", tt.Texts())
 	}
-	if err := tt.Click("切换到 MyHongguo"); err != nil {
+	if err := tt.Click("Switch to MyHongguo"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

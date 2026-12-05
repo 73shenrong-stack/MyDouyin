@@ -36,9 +36,9 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
 	publish := time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC)
 	a.hgOpenDetail(hg.Series{ID: "2002", Title: "逆袭千金", ReleaseStatus: hg.ReleaseUpcoming, StatusText: "预计12月3日上线", PublishAt: publish})
 	tt.Frame()
-	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
-	if tt.HasText("is not out yet") && !tt.HasText("Remind me on release") {
-		t.Fatalf("detail still offers only 暂未上线: %q", tt.Texts())
+	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · Upcoming") })
+	if tt.HasText("Not released yet") && !tt.HasText("Remind me on release") {
+		t.Fatalf("detail still offers only Not released yet: %q", tt.Texts())
 	}
 
 	if err := tt.Click("Remind me on release"); err != nil {
@@ -55,7 +55,7 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
 	a.hgPop()
 	a.hgSelectRoot(hgRootNew)
 	tt.Frame()
-	waitUntil(t, a, tt, "New card marked", func() bool { return tt.HasText("Reserved · 12-03上线") })
+	waitUntil(t, a, tt, "New card marked", func() bool { return tt.HasText("Reserved · 12-03 release") })
 	a.hgOpenDetail(hg.Series{ID: "2002", Title: "逆袭千金", ReleaseStatus: hg.ReleaseUpcoming})
 	tt.Frame()
 
@@ -101,10 +101,10 @@ func TestHGReleaseCheck(t *testing.T) {
 		waitUntil(t, a, tt, "check done", func() bool { return !a.hg.resChecking })
 	}
 	check()
-	if !tt.HasText("A reserved drama is now out: \"神医归来》") {
+	if !tt.HasText("A reserved drama is now out: \"神医归来\"") {
 		t.Fatalf("no toast: %q", tt.Texts())
 	}
-	if !tt.HasText("1 部预约Released") {
+	if !tt.HasText("1 reservations are now released") {
 		t.Fatalf("no dot on Follows: %q", tt.Texts())
 	}
 	check()
@@ -119,11 +119,11 @@ func TestHGReleaseCheck(t *testing.T) {
 
 	a.hgSelectRoot(hgRootTrack) // the dock's Follows; Gravity Field has a Follows of its own
 	tt.Frame()
-	if err := tt.Click("My reservations · 1 部上线"); err != nil {
+	if err := tt.Click("My reservations · 1 released"); err != nil {
 		t.Fatalf("%v; texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
-	for _, s := range []string{"1 部待上线 · 1 部Released", "Released · 共12集", "Watch now", "待上线", "预计12月8日上线", "Cancel reservation", "Check releases"} {
+	for _, s := range []string{"1 upcoming · 1 released", "Released · 12 eps", "Watch now", "Upcoming", "预计12/8上线", "Cancel reservation", "Check releases"} {
 		if !tt.HasText(s) {
 			t.Fatalf("My reservations lacks %q: %q", s, tt.Texts())
 		}
@@ -135,7 +135,7 @@ func TestHGReleaseCheck(t *testing.T) {
 	if e, _ := a.hg.res.Get("3001"); !e.SeenOnline || a.hg.top() == nil || a.hg.top().kind != hgPagePlayer {
 		t.Fatalf("Watch now: seen %v, top %+v", e.SeenOnline, a.hg.top())
 	}
-	if tt.HasText("1 部预约Released") {
+	if tt.HasText("1 reservations are now released") {
 		t.Fatal("the dot stays after watching")
 	}
 }
@@ -225,7 +225,7 @@ func TestHGReserveSyncsCloudAndCloudOnlineNotifiesOnce(t *testing.T) {
 
 	a.hgOpenDetail(hg.Series{ID: "6002", Title: "新季Test", ReleaseStatus: hg.ReleaseUpcoming})
 	tt.Frame()
-	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
+	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · Upcoming") })
 	if err := tt.Click("Remind me on release"); err != nil {
 		t.Fatalf("%v; texts=%q", err, tt.Texts())
 	}
@@ -237,7 +237,7 @@ func TestHGReserveSyncsCloudAndCloudOnlineNotifiesOnce(t *testing.T) {
 	if _, ok := a.hg.res.Get("6002"); !ok {
 		t.Fatal("local reservation missing after signed-in reserve")
 	}
-	if !tt.HasText("Reserved \"新季Test」") {
+	if !tt.HasText("Reserved \"新季Test\"") {
 		t.Fatalf("expected cloud confirmation toast, got %q", tt.Texts())
 	}
 
@@ -257,7 +257,7 @@ func TestHGReserveSyncsCloudAndCloudOnlineNotifiesOnce(t *testing.T) {
 	if !ok || !e.Online() || e.EpisodeCount != 24 {
 		t.Fatalf("expected local reservation marked online from cloud, got %+v (%v)", e, ok)
 	}
-	if a.hg.res.UnreadOnlineCount() != 1 || !tt.HasText("A reserved drama is now out: \"新季Test》") {
+	if a.hg.res.UnreadOnlineCount() != 1 || !tt.HasText("A reserved drama is now out: \"新季Test\"") {
 		t.Fatalf("expected unread badge and toast, unread=%d texts=%q", a.hg.res.UnreadOnlineCount(), tt.Texts())
 	}
 

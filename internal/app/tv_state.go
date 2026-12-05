@@ -2140,7 +2140,7 @@ func tvConfigCenterSite(t *tvApp) (tvbox.Site, bool) {
 
 func tvNeedsNetdiskLogin(msg string) bool {
 	lower := strings.ToLower(msg)
-	for _, kw := range []string{"cookie", "Config center", "Scan", "Log in", "Authorize", "token"} {
+	for _, kw := range []string{"cookie", "配置中心", "扫码", "登录", "授权", "token", "config center", "scan", "log in", "authorize"} {
 		if strings.Contains(lower, kw) {
 			return true
 		}

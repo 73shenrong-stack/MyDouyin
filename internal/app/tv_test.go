@@ -346,7 +346,7 @@ func newFakeTVService() *fakeTVService {
 		detail: &tvbox.VodDetail{
 			Vod: tvbox.Vod{ID: "v1", Title: "漫长的季节", Year: "2023", Content: "Description"},
 			Routes: []tvbox.PlayRoute{
-				{Flag: "夸克Original", Episodes: []tvbox.Episode{{Name: "Ep 1", URL: "q1"}, {Name: "Ep 2", URL: "q2"}}},
+				{Flag: "夸克原画", Episodes: []tvbox.Episode{{Name: "Ep 1", URL: "q1"}, {Name: "Ep 2", URL: "q2"}}},
 				{Flag: "115直连", Episodes: []tvbox.Episode{{Name: "Ep 1", URL: "o1"}, {Name: "Ep 2", URL: "o2"}}},
 			},
 		},
@@ -495,7 +495,7 @@ func TestTVImportBrowseCategoryAndFilter(t *testing.T) {
 	if tv.activeSiteKey != "alist" || len(tv.sites()) != 2 {
 		t.Fatalf("site = %q, supported = %d", tv.activeSiteKey, len(tv.sites()))
 	}
-	if _, ok := tt.Find("有 1 个安卓Sites（JAR / 脚本，type 3）暂时用不了，装好安卓源引擎就能用"); !ok {
+	if _, ok := tt.Find("1 Android sites (JAR / script, type 3) can't be used yet; install the Android source engine to use them"); !ok {
 		t.Fatal("diagnostics banner missing")
 	}
 	if st := tvbox.NewStore(a.tvDir()).LoadState(); st.ActiveSubID == "" || len(st.Subscriptions) != 1 {
@@ -656,7 +656,7 @@ func TestTVPlayEpisodeSubtitleCheckpointAutoNext(t *testing.T) {
 	if url != "http://cdn/ep.m3u8" || !vod || hdrs["Referer"] != "http://nas/" {
 		t.Fatalf("opened %q vod=%v headers=%v", url, vod, hdrs)
 	}
-	if _, _, plays, subs := svc.snapshot(); plays[0] != "夸克Original|q1" || subs[0] != "http://sub/zh.ass" {
+	if _, _, plays, subs := svc.snapshot(); plays[0] != "夸克原画|q1" || subs[0] != "http://sub/en.srt" {
 		t.Fatalf("play=%v subs=%v", plays, subs)
 	}
 	if !a.tvPlaying() || tvbox.ActiveSubtitle(tp.cues, time.Minute) != "你好" {
@@ -666,7 +666,7 @@ func TestTVPlayEpisodeSubtitleCheckpointAutoNext(t *testing.T) {
 	fp.setPos(10 * time.Minute)
 	a.tvCheckpoint(true)
 	h, ok := a.tv.store.LookupHistory("alist", "v1")
-	if !ok || h.Position != 10*time.Minute || h.RouteFlag != "夸克Original" || h.EpisodeIdx != 0 {
+	if !ok || h.Position != 10*time.Minute || h.RouteFlag != "夸克原画" || h.EpisodeIdx != 0 {
 		t.Fatalf("history = %+v ok=%v", h, ok)
 	}
 	if rec := a.hub.Recent(1); len(rec) != 1 || rec[0].ID != tvHubEncodeID("alist", "v1") || rec[0].Source != hub.TVBox {
@@ -675,7 +675,7 @@ func TestTVPlayEpisodeSubtitleCheckpointAutoNext(t *testing.T) {
 
 	fp.setPos(40 * time.Minute)
 	waitTV(t, a, tt, "auto next", func() bool { return a.tv.player.epIdx == 1 && a.tv.player.pl.vp != nil })
-	if _, _, plays, _ := svc.snapshot(); plays[len(plays)-1] != "夸克Original|q2" {
+	if _, _, plays, _ := svc.snapshot(); plays[len(plays)-1] != "夸克原画|q2" {
 		t.Fatalf("auto-next play = %v", plays)
 	}
 }
@@ -742,7 +742,7 @@ func TestTVCustomExternalPlayer(t *testing.T) {
 	bin := filepath.Join(t.TempDir(), "mpv.exe")
 	os.WriteFile(bin, nil, 0o755)
 	a.tvUseCustomPlayer(bin)
-	if got := a.tvHandoffLabel(); got != "用 mpv (custom) to open" {
+	if got := a.tvHandoffLabel(); got != "Use mpv (custom) to open" {
 		t.Fatalf("label = %q", got)
 	}
 	if p, _ := a.tv.tvExternalPlayer(); p.Path != bin {
@@ -805,7 +805,7 @@ func TestTVExternalPlayerHandoff(t *testing.T) {
 
 	a.tv.extPlayers = []tvbox.ExternalPlayer{{ID: "mpv", Name: "mpv"}, {ID: "iina", Name: "IINA"}}
 	a.tvSetExternalPlayer("iina")
-	if a.tvHandoffLabel() != "用 IINA to open" {
+	if a.tvHandoffLabel() != "Use IINA to open" {
 		t.Fatalf("label = %q", a.tvHandoffLabel())
 	}
 	a.tvHandoff(tp, false)
@@ -1163,13 +1163,13 @@ func TestTVDiscoverAndMoodSearch(t *testing.T) {
 	a.switchMode(modeTVBox)
 	tv := a.tv
 	waitTV(t, a, tt, "Discover loaded", func() bool { return tv.discLoaded && len(tv.discItems) == 1 })
-	for _, s := range []string{"No sources yet, so you can only browse lists. After adding a source, click a poster to play it directly", "流浪地球2", "★ 8.3", "Popular电影"} {
+	for _, s := range []string{"No sources yet, so you can only browse lists. After adding a source, click a poster to play it directly", "流浪地球2", "★ 8.3", "热门电影"} {
 		if _, ok := tt.Find(s); !ok {
 			t.Fatalf("Discover does not show %q", s)
 		}
 	}
 
-	if err := tt.Click("PopularEpisodes"); err != nil {
+	if err := tt.Click("热门剧集"); err != nil {
 		t.Fatal(err)
 	}
 	waitTV(t, a, tt, "Episodes shelf", func() bool { return len(tv.discItems) == 1 && tv.discItems[0].Title == "繁花" })
@@ -1184,7 +1184,7 @@ func TestTVDiscoverAndMoodSearch(t *testing.T) {
 	if err := tt.Click("请回答1988"); err != nil {
 		t.Fatal(err)
 	}
-	const hint = "Add a source first to search and play \"请回答1988」"
+	const hint = "Add a source first to search and play \"请回答1988\""
 	if !tv.subDialogOpen || (!tt.HasText(hint) && a.toast != hint) {
 		t.Fatalf("no source: dialog=%v toast=%q", tv.subDialogOpen, a.toast)
 	}
@@ -1218,7 +1218,7 @@ func TestTVMergedSearchAndSwitchAltSource(t *testing.T) {
 	if ms := s.merged(); len(ms) != 2 || len(ms[0].Hits) != 2 {
 		t.Fatalf("merged = %+v", ms)
 	}
-	if _, ok := tt.Find("2 个Sources"); !ok {
+	if _, ok := tt.Find("2 sources"); !ok {
 		t.Fatal("merged card has no 2 个Sources badge")
 	}
 	if err := tt.Click("By site"); err != nil {
@@ -1263,7 +1263,7 @@ func TestTVMergedSearchAndSwitchAltSource(t *testing.T) {
 	if details[len(details)-1] != "cms|c1" {
 		t.Fatalf("detail calls = %v", details)
 	}
-	if _, _, plays, _ := svc.snapshot(); plays[len(plays)-1] != "夸克Original|q2" {
+	if _, _, plays, _ := svc.snapshot(); plays[len(plays)-1] != "夸克原画|q2" {
 		t.Fatalf("plays = %v", plays)
 	}
 	if n := len(a.tv.stack); n != 2 {
@@ -1474,7 +1474,7 @@ func TestTVInlineTextConfigImport(t *testing.T) {
 		t.Fatalf("sites = %+v", tv.sites())
 	}
 	st := tvbox.NewStore(a.tvDir()).LoadState()
-	if len(st.Subscriptions) != 1 || st.Subscriptions[0].Name != "粘贴的配置 · 2 个Sites" {
+	if len(st.Subscriptions) != 1 || st.Subscriptions[0].Name != "Pasted config · 2 sites" {
 		t.Fatalf("subscriptions = %+v", st.Subscriptions)
 	}
 	file := st.Subscriptions[0].URL
@@ -1742,9 +1742,9 @@ func TestTVBadSourcesLeaveWorkingOneInPlace(t *testing.T) {
 	good := a.tv.activeSubID
 
 	for _, c := range []struct{ in, want string }{
-		{"你好这是什么", "这不是Subscription address"},
-		{refused + "/tv.json", "服务器拒绝连接"},
-		{srv.URL + "/page", "不是 TVBox Subscriptions"},
+		{"你好这是什么", "This isn't a subscription address"},
+		{refused + "/tv.json", "The server refused the connection"},
+		{srv.URL + "/page", "didn't open a TVBox subscription"},
 		{srv.URL + "/gone.json", "HTTP 404"},
 	} {
 		a.tvAddSubscription("", c.in)
@@ -1762,7 +1762,7 @@ func TestTVBadSourcesLeaveWorkingOneInPlace(t *testing.T) {
 	a.tv.remURL = strings.TrimPrefix(refused, "http://")
 	a.tvAddRemoteLib()
 	waitTV(t, a, tt, "netdisk rejected", func() bool { return !a.tv.remSubmitting })
-	if !a.tv.remoteDialogOpen || !strings.Contains(a.tv.remErr, "服务器拒绝连接") {
+	if !a.tv.remoteDialogOpen || !strings.Contains(a.tv.remErr, "The server refused the connection") {
 		t.Fatalf("dialog open=%v error=%q", a.tv.remoteDialogOpen, a.tv.remErr)
 	}
 	if n := len(tvbox.NewStore(a.tvDir()).LoadState().Libraries); n != 0 {
@@ -1837,7 +1837,7 @@ func tvQRDialog(t *testing.T, id int) *tvbox.CompanionUIDialog {
 	}}}
 }
 
-const tvTestScanHint = "Cloud drive源需Use夸克APPScan to log in（扫了无反应的到Settings里改下Doh或DNS）"
+const tvTestScanHint = "网盘源需使用夸克APP扫码登录（扫了无反应的到设置里改下Doh或DNS）"
 
 // A spider's login code opens over its netdisk list, as 饭太硬's 登入自己Cloud drive
 // does: the code says which app scans it instead of toasting that every few
@@ -1861,8 +1861,8 @@ func TestTVSpiderDialogsStackWithScanHint(t *testing.T) {
 		a.tvApplyCompanionUIEvent(tv, ev)
 	}
 	tvFrames(a, tt, 1)
-	if !tt.HasText("Open夸克 App; scan the QR code above and confirm the login on your phone") || tt.HasText("Me夸父- 未Log in") {
-		t.Fatal("the code, with the app that scans it, is not what shows")
+	if !tt.HasText("Open 夸克 App; scan the QR code above and confirm the login on your phone") || tt.HasText("Me夸父- 未Log in") {
+		t.Fatalf("the code, with the app that scans it, is not what shows: %q", tt.Texts())
 	}
 	if a.toast == tvTestScanHint {
 		t.Fatal("the scan hint was toasted")
@@ -1915,8 +1915,8 @@ func TestTVPlayQRLoginOffersRescan(t *testing.T) {
 	close(svc.playGate)
 	waitTV(t, a, tt, "failed", func() bool { return tv.player.errMsg != "" })
 	tvFrames(a, tt, 1)
-	if !tt.HasText("用夸克 App 扫一扫") {
-		t.Fatal("the error does not say to scan with 夸克")
+	if !strings.Contains(strings.Join(tt.Texts(), "|"), "use 夸克 App to scan") {
+		t.Fatalf("the error does not say to scan with 夸克: %q", tt.Texts())
 	}
 	if _, ok := tt.Find("Open built-in config center"); ok {
 		t.Fatal("offered the config page 饭太硬's spider does not serve")
@@ -2441,7 +2441,7 @@ func TestTVMovy4KSwitch(t *testing.T) {
 	if !vod || hdrs["Referer"] != "https://vidlink.example/" || !slices.Contains(fp.seekLog(), 5*time.Minute) {
 		t.Fatalf("4K opened vod=%v headers=%v seeks=%v", vod, hdrs, fp.seekLog())
 	}
-	if _, _, _, subs := svc.snapshot(); subs[len(subs)-1] != "http://movy/zh.vtt" {
+	if _, _, _, subs := svc.snapshot(); subs[len(subs)-1] != "http://movy/en.vtt" {
 		t.Fatalf("subtitle fetches = %v", subs)
 	}
 
@@ -2543,9 +2543,7 @@ func TestTVTMDBKeyTest(t *testing.T) {
 		t.Fatal("no link to apply for a TMDB key")
 	}
 	tv.tmdbDraft, tv.tmdbEdited = " good-v4 ", true
-	if err := tt.Click("Test"); err != nil {
-		t.Fatal(err)
-	}
+	tvClickScrolled(t, a, tt, "Test")
 	ok := "✓ v4 Read Access Token 可用"
 	waitTV(t, a, tt, "key ok", func() bool { return tt.HasText(ok) })
 
@@ -2649,7 +2647,7 @@ func TestTVCompanionStartResetStop(t *testing.T) {
 	})
 
 	tvClickScrolled(t, a, tt, "Reload crawlers")
-	waitTV(t, a, tt, "reset", func() bool { return !tv.compBusy && tt.HasText("已Reset爬虫缓存") })
+	waitTV(t, a, tt, "reset", func() bool { return !tv.compBusy && tt.HasText("Crawler cache reset and sources refreshed") })
 	tvClickScrolled(t, a, tt, "Stop")
 	waitTV(t, a, tt, "stopped", func() bool { return !tv.compBusy && tt.HasText("Ready (starts automatically when a T3 source is opened)") })
 	if _, comp := svc.logs(); !strings.HasSuffix(comp, ",start,reset,stop") {
@@ -2783,8 +2781,8 @@ func TestTVCompanionDownloadLinks(t *testing.T) {
 	if copied != primary {
 		t.Fatalf("copied %q, want %q", copied, primary)
 	}
-	tvClickScrolled(t, a, tt, "浏览器下载")
-	tvClickScrolled(t, a, tt, "GitHub 备用下载")
+	tvClickScrolled(t, a, tt, "Download in browser")
+	tvClickScrolled(t, a, tt, "GitHub backup download")
 	if got := tt.OpenedURLs(); !slices.Equal(got, []string{primary, mirror}) {
 		t.Fatalf("opened URLs = %v", got)
 	}
@@ -2883,8 +2881,8 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
 
 	// picking episode 2 while in 4K fetches the movy stream again, not the site
 	n = len(svc.calls())
-	if err := tt.Click("Ep 2"); err != nil {
-		t.Fatal(err)
+	if err := tt.Click("2"); err != nil {
+		t.Fatalf("%v: %q", err, tt.Texts())
 	}
 	waitTV(t, a, tt, "episode 2 in 4K", func() bool {
 		url, _, _, _ := opened.last()
@@ -2907,7 +2905,7 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
 		url, vod, _, _ := opened.last()
 		return tp.epIdx == 0 && !tp.movy4K && vod && url != "http://movy/2160.m3u8"
 	})
-	if !strings.Contains(a.toast, "Switched back to the in-site source") && !tt.HasText("Switched back to the in-site source") {
+	if !strings.Contains(a.toast, "switched back to the in-site source") && !tt.HasText("switched back to the in-site source") {
 		t.Fatalf("no fallback toast, toast = %q", a.toast)
 	}
 
@@ -2983,7 +2981,7 @@ func TestTVOffersHEVCInstall(t *testing.T) {
 	_, _, _, fp := opened.last()
 	fp.setErr(errors.New("video: Media Foundation could not play the video (error 4, 0xc00d5212)"))
 	tt.Frame()
-	if !tt.HasText("HEVC Videos扩展") {
+	if !tt.HasText("HEVC Video Extensions") {
 		t.Fatalf("no install offer: %q", tt.Texts())
 	}
 	installed := false
@@ -3092,19 +3090,19 @@ func TestTVSubtitleSize(t *testing.T) {
 func TestTVExplainErrWindowsWinsock(t *testing.T) {
 	t.Parallel()
 	refused := fmt.Errorf("connectex: %w", syscall.Errno(10061))
-	if got := tvErrorText(refused); !strings.Contains(got, "拒绝连接") {
+	if got := tvErrorText(refused); !strings.Contains(got, "refused the connection") {
 		t.Fatalf("WSAECONNREFUSED = %q", got)
 	}
 	timedOut := fmt.Errorf("connectex: %w", syscall.Errno(10060))
-	if got := tvErrorText(timedOut); !strings.Contains(got, "Timeout") {
+	if got := tvErrorText(timedOut); !strings.Contains(got, "timed out") {
 		t.Fatalf("WSAETIMEDOUT = %q", got)
 	}
 	hostUnreach := fmt.Errorf("connectex: %w", syscall.Errno(10065))
-	if got := tvErrorText(hostUnreach); !strings.Contains(got, "网络不可达") {
+	if got := tvErrorText(hostUnreach); !strings.Contains(got, "Network unreachable") {
 		t.Fatalf("WSAEHOSTUNREACH = %q", got)
 	}
 	netUnreach := fmt.Errorf("connectex: %w", syscall.Errno(10051))
-	if got := tvErrorText(netUnreach); !strings.Contains(got, "网络不可达") {
+	if got := tvErrorText(netUnreach); !strings.Contains(got, "Network unreachable") {
 		t.Fatalf("WSAENETUNREACH = %q", got)
 	}
 }
@@ -3134,7 +3132,7 @@ func TestTVManualExternalPlayerFailureKeepsPlaying(t *testing.T) {
 		t.Fatal("external player was not launched")
 	}
 	deadline := time.After(3 * time.Second)
-	for !strings.Contains(a.toast, "External playerFailed to start") {
+	for !strings.Contains(a.toast, "External player failed to start") {
 		select {
 		case fn := <-a.posted:
 			fn()

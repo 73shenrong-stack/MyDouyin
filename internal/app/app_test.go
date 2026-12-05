@@ -132,12 +132,12 @@ func TestControls(t *testing.T) {
 	if a.paused {
 		t.Fatal("Space after the search box did not play")
 	}
-	if err := tt.Click("推荐"); err != nil {
+	if err := tt.Click("For You"); err != nil {
 		t.Fatal(err)
 	}
-	tt.Key(0, ui.KeySpace) // 推荐 has the focus, and would take Space as a click
-	if !tt.Focused("推荐") || !a.paused {
-		t.Fatalf("Space with a button focused: focused %v, paused %v", tt.Focused("推荐"), a.paused)
+	tt.Key(0, ui.KeySpace) // For You has the focus, and would take Space as a click
+	if !tt.Focused("For You") || !a.paused {
+		t.Fatalf("Space with a button focused: focused %v, paused %v", tt.Focused("For You"), a.paused)
 	}
 
 	a.pages = append(a.pages, stub("Search: 猫", 2), stub("@Author", 2))
@@ -151,7 +151,7 @@ func TestControls(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if len(a.pages) != 1 || a.paused || !tt.HasText("推荐") {
+	if len(a.pages) != 1 || a.paused || !tt.HasText("For You") {
 		t.Fatalf("after back: %d pages, paused %v", len(a.pages), a.paused)
 	}
 	tt.Key(0, ui.KeyEscape)
@@ -163,7 +163,7 @@ func TestControls(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyBack)
 	tt.Frame()
-	if len(a.pages) != 1 || !tt.HasText("推荐") {
+	if len(a.pages) != 1 || !tt.HasText("For You") {
 		t.Fatalf("after the mouse's back button: %d pages", len(a.pages))
 	}
 }
@@ -749,7 +749,7 @@ func TestControlBar(t *testing.T) {
 	p.list[0].v.Qualities = []dy.Quality{{Name: "1080P"}, {Name: "720P"}}
 	a := withRoots(&app{pages: []*page{p}})
 	a.setSpeed(1)
-	tt := newTester(a)
+	tt := newTesterSized(a, 1400, 820)
 	for _, name := range []string{"Danmaku", "Autoplay", "Clear screen"} {
 		if err := tt.Click(name); err != nil {
 			t.Fatal(name, err)
@@ -1194,7 +1194,7 @@ func TestDMGroupChat(t *testing.T) {
 		{Sender: dy.User{ID: "y", Name: "老王"}, Text: "收到"},
 	}}}}
 	tt := newTester(a)
-	if !tt.HasText("羽毛球群") || !tt.HasText("老王：收到") {
+	if !tt.HasText("羽毛球群") || !tt.HasText("老王: 收到") {
 		t.Fatalf("list shows %q", tt.Texts())
 	}
 	tt.Click("羽毛球群")
@@ -1314,7 +1314,7 @@ func TestLiveHotList(t *testing.T) {
 	}
 	tt.Click("Search")
 	tt.Frame()
-	if !tt.HasText("第一热") || !tt.HasText("12.0万") {
+	if !tt.HasText("第一热") || !tt.HasText("120.0K") {
 		t.Fatalf("focused: %q", tt.Texts())
 	}
 	tt.Type("x")
@@ -1339,8 +1339,8 @@ func TestMine(t *testing.T) {
 	t.Parallel()
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}, me: dy.User{Name: "我自己", Following: 13, Followers: 2, Liked: 45}})
 	tt := newTester(a)
-	if tt.HasText("Me") {
-		t.Fatal("Me before the account is known")
+	if slices.Contains(tt.Texts(), "Me") {
+		t.Fatalf("Me before the account is known: %q", tt.Texts())
 	}
 	a.mine = map[string]*page{}
 	for _, n := range mineTabs {
@@ -1430,7 +1430,7 @@ func TestMineBackReturnsToWhereItCameFrom(t *testing.T) {
 	// was opened from, author above it.
 	tt.Click("Me")
 	tt.Frame()
-	tt.Click("推荐")
+	tt.Click("For You")
 	tt.Frame()
 	if a.pages[0] != a.feed || a.cur() != author || len(a.pages) != 2 {
 		t.Fatalf("推荐 from Me: %q, %d pages", a.cur().title, len(a.pages))
@@ -1766,7 +1766,7 @@ func TestSharePanel(t *testing.T) {
 	answer <- errors.New("对方没Reply，只能发一条")
 	waitFor(t, a, tt, func() bool { return a.shared["42|a"] == "" })
 	tt.Frame()
-	if !tt.HasText("Not shared with 甲：对方没Reply，只能发一条") || len(sent) != 2 || sent[0] != "42 乙 丙" || sent[1] != "42 甲" {
+	if !tt.HasText("Not shared with 甲: 对方没Reply，只能发一条") || len(sent) != 2 || sent[0] != "42 乙 丙" || sent[1] != "42 甲" {
 		t.Fatalf("after a refusal: %q, sent %q", tt.Texts(), sent)
 	}
 }
@@ -2109,7 +2109,7 @@ func TestProfileUsersSuggest(t *testing.T) {
 	au.grid, au.user = true, &dy.User{Name: "Food家本人", Handle: "zz123", Place: "江苏", Followers: 120000}
 	a.pages = append(a.pages, au)
 	tt.Frame()
-	if !tt.HasText("Food家本人") || !tt.HasText("Douyin ID: zz123   IP属地：江苏") || !tt.HasText("12.0万") {
+	if !tt.HasText("Food家本人") || !tt.HasText("Douyin ID: zz123   IP location: 江苏") || !tt.HasText("120.0K") {
 		t.Fatalf("author: %q", tt.Texts())
 	}
 	a.sugs, a.sugFor = []string{"Food做法家常菜"}, "Food"
@@ -2259,7 +2259,7 @@ func TestCommentLike(t *testing.T) {
 	if cm := a.sheet.items[0]; !cm.Liked || cm.Likes != 10 || calls[1].on {
 		t.Fatalf("refused: %+v, calls %+v", cm, calls)
 	}
-	if !tt.HasText("CancelLiking the comment failed: 不行") {
+	if !tt.HasText("Unliking the comment failed: 不行") {
 		t.Fatalf("no reason shown: %q", tt.Texts())
 	}
 }
@@ -2401,7 +2401,7 @@ func TestRefresh(t *testing.T) {
 		batch++
 		n := batch
 		return func() ([]dy.Video, error) {
-			return []dy.Video{{ID: fmt.Sprint("b", n), Desc: fmt.Sprint("Ep ", n, "批"), Author: "Author"}}, nil
+			return []dy.Video{{ID: fmt.Sprint("b", n), Desc: fmt.Sprint("第", n, "批"), Author: "Author"}}, nil
 		}
 	}
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}, tabPages: map[int]*page{}, posted: make(chan func(), 64)})
@@ -2455,7 +2455,7 @@ func TestFeedRefreshButton(t *testing.T) {
 	batch := 0
 	feed := &page{title: "推荐", next: func() ([]dy.Video, error) {
 		batch++
-		return []dy.Video{{ID: fmt.Sprint("b", batch, "a"), Desc: fmt.Sprint("Ep ", batch, "批"), Author: "Author"}, {ID: fmt.Sprint("b", batch, "b"), Author: "Author"}}, nil
+		return []dy.Video{{ID: fmt.Sprint("b", batch, "a"), Desc: fmt.Sprint("第", batch, "批"), Author: "Author"}, {ID: fmt.Sprint("b", batch, "b"), Author: "Author"}}, nil
 	}}
 	a := withRoots(&app{pages: []*page{feed}, posted: make(chan func(), 64)})
 	tt := newTester(a)
@@ -2622,7 +2622,7 @@ func TestFindInHistory(t *testing.T) {
 	for _, s := range h.list {
 		kept = append(kept, s.v.ID)
 	}
-	if fmt.Sprint(found) != "[a d]" || fmt.Sprint(kept) != "[a b c d e]" || !tt.HasText("Watch history for “橘猫 跳舞」") {
+	if fmt.Sprint(found) != "[a d]" || fmt.Sprint(kept) != "[a b c d e]" || !tt.HasText("Watch history for “橘猫 跳舞”") {
 		t.Fatalf("found %v (history %v), texts %q", found, kept, tt.Texts())
 	}
 }
@@ -2772,7 +2772,7 @@ func TestRepliesVerifyOnce(t *testing.T) {
 	}
 	passed := &thread{next: held, verified: true}
 	run(passed)
-	if len(a.login.retry) != 1 || !strings.Contains(passed.msg, "验证过了") {
+	if len(a.login.retry) != 1 || !strings.Contains(passed.msg, "Verified") {
 		t.Fatalf("verified, held back still: %d waiting, %q", len(a.login.retry), passed.msg)
 	}
 }

@@ -1021,7 +1021,7 @@ func movyProviderName(node string) string {
 func movyNodeKey(provider string) string {
 	p := strings.ToLower(strings.TrimSpace(provider))
 	switch p {
-	case "", "auto", "Auto":
+	case "", "auto", "自动":
 		return ""
 	}
 	for _, node := range movyNodes {

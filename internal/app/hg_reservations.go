@@ -436,7 +436,7 @@ func (a *app) hgReservationsView(c *ui.Context, h *hgApp, items []hgReservation)
 func hgExpectedRelease(e hg.ReservationEntry) string {
 	switch {
 	case e.ExpectedText != "":
-		return e.ExpectedText
+		return hg.EnglishStatus(e.ExpectedText)
 	case !e.ExpectedPublishAt.IsZero():
 		return e.ExpectedPublishAt.Local().Format("Released Jan 2")
 	}

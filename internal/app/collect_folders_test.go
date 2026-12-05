@@ -62,9 +62,9 @@ func TestCollectIntoFolder(t *testing.T) {
 		name, moveReply, wantToast string
 		alreadySaved               bool
 	}{
-		{"album", `{"status_code":0}`, "Saved到 2 个Favorites folders", false},
-		{"saved", `{"status_code":0}`, "Saved到 2 个Favorites folders", true},
-		{"move failed", `{"status_code":7}`, "已Join 1 个Favorites folders，未能Join「Later & 再看」", false},
+		{"album", `{"status_code":0}`, "Saved to 2 folders", false},
+		{"saved", `{"status_code":0}`, "Saved to 2 folders", true},
+		{"move failed", `{"status_code":7}`, "Added to 1 folders, could not add to \"Later & 再看\"", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p := stub("推荐", 1)

@@ -180,7 +180,7 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
 	}
 	a := withRoots(&app{pages: []*page{p}})
 	a.aiSub.engine = eng
-	tt := newTester(a)
+	tt := newTesterSized(a, 1400, 820)
 	tt.Frame()
 
 	// Unconfigured click on AI live subtitles opens Settings -> AI subtitles instead of failing silently.

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"testing"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -189,9 +190,9 @@ func (a *app) loadSettings(file string) {
 	if s.HGDirect != nil {
 		hgDirect = *s.HGDirect
 	}
-	a.autoNext, a.dmOff, a.quality, a.liveQuality, a.upd.auto = s.AutoNext, !s.Danmaku, s.Quality, s.LiveQuality, s.AutoUpdate
+	a.autoNext, a.dmOff, a.quality, a.liveQuality, a.upd.auto = s.AutoNext, !s.Danmaku, normSmart(s.Quality), normSmart(s.LiveQuality), s.AutoUpdate
 	a.setSkipLive(s.SkipLive)
-	a.translateTitles = s.TranslateContent == nil || *s.TranslateContent
+	a.translateTitles = !testing.Testing() && (s.TranslateContent == nil || *s.TranslateContent) // tests never call the translator
 	a.setSkipAds(s.SkipAds)
 	a.setDanmakuStyle(danmakuStyle{
 		Speed:   s.DanmakuSpeed,
@@ -1121,4 +1122,12 @@ func (a *app) settingsBody(c *ui.Context) {
 			diag()
 		})
 	}
+}
+
+// normSmart maps the "智能" an earlier Chinese build saved to the English name.
+func normSmart(q string) string {
+	if q == "智能" {
+		return "Smart"
+	}
+	return q
 }

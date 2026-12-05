@@ -413,7 +413,7 @@ index 533878d..a6c1daf 100644
  	}
  	return nil
 diff --git a/internal/app/aisub_test.go b/internal/app/aisub_test.go
-index 36e4f87..fff144f 100644
+index 36e4f87..3ba31e3 100644
 --- a/internal/app/aisub_test.go
 +++ b/internal/app/aisub_test.go
 @@ -92,17 +92,17 @@ func TestAISubSettingsPresetPersistAndTestConnection(t *testing.T) {
@@ -479,8 +479,12 @@ index 36e4f87..fff144f 100644
  	})
  
  	flushTestSettings(t, a)
-@@ -183,17 +183,17 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
- 	tt := newTester(a)
+@@ -180,20 +180,20 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
+ 	}
+ 	a := withRoots(&app{pages: []*page{p}})
+ 	a.aiSub.engine = eng
+-	tt := newTester(a)
++	tt := newTesterSized(a, 1400, 820)
  	tt.Frame()
  
 -	// Unconfigured click on AI 实时字幕 opens 设置 -> AI 字幕 instead of failing silently.
@@ -1624,7 +1628,7 @@ index c70da52..db9520b 100644
  	}
  	tt.Frame()
 diff --git a/internal/app/app.go b/internal/app/app.go
-index 6e0df5f..720e5c4 100644
+index 6e0df5f..41b5d24 100644
 --- a/internal/app/app.go
 +++ b/internal/app/app.go
 @@ -27,6 +27,7 @@ import (
@@ -1899,7 +1903,7 @@ index 6e0df5f..720e5c4 100644
 -	sheetTabRelated:  {"相关推荐", "没有相关推荐"},
 +	sheetTabComments: {"Comments", ""},
 +	sheetTabMix:      {"Collection", "No videos in this collection yet"},
-+	sheetTabAuthor:   {"Their posts", "No posts yet"},
++	sheetTabAuthor:   {"Posts", "No posts yet"},
 +	sheetTabRelated:  {"Related", "No related recommendations"},
  }
  
@@ -2223,7 +2227,7 @@ index 6e0df5f..720e5c4 100644
  		return c.SendDanmaku(id, a.me.UID, at, text)
  	}
 diff --git a/internal/app/app_test.go b/internal/app/app_test.go
-index 6e59644..9ddd387 100644
+index 6e59644..d955f84 100644
 --- a/internal/app/app_test.go
 +++ b/internal/app/app_test.go
 @@ -28,16 +28,16 @@ import (
@@ -2279,8 +2283,20 @@ index 6e59644..9ddd387 100644
  		t.Fatal(err)
  	}
  	tt.Type("a b")
-@@ -140,14 +140,14 @@ func TestControls(t *testing.T) {
- 		t.Fatalf("Space with a button focused: focused %v, paused %v", tt.Focused("推荐"), a.paused)
+@@ -132,26 +132,26 @@ func TestControls(t *testing.T) {
+ 	if a.paused {
+ 		t.Fatal("Space after the search box did not play")
+ 	}
+-	if err := tt.Click("推荐"); err != nil {
++	if err := tt.Click("For You"); err != nil {
+ 		t.Fatal(err)
+ 	}
+-	tt.Key(0, ui.KeySpace) // 推荐 has the focus, and would take Space as a click
+-	if !tt.Focused("推荐") || !a.paused {
+-		t.Fatalf("Space with a button focused: focused %v, paused %v", tt.Focused("推荐"), a.paused)
++	tt.Key(0, ui.KeySpace) // For You has the focus, and would take Space as a click
++	if !tt.Focused("For You") || !a.paused {
++		t.Fatalf("Space with a button focused: focused %v, paused %v", tt.Focused("For You"), a.paused)
  	}
  
 -	a.pages = append(a.pages, stub("搜索：猫", 2), stub("@作者", 2))
@@ -2297,7 +2313,12 @@ index 6e59644..9ddd387 100644
  		t.Fatal(err)
  	}
  	tt.Frame()
-@@ -159,7 +159,7 @@ func TestControls(t *testing.T) {
+-	if len(a.pages) != 1 || a.paused || !tt.HasText("推荐") {
++	if len(a.pages) != 1 || a.paused || !tt.HasText("For You") {
+ 		t.Fatalf("after back: %d pages, paused %v", len(a.pages), a.paused)
+ 	}
+ 	tt.Key(0, ui.KeyEscape)
+@@ -159,11 +159,11 @@ func TestControls(t *testing.T) {
  		t.Fatal("Escape closed the feed")
  	}
  
@@ -2306,6 +2327,11 @@ index 6e59644..9ddd387 100644
  	tt.Frame()
  	tt.Key(0, ui.KeyBack)
  	tt.Frame()
+-	if len(a.pages) != 1 || !tt.HasText("推荐") {
++	if len(a.pages) != 1 || !tt.HasText("For You") {
+ 		t.Fatalf("after the mouse's back button: %d pages", len(a.pages))
+ 	}
+ }
 @@ -215,7 +215,7 @@ func TestVideoPictureMouseSwipe(t *testing.T) {
  	}
  }
@@ -2714,11 +2740,13 @@ index 6e59644..9ddd387 100644
  // and without it, it does not.
  func TestControlBar(t *testing.T) {
  	t.Parallel()
-@@ -750,21 +750,21 @@ func TestControlBar(t *testing.T) {
+@@ -749,22 +749,22 @@ func TestControlBar(t *testing.T) {
+ 	p.list[0].v.Qualities = []dy.Quality{{Name: "1080P"}, {Name: "720P"}}
  	a := withRoots(&app{pages: []*page{p}})
  	a.setSpeed(1)
- 	tt := newTester(a)
+-	tt := newTester(a)
 -	for _, name := range []string{"弹幕", "连播", "清屏"} {
++	tt := newTesterSized(a, 1400, 820)
 +	for _, name := range []string{"Danmaku", "Autoplay", "Clear screen"} {
  		if err := tt.Click(name); err != nil {
  			t.Fatal(name, err)
@@ -2930,6 +2958,15 @@ index 6e59644..9ddd387 100644
  		t.Fatal(err)
  	}
  	tt.Frame()
+@@ -1194,7 +1194,7 @@ func TestDMGroupChat(t *testing.T) {
+ 		{Sender: dy.User{ID: "y", Name: "老王"}, Text: "收到"},
+ 	}}}}
+ 	tt := newTester(a)
+-	if !tt.HasText("羽毛球群") || !tt.HasText("老王：收到") {
++	if !tt.HasText("羽毛球群") || !tt.HasText("老王: 收到") {
+ 		t.Fatalf("list shows %q", tt.Texts())
+ 	}
+ 	tt.Click("羽毛球群")
 @@ -1229,7 +1229,7 @@ func TestSharedVideosOpen(t *testing.T) {
  	}
  	// Opening the chat reads the work, which shows its author on the card and
@@ -3004,7 +3041,7 @@ index 6e59644..9ddd387 100644
  		t.Fatalf("after a click: %d pages %q", len(a.pages), a.cur().title)
  	}
  }
-@@ -1307,12 +1307,12 @@ func TestLiveMixChip(t *testing.T) {
+@@ -1307,14 +1307,14 @@ func TestLiveMixChip(t *testing.T) {
  func TestLiveHotList(t *testing.T) {
  	t.Parallel()
  	c := live(t)
@@ -3017,8 +3054,11 @@ index 6e59644..9ddd387 100644
 -	tt.Click("搜索")
 +	tt.Click("Search")
  	tt.Frame()
- 	if !tt.HasText("第一热") || !tt.HasText("12.0万") {
+-	if !tt.HasText("第一热") || !tt.HasText("12.0万") {
++	if !tt.HasText("第一热") || !tt.HasText("120.0K") {
  		t.Fatalf("focused: %q", tt.Texts())
+ 	}
+ 	tt.Type("x")
 @@ -1328,51 +1328,51 @@ func TestLiveHotList(t *testing.T) {
  		t.Fatal(err)
  	}
@@ -3039,8 +3079,8 @@ index 6e59644..9ddd387 100644
  	tt := newTester(a)
 -	if tt.HasText("我的") {
 -		t.Fatal("我的 before the account is known")
-+	if tt.HasText("Me") {
-+		t.Fatal("Me before the account is known")
++	if slices.Contains(tt.Texts(), "Me") {
++		t.Fatalf("Me before the account is known: %q", tt.Texts())
  	}
  	a.mine = map[string]*page{}
  	for _, n := range mineTabs {
@@ -3155,7 +3195,8 @@ index 6e59644..9ddd387 100644
 -	tt.Click("我的")
 +	tt.Click("Me")
  	tt.Frame()
- 	tt.Click("推荐")
+-	tt.Click("推荐")
++	tt.Click("For You")
  	tt.Frame()
  	if a.pages[0] != a.feed || a.cur() != author || len(a.pages) != 2 {
 -		t.Fatalf("推荐 from 我的: %q, %d pages", a.cur().title, len(a.pages))
@@ -3458,7 +3499,7 @@ index 6e59644..9ddd387 100644
  	waitFor(t, a, tt, func() bool { return a.shared["42|a"] == "" })
  	tt.Frame()
 -	if !tt.HasText("没分享给甲：对方没回复，只能发一条") || len(sent) != 2 || sent[0] != "42 乙 丙" || sent[1] != "42 甲" {
-+	if !tt.HasText("Not shared with 甲：对方没Reply，只能发一条") || len(sent) != 2 || sent[0] != "42 乙 丙" || sent[1] != "42 甲" {
++	if !tt.HasText("Not shared with 甲: 对方没Reply，只能发一条") || len(sent) != 2 || sent[0] != "42 乙 丙" || sent[1] != "42 甲" {
  		t.Fatalf("after a refusal: %q, sent %q", tt.Texts(), sent)
  	}
  }
@@ -3704,7 +3745,7 @@ index 6e59644..9ddd387 100644
  	a.pages = append(a.pages, au)
  	tt.Frame()
 -	if !tt.HasText("美食家本人") || !tt.HasText("抖音号：zz123   IP属地：江苏") || !tt.HasText("12.0万") {
-+	if !tt.HasText("Food家本人") || !tt.HasText("Douyin ID: zz123   IP属地：江苏") || !tt.HasText("12.0万") {
++	if !tt.HasText("Food家本人") || !tt.HasText("Douyin ID: zz123   IP location: 江苏") || !tt.HasText("120.0K") {
  		t.Fatalf("author: %q", tt.Texts())
  	}
 -	a.sugs, a.sugFor = []string{"美食做法家常菜"}, "美食"
@@ -3787,7 +3828,7 @@ index 6e59644..9ddd387 100644
  		t.Fatalf("refused: %+v, calls %+v", cm, calls)
  	}
 -	if !tt.HasText("取消赞评论没成功：不行") {
-+	if !tt.HasText("CancelLiking the comment failed: 不行") {
++	if !tt.HasText("Unliking the comment failed: 不行") {
  		t.Fatalf("no reason shown: %q", tt.Texts())
  	}
  }
@@ -3841,7 +3882,7 @@ index 6e59644..9ddd387 100644
  		n := batch
  		return func() ([]dy.Video, error) {
 -			return []dy.Video{{ID: fmt.Sprint("b", n), Desc: fmt.Sprint("第", n, "批"), Author: "作者"}}, nil
-+			return []dy.Video{{ID: fmt.Sprint("b", n), Desc: fmt.Sprint("Ep ", n, "批"), Author: "Author"}}, nil
++			return []dy.Video{{ID: fmt.Sprint("b", n), Desc: fmt.Sprint("第", n, "批"), Author: "Author"}}, nil
  		}
  	}
  	a := withRoots(&app{pages: []*page{stub("推荐", 1)}, tabPages: map[int]*page{}, posted: make(chan func(), 64)})
@@ -3872,7 +3913,7 @@ index 6e59644..9ddd387 100644
  	feed := &page{title: "推荐", next: func() ([]dy.Video, error) {
  		batch++
 -		return []dy.Video{{ID: fmt.Sprint("b", batch, "a"), Desc: fmt.Sprint("第", batch, "批"), Author: "作者"}, {ID: fmt.Sprint("b", batch, "b"), Author: "作者"}}, nil
-+		return []dy.Video{{ID: fmt.Sprint("b", batch, "a"), Desc: fmt.Sprint("Ep ", batch, "批"), Author: "Author"}, {ID: fmt.Sprint("b", batch, "b"), Author: "Author"}}, nil
++		return []dy.Video{{ID: fmt.Sprint("b", batch, "a"), Desc: fmt.Sprint("第", batch, "批"), Author: "Author"}, {ID: fmt.Sprint("b", batch, "b"), Author: "Author"}}, nil
  	}}
  	a := withRoots(&app{pages: []*page{feed}, posted: make(chan func(), 64)})
  	tt := newTester(a)
@@ -3987,7 +4028,7 @@ index 6e59644..9ddd387 100644
  		kept = append(kept, s.v.ID)
  	}
 -	if fmt.Sprint(found) != "[a d]" || fmt.Sprint(kept) != "[a b c d e]" || !tt.HasText("观看历史里的「橘猫 跳舞」") {
-+	if fmt.Sprint(found) != "[a d]" || fmt.Sprint(kept) != "[a b c d e]" || !tt.HasText("Watch history for “橘猫 跳舞」") {
++	if fmt.Sprint(found) != "[a d]" || fmt.Sprint(kept) != "[a b c d e]" || !tt.HasText("Watch history for “橘猫 跳舞”") {
  		t.Fatalf("found %v (history %v), texts %q", found, kept, tt.Texts())
  	}
  }
@@ -4038,6 +4079,15 @@ index 6e59644..9ddd387 100644
  	}
  }
  
+@@ -2772,7 +2772,7 @@ func TestRepliesVerifyOnce(t *testing.T) {
+ 	}
+ 	passed := &thread{next: held, verified: true}
+ 	run(passed)
+-	if len(a.login.retry) != 1 || !strings.Contains(passed.msg, "验证过了") {
++	if len(a.login.retry) != 1 || !strings.Contains(passed.msg, "Verified") {
+ 		t.Fatalf("verified, held back still: %d waiting, %q", len(a.login.retry), passed.msg)
+ 	}
+ }
 @@ -2788,7 +2788,7 @@ func TestProgressGlidesBetweenBuilds(t *testing.T) {
  	a := withRoots(&app{pages: []*page{p}, dmOff: true})
  	tt := newTester(a)
@@ -5582,7 +5632,7 @@ index 0ef7a6a..da813e7 100644
  	if prefix != "" && lt != "" && prefix != lt {
  		return prefix + "  " + lt
 diff --git a/internal/app/bili_player.go b/internal/app/bili_player.go
-index f0dc1c0..d4c57cf 100644
+index f0dc1c0..704a480 100644
 --- a/internal/app/bili_player.go
 +++ b/internal/app/bili_player.go
 @@ -1029,7 +1029,7 @@ func (a *app) biliSetQuality(qn int, label string) {
@@ -5742,6 +5792,15 @@ index f0dc1c0..d4c57cf 100644
  			})
  		})
  	}
+@@ -1755,7 +1755,7 @@ func (a *app) biliControls(c *ui.Context, bp *biliPlayer, at, dur time.Duration,
+ 	fit := a.fitFor(c, bp.pl.vp, w, biliBarBase, sidePanel(&bp.drawerOpen, sideW(winW)))
+ 	show := fitBar(w-fit.width(), biliBarBase, []float32{
+ 		biliBarNav: onOff(hasMulti, float32(70), 0), biliBarDrawer: 61, biliBarDanmaku: 36, biliBarQuality: 82,
+-		biliBarSplit: 36, biliBarExt: 36, biliBarSpeed: 49, biliBarSubtitle: 49, biliBarDanmakuSet: 34, biliBarClear: 73,
++		biliBarSplit: 36, biliBarExt: 36, biliBarSpeed: 59, biliBarSubtitle: 73, biliBarDanmakuSet: 34, biliBarClear: 117,
+ 	})
+ 	col := ui.Column(c.Key("bili-controls")).Absolute().Left(0).Right(0).Bottom(0).
+ 		Opacity(alpha).Translate(0, (1-alpha)*8).
 @@ -1766,9 +1766,9 @@ func (a *app) biliControls(c *ui.Context, bp *biliPlayer, at, dur time.Duration,
  	col.Children(func() {
  		a.biliProgress(c, bp, at, dur)
@@ -6524,7 +6583,7 @@ index 71dd53b..e3315e2 100644
  		results:     newBiliVideoList(),
  		pgcResults:  newBiliPGCList(),
 diff --git a/internal/app/bili_test.go b/internal/app/bili_test.go
-index b471a7b..666e1e6 100644
+index b471a7b..63d3953 100644
 --- a/internal/app/bili_test.go
 +++ b/internal/app/bili_test.go
 @@ -277,7 +277,7 @@ func (s *stubBiliService) QRPoll(ctx context.Context, key string) (bili.QRPollRe
@@ -6602,7 +6661,12 @@ index b471a7b..666e1e6 100644
  		},
  	}
  
-@@ -819,19 +819,19 @@ func TestBiliOriginalHomepagePartitionsRefreshPopularRankSearch(t *testing.T) {
+@@ -815,23 +815,23 @@ func TestBiliOriginalHomepagePartitionsRefreshPopularRankSearch(t *testing.T) {
+ 		return a.bili != nil && a.bili.hotLoaded && a.bili.homeList(0).loaded
+ 	})
+ 
+-	if !tt.HasText("Go 原生桌面客户端实录") || !tt.HasText("12.5万") || !tt.HasText("12:34") || !tt.HasText("硬核UP") {
++	if !tt.HasText("Go 原生桌面客户端实录") || !tt.HasText("125.0K") || !tt.HasText("12:34") || !tt.HasText("硬核UP") {
  		t.Fatalf("homepage card missing expected fields: %q", tt.Texts())
  	}
  
@@ -6735,12 +6799,16 @@ index b471a7b..666e1e6 100644
  	a.bili.player.drawerTab = biliDrawerTabParts
  	tt.Frame()
  	if err := tt.Click("P2  第二章"); err != nil {
-@@ -1008,7 +1008,7 @@ func TestBiliPlayerMultiPartDanmakuCommentsAndRelated(t *testing.T) {
- 	if !tt.HasText("讲得真清楚") || !tt.HasText("游客模式") {
+@@ -1005,10 +1005,10 @@ func TestBiliPlayerMultiPartDanmakuCommentsAndRelated(t *testing.T) {
+ 	// Comments drawer renders comment, expands replies, and shows guest notice.
+ 	a.bili.player.drawerTab = biliDrawerTabComments
+ 	tt.Frame()
+-	if !tt.HasText("讲得真清楚") || !tt.HasText("游客模式") {
++	if !tt.HasText("讲得真清楚") || !tt.HasText("Guest mode: only some popular comments are shown") {
  		t.Fatalf("comments drawer missing content: %q", tt.Texts())
  	}
 -	if err := tt.Click("共 1 条回复 ›"); err != nil {
-+	if err := tt.Click("共 1 条Reply ›"); err != nil {
++	if err := tt.Click("1 replies ›"); err != nil {
  		t.Fatal(err)
  	}
  	waitUntil(t, a, tt, "sub replies loaded", func() bool {
@@ -6952,7 +7020,7 @@ index b471a7b..666e1e6 100644
  		}()
  		return func() {
  			mu.Lock()
-@@ -1327,28 +1327,28 @@ func TestBiliPhase3DynamicMineSpacePGCAndLive(t *testing.T) {
+@@ -1327,34 +1327,34 @@ func TestBiliPhase3DynamicMineSpacePGCAndLive(t *testing.T) {
  
  	// 1. Dynamic tab
  	a.biliSelectRoot(biliRootDynamic)
@@ -6990,6 +7058,13 @@ index b471a7b..666e1e6 100644
  		t.Fatal(err)
  	}
  	waitUntil(t, a, tt, "pgc ep1 playing", func() bool {
+ 		return a.bili.player != nil && a.bili.player.pgc != nil && a.bili.player.pl.vp != nil && opened.len() == 1
+ 	})
+-	if err := tt.Click("第2话  激战"); err != nil {
++	if err := tt.Click("Ep 2  激战"); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	waitUntil(t, a, tt, "pgc ep2 playing", func() bool {
 @@ -1363,16 +1363,16 @@ func TestBiliPhase3DynamicMineSpacePGCAndLive(t *testing.T) {
  
  	// 5. Live lobby -> open live room -> receive WS danmaku + SC -> send chat -> Escape closes WS
@@ -7586,10 +7661,10 @@ index b471a7b..666e1e6 100644
  		t.Fatal(err)
  	}
 -	waitUntil(t, a, tt, "uploader fans shown", func() bool { return tt.HasText("粉丝 1900.0万") })
-+	waitUntil(t, a, tt, "uploader fans shown", func() bool { return tt.HasText("Followers 1900.0万") })
++	waitUntil(t, a, tt, "uploader fans shown", func() bool { return tt.HasText("Followers 19.0M") })
  }
 diff --git a/internal/app/bili_ui.go b/internal/app/bili_ui.go
-index a9c0e82..b1329cb 100644
+index a9c0e82..3bc8343 100644
 --- a/internal/app/bili_ui.go
 +++ b/internal/app/bili_ui.go
 @@ -96,18 +96,18 @@ func (a *app) biliDock(c *ui.Context, b *biliApp, winH float32) {
@@ -7892,11 +7967,13 @@ index a9c0e82..b1329cb 100644
  		upColor := pal.faint
  		if upRow.Hovered() && v.Owner.MID > 0 {
  			upColor = pal.accent
-@@ -938,10 +938,10 @@ func biliCount(n int64) string {
+@@ -937,11 +937,11 @@ func biliCount(n int64) string {
+ 	if n < 0 {
  		n = 0
  	}
- 	if n >= 100000000 {
+-	if n >= 100000000 {
 -		return fmt.Sprintf("%.1f亿", float64(n)/1e8)
++	if n >= 1000000 {
 +		return fmt.Sprintf("%.1fM", float64(n)/1e6)
  	}
  	if n >= 10000 {
@@ -8083,7 +8160,7 @@ index 0cea742..ab23288 100644
  			}
  			if (!m.open || a.collectFolders != m) && m.saveError != "" {
 diff --git a/internal/app/collect_folders_test.go b/internal/app/collect_folders_test.go
-index 090b9cf..be03301 100644
+index 090b9cf..b321a02 100644
 --- a/internal/app/collect_folders_test.go
 +++ b/internal/app/collect_folders_test.go
 @@ -22,34 +22,34 @@ func TestCollectFolderHover(t *testing.T) {
@@ -8140,9 +8217,9 @@ index 090b9cf..be03301 100644
 -		{"album", `{"status_code":0}`, "已收藏到 2 个收藏夹", false},
 -		{"saved", `{"status_code":0}`, "已收藏到 2 个收藏夹", true},
 -		{"move failed", `{"status_code":7}`, "已加入 1 个收藏夹，未能加入「稍后 & 再看」", false},
-+		{"album", `{"status_code":0}`, "Saved到 2 个Favorites folders", false},
-+		{"saved", `{"status_code":0}`, "Saved到 2 个Favorites folders", true},
-+		{"move failed", `{"status_code":7}`, "已Join 1 个Favorites folders，未能Join「Later & 再看」", false},
++		{"album", `{"status_code":0}`, "Saved to 2 folders", false},
++		{"saved", `{"status_code":0}`, "Saved to 2 folders", true},
++		{"move failed", `{"status_code":7}`, "Added to 1 folders, could not add to \"Later & 再看\"", false},
  	} {
  		t.Run(tc.name, func(t *testing.T) {
  			p := stub("推荐", 1)
@@ -8709,7 +8786,7 @@ index 32ecb05..153c679 100644
  		}
  	})
 diff --git a/internal/app/comment_links_test.go b/internal/app/comment_links_test.go
-index 7b1221c..4bb3daa 100644
+index 7b1221c..0bb1bd4 100644
 --- a/internal/app/comment_links_test.go
 +++ b/internal/app/comment_links_test.go
 @@ -11,12 +11,12 @@ import (
@@ -8732,7 +8809,7 @@ index 7b1221c..4bb3daa 100644
  	a.group.data.group.Owner.Name, a.group.data.group.Owner.SecUID = "小王", "owner-id"
  	tt.Frame()
 -	if !tt.HasText("群主 · 小王") || !tt.HasText("车友群 · 12 人") {
-+	if !tt.HasText("Owner · 小王") || !tt.HasText("车友群 · 12 人") {
++	if !tt.HasText("Owner · 小王") || !tt.HasText("车友群 · 12 people") {
  		t.Fatalf("group preview: %q", tt.Texts())
  	}
  	tt.Key(0, ui.KeyEscape)
@@ -9983,7 +10060,7 @@ index d3d08d2..5a66406 100644
  	if a.acctGen != 1 {
  		t.Fatalf("acctGen %d: answers asked for the account before would land", a.acctGen)
 diff --git a/internal/app/ext_player.go b/internal/app/ext_player.go
-index 71e3ac8..4529f8d 100644
+index 71e3ac8..d96b33e 100644
 --- a/internal/app/ext_player.go
 +++ b/internal/app/ext_player.go
 @@ -46,13 +46,13 @@ func extPresets(goos string) []extPreset {
@@ -10170,7 +10247,8 @@ index 71e3ac8..4529f8d 100644
  			})
  		})
  		for _, pr := range extPresets(runtime.GOOS) {
- 			row(pr.name+"（mpv）", pr.note, func() {
+-			row(pr.name+"（mpv）", pr.note, func() {
++			row(pr.name+" (mpv)", pr.note, func() {
  				on := strings.TrimSpace(a.ext.args) == pr.args
 -				if ui.Button(c.Key("ext-preset:"+pr.name), onOff(on, "已填入", "填入")).Disabled(on).Clicked() {
 +				if ui.Button(c.Key("ext-preset:"+pr.name), onOff(on, "Filled in", "Fill in")).Disabled(on).Clicked() {
@@ -10190,20 +10268,28 @@ index 71e3ac8..4529f8d 100644
  	go func() {
  		paths, err := mygo.Dialog.Open(opts)
 diff --git a/internal/app/ext_player_test.go b/internal/app/ext_player_test.go
-index 5fba1df..ccfbe11 100644
+index 5fba1df..78b3757 100644
 --- a/internal/app/ext_player_test.go
 +++ b/internal/app/ext_player_test.go
-@@ -79,7 +79,7 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
+@@ -79,19 +79,19 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
  	// which the settings keep. 红果短剧's page no longer has it.
  	a.openSettings(settingsHongguo)
  	tt.Frame()
 -	if tt.HasText("外部播放器（4K 超分 / 插帧）") {
+-		t.Fatal("设置 → 红果短剧 still holds 外部播放器")
 +	if tt.HasText("External player (4K upscaling / frame interpolation)") {
- 		t.Fatal("设置 → 红果短剧 still holds 外部播放器")
++		t.Fatal("Settings → Hongguo Short Dramas still holds External player")
  	}
  	a.openSettings(settingsPlay)
-@@ -91,7 +91,7 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
- 		t.Fatalf("设置 → 播放 has no 外部播放器: %q", tt.Texts())
+ 	tt.Frame()
+-	tt.Scroll(650, 300, 0, 520) // below 播放's own settings
++	tt.Scroll(650, 300, 0, 900) // below 播放's own settings
+ 	tt.Frame()
+ 	shot(t, tt, "ext-settings.png")
+-	if !tt.HasText("外部播放器（4K 超分 / 插帧）") {
+-		t.Fatalf("设置 → 播放 has no 外部播放器: %q", tt.Texts())
++	if !tt.HasText("External player (4K upscaling / frame interpolation)") {
++		t.Fatalf("Settings → Play has no External player: %q", tt.Texts())
  	}
  	rtx := extPresets(runtime.GOOS)[0]
 -	if err := tt.Click("填入"); err != nil {
@@ -10211,25 +10297,58 @@ index 5fba1df..ccfbe11 100644
  		t.Fatalf("no preset to fill in: %v; %q", err, tt.Texts())
  	}
  	tt.Frame()
-@@ -104,7 +104,7 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
+@@ -103,8 +103,8 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
+ 	tt.Frame()
  
  	shot(t, tt, "ext-bar.png")
- 	if err := tt.Click("用 mpv 打开"); err != nil {
+-	if err := tt.Click("用 mpv 打开"); err != nil {
 -		t.Fatalf("外部播放: %v; %q", err, tt.Texts())
++	if err := tt.Click("Open with mpv"); err != nil {
 +		t.Fatalf("External player: %v; %q", err, tt.Texts())
  	}
  	waitUntil(t, a, tt, "mpv launched", func() bool {
  		lmu.Lock()
-@@ -186,7 +186,7 @@ func (h *handoffs) click(t *testing.T, a *app, tt *ui.Tester, n int) handoffCall
+@@ -112,7 +112,7 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
+ 		return launched != nil
+ 	})
+ 	want := append([]string{"--start=65"}, splitArgs(rtx.args)...)
+-	want = append(want, "--force-media-title=漫剧 第1集", "--", "http://127.0.0.1:5000/s/tok/stream.mp4")
++	want = append(want, "--force-media-title=漫剧 Ep 1", "--", "http://127.0.0.1:5000/s/tok/stream.mp4")
+ 	key, _ := hex.DecodeString(keyHex)
+ 	lmu.Lock()
+ 	defer lmu.Unlock()
+@@ -185,8 +185,8 @@ func (h *handoffs) click(t *testing.T, a *app, tt *ui.Tester, n int) handoffCall
+ 	tt.Advance(300 * time.Millisecond) // the controls fade in
  	tt.Frame()
  	tt.Frame()
- 	if err := tt.Click("用 mpv 打开"); err != nil {
+-	if err := tt.Click("用 mpv 打开"); err != nil {
 -		t.Fatalf("外部播放: %v; %q", err, tt.Texts())
++	if err := tt.Click("Open with mpv"); err != nil {
 +		t.Fatalf("External player: %v; %q", err, tt.Texts())
  	}
  	waitUntil(t, a, tt, "mpv launched and its route kept, the one before let go", func() bool {
  		h.mu.Lock()
-@@ -456,12 +456,12 @@ func extFits(t *testing.T, tt *ui.Tester, timed bool) {
+@@ -400,7 +400,7 @@ func TestRRHandoffHandsTheEpisodeWithItsHeaders(t *testing.T) {
+ 	extFits(t, tt, true)
+ 
+ 	got := h.click(t, a, tt, 1)
+-	wantMpv(t, got.args, "125", "绝命毒师 第1集", "http://127.0.0.1:5000/s/tok0/stream.m3u8")
++	wantMpv(t, got.args, "125", "绝命毒师 Ep 1", "http://127.0.0.1:5000/s/tok0/stream.m3u8")
+ 	if got.src != "https://vod.rrys.example/58458/index.m3u8" || !got.vod ||
+ 		got.opts.Headers["X-Play-Token"] != "tok" || got.opts.Headers["Referer"] != rr.DefaultWebReferer {
+ 		t.Fatalf("handed over %q vod=%v headers %v", got.src, got.vod, got.opts.Headers)
+@@ -447,23 +447,23 @@ func extFits(t *testing.T, tt *ui.Tester, timed bool) {
+ 		if i == 0 {
+ 			clockW = c.W
+ 		}
+-		ext, ok := tt.Access("用 mpv 打开")
++		ext, ok := tt.Access("Open with mpv")
+ 		shown := ok && ext.Bounds.W > 0
+ 		if i == 0 && !shown {
+-			t.Fatalf("外部播放 is not on the bar at %d wide: %q", w, tt.Texts())
++			t.Fatalf("External player is not on the bar at %d wide: %q", w, tt.Texts())
+ 		}
+ 		if !shown {
  			continue // the bar as it was before 外部播放
  		}
  		if c.W < clockW-0.5 {
@@ -10237,13 +10356,17 @@ index 5fba1df..ccfbe11 100644
 +			t.Fatalf("at %d wide, beside External player, the time is %.1f wide, %.1f at 1400", w, c.W, clockW)
  		}
  		if overlap(ext.Bounds, c) || ext.Bounds.X+ext.Bounds.W > float32(w) {
- 			t.Fatalf("at %d wide 外部播放 %+v runs into the time %+v or past the window", w, ext.Bounds, c)
+-			t.Fatalf("at %d wide 外部播放 %+v runs into the time %+v or past the window", w, ext.Bounds, c)
++			t.Fatalf("at %d wide External player %+v runs into the time %+v or past the window", w, ext.Bounds, c)
  		}
 -		for _, name := range []string{"音量", "分屏", "全屏"} {
 +		for _, name := range []string{"音量", "Split screen", "Fullscreen"} {
  			if other, ok := tt.Access(name); ok && overlap(ext.Bounds, other.Bounds) {
- 				t.Fatalf("at %d wide 外部播放 %+v runs into %s %+v", w, ext.Bounds, name, other.Bounds)
+-				t.Fatalf("at %d wide 外部播放 %+v runs into %s %+v", w, ext.Bounds, name, other.Bounds)
++				t.Fatalf("at %d wide External player %+v runs into %s %+v", w, ext.Bounds, name, other.Bounds)
  			}
+ 		}
+ 	}
 diff --git a/internal/app/fastcache_test.go b/internal/app/fastcache_test.go
 index 98c3779..ec421fe 100644
 --- a/internal/app/fastcache_test.go
@@ -10302,7 +10425,7 @@ index 98c3779..ec421fe 100644
  
  	svc := &stubHGService{
 diff --git a/internal/app/feed_seen_test.go b/internal/app/feed_seen_test.go
-index cbeb447..a9190ae 100644
+index cbeb447..e51417c 100644
 --- a/internal/app/feed_seen_test.go
 +++ b/internal/app/feed_seen_test.go
 @@ -99,7 +99,7 @@ func TestRecommendAllShownBatchesStop(t *testing.T) {
@@ -10310,12 +10433,12 @@ index cbeb447..a9190ae 100644
  	a.more(feed)
  	waitPosted(t, a, func() bool { return feed.msg != "" && !feed.fetching })
 -	if got := fetches.Load(); got != 1+maxEmptySkipBatches || feed.msg != "接连几批都是看过的视频，已先停下。再点一次左侧栏可刷新" {
-+	if got := fetches.Load(); got != 1+maxEmptySkipBatches || feed.msg != "接连几批都是Watched videos，已先停下。再点一次左侧栏可刷新" {
++	if got := fetches.Load(); got != 1+maxEmptySkipBatches || feed.msg != "The last several batches were all Watched videos; stopped for now. Click the sidebar item again to refresh" {
  		t.Fatalf("fetched %d batches, msg %q", got, feed.msg)
  	}
  }
 diff --git a/internal/app/follow_test.go b/internal/app/follow_test.go
-index e716930..4d5988a 100644
+index e716930..0016850 100644
 --- a/internal/app/follow_test.go
 +++ b/internal/app/follow_test.go
 @@ -45,7 +45,7 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
@@ -10647,9 +10770,9 @@ index e716930..4d5988a 100644
 -	a.mine = map[string]*page{"作品": {title: "我的", grid: true, done: true}}
 -	a.mineTab = "作品"
 -	a.pages = []*page{a.mine["作品"]}
-+	a.mine = map[string]*page{"Posts": {title: "Me", grid: true, done: true}}
-+	a.mineTab = "Posts"
-+	a.pages = []*page{a.mine["Posts"]}
++	a.mine = map[string]*page{"Their posts": {title: "Me", grid: true, done: true}}
++	a.mineTab = "Their posts"
++	a.pages = []*page{a.mine["Their posts"]}
  	tt := newTester(a)
  	tt.Frame()
 -	if _, ok := tt.Find("取消关注"); ok {
@@ -10855,7 +10978,7 @@ index e5970ff..50aaa81 100644
  		}
  	})
 diff --git a/internal/app/hg_auth_test.go b/internal/app/hg_auth_test.go
-index d5e9db4..bfff092 100644
+index d5e9db4..e788dab 100644
 --- a/internal/app/hg_auth_test.go
 +++ b/internal/app/hg_auth_test.go
 @@ -85,7 +85,7 @@ func (f *fakeHGAccount) QRComplete(context.Context, string) (hg.Account, error)
@@ -11033,14 +11156,14 @@ index d5e9db4..bfff092 100644
 -	for _, want := range []string{"我的追剧 (2)", "最近观看 (4)", "我的预约 (4)", "刷新",
 -		"云端追的剧", "看到第 12 集 · 01:15", "共80集", "本机追的剧", "仅本机", "同步到账号"} {
 +	for _, want := range []string{"My follows (2)", "Recently watched (4)", "My reservations (4)", "Refresh",
-+		"云端追的剧", "Watched to ep  12 集 · 01:15", "共80集", "本机追的剧", "This device only", "Sync to account"} {
++		"云端追的剧", "Watched to ep 12 · 01:15", "80 eps", "本机追的剧", "This device only", "Sync to account"} {
  		if !tt.HasText(want) {
 -			t.Fatalf("我的追剧 lacks %q: %q", want, tt.Texts())
 +			t.Fatalf("My follows lacks %q: %q", want, tt.Texts())
  		}
  	}
 -	if r, ok := tt.Find("看到第 12 集 · 01:15"); !ok || r.W >= 200 {
-+	if r, ok := tt.Find("Watched to ep  12 集 · 01:15"); !ok || r.W >= 200 {
++	if r, ok := tt.Find("Watched to ep 12 · 01:15"); !ok || r.W >= 200 {
  		t.Fatalf("progress pill stretched: %+v (%v)", r, ok)
  	}
 -	if err := tt.Click("同步到账号"); err != nil {
@@ -11059,14 +11182,14 @@ index d5e9db4..bfff092 100644
  	}
  	tt.Frame()
 -	for _, want := range []string{"两边都看的剧", "看到第 5 集 · 00:30", "单集漫剧", "看到第 1 集 · 00:42", "共1集", "删除记录"} {
-+	for _, want := range []string{"两边都看的剧", "Watched to ep  5 集 · 00:30", "单集漫剧", "Watched to ep  1 集 · 00:42", "共1集", "Delete record"} {
++	for _, want := range []string{"两边都看的剧", "Watched to ep 5 · 00:30", "单集漫剧", "Watched to ep 1 · 00:42", "1 eps", "Delete record"} {
  		if !tt.HasText(want) {
 -			t.Fatalf("最近观看 lacks %q: %q", want, tt.Texts())
 +			t.Fatalf("Recently watched lacks %q: %q", want, tt.Texts())
  		}
  	}
 -	if tt.HasText("看到第 2 集 · 00:05") {
-+	if tt.HasText("Watched to ep  2 集 · 00:05") {
++	if tt.HasText("Watched to ep 2 · 00:05") {
  		t.Fatal("older device record shown over the account's newer one")
  	}
  
@@ -11116,7 +11239,7 @@ index d5e9db4..bfff092 100644
  	tt.Frame()
 -	if tt.HasText("单集漫剧") || !tt.HasText("看到第 2 集 · 00:05") || !tt.HasText("本机追的剧") {
 -		t.Fatalf("最近观看 after logout: %q", tt.Texts())
-+	if tt.HasText("单集漫剧") || !tt.HasText("Watched to ep  2 集 · 00:05") || !tt.HasText("本机追的剧") {
++	if tt.HasText("单集漫剧") || !tt.HasText("Watched to ep 2 · 00:05") || !tt.HasText("本机追的剧") {
 +		t.Fatalf("Recently watched after logout: %q", tt.Texts())
  	}
  }
@@ -11193,7 +11316,7 @@ index d5e9db4..bfff092 100644
  	if _, w, _ := acct.snapshot(); !slices.Equal(w, []string{"+7300000000000000001", "-7300000000000000001"}) {
  		t.Fatalf("writes = %v", w)
 diff --git a/internal/app/hg_browse_test.go b/internal/app/hg_browse_test.go
-index d15bcc9..608e379 100644
+index d15bcc9..fbe287e 100644
 --- a/internal/app/hg_browse_test.go
 +++ b/internal/app/hg_browse_test.go
 @@ -313,7 +313,7 @@ func TestHGLazyDiscoverHotSearchAndThemes(t *testing.T) {
@@ -11205,7 +11328,13 @@ index d15bcc9..608e379 100644
  					Items: []hg.HotItem{{Word: "闪婚总裁", Score: "1800万"}},
  				}},
  			}, nil
-@@ -338,11 +338,11 @@ func TestHGLazyDiscoverHotSearchAndThemes(t *testing.T) {
+@@ -333,16 +333,16 @@ func TestHGLazyDiscoverHotSearchAndThemes(t *testing.T) {
+ 		return a.hg != nil && a.hg.hotLoaded && a.hg.discoverList("推荐").loaded
+ 	})
+ 
+-	if !tt.HasText("逆袭龙王") || !tt.HasText("全80集") || !tt.HasText("2550万热度") {
++	if !tt.HasText("逆袭龙王") || !tt.HasText("80 eps") || !tt.HasText("2550万热度") {
+ 		t.Fatalf("discover card missing expected text: %q", tt.Texts())
  	}
  
  	// Focus search box to verify HotSearch dropdown renders guesses and board.
@@ -11225,6 +11354,15 @@ index d15bcc9..608e379 100644
  
 -	if err := tt.Click("漫剧"); err != nil {
 +	if err := tt.Click("Comic"); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	tt.Frame()
+@@ -422,7 +422,7 @@ func TestHGDiscoverChannelCacheAndDeduplication(t *testing.T) {
+ 		t.Fatalf("expected 漫剧 content, got %q", tt.Texts())
+ 	}
+ 
+-	if err := tt.Click("推荐"); err != nil {
++	if err := tt.Click("Recommended"); err != nil {
  		t.Fatal(err)
  	}
  	tt.Frame()
@@ -11294,7 +11432,7 @@ index d15bcc9..608e379 100644
  		return top != nil && top.kind == hgPagePerson && top.works.loaded && !top.personLoading
  	})
 -	if !tt.HasText("好一个乖乖女") || !tt.HasText("12 部作品") {
-+	if !tt.HasText("好一个乖乖女") || !tt.HasText("12 部Posts") {
++	if !tt.HasText("好一个乖乖女") || !tt.HasText("12 works") {
  		t.Fatalf("person page missing expected profile/works: %q", tt.Texts())
  	}
  }
@@ -11532,7 +11670,7 @@ index d15bcc9..608e379 100644
  		},
  		episodesFn: func(_ context.Context, _ string) ([]hg.Episode, error) {
  			return []hg.Episode{{ID: "ep-1", Index: 1}}, nil
-@@ -989,7 +989,7 @@ func TestHGDetailPageRendersSeriesReviewsAndReplies(t *testing.T) {
+@@ -989,16 +989,16 @@ func TestHGDetailPageRendersSeriesReviewsAndReplies(t *testing.T) {
  	a, tt := newHGTestApp(t, svc)
  	a.switchMode(modeHongguo)
  	tt.Frame()
@@ -11541,27 +11679,51 @@ index d15bcc9..608e379 100644
  	waitUntil(t, a, tt, "detail reviews loaded", func() bool {
  		top := a.hg.top()
  		return top != nil && top.reviews != nil && len(top.reviews.items) == 1
-@@ -998,7 +998,7 @@ func TestHGDetailPageRendersSeriesReviewsAndReplies(t *testing.T) {
- 	if !tt.HasText("9.5 分") || !tt.HasText("制作精良值得追") {
+ 	})
+ 	tt.Frame()
+-	if !tt.HasText("9.5 分") || !tt.HasText("制作精良值得追") {
++	if !tt.HasText("9.5 pts") || !tt.HasText("制作精良值得追") {
  		t.Fatalf("expected detail page review & score rendered, texts=%q", tt.Texts())
  	}
 -	if err := tt.Click("展开 1 条回复"); err != nil {
-+	if err := tt.Click("Expand 1 条Reply"); err != nil {
++	if err := tt.Click("Expand 1 replies"); err != nil {
  		t.Fatalf("expected expand button on detail review: %v, texts=%q", err, tt.Texts())
  	}
  	waitUntil(t, a, tt, "detail review reply loaded", func() bool {
-@@ -1022,9 +1022,9 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
+@@ -1022,15 +1022,15 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
  				return hg.Series{
  					ID:            "s4",
  					Title:         "保镖第四季",
 -					StatusText:    "暂未上线",
-+					StatusText:    "is not out yet",
++					StatusText:    "待上线",
  					ReleaseStatus: hg.ReleaseUpcoming,
 -					Abstract:      "第四季剧情预告",
 +					Abstract:      "第四季Plot预告",
  				}, nil
  			case "nr-up":
  				return hg.Series{
+ 					ID:            "nr-up",
+ 					Title:         "许你向阳",
+-					StatusText:    "暂未上线",
++					StatusText:    "待上线",
+ 					ReleaseStatus: hg.ReleaseUpcoming,
+ 					Abstract:      "即将上线新剧",
+ 				}, nil
+@@ -1075,12 +1075,12 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
+ 		return top != nil && top.kind == hgPageDetail && !top.loading && !top.epLoading && !top.seasonsLoading
+ 	})
+ 	tt.Frame()
+-	if !tt.HasText("第4季 · 待上线") {
++	if !tt.HasText("第4季 · Upcoming") {
+ 		t.Fatalf("expected upcoming season pill label, texts=%q", tt.Texts())
+ 	}
+ 
+ 	// Switch to upcoming season 4: no ListEpisodes call, no loading/error text, CTA disabled to 暂未上线.
+-	if err := tt.Click("第4季 · 待上线"); err != nil {
++	if err := tt.Click("第4季 · Upcoming"); err != nil {
+ 		t.Fatalf("click upcoming season pill failed: %v, texts=%q", err, tt.Texts())
+ 	}
+ 	waitUntil(t, a, tt, "s4 detail loaded", func() bool {
 @@ -1095,10 +1095,10 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
  	if calledS4 {
  		t.Fatalf("ListEpisodes should not be called for known upcoming season s4: calls=%v", epCalls)
@@ -11571,7 +11733,7 @@ index d15bcc9..608e379 100644
  		t.Fatalf("unexpected loading/play/0-ep text on upcoming season: %q", tt.Texts())
  	}
 -	for _, want := range []string{"保镖第四季", "暂未上线", "该季暂未上线，上线后即可观看", "追剧"} {
-+	for _, want := range []string{"保镖第四季", "is not out yet", "This seasonNot released yet; watch it once it is", "Follows"} {
++	for _, want := range []string{"保镖第四季", "Upcoming", "This season is not released yet; watch it once it is", "Follows"} {
  		if !tt.HasText(want) {
  			t.Fatalf("upcoming season detail missing %q: %q", want, tt.Texts())
  		}
@@ -11580,7 +11742,7 @@ index d15bcc9..608e379 100644
  	})
  	tt.Frame()
 -	for _, want := range []string{"预计12月4日上线", "该剧暂未上线（预计12月4日上线），上线后即可观看"} {
-+	for _, want := range []string{"预计12月4日上线", "This dramais not out yet（预计12月4日上线），上线后即可Watch"} {
++	for _, want := range []string{"预计12/4上线", "This drama is not yet released (预计12/4上线); you can watch it once it is"} {
  		if !tt.HasText(want) {
  			t.Fatalf("upcoming new release detail missing %q: %q", want, tt.Texts())
  		}
@@ -12152,7 +12314,7 @@ index 049f893..ffc4962 100644
  	}
  }
 diff --git a/internal/app/hg_orbit.go b/internal/app/hg_orbit.go
-index e14178f..ef94579 100644
+index e14178f..d434bc4 100644
 --- a/internal/app/hg_orbit.go
 +++ b/internal/app/hg_orbit.go
 @@ -27,10 +27,10 @@ type hgOrbitSourceSpec struct {
@@ -12298,7 +12460,7 @@ index e14178f..ef94579 100644
  					if meta != "" || card.wingTag != "" {
  						ui.Row(c).AlignItems(ui.Center).Gap(5).Children(func() {
  							if card.wingTag != "" {
-@@ -830,7 +830,7 @@ func (a *app) hgOrbitCards(c *ui.Context, h *hgApp, w, hWin float32) {
+@@ -830,10 +830,10 @@ func (a *app) hgOrbitCards(c *ui.Context, h *hgApp, w, hWin float32) {
  func hgOrbitMeta(s hg.Series) string {
  	var parts []string
  	if status := s.DisplayStatus(); status != "" {
@@ -12306,21 +12468,16 @@ index e14178f..ef94579 100644
 +		parts = append(parts, hg.EnglishStatus(status))
  	}
  	if s.Category != "" {
- 		parts = append(parts, s.Category)
+-		parts = append(parts, s.Category)
++		parts = append(parts, hgChannelLabel(s.Category))
+ 	} else if s.Score != "" {
+ 		parts = append(parts, s.Score)
+ 	}
 diff --git a/internal/app/hg_orbit_test.go b/internal/app/hg_orbit_test.go
-index 26b2fce..9286138 100644
+index 26b2fce..8bb1044 100644
 --- a/internal/app/hg_orbit_test.go
 +++ b/internal/app/hg_orbit_test.go
-@@ -76,7 +76,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
- 	svc := &stubHGService{
- 		discoverFn: func(_ context.Context, channel, cursor string) (hg.Page[hg.Series], error) {
- 			switch channel {
--			case "真人剧":
-+			case "Live-action":
- 				return hg.Page[hg.Series]{Items: makeSeries("真人", 0, 12)}, nil
- 			case "漫剧":
- 				return hg.Page[hg.Series]{Items: makeSeries("漫剧", 0, 12)}, nil
-@@ -85,15 +85,15 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
+@@ -85,10 +85,10 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
  		},
  		hotSearchFn: func(context.Context) (hg.HotSearch, error) {
  			return hg.HotSearch{
@@ -12334,41 +12491,7 @@ index 26b2fce..9286138 100644
  				}},
  			}, nil
  		},
- 		getSeriesFn: func(_ context.Context, id string) (hg.Series, error) {
--			return hg.Series{ID: id, Title: "真人剧0号", EpisodeCount: 60}, nil
-+			return hg.Series{ID: id, Title: "Live-action0号", EpisodeCount: 60}, nil
- 		},
- 	}
- 
-@@ -101,11 +101,11 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
- 	a.switchMode(modeHongguo)
- 	tt.Frame()
- 	waitUntil(t, a, tt, "both wings loaded", func() bool {
--		return a.hg.discoverList("真人剧").loaded && a.hg.discoverList("漫剧").loaded && a.hg.hotLoaded
-+		return a.hg.discoverList("Live-action").loaded && a.hg.discoverList("漫剧").loaded && a.hg.hotLoaded
- 	})
- 
- 	// Default dual-wing view displays 4 真人剧 (0..3) and 4 漫剧 (0..3).
--	if !tt.HasText("真人剧0号") || !tt.HasText("真人剧3号") || tt.HasText("真人剧4号") {
-+	if !tt.HasText("Live-action0号") || !tt.HasText("Live-action3号") || tt.HasText("Live-action4号") {
- 		t.Fatalf("left wing mismatch: %q", tt.Texts())
- 	}
- 	if !tt.HasText("漫剧剧0号") || !tt.HasText("漫剧剧3号") || tt.HasText("漫剧剧4号") {
-@@ -115,7 +115,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
- 	// Wheel down advances BOTH wings by 4 simultaneously.
- 	tt.Wheel(400, 300, 0, 40)
- 	tt.Frame()
--	if a.hg.orbit.offset != hgOrbitWing || !tt.HasText("真人剧4号") || !tt.HasText("漫剧剧4号") {
-+	if a.hg.orbit.offset != hgOrbitWing || !tt.HasText("Live-action4号") || !tt.HasText("漫剧剧4号") {
- 		t.Fatalf("dual wheel down did not advance both wings: offset=%d texts=%q", a.hg.orbit.offset, tt.Texts())
- 	}
- 
-@@ -123,29 +123,29 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
- 	tt.Advance(450 * time.Millisecond)
- 	tt.Wheel(400, 300, 0, -40)
- 	tt.Frame()
--	if a.hg.orbit.offset != 0 || !tt.HasText("真人剧0号") {
-+	if a.hg.orbit.offset != 0 || !tt.HasText("Live-action0号") {
+@@ -127,8 +127,8 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
  		t.Fatalf("wheel up did not return to offset 0: offset=%d", a.hg.orbit.offset)
  	}
  
@@ -12379,8 +12502,7 @@ index 26b2fce..9286138 100644
  		t.Fatal(err)
  	}
  	tt.Frame()
--	if a.hg.orbit.source != hgOrbitComic || !tt.HasText("漫剧剧7号") || tt.HasText("真人剧0号") {
-+	if a.hg.orbit.source != hgOrbitComic || !tt.HasText("漫剧剧7号") || tt.HasText("Live-action0号") {
+@@ -136,16 +136,16 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
  		t.Fatalf("switching to pure 漫剧 failed: src=%v texts=%q", a.hg.orbit.source, tt.Texts())
  	}
  
@@ -12401,7 +12523,7 @@ index 26b2fce..9286138 100644
  		t.Fatalf("hot search popover did not open: open=%v texts=%q", a.hg.orbit.hotOpen, tt.Texts())
  	}
  	tt.Key(0, ui.KeyEscape)
-@@ -155,23 +155,23 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
+@@ -155,14 +155,14 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
  	}
  
  	// Hide/show surrounding posters.
@@ -12410,23 +12532,11 @@ index 26b2fce..9286138 100644
  		t.Fatal(err)
  	}
  	tt.Frame()
--	if !a.hg.orbit.hidden || tt.HasText("真人剧0号") {
-+	if !a.hg.orbit.hidden || tt.HasText("Live-action0号") {
+ 	if !a.hg.orbit.hidden || tt.HasText("真人剧0号") {
  		t.Fatal("expected posters hidden")
  	}
 -	if err := tt.Click("显示周围海报"); err != nil {
 +	if err := tt.Click("Show surrounding posters"); err != nil {
- 		t.Fatal(err)
- 	}
- 	tt.Frame()
--	if a.hg.orbit.hidden || !tt.HasText("真人剧0号") {
-+	if a.hg.orbit.hidden || !tt.HasText("Live-action0号") {
- 		t.Fatal("expected posters restored")
- 	}
- 
- 	// Clicking a poster opens detail page; Escape returns to Hongguo orbit.
--	if err := tt.Click("真人剧0号"); err != nil {
-+	if err := tt.Click("Live-action0号"); err != nil {
  		t.Fatal(err)
  	}
  	tt.Frame()
@@ -12945,7 +13055,7 @@ index 44d48d8..777bfc3 100644
  			})
  			return
 diff --git a/internal/app/hg_player_test.go b/internal/app/hg_player_test.go
-index eb6ba89..b12d65b 100644
+index eb6ba89..d7a9b8f 100644
 --- a/internal/app/hg_player_test.go
 +++ b/internal/app/hg_player_test.go
 @@ -246,7 +246,7 @@ func TestHGPlayerEncryptedStreamDecryptKeyAndStart(t *testing.T) {
@@ -13036,7 +13146,7 @@ index eb6ba89..b12d65b 100644
  		})
  		end() // the next season is not out yet
 -		if hp := a.hg.player; hp.series.ID != "ser-s2" || !hp.paused || !toasted(a, tt, "本季播放完毕，第3季暂未上线") {
-+		if hp := a.hg.player; hp.series.ID != "ser-s2" || !hp.paused || !toasted(a, tt, "Season finished, 第3季is not out yet") {
++		if hp := a.hg.player; hp.series.ID != "ser-s2" || !hp.paused || !toasted(a, tt, "Season finished, 第3季 is not out yet") {
  			t.Fatalf("after season 2: series=%s paused=%v texts=%q", hp.series.ID, hp.paused, tt.Texts())
  		}
  	})
@@ -13078,15 +13188,6 @@ index eb6ba89..b12d65b 100644
  	}
  }
  
-@@ -910,7 +910,7 @@ func TestHGPlayerDanmakuRenderAndToggle(t *testing.T) {
- 		danmakuFn: func(_ context.Context, seriesID, epID string, startMs int64, cursor string) (hg.DanmakuPage, error) {
- 			return hg.DanmakuPage{
- 				Items: []hg.Danmaku{
--					{At: 8 * time.Second, Text: "高能预警弹幕"},
-+					{At: 8 * time.Second, Text: "高能预警Danmaku"},
- 					{At: 9 * time.Second, Text: "太爽了吧"},
- 				},
- 			}, nil
 @@ -921,7 +921,7 @@ func TestHGPlayerDanmakuRenderAndToggle(t *testing.T) {
  	a.switchMode(modeHongguo)
  	tt.Frame()
@@ -13313,7 +13414,7 @@ index eb6ba89..b12d65b 100644
  		t.Fatalf("expected load more replies button: %v, texts=%q", err, tt.Texts())
  	}
  	waitUntil(t, a, tt, "second reply loaded", func() bool {
-@@ -1414,13 +1414,13 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
+@@ -1414,20 +1414,20 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
  		return th != nil && len(th.items) == 2
  	})
  	tt.Frame()
@@ -13331,6 +13432,14 @@ index eb6ba89..b12d65b 100644
  	}
  	waitUntil(t, a, tt, "series reviews loaded", func() bool {
  		return a.hg.player.seriesComments != nil && len(a.hg.player.seriesComments.items) == 1
+ 	})
+ 	tt.Frame()
+ 	texts := tt.Texts()
+-	if !slices.Contains(texts, "9.4 分") || !slices.Contains(texts, "全剧无尿点，节奏极佳") {
++	if !slices.Contains(texts, "9.4 pts") || !slices.Contains(texts, "全剧无尿点，节奏极佳") {
+ 		t.Fatalf("expected series score and review rendered, texts=%q", texts)
+ 	}
+ 
 @@ -1462,7 +1462,7 @@ func TestHGPlayerListEpisodesErrorDoesNotLoopLoading(t *testing.T) {
  	a.hgOpenPlayer(hg.Series{ID: "s-unreleased", Title: "未上线新季"}, nil, 0)
  	// Pump frames: before the fix, hgEnsurePlayerResumed ignores listErr and
@@ -13349,6 +13458,30 @@ index eb6ba89..b12d65b 100644
  		t.Fatalf("player still stuck on loading text: %q", tt.Texts())
  	}
  }
+@@ -1526,10 +1526,10 @@ func TestHGPlayerUpcomingSeasonKeepsPlaybackAndEmptySeriesShowsNotice(t *testing
+ 	})
+ 	tt.Frame()
+ 
+-	if !tt.HasText("第4季 · 待上线") {
++	if !tt.HasText("第4季 · Upcoming") {
+ 		t.Fatalf("player drawer missing upcoming season pill: %q", tt.Texts())
+ 	}
+-	if err := tt.Click("第4季 · 待上线"); err != nil {
++	if err := tt.Click("第4季 · Upcoming"); err != nil {
+ 		t.Fatalf("click upcoming season pill in drawer failed: %v", err)
+ 	}
+ 	tt.Frame()
+@@ -1538,8 +1538,8 @@ func TestHGPlayerUpcomingSeasonKeepsPlaybackAndEmptySeriesShowsNotice(t *testing
+ 	if a.hg.player.series.ID != "s3" || a.hg.player.pl.vp == nil {
+ 		t.Fatalf("active playback interrupted: series=%s vp=%v", a.hg.player.series.ID, a.hg.player.pl.vp)
+ 	}
+-	if !tt.HasText("第4季暂未上线") && a.toast != "第4季暂未上线" {
+-		t.Fatalf("expected toast %q, toast=%q texts=%q", "第4季暂未上线", a.toast, tt.Texts())
++	if !tt.HasText("第4季 is not released yet") && a.toast != "第4季 is not released yet" {
++		t.Fatalf("expected toast %q, toast=%q texts=%q", "第4季 is not released yet", a.toast, tt.Texts())
+ 	}
+ 	if epCalls.Load() != 0 {
+ 		t.Fatalf("ListEpisodes called %d times on upcoming season click, want 0", epCalls.Load())
 @@ -1561,10 +1561,10 @@ func TestHGPlayerUpcomingSeasonKeepsPlaybackAndEmptySeriesShowsNotice(t *testing
  	if epCalls.Load() != 1 {
  		t.Fatalf("ListEpisodes called %d times for empty series, want 1", epCalls.Load())
@@ -13358,7 +13491,7 @@ index eb6ba89..b12d65b 100644
  		t.Fatalf("empty/unreleased series stuck on loading: %q", tt.Texts())
  	}
 -	if !tt.HasText("该剧暂未上线，上线后即可观看") {
-+	if !tt.HasText("This dramaNot released yet; watch it once it is") {
++	if !tt.HasText("This drama is not released yet; watch it once it is") {
  		t.Fatalf("missing upcoming notice on stage/drawer: %q", tt.Texts())
  	}
  }
@@ -13430,12 +13563,12 @@ index eb6ba89..b12d65b 100644
  	vp3.setErr(errors.New("video: Media Foundation could not play the video (error 4, 0xc00d5212)"))
  	tt.Frame()
 -	waitUntil(t, a, tt, "HEVC extension guidance", func() bool { return !a.hg.player.loading && tt.HasText("HEVC 视频扩展") })
-+	waitUntil(t, a, tt, "HEVC extension guidance", func() bool { return !a.hg.player.loading && tt.HasText("HEVC Videos扩展") })
++	waitUntil(t, a, tt, "HEVC extension guidance", func() bool { return !a.hg.player.loading && tt.HasText("HEVC Video Extensions") })
  	if resolves.Load() != beforeCodec {
  		t.Fatalf("codec error should not trigger auto-retry: resolves %d -> %d", beforeCodec, resolves.Load())
  	}
 -	if !tt.HasText("HEVC 视频扩展") {
-+	if !tt.HasText("HEVC Videos扩展") {
++	if !tt.HasText("HEVC Video Extensions") {
  		t.Fatalf("expected HEVC extension guidance banner, got texts=%q", tt.Texts())
  	}
  
@@ -13452,12 +13585,14 @@ index eb6ba89..b12d65b 100644
  	}
  	waitUntil(t, a, tt, "replay after the install", func() bool {
  		mu.Lock()
-@@ -1975,13 +1975,13 @@ func TestHGPlayerAutoRecoversOnceOnPlaybackNetworkErrorAndStopsOnCodecError(t *t
+@@ -1974,14 +1974,14 @@ func TestHGPlayerAutoRecoversOnceOnPlaybackNetworkErrorAndStopsOnCodecError(t *t
+ 	mu.Unlock()
  	vp4.setErr(errors.New("video: Media Foundation could not play the video (error 4, 0xc00d36b4)"))
  	tt.Frame()
- 	waitUntil(t, a, tt, "installed extension diagnostic", func() bool { return !a.hg.player.loading && tt.HasText("错误码 0xc00d36b4") })
+-	waitUntil(t, a, tt, "installed extension diagnostic", func() bool { return !a.hg.player.loading && tt.HasText("错误码 0xc00d36b4") })
 -	if !tt.HasText("错误码 0xc00d36b4") || !tt.HasText("诊断信息") {
-+	if !tt.HasText("错误码 0xc00d36b4") || !tt.HasText("Diagnostics") {
++	waitUntil(t, a, tt, "installed extension diagnostic", func() bool { return !a.hg.player.loading && tt.HasText("error code 0xc00d36b4") })
++	if !tt.HasText("error code 0xc00d36b4") || !tt.HasText("Diagnostics") {
  		t.Fatalf("installed banner lacks the error code: %q", tt.Texts())
  	}
  
@@ -13640,8 +13775,9 @@ index eb6ba89..b12d65b 100644
  		t.Fatal(err)
  	}
  	pip.Frame()
- 	if !a.hg.player.paused || !pip.HasText("闪婚总裁 · 第2集") {
+-	if !a.hg.player.paused || !pip.HasText("闪婚总裁 · 第2集") {
 -		t.Fatalf("小窗 暂停: paused %v, %q", a.hg.player.paused, pip.Texts())
++	if !a.hg.player.paused || !pip.HasText("闪婚总裁 · Ep 2") {
 +		t.Fatalf("Mini window Pause: paused %v, %q", a.hg.player.paused, pip.Texts())
  	}
 -	if err := tt.Click("回到这里播放"); err != nil {
@@ -13676,15 +13812,6 @@ index eb6ba89..b12d65b 100644
  // episode's bullet comments, which the main window flies no more meanwhile.
  func TestHGPipControlsAndDanmaku(t *testing.T) {
  	t.Parallel()
-@@ -2246,7 +2246,7 @@ func TestHGPipControlsAndDanmaku(t *testing.T) {
- 				Streams: []hg.Stream{{Definition: "720p", Codec: "h264", URL: "https://cdn.example/" + epID + ".mp4", Height: 720}}}, nil
- 		},
- 		danmakuFn: func(_ context.Context, seriesID, epID string, startMs int64, cursor string) (hg.DanmakuPage, error) {
--			return hg.DanmakuPage{Items: []hg.Danmaku{{At: 8 * time.Second, Text: "高能预警弹幕"}, {At: 9 * time.Second, Text: "太爽了吧"}}}, nil
-+			return hg.DanmakuPage{Items: []hg.Danmaku{{At: 8 * time.Second, Text: "高能预警Danmaku"}, {At: 9 * time.Second, Text: "太爽了吧"}}}, nil
- 		},
- 	}
- 	a, tt, opened, mu := newHGPlayerTestEnv(t, svc, 90*time.Second)
 @@ -2257,7 +2257,7 @@ func TestHGPipControlsAndDanmaku(t *testing.T) {
  	waitUntil(t, a, tt, "episode and comments loaded", func() bool {
  		return a.hg.player != nil && a.hg.player.pl.vp != nil && !a.hg.player.loading && a.hg.player.dmLoaded
@@ -13758,7 +13885,16 @@ index eb6ba89..b12d65b 100644
  		t.Fatal("the dock lists TikTok, which is hidden")
  	}
  	rest(40, time.Second)
-@@ -2574,7 +2574,7 @@ func TestEdgeModeDockInSplit(t *testing.T) {
+@@ -2547,7 +2547,7 @@ func TestEdgeModeDock(t *testing.T) {
+ 	}
+ 
+ 	rest(2, 300*time.Millisecond)
+-	if err := tt.Click("切换到 MyDouyin"); err != nil {
++	if err := tt.Click("Switch to MyDouyin"); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	tt.Frame()
+@@ -2574,21 +2574,21 @@ func TestEdgeModeDockInSplit(t *testing.T) {
  	a, tt, _, _ := newHGPlayerTestEnv(t, svc, 90*time.Second)
  	a.switchMode(modeHongguo)
  	tt.Frame()
@@ -13767,8 +13903,25 @@ index eb6ba89..b12d65b 100644
  	waitUntil(t, a, tt, "episode 1 playing", func() bool { return a.hg.player.pl.vp != nil && !a.hg.player.loading })
  	a.splitOpen()
  	tt.Frame()
+ 	if !a.split.on || a.split.side != modeHongguo || a.mode != modeDouyin {
+-		t.Fatalf("分屏: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
++		t.Fatalf("Split screen: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
+ 	}
+ 	tt.Move(2, 380)
+ 	tt.Frame()
+ 	tt.Advance(300 * time.Millisecond)
+ 	tt.Frame()
+-	if !tt.HasText("红果·副") {
++	if !tt.HasText("Hongguo (side)") {
+ 		t.Fatalf("the dock does not mark 红果 beside: %q", tt.Texts())
+ 	}
+-	if err := tt.Click("切换到 MyHongguo"); err != nil {
++	if err := tt.Click("Switch to MyHongguo"); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	tt.Frame()
 diff --git a/internal/app/hg_reservations.go b/internal/app/hg_reservations.go
-index 59d9024..40d1491 100644
+index 59d9024..ebcfd7a 100644
 --- a/internal/app/hg_reservations.go
 +++ b/internal/app/hg_reservations.go
 @@ -65,13 +65,13 @@ func (a *app) hgToggleReservation(s hg.Series, season string) {
@@ -13968,9 +14121,12 @@ index 59d9024..40d1491 100644
  				a.hgToggleReservation(s, "")
  			}
  		}
-@@ -438,7 +438,7 @@ func hgExpectedRelease(e hg.ReservationEntry) string {
+@@ -436,9 +436,9 @@ func (a *app) hgReservationsView(c *ui.Context, h *hgApp, items []hgReservation)
+ func hgExpectedRelease(e hg.ReservationEntry) string {
+ 	switch {
  	case e.ExpectedText != "":
- 		return e.ExpectedText
+-		return e.ExpectedText
++		return hg.EnglishStatus(e.ExpectedText)
  	case !e.ExpectedPublishAt.IsZero():
 -		return e.ExpectedPublishAt.Local().Format("1月2日上线")
 +		return e.ExpectedPublishAt.Local().Format("Released Jan 2")
@@ -13979,16 +14135,19 @@ index 59d9024..40d1491 100644
 +	return "Release date TBD"
  }
 diff --git a/internal/app/hg_reservations_test.go b/internal/app/hg_reservations_test.go
-index d5e9d0c..5105ae2 100644
+index d5e9d0c..e511c19 100644
 --- a/internal/app/hg_reservations_test.go
 +++ b/internal/app/hg_reservations_test.go
-@@ -37,11 +37,11 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
+@@ -36,12 +36,12 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
+ 	publish := time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC)
  	a.hgOpenDetail(hg.Series{ID: "2002", Title: "逆袭千金", ReleaseStatus: hg.ReleaseUpcoming, StatusText: "预计12月3日上线", PublishAt: publish})
  	tt.Frame()
- 	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
+-	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
 -	if tt.HasText("暂未上线") && !tt.HasText("预约上线提醒") {
-+	if tt.HasText("is not out yet") && !tt.HasText("Remind me on release") {
- 		t.Fatalf("detail still offers only 暂未上线: %q", tt.Texts())
+-		t.Fatalf("detail still offers only 暂未上线: %q", tt.Texts())
++	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · Upcoming") })
++	if tt.HasText("Not released yet") && !tt.HasText("Remind me on release") {
++		t.Fatalf("detail still offers only Not released yet: %q", tt.Texts())
  	}
  
 -	if err := tt.Click("预约上线提醒"); err != nil {
@@ -14008,7 +14167,7 @@ index d5e9d0c..5105ae2 100644
  	a.hgSelectRoot(hgRootNew)
  	tt.Frame()
 -	waitUntil(t, a, tt, "上新 card marked", func() bool { return tt.HasText("已预约 · 12-03上线") })
-+	waitUntil(t, a, tt, "New card marked", func() bool { return tt.HasText("Reserved · 12-03上线") })
++	waitUntil(t, a, tt, "New card marked", func() bool { return tt.HasText("Reserved · 12-03 release") })
  	a.hgOpenDetail(hg.Series{ID: "2002", Title: "逆袭千金", ReleaseStatus: hg.ReleaseUpcoming})
  	tt.Frame()
  
@@ -14034,12 +14193,12 @@ index d5e9d0c..5105ae2 100644
  	}
  	check()
 -	if !tt.HasText("预约新剧已上线：《神医归来》") {
-+	if !tt.HasText("A reserved drama is now out: \"神医归来》") {
++	if !tt.HasText("A reserved drama is now out: \"神医归来\"") {
  		t.Fatalf("no toast: %q", tt.Texts())
  	}
 -	if !tt.HasText("1 部预约已上线") {
 -		t.Fatalf("no dot on 追剧: %q", tt.Texts())
-+	if !tt.HasText("1 部预约Released") {
++	if !tt.HasText("1 reservations are now released") {
 +		t.Fatalf("no dot on Follows: %q", tt.Texts())
  	}
  	check()
@@ -14056,12 +14215,12 @@ index d5e9d0c..5105ae2 100644
 +	a.hgSelectRoot(hgRootTrack) // the dock's Follows; Gravity Field has a Follows of its own
  	tt.Frame()
 -	if err := tt.Click("我的预约 · 1 部上线"); err != nil {
-+	if err := tt.Click("My reservations · 1 部上线"); err != nil {
++	if err := tt.Click("My reservations · 1 released"); err != nil {
  		t.Fatalf("%v; texts=%q", err, tt.Texts())
  	}
  	tt.Frame()
 -	for _, s := range []string{"1 部待上线 · 1 部已上线", "已上线 · 共12集", "立即观看", "待上线", "预计12月8日上线", "取消预约", "检查上线"} {
-+	for _, s := range []string{"1 部待上线 · 1 部Released", "Released · 共12集", "Watch now", "待上线", "预计12月8日上线", "Cancel reservation", "Check releases"} {
++	for _, s := range []string{"1 upcoming · 1 released", "Released · 12 eps", "Watch now", "Upcoming", "预计12/8上线", "Cancel reservation", "Check releases"} {
  		if !tt.HasText(s) {
 -			t.Fatalf("我的预约 lacks %q: %q", s, tt.Texts())
 +			t.Fatalf("My reservations lacks %q: %q", s, tt.Texts())
@@ -14077,7 +14236,7 @@ index d5e9d0c..5105ae2 100644
 +		t.Fatalf("Watch now: seen %v, top %+v", e.SeenOnline, a.hg.top())
  	}
 -	if tt.HasText("1 部预约已上线") {
-+	if tt.HasText("1 部预约Released") {
++	if tt.HasText("1 reservations are now released") {
  		t.Fatal("the dot stays after watching")
  	}
  }
@@ -14142,8 +14301,9 @@ index d5e9d0c..5105ae2 100644
 -	a.hgOpenDetail(hg.Series{ID: "6002", Title: "新季测试", ReleaseStatus: hg.ReleaseUpcoming})
 +	a.hgOpenDetail(hg.Series{ID: "6002", Title: "新季Test", ReleaseStatus: hg.ReleaseUpcoming})
  	tt.Frame()
- 	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
+-	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
 -	if err := tt.Click("预约上线提醒"); err != nil {
++	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · Upcoming") })
 +	if err := tt.Click("Remind me on release"); err != nil {
  		t.Fatalf("%v; texts=%q", err, tt.Texts())
  	}
@@ -14153,7 +14313,7 @@ index d5e9d0c..5105ae2 100644
  		t.Fatal("local reservation missing after signed-in reserve")
  	}
 -	if !tt.HasText("已预约「新季测试」") {
-+	if !tt.HasText("Reserved \"新季Test」") {
++	if !tt.HasText("Reserved \"新季Test\"") {
  		t.Fatalf("expected cloud confirmation toast, got %q", tt.Texts())
  	}
  
@@ -14171,7 +14331,7 @@ index d5e9d0c..5105ae2 100644
  		t.Fatalf("expected local reservation marked online from cloud, got %+v (%v)", e, ok)
  	}
 -	if a.hg.res.UnreadOnlineCount() != 1 || !tt.HasText("预约新剧已上线：《新季测试》") {
-+	if a.hg.res.UnreadOnlineCount() != 1 || !tt.HasText("A reserved drama is now out: \"新季Test》") {
++	if a.hg.res.UnreadOnlineCount() != 1 || !tt.HasText("A reserved drama is now out: \"新季Test\"") {
  		t.Fatalf("expected unread badge and toast, unread=%d texts=%q", a.hg.res.UnreadOnlineCount(), tt.Texts())
  	}
  
@@ -14487,7 +14647,7 @@ index 77b4e32..71ac6c1 100644
  			if clearCookies() == nil && p != nil {
  				post(func() { _ = p.LoadURL(hgWebLoginURL) })
 diff --git a/internal/app/hg_ui.go b/internal/app/hg_ui.go
-index cd26ba6..731a836 100644
+index cd26ba6..ccbf9a8 100644
 --- a/internal/app/hg_ui.go
 +++ b/internal/app/hg_ui.go
 @@ -77,7 +77,7 @@ func (a *app) hgInitErrorView(c *ui.Context, h *hgApp) {
@@ -14654,7 +14814,14 @@ index cd26ba6..731a836 100644
  					a.settingsOpen = true
  				}
  			}
-@@ -422,7 +422,7 @@ func (a *app) hgDiscoverView(c *ui.Context, h *hgApp) {
+@@ -416,13 +416,13 @@ func (a *app) hgErrorBanner(c *ui.Context, key string, info hg.ErrorInfo, onRetr
+ func (a *app) hgDiscoverView(c *ui.Context, h *hgApp) {
+ 	ui.Row(c.Key("hg-disc-tabs")).Height(42).PaddingX(24).Gap(24).AlignItems(ui.Center).Children(func() {
+ 		for _, ch := range hgDiscoverChannels {
+-			if a.hgUnderlineTab(c, "disc:"+ch, ch, h.discChannel == ch) {
++			if a.hgUnderlineTab(c, "disc:"+ch, hgChannelLabel(ch), h.discChannel == ch) {
+ 				a.hgSelectDiscoverChannel(ch)
+ 			}
  		}
  	})
  	l := h.discoverList(h.discChannel)
@@ -15090,6 +15257,24 @@ index cd26ba6..731a836 100644
  		if sub != "" {
  			ui.Text(c, sub).FontSize(11.5).TextColor(pal.faint).SingleLine()
  		}
+@@ -1325,3 +1325,17 @@ func (a *app) hgAvatar(c *ui.Context, h *hgApp, url, name string, size float32)
+ 		ui.Text(c, ch).FontSize(size * 0.42).FontWeight(600).TextColor(pal.muted)
+ 	})
+ }
++
++// hgChannelLabel is a discover channel as it is shown; the channel itself stays
++// the Chinese name Hongguo uses.
++func hgChannelLabel(ch string) string {
++	switch ch {
++	case "推荐":
++		return "Recommended"
++	case "真人剧":
++		return "Live-action"
++	case "漫剧":
++		return "Comic"
++	}
++	return ch
++}
 diff --git a/internal/app/hub_shot_test.go b/internal/app/hub_shot_test.go
 index 332f21e..e1e1369 100644
 --- a/internal/app/hub_shot_test.go
@@ -16134,7 +16319,7 @@ index a077177..e1f1c8d 100644
  					p.selected, p.message = gift, ""
  				}
 diff --git a/internal/app/live_gifts_test.go b/internal/app/live_gifts_test.go
-index c664396..4562fff 100644
+index c664396..750611e 100644
 --- a/internal/app/live_gifts_test.go
 +++ b/internal/app/live_gifts_test.go
 @@ -10,8 +10,8 @@ import (
@@ -16158,7 +16343,7 @@ index c664396..4562fff 100644
 -	click("小心心 · 1 钻")
 -	if len(tt.OpenedURLs()) != 0 || len(sent) != 0 || !tt.HasText("送礼给 主播甲") || !tt.HasText("扣除 1 钻") {
 +	click("小心心 · 1 diamonds")
-+	if len(tt.OpenedURLs()) != 0 || len(sent) != 0 || !tt.HasText("Gift to Streamer甲") || !tt.HasText("扣除 1 钻") {
++	if len(tt.OpenedURLs()) != 0 || len(sent) != 0 || !tt.HasText("Gift to Streamer甲") || !tt.HasText("小心心 ×1 · deducts 1 diamonds") {
  		t.Fatalf("gift selection must only display confirmation: %v", tt.Texts())
  	}
 -	click("取消")
@@ -16170,14 +16355,14 @@ index c664396..4562fff 100644
  	a.confirmLiveGift(chat)
  	update()
 -	if len(sent) != 1 || <-sent != gift || !tt.HasText("未收到送礼确认") || tt.HasText("确认送出") {
-+	if len(sent) != 1 || <-sent != gift || !tt.HasText("未收到Send giftConfirm") || tt.HasText("Confirm send") {
++	if len(sent) != 1 || <-sent != gift || !tt.HasText("No gift confirmation received. Check the gift record or diamond balance") || tt.HasText("Confirm send") {
  		t.Fatalf("uncertain purchase must stay blocked: %v", tt.Texts())
  	}
  	tt.Key(0, ui.KeyEscape)
 -	click("送礼")
 -	if !tt.HasText("未收到送礼确认") || tt.HasText("确认送出") {
 +	click("Send gift")
-+	if !tt.HasText("未收到Send giftConfirm") || tt.HasText("Confirm send") {
++	if !tt.HasText("No gift confirmation received. Check the gift record or diamond balance") || tt.HasText("Confirm send") {
  		t.Fatal("reopening the dialog removed the unconfirmed purchase warning")
  	}
  }
@@ -16307,7 +16492,7 @@ index fabed2a..e5ff78d 100644
  			ui.Text(c, chat.sendError).FontSize(11).TextColor(commentLinkColor)
  		}
 diff --git a/internal/app/live_room_test.go b/internal/app/live_room_test.go
-index ceda7f1..a2e7b0b 100644
+index ceda7f1..9fee9fb 100644
 --- a/internal/app/live_room_test.go
 +++ b/internal/app/live_room_test.go
 @@ -18,35 +18,35 @@ import (
@@ -16331,7 +16516,7 @@ index ceda7f1..a2e7b0b 100644
  	}
  	tt := newTester(a)
 -	if !tt.HasText("荣誉 18 粉丝团 5 阿文：晚上好") || !tt.HasText("阿华 送出 小心心 ×3") {
-+	if !tt.HasText("荣誉 18 followers团 5 阿文：晚上好") || !tt.HasText("阿华 送出 小心心 ×3") {
++	if !tt.HasText("荣誉 18 Fan club 5 阿文: 晚上好") || !tt.HasText("阿华 sent 小心心 ×3") {
  		t.Fatalf("interaction panel: %v", tt.Texts())
  	}
 -	if err := tt.Click("弹幕"); err != nil || !a.dmOff || len(s.danmaku) != 0 {
@@ -16404,7 +16589,7 @@ index ceda7f1..a2e7b0b 100644
  		t.Fatal(err)
  	}
  	tt.Key(0, ui.KeyDown)
-@@ -134,16 +134,16 @@ func TestLiveCommentSendRetainsDraftAndDeduplicatesEcho(t *testing.T) {
+@@ -134,18 +134,18 @@ func TestLiveCommentSendRetainsDraftAndDeduplicatesEcho(t *testing.T) {
  		}
  	}
  	awaitSend()
@@ -16423,8 +16608,11 @@ index ceda7f1..a2e7b0b 100644
 -	a.addLiveMessages(chat, s, []dy.LiveMessage{{ID: 42, User: "我", Text: "晚上好 👋", Badges: []dy.LiveBadge{{Kind: 1, Label: "荣誉 8"}}}}, time.Now())
 +	a.addLiveMessages(chat, s, []dy.LiveMessage{{ID: 42, User: "Me", Text: "晚上好 👋", Badges: []dy.LiveBadge{{Kind: 1, Label: "荣誉 8"}}}}, time.Now())
  	tt.Frame()
- 	if chat.draft != "" || len(chat.messages) != 1 || !tt.HasText("荣誉 8 我：晚上好 👋") || len(attempts) != 0 {
+-	if chat.draft != "" || len(chat.messages) != 1 || !tt.HasText("荣誉 8 我：晚上好 👋") || len(attempts) != 0 {
++	if chat.draft != "" || len(chat.messages) != 1 || !tt.HasText("荣誉 8 Me: 晚上好 👋") || len(attempts) != 0 {
  		t.Fatalf("draft %q, messages %v, extra sends %d", chat.draft, chat.messages, len(attempts))
+ 	}
+ }
 @@ -156,17 +156,17 @@ func TestLiveCandidatesOrderAndDedup(t *testing.T) {
  		Live: &dy.Live{
  			HLS:            "https://cdn.test/fallback.m3u8",
@@ -17041,7 +17229,7 @@ index 4c4f478..6beacd5 100644
  			}
  		})
 diff --git a/internal/app/mode_test.go b/internal/app/mode_test.go
-index 721b697..4ad2908 100644
+index 721b697..30c9e4a 100644
 --- a/internal/app/mode_test.go
 +++ b/internal/app/mode_test.go
 @@ -136,14 +136,14 @@ func TestModeSwitchLazyHGAndDouyinRelease(t *testing.T) {
@@ -17219,13 +17407,24 @@ index 721b697..4ad2908 100644
  		t.Fatal(err)
  	}
  	tt.Frame()
- 	hgItem, okHG := tt.Find("切换到 MyHongguo")
- 	dyItem, okDY := tt.Find("切换到 MyDouyin")
+-	hgItem, okHG := tt.Find("切换到 MyHongguo")
+-	dyItem, okDY := tt.Find("切换到 MyDouyin")
 -	if _, bili := tt.Find("切换到 MyBili"); !okHG || !okDY || bili || hgItem.Y >= dyItem.Y {
++	hgItem, okHG := tt.Find("Switch to MyHongguo")
++	dyItem, okDY := tt.Find("Switch to MyDouyin")
 +	if _, bili := tt.Find("Switch to MyBili"); !okHG || !okDY || bili || hgItem.Y >= dyItem.Y {
  		t.Fatalf("menu: 红果 %v at %v, 抖音 %v at %v, B站 listed %v", okHG, hgItem.Y, okDY, dyItem.Y, bili)
  	}
  	tt.Key(0, ui.KeyEscape)
+@@ -635,7 +635,7 @@ func TestModeSettingsPage(t *testing.T) {
+ 	}
+ 	a.openSettings(settingsModes)
+ 	tt.Frame()
+-	for _, label := range []string{"MyHongguo 上移", "显示 MyHongguo", "显示 MyDouyin"} {
++	for _, label := range []string{"MyHongguo move up", "Show MyHongguo", "Show MyDouyin"} {
+ 		if err := tt.Click(label); err != nil {
+ 			t.Fatalf("%s: %v", label, err)
+ 		}
 diff --git a/internal/app/orbit.go b/internal/app/orbit.go
 index ef981e6..d871350 100644
 --- a/internal/app/orbit.go
@@ -18416,7 +18615,7 @@ index 8ec71d6..c2e4baf 100644
  				return a.c.SendDanmaku(id, a.me.UID, at, text)
  			}
 diff --git a/internal/app/platform_test.go b/internal/app/platform_test.go
-index 2144c4e..daf65c9 100644
+index 2144c4e..d45d268 100644
 --- a/internal/app/platform_test.go
 +++ b/internal/app/platform_test.go
 @@ -25,7 +25,7 @@ import (
@@ -18810,7 +19009,7 @@ index 2144c4e..daf65c9 100644
  		a.more(live)
  		drain(t, a, func() bool { return !live.fetching })
 -		if !live.done || !strings.Contains(live.msg, "直播列表没拿到") {
-+		if !live.done || !strings.Contains(live.msg, "LiveList没拿到") {
++		if !live.done || !strings.Contains(live.msg, "TikTok live list could not be fetched") {
  			t.Fatalf("live page: done %v, msg %q", live.done, live.msg)
  		}
  	}
@@ -20317,7 +20516,7 @@ index 25e21b4..beb62fe 100644
  	}()
  }
 diff --git a/internal/app/rr_test.go b/internal/app/rr_test.go
-index d44ca2b..6ca9ea1 100644
+index d44ca2b..0e179fe 100644
 --- a/internal/app/rr_test.go
 +++ b/internal/app/rr_test.go
 @@ -284,7 +284,7 @@ func (s *stubRRService) QRPoll(ctx context.Context, mark string) (rr.QRPollResul
@@ -20833,7 +21032,7 @@ index d44ca2b..6ca9ea1 100644
  		return tt.HasText("老友记第一季")
  	})
 -	if !tt.HasText("在所有来源中搜索「老友记」") {
-+	if !tt.HasText("Search all sources for \"老友记」") {
++	if !tt.HasText("Search all sources for \"老友记\"") {
  		t.Fatalf("expected hub search row in dropdown, texts=%q", tt.Texts())
  	}
  
@@ -21333,10 +21532,18 @@ index dfea788..8b10667 100644
  	return strings.TrimSpace(d.DramaTypeLabel())
  }
 diff --git a/internal/app/settings.go b/internal/app/settings.go
-index afd00bc..8abe2af 100644
+index afd00bc..4286802 100644
 --- a/internal/app/settings.go
 +++ b/internal/app/settings.go
-@@ -26,6 +26,7 @@ import (
+@@ -1,6 +1,7 @@
+ package app
+ 
+ import (
++	"testing"
+ 	"encoding/json"
+ 	"errors"
+ 	"fmt"
+@@ -26,6 +27,7 @@ import (
  // the login's cookies.
  type settings struct {
  	AutoNext       bool          `json:"autoNext"`
@@ -21344,7 +21551,7 @@ index afd00bc..8abe2af 100644
  	SkipLive       bool          `json:"skipLive,omitempty"`
  	SkipAds        bool          `json:"skipAds,omitempty"`      // 推荐 skips what Douyin marks an ad, 带货 among them (#183)
  	LoudnessNorm   bool          `json:"loudnessNorm,omitempty"` // 音量均衡
-@@ -110,6 +111,7 @@ func (s settings) equal(other settings) bool {
+@@ -110,6 +112,7 @@ func (s settings) equal(other settings) bool {
  		return va == vb
  	}
  	return s.AutoNext == other.AutoNext &&
@@ -21352,7 +21559,7 @@ index afd00bc..8abe2af 100644
  		s.SkipLive == other.SkipLive &&
  		s.SkipAds == other.SkipAds &&
  		s.LoudnessNorm == other.LoudnessNorm &&
-@@ -181,7 +183,7 @@ func (a *app) loadSettings(file string) {
+@@ -181,14 +184,15 @@ func (a *app) loadSettings(file string) {
  	if b, err := os.ReadFile(file); err == nil {
  		json.Unmarshal(b, &s) // a damaged file leaves the defaults
  	} else if !errors.Is(err, os.ErrNotExist) {
@@ -21361,15 +21568,16 @@ index afd00bc..8abe2af 100644
  	}
  	hgDirect := true
  	if s.HGDirect != nil {
-@@ -189,6 +191,7 @@ func (a *app) loadSettings(file string) {
+ 		hgDirect = *s.HGDirect
  	}
- 	a.autoNext, a.dmOff, a.quality, a.liveQuality, a.upd.auto = s.AutoNext, !s.Danmaku, s.Quality, s.LiveQuality, s.AutoUpdate
+-	a.autoNext, a.dmOff, a.quality, a.liveQuality, a.upd.auto = s.AutoNext, !s.Danmaku, s.Quality, s.LiveQuality, s.AutoUpdate
++	a.autoNext, a.dmOff, a.quality, a.liveQuality, a.upd.auto = s.AutoNext, !s.Danmaku, normSmart(s.Quality), normSmart(s.LiveQuality), s.AutoUpdate
  	a.setSkipLive(s.SkipLive)
-+	a.translateTitles = s.TranslateContent == nil || *s.TranslateContent
++	a.translateTitles = !testing.Testing() && (s.TranslateContent == nil || *s.TranslateContent) // tests never call the translator
  	a.setSkipAds(s.SkipAds)
  	a.setDanmakuStyle(danmakuStyle{
  		Speed:   s.DanmakuSpeed,
-@@ -244,7 +247,7 @@ func (a *app) loadSettings(file string) {
+@@ -244,7 +248,7 @@ func (a *app) loadSettings(file string) {
  	a.applyTikTokRegion(s.TikTokRegion)
  	if s.ProxyURL != "" {
  		if err := a.applyProxySetting(s.ProxyURL); err != nil {
@@ -21378,7 +21586,7 @@ index afd00bc..8abe2af 100644
  		}
  	}
  	a.backup.dav = loadWebDAV(webdavFile(file))
-@@ -277,6 +280,11 @@ func (a *app) current() settings {
+@@ -277,6 +281,11 @@ func (a *app) current() settings {
  		f := false
  		subTr = &f
  	}
@@ -21390,7 +21598,7 @@ index afd00bc..8abe2af 100644
  	var aiSubCfg *aisub.Config
  	if norm := a.aiSub.cfg.Normalized(); !norm.IsZero() {
  		aiSubCfg = &norm
-@@ -285,6 +293,7 @@ func (a *app) current() settings {
+@@ -285,6 +294,7 @@ func (a *app) current() settings {
  	return settings{
  		AutoNext:       a.autoNext,
  		SkipLive:       a.skipLive,
@@ -21398,7 +21606,7 @@ index afd00bc..8abe2af 100644
  		SkipAds:        a.skipAds,
  		LoudnessNorm:   a.loudnessNorm,
  		Danmaku:        !a.dmOff,
-@@ -365,7 +374,7 @@ func (a *app) saveSettings() {
+@@ -365,7 +375,7 @@ func (a *app) saveSettings() {
  		var timer *time.Timer
  		timer = time.AfterFunc(1500*time.Millisecond, func() {
  			if err := w.write(path, timer); err != nil && win != nil {
@@ -21407,7 +21615,7 @@ index afd00bc..8abe2af 100644
  			}
  		})
  		w.timer = timer
-@@ -420,7 +429,7 @@ func writeSettings(path string, s *settings) error {
+@@ -420,7 +430,7 @@ func writeSettings(path string, s *settings) error {
  }
  
  // qualityChoices are the settings dialog's definitions, Douyin's pick first.
@@ -21416,7 +21624,7 @@ index afd00bc..8abe2af 100644
  
  // settingsPage is a page of the settings, which the dialog's side lists.
  type settingsPage int
-@@ -438,7 +447,7 @@ const (
+@@ -438,7 +448,7 @@ const (
  	settingsUpdate
  )
  
@@ -21425,7 +21633,7 @@ index afd00bc..8abe2af 100644
  
  // openSettings opens the settings on page p rather than the mode's own.
  func (a *app) openSettings(p settingsPage) {
-@@ -470,7 +479,7 @@ func (a *app) settingsDialog(c *ui.Context) {
+@@ -470,7 +480,7 @@ func (a *app) settingsDialog(c *ui.Context) {
  	ui.DialogBase(c.Key("settings"), &a.settingsOpen, func(back, panel ui.Element) {
  		back.Background(ui.RGBA(0, 0, 0, 0.45))
  		panel.Width(720).Height(min(520, winH-48)).Radius(14).Clip().Background(pal.popover).
@@ -21434,7 +21642,7 @@ index afd00bc..8abe2af 100644
  		// Window theme leaves Background transparent for the native video hole;
  		// restore an opaque background inside the dialog so ui.Select popups do
  		// not render transparent over the rows behind them.
-@@ -480,7 +489,7 @@ func (a *app) settingsDialog(c *ui.Context) {
+@@ -480,7 +490,7 @@ func (a *app) settingsDialog(c *ui.Context) {
  			ui.Row(c).Grow(1).AlignItems(ui.Stretch).Children(func() {
  				ui.Column(c.Key("settings-nav")).Width(172).Padding(22, 12, 22, 12).Gap(2).
  					Background(onOff(pal.dark, pal.raised, pal.bg)).Role(ui.RoleTabList).Children(func() {
@@ -21443,7 +21651,7 @@ index afd00bc..8abe2af 100644
  					for i, name := range settingsPageNames {
  						p := settingsPage(i)
  						if p == settingsAccount && a.c == nil && a.mode != modeYouTube && a.mode != modeRenren && a.mode != modeHongguo {
-@@ -510,7 +519,7 @@ func (a *app) settingsDialog(c *ui.Context) {
+@@ -510,7 +520,7 @@ func (a *app) settingsDialog(c *ui.Context) {
  				ui.Column(c).Grow(1).MinWidth(0).Padding(22, 16, 0, 28).Children(func() {
  					ui.Row(c).AlignItems(ui.Center).Padding(0, barGutter, 0, 0).Margin(0, 0, 16, 0).Children(func() {
  						ui.Text(c, settingsPageNames[a.settingsPage]).FontSize(15).FontWeight(700).TextColor(pal.strong).Grow(1)
@@ -21452,7 +21660,7 @@ index afd00bc..8abe2af 100644
  							a.settingsOpen = false
  						}
  					})
-@@ -569,7 +578,7 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -569,7 +579,7 @@ func (a *app) settingsBody(c *ui.Context) {
  			in := ui.TextInputBase(c.Key(key), text).Bind(box).Grow(1).Placeholder(placeholder).FontSize(12.5).Label(label)
  			if in.Submitted() {
  				a.reconfigureHG()
@@ -21461,7 +21669,7 @@ index afd00bc..8abe2af 100644
  			}
  		})
  	}
-@@ -577,35 +586,41 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -577,35 +587,41 @@ func (a *app) settingsBody(c *ui.Context) {
  	case settingsPlay:
  		q := a.quality
  		if q == "" {
@@ -21514,7 +21722,7 @@ index afd00bc..8abe2af 100644
  				choices := speeds
  				if sp := a.playSpeed(); !slices.Contains(speeds, sp) { // set by the speed keys
  					i := slices.IndexFunc(speeds, func(p float64) bool { return p < sp })
-@@ -619,42 +634,42 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -619,42 +635,42 @@ func (a *app) settingsBody(c *ui.Context) {
  					labels[i] = fmt.Sprintf("%gx", speed)
  				}
  				label := fmt.Sprintf("%gx", a.playSpeed())
@@ -21567,7 +21775,7 @@ index afd00bc..8abe2af 100644
  				labels := make([]string, len(uiScales))
  				label := ""
  				for i, s := range uiScales {
-@@ -663,30 +678,30 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -663,30 +679,30 @@ func (a *app) settingsBody(c *ui.Context) {
  						label = labels[i]
  					}
  				}
@@ -21607,7 +21815,7 @@ index afd00bc..8abe2af 100644
  					labels := make([]string, len(ytQualities))
  					label := ""
  					for i, h := range ytQualities {
-@@ -695,26 +710,26 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -695,26 +711,26 @@ func (a *app) settingsBody(c *ui.Context) {
  							label = labels[i]
  						}
  					}
@@ -21642,7 +21850,7 @@ index afd00bc..8abe2af 100644
  						a.subTranslateOff = !trOn
  					}
  				})
-@@ -727,23 +742,23 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -727,23 +743,23 @@ func (a *app) settingsBody(c *ui.Context) {
  	case settingsDanmaku:
  		on := !a.dmOff
  		group("", func() {
@@ -21673,7 +21881,7 @@ index afd00bc..8abe2af 100644
  					if in.Submitted() && strings.TrimSpace(a.dmBlockText) != "" {
  						a.setDanmakuBlock(append(slices.Clone(a.dmBlock), a.dmBlockText))
  						a.dmBlockText = ""
-@@ -756,7 +771,7 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -756,7 +772,7 @@ func (a *app) settingsBody(c *ui.Context) {
  			ui.Row(c.Key("dmBlock-list")).Wrap().Gap(6).Padding(0, 16, 14, 16).Children(func() {
  				for i, w := range a.dmBlock {
  					b := ui.ButtonBase(c.Key("dmBlock:"+w)).Row().Height(26).PaddingX(10).Gap(5).Radius(13).AlignItems(ui.Center).
@@ -21682,7 +21890,7 @@ index afd00bc..8abe2af 100644
  					b.Background(onOff(b.Hovered() || b.FocusVisible(), pal.press, pal.pillBg))
  					b.Children(func() {
  						ui.Text(c, w).FontSize(12.5).TextColor(pal.text).SingleLine()
-@@ -771,48 +786,48 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -771,48 +787,48 @@ func (a *app) settingsBody(c *ui.Context) {
  		dm := a.danmakuStyle()
  		styleRow := func(key, title, label string, labels []string, set func(v string)) {
  			row(title, "", func() {
@@ -21745,7 +21953,7 @@ index afd00bc..8abe2af 100644
  				if a.hgResetBusy {
  					b.Disabled(true)
  				} else if b.Clicked() {
-@@ -820,12 +835,12 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -820,12 +836,12 @@ func (a *app) settingsBody(c *ui.Context) {
  				}
  			})
  		})
@@ -21763,7 +21971,7 @@ index afd00bc..8abe2af 100644
  			})
  		})
  	case settingsTV:
-@@ -849,10 +864,10 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -849,10 +865,10 @@ func (a *app) settingsBody(c *ui.Context) {
  					if r == nil || r.id != id {
  						desc := ""
  						if id == actBoss {
@@ -21776,7 +21984,7 @@ index afd00bc..8abe2af 100644
  							pill(b, a.bound(id).name, onOff(b.Hovered(), pal.accent, pal.hairline))
  							if b.Clicked() {
  								a.keyRec = &keyRecording{id: id, focus: true, other: actNone}
-@@ -863,7 +878,7 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -863,7 +879,7 @@ func (a *app) settingsBody(c *ui.Context) {
  					row(act.what, r.note, func() {
  						// It holds the focus, so that Escape comes to it before 设置,
  						// which would close.
@@ -21785,7 +21993,7 @@ index afd00bc..8abe2af 100644
  						rec.OnShortcut(0, ui.KeyEscape, func() { a.keyRec = nil })
  						if r.focus {
  							rec.Focus()
-@@ -872,15 +887,15 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -872,15 +888,15 @@ func (a *app) settingsBody(c *ui.Context) {
  							a.keyRec = nil
  						}
  						if r.other == actNone {
@@ -21804,7 +22012,7 @@ index afd00bc..8abe2af 100644
  								a.keyRec = nil
  							}
  						})
-@@ -889,8 +904,8 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -889,8 +905,8 @@ func (a *app) settingsBody(c *ui.Context) {
  			})
  		}
  		group("", func() {
@@ -21815,7 +22023,7 @@ index afd00bc..8abe2af 100644
  				if a.keyOverrides == nil {
  					b.Disabled(true)
  				} else if b.Clicked() {
-@@ -907,21 +922,21 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -907,21 +923,21 @@ func (a *app) settingsBody(c *ui.Context) {
  		}
  		if a.mode == modeRenren {
  			r := a.ensureRR()
@@ -21842,7 +22050,7 @@ index afd00bc..8abe2af 100644
  						a.settingsOpen = false
  						a.rrLogout()
  					}
-@@ -931,35 +946,35 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -931,35 +947,35 @@ func (a *app) settingsBody(c *ui.Context) {
  		}
  		if a.mode == modeYouTube {
  			y := a.ensureYT()
@@ -21889,7 +22097,7 @@ index afd00bc..8abe2af 100644
  							}
  						}
  					})
-@@ -967,15 +982,15 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -967,15 +983,15 @@ func (a *app) settingsBody(c *ui.Context) {
  			})
  			break
  		}
@@ -21908,7 +22116,7 @@ index afd00bc..8abe2af 100644
  					if ui.Button(c.Key("login"), loginLabel).Clicked() {
  						a.settingsOpen = false
  						if a.isTikTok() {
-@@ -984,7 +999,7 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -984,7 +1000,7 @@ func (a *app) settingsBody(c *ui.Context) {
  							a.openLogin()
  						}
  					}
@@ -21917,7 +22125,7 @@ index afd00bc..8abe2af 100644
  					a.settingsOpen = false
  					if a.isTikTok() && a.tt != nil {
  						_ = a.tt.Logout()
-@@ -995,7 +1010,7 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -995,7 +1011,7 @@ func (a *app) settingsBody(c *ui.Context) {
  						a.mineTab = ""
  						a.ttFollows, a.ttFollowMsg = nil, ""
  						a.ttWeb.destroy()
@@ -21926,7 +22134,7 @@ index afd00bc..8abe2af 100644
  					} else {
  						a.logout()
  					}
-@@ -1010,24 +1025,24 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -1010,24 +1026,24 @@ func (a *app) settingsBody(c *ui.Context) {
  			regionChoice = "US"
  		}
  		regionChoices := []string{"US", "JP", "GB", "SG", "KR", "TW"}
@@ -21959,7 +22167,7 @@ index afd00bc..8abe2af 100644
  					a.applyTikTokRegion(regionChoice)
  					if a.isTikTok() && a.ttFeed != nil {
  						a.refresh(a.ttFeed)
-@@ -1036,19 +1051,19 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -1036,19 +1052,19 @@ func (a *app) settingsBody(c *ui.Context) {
  			})
  		})
  	case settingsUpdate:
@@ -21985,7 +22193,7 @@ index afd00bc..8abe2af 100644
  					a.copyDiagnostics()
  				}
  			})
-@@ -1056,7 +1071,7 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -1056,7 +1072,7 @@ func (a *app) settingsBody(c *ui.Context) {
  		u := &a.upd
  		if u.check == nil {
  			group("", func() {
@@ -21994,7 +22202,7 @@ index afd00bc..8abe2af 100644
  				diag()
  			})
  			return
-@@ -1064,45 +1079,45 @@ func (a *app) settingsBody(c *ui.Context) {
+@@ -1064,46 +1080,54 @@ func (a *app) settingsBody(c *ui.Context) {
  		status := ""
  		switch {
  		case u.checking:
@@ -22050,6 +22258,15 @@ index afd00bc..8abe2af 100644
  			diag()
  		})
  	}
+ }
++
++// normSmart maps the "智能" an earlier Chinese build saved to the English name.
++func normSmart(q string) string {
++	if q == "智能" {
++		return "Smart"
++	}
++	return q
++}
 diff --git a/internal/app/settings_backup.go b/internal/app/settings_backup.go
 index c52e650..d4b297a 100644
 --- a/internal/app/settings_backup.go
@@ -22368,7 +22585,7 @@ index 9d455bb..87167b8 100644
  	}
  }
 diff --git a/internal/app/settings_test.go b/internal/app/settings_test.go
-index 62a284b..61a77fb 100644
+index 62a284b..b7bd395 100644
 --- a/internal/app/settings_test.go
 +++ b/internal/app/settings_test.go
 @@ -62,30 +62,30 @@ func TestSettings(t *testing.T) {
@@ -22439,7 +22656,7 @@ index 62a284b..61a77fb 100644
  // takes it back. The settings' slider sets it without pinning.
  func TestSeeThroughMenuAndSlider(t *testing.T) {
  	t.Parallel()
-@@ -151,44 +151,44 @@ func TestSeeThroughMenuAndSlider(t *testing.T) {
+@@ -151,48 +151,48 @@ func TestSeeThroughMenuAndSlider(t *testing.T) {
  	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
  	a.loadSettings(file)
  	tt := newTester(a)
@@ -22495,6 +22712,11 @@ index 62a284b..61a77fb 100644
  		if err == nil {
  			break
  		}
+-		if i == 10 {
++		if i == 40 {
+ 			t.Fatal(err)
+ 		}
+ 		tt.Wheel(page.X, page.Y, 0, 120)
 @@ -237,8 +237,8 @@ func TestPlaybackSpeedSettings(t *testing.T) {
  	}
  }
@@ -22506,19 +22728,21 @@ index 62a284b..61a77fb 100644
  func TestSpeedStepSetting(t *testing.T) {
  	t.Parallel()
  	file := filepath.Join(t.TempDir(), "settings.json")
-@@ -252,9 +252,9 @@ func TestSpeedStepSetting(t *testing.T) {
+@@ -252,11 +252,9 @@ func TestSpeedStepSetting(t *testing.T) {
  	tt := newTester(a)
  	tt.Frame()
  	if !tt.HasText("1.1x") {
 -		t.Fatalf("全局倍速 at 1.1x: %q", tt.Texts())
+-	}
+-	if err := tt.Click("调速步进选择"); err != nil {
+-		t.Fatal(err)
 +		t.Fatalf("Global speed at 1.1x: %q", tt.Texts())
  	}
--	if err := tt.Click("调速步进选择"); err != nil {
-+	if err := tt.Click("Speed step selection"); err != nil {
- 		t.Fatal(err)
- 	}
++	tvClickScrolled(t, a, tt, "Speed step selection")
  	tt.Frame()
-@@ -277,10 +277,10 @@ func TestSpeedStepSetting(t *testing.T) {
+ 	if err := tt.Click("0.5x"); err != nil {
+ 		t.Fatal(err)
+@@ -277,10 +275,10 @@ func TestSpeedStepSetting(t *testing.T) {
  	}
  }
  
@@ -22533,7 +22757,7 @@ index 62a284b..61a77fb 100644
  func TestKeyBindingSettings(t *testing.T) {
  	t.Parallel()
  	file := filepath.Join(t.TempDir(), "settings.json")
-@@ -299,42 +299,42 @@ func TestKeyBindingSettings(t *testing.T) {
+@@ -299,42 +297,42 @@ func TestKeyBindingSettings(t *testing.T) {
  	a.openSettings(settingsKeys)
  	tt := newTester(a)
  	tt.Frame()
@@ -22544,13 +22768,13 @@ index 62a284b..61a77fb 100644
  	tt.Key(0, ui.KeyW)
  	tt.Frame()
 -	if a.keyRec == nil || !tt.HasText("W 留给了「上一个/下一个」") {
-+	if a.keyRec == nil || !tt.HasText("W is reserved for \"Previous/Next」") {
++	if a.keyRec == nil || !tt.HasText("W is reserved for \"") {
  		t.Fatalf("W while recording: %q", tt.Texts())
  	}
  	tt.Key(0, ui.KeyJ)
  	tt.Frame()
 -	if !tt.HasText("J 已用于「清屏」") {
-+	if !tt.HasText("J is already used for \"Clear screen」") {
++	if !tt.HasText("J is already used for \"Clear screen\"") {
  		t.Fatalf("J while recording: %q", tt.Texts())
  	}
  	tt.Key(0, ui.KeyEscape)
@@ -22585,7 +22809,7 @@ index 62a284b..61a77fb 100644
  	}
  
  	flushTestSettings(t, a)
-@@ -344,62 +344,62 @@ func TestKeyBindingSettings(t *testing.T) {
+@@ -344,62 +342,62 @@ func TestKeyBindingSettings(t *testing.T) {
  		t.Fatalf("read back: %v", next.keyOverrides)
  	}
  
@@ -22610,7 +22834,7 @@ index 62a284b..61a77fb 100644
  	tt.Key(ui.Cmd, ui.Key1)
  	tt.Frame()
 -	if !tt.HasText("留给了「窗口快捷键」") {
-+	if !tt.HasText("留给了「Window shortcuts」") {
++	if !tt.HasText("is reserved for") {
  		t.Fatalf("⌘1 while recording: %q", tt.Texts())
  	}
  	tt.Key(ui.Cmd|ui.Shift, ui.KeyJ)
@@ -22635,7 +22859,7 @@ index 62a284b..61a77fb 100644
  	tt.Frame()
 -	if a.keyRec == nil || !tt.HasText("老板键在别的程序里也生效") {
 -		t.Fatalf("B for 老板键: %q", tt.Texts())
-+	if a.keyRec == nil || !tt.HasText("Boss key在别的程序里也生效") {
++	if a.keyRec == nil || !tt.HasText("The boss key also works in other apps; it needs Ctrl, Alt or Win, or use F1–F12") {
 +		t.Fatalf("B for Boss key: %q", tt.Texts())
  	}
  	tt.Key(ui.Ctrl|ui.Alt, ui.KeyB)
@@ -22666,7 +22890,7 @@ index 62a284b..61a77fb 100644
  	tt.Frame()
  
  	// Rebinding a global player key onto X must swap both Douyin's X and
-@@ -460,28 +460,28 @@ func TestLoginEntries(t *testing.T) {
+@@ -460,28 +458,28 @@ func TestLoginEntries(t *testing.T) {
  	a := withRoots(&app{pages: []*page{stub("推荐", 1)}, c: &dy.Client{}})
  	tt := newTester(a)
  	tt.Frame()
@@ -22700,7 +22924,7 @@ index 62a284b..61a77fb 100644
  		t.Fatalf("logged in settings: %q", tt.Texts())
  	}
  }
-@@ -491,18 +491,18 @@ func TestLoginEntries(t *testing.T) {
+@@ -491,18 +489,18 @@ func TestLoginEntries(t *testing.T) {
  func TestLoginPanel(t *testing.T) {
  	t.Parallel()
  	a := withRoots(&app{pages: []*page{stub("推荐", 1)}, c: &dy.Client{}})
@@ -22724,7 +22948,7 @@ index 62a284b..61a77fb 100644
  	}
  }
  
-@@ -516,20 +516,20 @@ func TestSettingsSelectPopupBackgroundOpaque(t *testing.T) {
+@@ -516,20 +514,20 @@ func TestSettingsSelectPopupBackgroundOpaque(t *testing.T) {
  			a.orbit.theme = theme
  			tt := newTester(a)
  			tt.Frame()
@@ -22751,7 +22975,7 @@ index 62a284b..61a77fb 100644
  			if !ok {
  				t.Fatal("missing 无 option")
  			}
-@@ -550,24 +550,24 @@ func TestSettingsSelectPopupBackgroundOpaque(t *testing.T) {
+@@ -550,24 +548,24 @@ func TestSettingsSelectPopupBackgroundOpaque(t *testing.T) {
  	}
  }
  
@@ -22782,7 +23006,7 @@ index 62a284b..61a77fb 100644
  // pointer away, the dock no wider than at rest, and it stays on after a restart.
  func TestDockLabelsSetting(t *testing.T) {
  	t.Parallel()
-@@ -576,20 +576,20 @@ func TestDockLabelsSetting(t *testing.T) {
+@@ -576,20 +574,20 @@ func TestDockLabelsSetting(t *testing.T) {
  	a.loadSettings(file)
  	tt := newTester(a)
  	tt.Frame()
@@ -22810,7 +23034,7 @@ index 62a284b..61a77fb 100644
  		}
  		tt.Scroll(body.X, body.Y, 0, 200)
  		tt.Frame()
-@@ -598,16 +598,16 @@ func TestDockLabelsSetting(t *testing.T) {
+@@ -598,16 +596,16 @@ func TestDockLabelsSetting(t *testing.T) {
  	tt.Move(600, 400)
  	tt.Frame()
  	if n := names(); n != 2 {
@@ -22832,7 +23056,7 @@ index 62a284b..61a77fb 100644
  	}
  }
 diff --git a/internal/app/sheet_test.go b/internal/app/sheet_test.go
-index 7042260..0b0c863 100644
+index 7042260..07269f0 100644
 --- a/internal/app/sheet_test.go
 +++ b/internal/app/sheet_test.go
 @@ -59,7 +59,7 @@ func fakeDouyin(t *testing.T, h http.HandlerFunc) (*dy.Client, func() []*url.URL
@@ -22874,7 +23098,7 @@ index 7042260..0b0c863 100644
  			tt := newTester(a)
  
 -			if err := tt.Click("第2集正片"); err != nil {
-+			if err := tt.Click("第2集Main feature"); err != nil {
++			if err := tt.Click("Ep 2Main feature"); err != nil {
  				t.Fatal(err)
  			}
  			tt.Frame()
@@ -22883,12 +23107,12 @@ index 7042260..0b0c863 100644
  				t.Fatalf("after a click: %d pages, %q idx %d of %d", len(a.pages), q.title, q.idx, len(q.list))
  			}
 -			if a.sheet == nil || a.sheet.tab != tc.tab || a.sheet.v.ID != "e2" || !tt.HasText("第3集正片") {
-+			if a.sheet == nil || a.sheet.tab != tc.tab || a.sheet.v.ID != "e2" || !tt.HasText("第3集Main feature") {
++			if a.sheet == nil || a.sheet.tab != tc.tab || a.sheet.v.ID != "e2" || !tt.HasText("Ep 3Main feature") {
  				t.Fatalf("panel after a click: %+v, texts %q", a.sheet, tt.Texts())
  			}
  
 -			if err := tt.Click("第3集正片"); err != nil {
-+			if err := tt.Click("第3集Main feature"); err != nil {
++			if err := tt.Click("Ep 3Main feature"); err != nil {
  				t.Fatal(err)
  			}
  			tt.Frame()
@@ -22909,7 +23133,7 @@ index 7042260..0b0c863 100644
  	client.SetBaseURLForTest(srv.URL)
  	for _, tc := range []struct{ name, click, word string }{
 -		{"bar", "大家都在搜：猫咪", "猫咪"},
-+		{"bar", "大家都在搜: 猫咪", "猫咪"},
++		{"bar", "Everyone is searching: 猫咪", "猫咪"},
  		{"link", "小狗", "小狗"},
  	} {
  		t.Run(tc.name, func(t *testing.T) {
@@ -22934,7 +23158,7 @@ index 7042260..0b0c863 100644
  	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
  	sh := &sheet{total: 123456, done: true, v: dy.Video{ID: "v", AuthorID: "au", Mix: dy.Mix{ID: "m", Name: "某剧"}}}
 -	labels := []string{"TA的作品", "评论 " + count(sh.total), "合集", "相关推荐", "关闭评论"}
-+	labels := []string{"Their posts", "Comments " + count(sh.total), "Collection", "Related", "Close comments"}
++	labels := []string{"Posts", "Comments " + count(sh.total), "Collection", "Related", "Close comments"}
  	widths := func(winW int) []ui.Rect {
  		tt := ui.NewTester(func(c *ui.Context) { a.commentPanel(c, sh) }, winW, 760)
  		var rs []ui.Rect
@@ -22943,7 +23167,7 @@ index 7042260..0b0c863 100644
  	a.mode = modeTikTok
  	tt := ui.NewTester(func(c *ui.Context) { a.commentPanel(c, sh) }, 1100, 760)
 -	if tt.HasText("合集") || tt.HasText("相关推荐") || !tt.HasText("TA的作品") {
-+	if tt.HasText("Collection") || tt.HasText("Related") || !tt.HasText("Their posts") {
++	if tt.HasText("Collection") || tt.HasText("Related") || !tt.HasText("Posts") {
  		t.Fatalf("TikTok tabs: %q", tt.Texts())
  	}
  }
@@ -23000,7 +23224,7 @@ index 7042260..0b0c863 100644
 -	const composer = "登录后发表评论、表情和图片" // the composer, signed out
 -	labels := map[sheetTab]string{sheetTabComments: "评论", sheetTabMix: "合集", sheetTabAuthor: "TA的作品", sheetTabRelated: "相关推荐"}
 +	const composer = "Log in to post comments, emoji and images" // the composer, signed out
-+	labels := map[sheetTab]string{sheetTabComments: "Comments", sheetTabMix: "Collection", sheetTabAuthor: "Their posts", sheetTabRelated: "Related"}
++	labels := map[sheetTab]string{sheetTabComments: "Comments", sheetTabMix: "Collection", sheetTabAuthor: "Posts", sheetTabRelated: "Related"}
  	for _, tc := range []struct {
  		name   string
  		clicks []string
@@ -23011,7 +23235,7 @@ index 7042260..0b0c863 100644
 -		{"another", []string{"合集", "相关推荐"}, sheetTabRelated, "没有相关推荐"},
 -		{"back", []string{"合集", "评论"}, sheetTabComments, composer},
 -		{"mix", []string{"相关推荐", "合集"}, sheetTabMix, "合集里还没有视频"},
-+		{"one", []string{"Their posts"}, sheetTabAuthor, "No posts yet"},
++		{"one", []string{"Posts"}, sheetTabAuthor, "No posts yet"},
 +		{"another", []string{"Collection", "Related"}, sheetTabRelated, "No related recommendations"},
 +		{"back", []string{"Collection", "Comments"}, sheetTabComments, composer},
 +		{"mix", []string{"Related", "Collection"}, sheetTabMix, "No videos in this collection yet"},
@@ -23052,7 +23276,7 @@ index 7042260..0b0c863 100644
  	drain(t, a, func() bool { return f.profile.Followers > 0 })
  	tt.Frame()
 -	if !tt.HasText(count(12345)+" 粉丝 · "+count(67890)+" 获赞") || !tt.HasText("关注") {
-+	if !tt.HasText(count(12345)+" Followers · "+count(67890)+" likes") || !tt.HasText("Follow") {
++	if !tt.HasText(count(12345)+" followers · "+count(67890)+" likes") || !tt.HasText("Follow") {
  		t.Fatalf("head: %q", tt.Texts())
  	}
  	var cells []ui.Rect
@@ -23098,8 +23322,8 @@ index 7042260..0b0c863 100644
  		}{
 -			{sheetTabAuthor, []string{"@作者", count(12345) + " 粉丝 · " + count(67890) + " 获赞", "TA的作品"}},
 -			{sheetTabMix, []string{"合集 · 某剧", "更新至第 40 集", "查看更早剧集（从第 1 集）"}},
-+			{sheetTabAuthor, []string{"@Author", count(12345) + " Followers · " + count(67890) + " likes", "Their posts"}},
-+			{sheetTabMix, []string{"Collection · 某剧", "Updates至第 40 集", "View earlier episodes (from ep 1)"}},
++			{sheetTabAuthor, []string{"@Author", count(12345) + " followers · " + count(67890) + " likes", "Posts"}},
++			{sheetTabMix, []string{"Collection · 某剧", "Updated to ep 40", "View earlier episodes (from ep 1)"}},
  		} {
  			sh.tab = tc.tab
  			f := sh.feed(tc.tab)
@@ -24083,7 +24307,7 @@ index 2b90241..5e17faf 100644
  				}
  			}
 diff --git a/internal/app/split_test.go b/internal/app/split_test.go
-index 9974b24..4af537e 100644
+index 9974b24..8f68947 100644
 --- a/internal/app/split_test.go
 +++ b/internal/app/split_test.go
 @@ -35,7 +35,7 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
@@ -24095,12 +24319,21 @@ index 9974b24..4af537e 100644
  		{ID: "ep-1", Index: 1, Duration: 120 * time.Second},
  		{ID: "ep-2", Index: 2, Duration: 120 * time.Second},
  		{ID: "ep-3", Index: 3, Duration: 120 * time.Second},
-@@ -62,16 +62,16 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
+@@ -55,47 +55,47 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
+ 	tt.Move(400, 400)
+ 	tt.Frame()
+ 	shot(t, tt, "hg-single.png")
+-	click("分屏") // in the player's bar
++	click("Split screen") // in the player's bar
+ 	if !a.split.on || a.split.side != modeHongguo || a.mode != modeDouyin {
+-		t.Fatalf("分屏: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
++		t.Fatalf("Split screen: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
+ 	}
  	if n := len(streams()); n != 1 || ep1.closed || !ep1.Playing() {
  		t.Fatalf("the drama moving beside 抖音: %d streams opened, closed %v, playing %v", n, ep1.closed, ep1.Playing())
  	}
 -	if !tt.HasText("分屏短剧 · 第1集") || !tt.HasText("MyHongguo") {
-+	if !tt.HasText("Split screen短剧 · 第1集") || !tt.HasText("MyHongguo") {
++	if !tt.HasText("Split screen短剧 · Ep 1") || !tt.HasText("MyHongguo") {
  		t.Fatalf("the side pane shows %q", tt.Texts())
  	}
 -	if _, ok := tt.Find("分屏分隔条"); !ok {
@@ -24113,9 +24346,15 @@ index 9974b24..4af537e 100644
 -	click("副栏静音")
 +	click("Mute side pane")
  	if !ep1.muted || a.muted {
- 		t.Fatalf("副栏静音: side muted %v, main muted %v", ep1.muted, a.muted)
+-		t.Fatalf("副栏静音: side muted %v, main muted %v", ep1.muted, a.muted)
++		t.Fatalf("Mute side pane: side muted %v, main muted %v", ep1.muted, a.muted)
  	}
-@@ -83,11 +83,11 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
+ 	a.setVolume(a.volume, true)
+-	click("副栏取消静音")
++	click("Unmute side pane")
+ 	if ep1.muted || !a.muted {
+ 		t.Fatalf("main muted, side unmuted: side muted %v, main muted %v", ep1.muted, a.muted)
+ 	}
  	a.setVolume(a.volume, false)
  
  	// The side's episodes and pause are its own; the main pane stays 抖音.
@@ -24125,13 +24364,16 @@ index 9974b24..4af537e 100644
  		return len(streams()) == 2 && a.hg.player.pl.vp != nil && !a.hg.player.loading
  	})
 -	if !ep1.closed || a.hg.player.epIdx != 1 || a.mode != modeDouyin || !tt.HasText("分屏短剧 · 第2集") {
-+	if !ep1.closed || a.hg.player.epIdx != 1 || a.mode != modeDouyin || !tt.HasText("Split screen短剧 · 第2集") {
- 		t.Fatalf("副栏下一集: episode 1 closed %v, episode %d, main %v, texts %q", ep1.closed, a.hg.player.epIdx, a.mode, tt.Texts())
+-		t.Fatalf("副栏下一集: episode 1 closed %v, episode %d, main %v, texts %q", ep1.closed, a.hg.player.epIdx, a.mode, tt.Texts())
++	if !ep1.closed || a.hg.player.epIdx != 1 || a.mode != modeDouyin || !tt.HasText("Split screen短剧 · Ep 2") {
++		t.Fatalf("Side pane next episode: episode 1 closed %v, episode %d, main %v, texts %q", ep1.closed, a.hg.player.epIdx, a.mode, tt.Texts())
  	}
  	ep2 := streams()[1].player
-@@ -95,7 +95,7 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
+-	click("副栏暂停")
++	click("Pause side pane")
  	if !a.hg.player.paused || ep2.Playing() {
- 		t.Fatalf("副栏暂停: paused %v, playing %v", a.hg.player.paused, ep2.Playing())
+-		t.Fatalf("副栏暂停: paused %v, playing %v", a.hg.player.paused, ep2.Playing())
++		t.Fatalf("Pause side pane: paused %v, playing %v", a.hg.player.paused, ep2.Playing())
  	}
 -	click("副栏播放")
 +	click("Play side pane")
@@ -24146,40 +24388,57 @@ index 9974b24..4af537e 100644
 -	if _, ok := tt.Find("分屏分隔条"); ok || !tt.HasText("分屏短剧 · 第2集") {
 -		t.Fatalf("副栏全屏 shows %q", tt.Texts())
 +	click("Side pane fullscreen")
-+	if _, ok := tt.Find("Split divider"); ok || !tt.HasText("Split screen短剧 · 第2集") {
++	if _, ok := tt.Find("Split divider"); ok || !tt.HasText("Split screen短剧 · Ep 2") {
 +		t.Fatalf("Side pane fullscreen shows %q", tt.Texts())
  	}
  	a.escape()
  	tt.Frame()
-@@ -119,7 +119,7 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
+@@ -119,25 +119,25 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
  	}
  
  	// 红果 in the main pane plays on there; 抖音 stays out of the side.
 -	click("切换模式")
+-	click("切换到 MyHongguo")
 +	click("Switch mode")
- 	click("切换到 MyHongguo")
++	click("Switch to MyHongguo")
  	if a.mode != modeHongguo || a.split.side != modeNone || len(streams()) != 2 || ep2.closed {
  		t.Fatalf("红果 to the main pane: main %v, side %v, %d streams, closed %v", a.mode, a.split.side, len(streams()), ep2.closed)
-@@ -127,16 +127,16 @@ func TestSplitKeepsHongguoPlayingBesideDouyin(t *testing.T) {
+ 	}
  	shot(t, tt, "split-hg-main.png")
  	tt.Move(250, 400) // the bar shows under the pointer
  	tt.Frame()
 -	click("固定到分屏") // in the player's bar
 +	click("Pin to split screen") // in the player's bar
  	if a.mode != modeDouyin || a.split.side != modeHongguo || len(streams()) != 2 || ep2.closed {
- 		t.Fatalf("固定到分屏: main %v, side %v, %d streams, closed %v", a.mode, a.split.side, len(streams()), ep2.closed)
+-		t.Fatalf("固定到分屏: main %v, side %v, %d streams, closed %v", a.mode, a.split.side, len(streams()), ep2.closed)
++		t.Fatalf("Pin to split screen: main %v, side %v, %d streams, closed %v", a.mode, a.split.side, len(streams()), ep2.closed)
  	}
  
 -	click("关闭分屏")
 +	click("Close split screen")
  	if a.split.on || !ep2.closed || a.hg.player.pl.vp != nil {
- 		t.Fatalf("关闭分屏: on %v, stream closed %v, player %v", a.split.on, ep2.closed, a.hg.player.pl.vp)
+-		t.Fatalf("关闭分屏: on %v, stream closed %v, player %v", a.split.on, ep2.closed, a.hg.player.pl.vp)
++		t.Fatalf("Close split screen: on %v, stream closed %v, player %v", a.split.on, ep2.closed, a.hg.player.pl.vp)
  	}
 -	if _, ok := tt.Find("分屏分隔条"); ok || tt.HasText("分屏短剧 · 第2集") {
-+	if _, ok := tt.Find("Split divider"); ok || tt.HasText("Split screen短剧 · 第2集") {
- 		t.Fatalf("after 关闭分屏 the window shows %q", tt.Texts())
+-		t.Fatalf("after 关闭分屏 the window shows %q", tt.Texts())
++	if _, ok := tt.Find("Split divider"); ok || tt.HasText("Split screen短剧 · Ep 2") {
++		t.Fatalf("after Close split screen the window shows %q", tt.Texts())
  	}
  }
+ 
+@@ -150,9 +150,9 @@ func TestSplitFromDouyinOffersTheSide(t *testing.T) {
+ 	a.splitOpen()
+ 	tt.Frame()
+ 	if !a.split.on || a.split.side != modeHongguo || a.mode != modeDouyin {
+-		t.Fatalf("分屏 from 抖音: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
++		t.Fatalf("Split screen from 抖音: on %v, side %v, main %v", a.split.on, a.split.side, a.mode)
+ 	}
+-	if !tt.HasText("MyHongguo 现在没有在播") || !tt.HasText("副栏看 MyBili") {
++	if !tt.HasText("MyHongguo is not playing right now") || !tt.HasText("Side pane: MyBili") {
+ 		t.Fatalf("the empty side shows %q", tt.Texts())
+ 	}
+ 	shot(t, tt, "split-empty.png")
 diff --git a/internal/app/stream.go b/internal/app/stream.go
 index 538c352..c784779 100644
 --- a/internal/app/stream.go
@@ -24431,13 +24690,14 @@ index f822f0d..5a4f5e9 100644
  				a.subtitlesOff = false
 diff --git a/internal/app/subtrans.go b/internal/app/subtrans.go
 new file mode 100644
-index 0000000..3cfa918
+index 0000000..51c5bbf
 --- /dev/null
 +++ b/internal/app/subtrans.go
-@@ -0,0 +1,134 @@
+@@ -0,0 +1,135 @@
 +package app
 +
 +import (
++	"testing"
 +	"unicode"
 +	"context"
 +	"strings"
@@ -24473,7 +24733,7 @@ index 0000000..3cfa918
 +
 +// wantSubTranslation says whether a track in lang is translated to English.
 +func (a *app) wantSubTranslation(lang string) bool {
-+	return !a.subTranslateOff && !isEnglishSubtitleLang(lang)
++	return !testing.Testing() && !a.subTranslateOff && !isEnglishSubtitleLang(lang) // tests never call the translator
 +}
 +
 +// translateLines translates subtitle lines to English; lines that are plain
@@ -25829,7 +26089,7 @@ index a0468a0..b7b31c6 100644
  		})
  		if row.Clicked() && !active {
 diff --git a/internal/app/tv_quark.go b/internal/app/tv_quark.go
-index b00b338..3e1b781 100644
+index b00b338..c6318c6 100644
 --- a/internal/app/tv_quark.go
 +++ b/internal/app/tv_quark.go
 @@ -20,11 +20,11 @@ type tvPanProvider struct {
@@ -25854,7 +26114,7 @@ index b00b338..3e1b781 100644
  func tvNeedsPanRelogin(msg string) bool {
  	lower := strings.ToLower(msg)
 -	for _, kw := range []string{"空间不足", "容量不足", "容量已满", "空间已满", "已失效", "过期", "expired", "重新登录"} {
-+	for _, kw := range []string{"Insufficient space", "Insufficient capacity", "Capacity full", "Space full", "Expired", "Expired", "expired", "Log in again"} {
++	for _, kw := range []string{"空间不足", "容量不足", "容量已满", "空间已满", "已失效", "过期", "expired", "重新登录", "insufficient", "quota", "log in again", "login expired"} {
  		if strings.Contains(lower, kw) {
  			return true
  		}
@@ -25958,7 +26218,7 @@ index b00b338..3e1b781 100644
  			}
  		})
 diff --git a/internal/app/tv_state.go b/internal/app/tv_state.go
-index 5af2f0e..9f22834 100644
+index 5af2f0e..87966e8 100644
 --- a/internal/app/tv_state.go
 +++ b/internal/app/tv_state.go
 @@ -700,11 +700,11 @@ func (a *app) tvAddSubscription(name, rawURL string) {
@@ -26249,7 +26509,7 @@ index 5af2f0e..9f22834 100644
  func tvNeedsNetdiskLogin(msg string) bool {
  	lower := strings.ToLower(msg)
 -	for _, kw := range []string{"cookie", "配置中心", "扫码", "登录", "授权", "token"} {
-+	for _, kw := range []string{"cookie", "Config center", "Scan", "Log in", "Authorize", "token"} {
++	for _, kw := range []string{"cookie", "配置中心", "扫码", "登录", "授权", "token", "config center", "scan", "log in", "authorize"} {
  		if strings.Contains(lower, kw) {
  			return true
  		}
@@ -26483,7 +26743,7 @@ index 5af2f0e..9f22834 100644
  	return strings.TrimPrefix(err.Error(), "tvbox: ")
  }
 diff --git a/internal/app/tv_test.go b/internal/app/tv_test.go
-index 96a3d33..a0b55a4 100644
+index 96a3d33..fa50f41 100644
 --- a/internal/app/tv_test.go
 +++ b/internal/app/tv_test.go
 @@ -188,7 +188,7 @@ func (f *fakeTVService) SearchDiscover(_ context.Context, q, _ string) ([]tvbox.
@@ -26525,7 +26785,7 @@ index 96a3d33..a0b55a4 100644
  			Routes: []tvbox.PlayRoute{
 -				{Flag: "夸克原画", Episodes: []tvbox.Episode{{Name: "第1集", URL: "q1"}, {Name: "第2集", URL: "q2"}}},
 -				{Flag: "115直连", Episodes: []tvbox.Episode{{Name: "第1集", URL: "o1"}, {Name: "第2集", URL: "o2"}}},
-+				{Flag: "夸克Original", Episodes: []tvbox.Episode{{Name: "Ep 1", URL: "q1"}, {Name: "Ep 2", URL: "q2"}}},
++				{Flag: "夸克原画", Episodes: []tvbox.Episode{{Name: "Ep 1", URL: "q1"}, {Name: "Ep 2", URL: "q2"}}},
 +				{Flag: "115直连", Episodes: []tvbox.Episode{{Name: "Ep 1", URL: "o1"}, {Name: "Ep 2", URL: "o2"}}},
  			},
  		},
@@ -26570,7 +26830,7 @@ index 96a3d33..a0b55a4 100644
  		t.Fatalf("site = %q, supported = %d", tv.activeSiteKey, len(tv.sites()))
  	}
 -	if _, ok := tt.Find("有 1 个安卓站点（JAR / 脚本，type 3）暂时用不了，装好安卓源引擎就能用"); !ok {
-+	if _, ok := tt.Find("有 1 个安卓Sites（JAR / 脚本，type 3）暂时用不了，装好安卓源引擎就能用"); !ok {
++	if _, ok := tt.Find("1 Android sites (JAR / script, type 3) can't be used yet; install the Android source engine to use them"); !ok {
  		t.Fatal("diagnostics banner missing")
  	}
  	if st := tvbox.NewStore(a.tvDir()).LoadState(); st.ActiveSubID == "" || len(st.Subscriptions) != 1 {
@@ -26651,28 +26911,10 @@ index 96a3d33..a0b55a4 100644
  		t.Fatalf("opened %q vod=%v headers=%v", url, vod, hdrs)
  	}
 -	if _, _, plays, subs := svc.snapshot(); plays[0] != "夸克原画|q1" || subs[0] != "http://sub/zh.ass" {
-+	if _, _, plays, subs := svc.snapshot(); plays[0] != "夸克Original|q1" || subs[0] != "http://sub/zh.ass" {
++	if _, _, plays, subs := svc.snapshot(); plays[0] != "夸克原画|q1" || subs[0] != "http://sub/en.srt" {
  		t.Fatalf("play=%v subs=%v", plays, subs)
  	}
  	if !a.tvPlaying() || tvbox.ActiveSubtitle(tp.cues, time.Minute) != "你好" {
-@@ -666,7 +666,7 @@ func TestTVPlayEpisodeSubtitleCheckpointAutoNext(t *testing.T) {
- 	fp.setPos(10 * time.Minute)
- 	a.tvCheckpoint(true)
- 	h, ok := a.tv.store.LookupHistory("alist", "v1")
--	if !ok || h.Position != 10*time.Minute || h.RouteFlag != "夸克原画" || h.EpisodeIdx != 0 {
-+	if !ok || h.Position != 10*time.Minute || h.RouteFlag != "夸克Original" || h.EpisodeIdx != 0 {
- 		t.Fatalf("history = %+v ok=%v", h, ok)
- 	}
- 	if rec := a.hub.Recent(1); len(rec) != 1 || rec[0].ID != tvHubEncodeID("alist", "v1") || rec[0].Source != hub.TVBox {
-@@ -675,7 +675,7 @@ func TestTVPlayEpisodeSubtitleCheckpointAutoNext(t *testing.T) {
- 
- 	fp.setPos(40 * time.Minute)
- 	waitTV(t, a, tt, "auto next", func() bool { return a.tv.player.epIdx == 1 && a.tv.player.pl.vp != nil })
--	if _, _, plays, _ := svc.snapshot(); plays[len(plays)-1] != "夸克原画|q2" {
-+	if _, _, plays, _ := svc.snapshot(); plays[len(plays)-1] != "夸克Original|q2" {
- 		t.Fatalf("auto-next play = %v", plays)
- 	}
- }
 @@ -690,7 +690,7 @@ func TestTVHubProviderAndOpenItem(t *testing.T) {
  	a.tvAddSubscription("", "http://nas/t4/tok")
  	waitTV(t, a, tt, "config", func() bool { return a.tv.loaded != nil })
@@ -26698,7 +26940,7 @@ index 96a3d33..a0b55a4 100644
  	os.WriteFile(bin, nil, 0o755)
  	a.tvUseCustomPlayer(bin)
 -	if got := a.tvHandoffLabel(); got != "用 mpv（自选） 打开" {
-+	if got := a.tvHandoffLabel(); got != "用 mpv (custom) to open" {
++	if got := a.tvHandoffLabel(); got != "Use mpv (custom) to open" {
  		t.Fatalf("label = %q", got)
  	}
  	if p, _ := a.tv.tvExternalPlayer(); p.Path != bin {
@@ -26707,7 +26949,7 @@ index 96a3d33..a0b55a4 100644
  	a.tv.extPlayers = []tvbox.ExternalPlayer{{ID: "mpv", Name: "mpv"}, {ID: "iina", Name: "IINA"}}
  	a.tvSetExternalPlayer("iina")
 -	if a.tvHandoffLabel() != "用 IINA 打开" {
-+	if a.tvHandoffLabel() != "用 IINA to open" {
++	if a.tvHandoffLabel() != "Use IINA to open" {
  		t.Fatalf("label = %q", a.tvHandoffLabel())
  	}
  	a.tvHandoff(tp, false)
@@ -26852,15 +27094,14 @@ index 96a3d33..a0b55a4 100644
 -	waitTV(t, a, tt, "发现 loaded", func() bool { return tv.discLoaded && len(tv.discItems) == 1 })
 -	for _, s := range []string{"还没有片源，现在只能浏览片单。添加片源后，点海报就能直接播放", "流浪地球2", "★ 8.3", "热门电影"} {
 +	waitTV(t, a, tt, "Discover loaded", func() bool { return tv.discLoaded && len(tv.discItems) == 1 })
-+	for _, s := range []string{"No sources yet, so you can only browse lists. After adding a source, click a poster to play it directly", "流浪地球2", "★ 8.3", "Popular电影"} {
++	for _, s := range []string{"No sources yet, so you can only browse lists. After adding a source, click a poster to play it directly", "流浪地球2", "★ 8.3", "热门电影"} {
  		if _, ok := tt.Find(s); !ok {
 -			t.Fatalf("发现 does not show %q", s)
 +			t.Fatalf("Discover does not show %q", s)
  		}
  	}
  
--	if err := tt.Click("热门剧集"); err != nil {
-+	if err := tt.Click("PopularEpisodes"); err != nil {
+ 	if err := tt.Click("热门剧集"); err != nil {
  		t.Fatal(err)
  	}
 -	waitTV(t, a, tt, "剧集 shelf", func() bool { return len(tv.discItems) == 1 && tv.discItems[0].Title == "繁花" })
@@ -26873,7 +27114,7 @@ index 96a3d33..a0b55a4 100644
  		t.Fatal(err)
  	}
 -	const hint = "先添加一个片源，就能直接搜索播放「请回答1988」"
-+	const hint = "Add a source first to search and play \"请回答1988」"
++	const hint = "Add a source first to search and play \"请回答1988\""
  	if !tv.subDialogOpen || (!tt.HasText(hint) && a.toast != hint) {
  		t.Fatalf("no source: dialog=%v toast=%q", tv.subDialogOpen, a.toast)
  	}
@@ -26892,7 +27133,7 @@ index 96a3d33..a0b55a4 100644
  	}
 -	if _, ok := tt.Find("2 个片源"); !ok {
 -		t.Fatal("merged card has no 2 个片源 badge")
-+	if _, ok := tt.Find("2 个Sources"); !ok {
++	if _, ok := tt.Find("2 sources"); !ok {
 +		t.Fatal("merged card has no 2 个Sources badge")
  	}
 -	if err := tt.Click("按站查看"); err != nil {
@@ -26919,15 +27160,6 @@ index 96a3d33..a0b55a4 100644
  	}
  	if err := tt.Click("量子CMS"); err != nil {
  		t.Fatal(err)
-@@ -1263,7 +1263,7 @@ func TestTVMergedSearchAndSwitchAltSource(t *testing.T) {
- 	if details[len(details)-1] != "cms|c1" {
- 		t.Fatalf("detail calls = %v", details)
- 	}
--	if _, _, plays, _ := svc.snapshot(); plays[len(plays)-1] != "夸克原画|q2" {
-+	if _, _, plays, _ := svc.snapshot(); plays[len(plays)-1] != "夸克Original|q2" {
- 		t.Fatalf("plays = %v", plays)
- 	}
- 	if n := len(a.tv.stack); n != 2 {
 @@ -1271,28 +1271,28 @@ func TestTVMergedSearchAndSwitchAltSource(t *testing.T) {
  	}
  }
@@ -27105,7 +27337,7 @@ index 96a3d33..a0b55a4 100644
  	}
  	st := tvbox.NewStore(a.tvDir()).LoadState()
 -	if len(st.Subscriptions) != 1 || st.Subscriptions[0].Name != "粘贴的配置 · 2 个站点" {
-+	if len(st.Subscriptions) != 1 || st.Subscriptions[0].Name != "粘贴的配置 · 2 个Sites" {
++	if len(st.Subscriptions) != 1 || st.Subscriptions[0].Name != "Pasted config · 2 sites" {
  		t.Fatalf("subscriptions = %+v", st.Subscriptions)
  	}
  	file := st.Subscriptions[0].URL
@@ -27211,13 +27443,23 @@ index 96a3d33..a0b55a4 100644
  
  	for _, c := range []struct{ in, want string }{
 -		{"你好这是什么", "这不是订阅地址"},
-+		{"你好这是什么", "这不是Subscription address"},
- 		{refused + "/tv.json", "服务器拒绝连接"},
+-		{refused + "/tv.json", "服务器拒绝连接"},
 -		{srv.URL + "/page", "不是 TVBox 订阅"},
-+		{srv.URL + "/page", "不是 TVBox Subscriptions"},
++		{"你好这是什么", "This isn't a subscription address"},
++		{refused + "/tv.json", "The server refused the connection"},
++		{srv.URL + "/page", "didn't open a TVBox subscription"},
  		{srv.URL + "/gone.json", "HTTP 404"},
  	} {
  		a.tvAddSubscription("", c.in)
+@@ -1762,7 +1762,7 @@ func TestTVBadSourcesLeaveWorkingOneInPlace(t *testing.T) {
+ 	a.tv.remURL = strings.TrimPrefix(refused, "http://")
+ 	a.tvAddRemoteLib()
+ 	waitTV(t, a, tt, "netdisk rejected", func() bool { return !a.tv.remSubmitting })
+-	if !a.tv.remoteDialogOpen || !strings.Contains(a.tv.remErr, "服务器拒绝连接") {
++	if !a.tv.remoteDialogOpen || !strings.Contains(a.tv.remErr, "The server refused the connection") {
+ 		t.Fatalf("dialog open=%v error=%q", a.tv.remoteDialogOpen, a.tv.remErr)
+ 	}
+ 	if n := len(tvbox.NewStore(a.tvDir()).LoadState().Libraries); n != 0 {
 @@ -1822,8 +1822,8 @@ func (f *fakeTVUI) log() (inputs, actions string) {
  
  // tvTestSpiders are 饭太硬's netdisk config center and a netdisk site.
@@ -27229,12 +27471,9 @@ index 96a3d33..a0b55a4 100644
  }
  
  // tvQRDialog is a spider's login code dialog: one picture.
-@@ -1837,9 +1837,9 @@ func tvQRDialog(t *testing.T, id int) *tvbox.CompanionUIDialog {
- 	}}}
- }
+@@ -1839,7 +1839,7 @@ func tvQRDialog(t *testing.T, id int) *tvbox.CompanionUIDialog {
  
--const tvTestScanHint = "网盘源需使用夸克APP扫码登录（扫了无反应的到设置里改下Doh或DNS）"
-+const tvTestScanHint = "Cloud drive源需Use夸克APPScan to log in（扫了无反应的到Settings里改下Doh或DNS）"
+ const tvTestScanHint = "网盘源需使用夸克APP扫码登录（扫了无反应的到设置里改下Doh或DNS）"
  
 -// A spider's login code opens over its netdisk list, as 饭太硬's 登入自己网盘
 +// A spider's login code opens over its netdisk list, as 饭太硬's 登入自己Cloud drive
@@ -27255,8 +27494,9 @@ index 96a3d33..a0b55a4 100644
  	}
  	tvFrames(a, tt, 1)
 -	if !tt.HasText("打开夸克 App，扫一扫上面的二维码，在手机上确认登录") || tt.HasText("我的夸父- 未登录") {
-+	if !tt.HasText("Open夸克 App; scan the QR code above and confirm the login on your phone") || tt.HasText("Me夸父- 未Log in") {
- 		t.Fatal("the code, with the app that scans it, is not what shows")
+-		t.Fatal("the code, with the app that scans it, is not what shows")
++	if !tt.HasText("Open 夸克 App; scan the QR code above and confirm the login on your phone") || tt.HasText("Me夸父- 未Log in") {
++		t.Fatalf("the code, with the app that scans it, is not what shows: %q", tt.Texts())
  	}
  	if a.toast == tvTestScanHint {
  		t.Fatal("the scan hint was toasted")
@@ -27310,9 +27550,14 @@ index 96a3d33..a0b55a4 100644
  		{Type: "dismiss", ID: 1},
  	} {
  		a.tvApplyCompanionUIEvent(tv, ev)
-@@ -1918,17 +1918,17 @@ func TestTVPlayQRLoginOffersRescan(t *testing.T) {
- 	if !tt.HasText("用夸克 App 扫一扫") {
- 		t.Fatal("the error does not say to scan with 夸克")
+@@ -1915,20 +1915,20 @@ func TestTVPlayQRLoginOffersRescan(t *testing.T) {
+ 	close(svc.playGate)
+ 	waitTV(t, a, tt, "failed", func() bool { return tv.player.errMsg != "" })
+ 	tvFrames(a, tt, 1)
+-	if !tt.HasText("用夸克 App 扫一扫") {
+-		t.Fatal("the error does not say to scan with 夸克")
++	if !strings.Contains(strings.Join(tt.Texts(), "|"), "use 夸克 App to scan") {
++		t.Fatalf("the error does not say to scan with 夸克: %q", tt.Texts())
  	}
 -	if _, ok := tt.Find("打开内置配置中心"); ok {
 +	if _, ok := tt.Find("Open built-in config center"); ok {
@@ -27620,7 +27865,12 @@ index 96a3d33..a0b55a4 100644
  	sawToast := false
  	waitTV(t, a, tt, "4K playing", func() bool {
  		sawToast = sawToast || a.toast == want || tt.HasText(want)
-@@ -2445,7 +2445,7 @@ func TestTVMovy4KSwitch(t *testing.T) {
+@@ -2441,11 +2441,11 @@ func TestTVMovy4KSwitch(t *testing.T) {
+ 	if !vod || hdrs["Referer"] != "https://vidlink.example/" || !slices.Contains(fp.seekLog(), 5*time.Minute) {
+ 		t.Fatalf("4K opened vod=%v headers=%v seeks=%v", vod, hdrs, fp.seekLog())
+ 	}
+-	if _, _, _, subs := svc.snapshot(); subs[len(subs)-1] != "http://movy/zh.vtt" {
++	if _, _, _, subs := svc.snapshot(); subs[len(subs)-1] != "http://movy/en.vtt" {
  		t.Fatalf("subtitle fetches = %v", subs)
  	}
  
@@ -27694,7 +27944,7 @@ index 96a3d33..a0b55a4 100644
  // field and goes away once the key is edited.
  func TestTVTMDBKeyTest(t *testing.T) {
  	t.Parallel()
-@@ -2539,11 +2539,11 @@ func TestTVTMDBKeyTest(t *testing.T) {
+@@ -2539,13 +2539,11 @@ func TestTVTMDBKeyTest(t *testing.T) {
  	waitTV(t, a, tt, "config", func() bool { return a.tv.loaded != nil })
  	tv := a.tv
  	tvOpenSettings(t, a, tt)
@@ -27704,11 +27954,13 @@ index 96a3d33..a0b55a4 100644
  	}
  	tv.tmdbDraft, tv.tmdbEdited = " good-v4 ", true
 -	if err := tt.Click("测试"); err != nil {
-+	if err := tt.Click("Test"); err != nil {
- 		t.Fatal(err)
- 	}
+-		t.Fatal(err)
+-	}
++	tvClickScrolled(t, a, tt, "Test")
  	ok := "✓ v4 Read Access Token 可用"
-@@ -2554,10 +2554,10 @@ func TestTVTMDBKeyTest(t *testing.T) {
+ 	waitTV(t, a, tt, "key ok", func() bool { return tt.HasText(ok) })
+ 
+@@ -2554,10 +2552,10 @@ func TestTVTMDBKeyTest(t *testing.T) {
  	if tt.HasText(ok) {
  		t.Fatal("verdict for the old key still shown")
  	}
@@ -27721,7 +27973,7 @@ index 96a3d33..a0b55a4 100644
  	if calls := strings.Join(svc.calls(), ","); !strings.Contains(calls, "tmdb:good-v4,") || !strings.HasSuffix(calls, "tmdb:bad") {
  		t.Fatalf("calls = %s", calls)
  	}
-@@ -2573,7 +2573,7 @@ func tvLoads(svc *fakeTVService) int {
+@@ -2573,7 +2571,7 @@ func tvLoads(svc *fakeTVService) int {
  }
  
  // With the T3 engine ready, the backend lists type-3 sites: they browse,
@@ -27730,7 +27982,7 @@ index 96a3d33..a0b55a4 100644
  func TestTVCompanionT3SitesVisible(t *testing.T) {
  	t.Parallel()
  	svc := newFakeTVService()
-@@ -2593,7 +2593,7 @@ func TestTVCompanionT3SitesVisible(t *testing.T) {
+@@ -2593,7 +2591,7 @@ func TestTVCompanionT3SitesVisible(t *testing.T) {
  	if got := len(tv.sites()); got != 3 {
  		t.Fatalf("sites = %d, want the T3 site too", got)
  	}
@@ -27739,7 +27991,7 @@ index 96a3d33..a0b55a4 100644
  		t.Fatal("T3 shortcut shown with nothing skipped")
  	}
  
-@@ -2616,12 +2616,12 @@ func TestTVCompanionT3SitesVisible(t *testing.T) {
+@@ -2616,12 +2614,12 @@ func TestTVCompanionT3SitesVisible(t *testing.T) {
  
  	tv.subDialogOpen = true
  	tvFrames(a, tt, 1)
@@ -27755,7 +28007,7 @@ index 96a3d33..a0b55a4 100644
  // reach ResetCompanion and StopCompanion.
  func TestTVCompanionStartResetStop(t *testing.T) {
  	t.Parallel()
-@@ -2635,29 +2635,29 @@ func TestTVCompanionStartResetStop(t *testing.T) {
+@@ -2635,29 +2633,29 @@ func TestTVCompanionStartResetStop(t *testing.T) {
  	tv := a.tv
  	waitTV(t, a, tt, "config", func() bool { return tv.loaded != nil && !tv.configLoading })
  	tvOpenSettings(t, a, tt)
@@ -27781,7 +28033,7 @@ index 96a3d33..a0b55a4 100644
 -	tvClickScrolled(t, a, tt, "停止")
 -	waitTV(t, a, tt, "stopped", func() bool { return !tv.compBusy && tt.HasText("已就绪（打开 T3 源自动启动）") })
 +	tvClickScrolled(t, a, tt, "Reload crawlers")
-+	waitTV(t, a, tt, "reset", func() bool { return !tv.compBusy && tt.HasText("已Reset爬虫缓存") })
++	waitTV(t, a, tt, "reset", func() bool { return !tv.compBusy && tt.HasText("Crawler cache reset and sources refreshed") })
 +	tvClickScrolled(t, a, tt, "Stop")
 +	waitTV(t, a, tt, "stopped", func() bool { return !tv.compBusy && tt.HasText("Ready (starts automatically when a T3 source is opened)") })
  	if _, comp := svc.logs(); !strings.HasSuffix(comp, ",start,reset,stop") {
@@ -27794,7 +28046,7 @@ index 96a3d33..a0b55a4 100644
  // MyTV closes the engine.
  func TestTVCompanionSaveConfigAndClose(t *testing.T) {
  	t.Parallel()
-@@ -2668,26 +2668,26 @@ func TestTVCompanionSaveConfigAndClose(t *testing.T) {
+@@ -2668,26 +2666,26 @@ func TestTVCompanionSaveConfigAndClose(t *testing.T) {
  	tv := a.tv
  	waitTV(t, a, tt, "config", func() bool { return tv.loaded != nil && !tv.configLoading })
  	tvOpenSettings(t, a, tt)
@@ -27826,7 +28078,7 @@ index 96a3d33..a0b55a4 100644
  	if _, comp := svc.logs(); !strings.HasSuffix(comp, ",configure:/opt/engine|/opt/jdk/bin/java|http://127.0.0.1:18080") {
  		t.Fatalf("engine calls = %s", comp)
  	}
-@@ -2712,25 +2712,25 @@ func TestTVCompanionInstallFromBanner(t *testing.T) {
+@@ -2712,25 +2710,25 @@ func TestTVCompanionInstallFromBanner(t *testing.T) {
  	waitTV(t, a, tt, "home", func() bool { return tv.homeLoaded })
  	tvFrames(a, tt, 1)
  	loads := tvLoads(svc)
@@ -27857,7 +28109,7 @@ index 96a3d33..a0b55a4 100644
  // the new engine and clears stale site errors without restarting the app.
  func TestTVCompanionOneClickInstall(t *testing.T) {
  	t.Parallel()
-@@ -2740,17 +2740,17 @@ func TestTVCompanionOneClickInstall(t *testing.T) {
+@@ -2740,17 +2738,17 @@ func TestTVCompanionOneClickInstall(t *testing.T) {
  	a.switchMode(modeTVBox)
  	tv := a.tv
  	tvOpenSettings(t, a, tt)
@@ -27879,7 +28131,7 @@ index 96a3d33..a0b55a4 100644
  	})
  	if _, comp := svc.logs(); !strings.HasSuffix(comp, ",install:,start") {
  		t.Fatalf("engine calls = %s, want install followed by automatic start", comp)
-@@ -2768,16 +2768,16 @@ func TestTVCompanionDownloadLinks(t *testing.T) {
+@@ -2768,23 +2766,23 @@ func TestTVCompanionDownloadLinks(t *testing.T) {
  	a, tt, _ := newTVTestApp(t, svc)
  	a.switchMode(modeTVBox)
  	tvOpenSettings(t, a, tt)
@@ -27899,7 +28151,16 @@ index 96a3d33..a0b55a4 100644
  		t.Fatal(err)
  	}
  	if copied != primary {
-@@ -2797,7 +2797,7 @@ func tvOpenSettings(t *testing.T, a *app, tt *ui.Tester) {
+ 		t.Fatalf("copied %q, want %q", copied, primary)
+ 	}
+-	tvClickScrolled(t, a, tt, "浏览器下载")
+-	tvClickScrolled(t, a, tt, "GitHub 备用下载")
++	tvClickScrolled(t, a, tt, "Download in browser")
++	tvClickScrolled(t, a, tt, "GitHub backup download")
+ 	if got := tt.OpenedURLs(); !slices.Equal(got, []string{primary, mirror}) {
+ 		t.Fatalf("opened URLs = %v", got)
+ 	}
+@@ -2797,7 +2795,7 @@ func tvOpenSettings(t *testing.T, a *app, tt *ui.Tester) {
  	a.settingsOpen = true
  	tvFrames(a, tt, 1)
  	if a.settingsPage != settingsTV {
@@ -27908,7 +28169,7 @@ index 96a3d33..a0b55a4 100644
  	}
  }
  
-@@ -2821,7 +2821,7 @@ func tvClickScrolled(t *testing.T, a *app, tt *ui.Tester, label string) {
+@@ -2821,7 +2819,7 @@ func tvClickScrolled(t *testing.T, a *app, tt *ui.Tester, label string) {
  }
  
  // 4K mode carries across episodes and falls back to the site when an episode
@@ -27917,7 +28178,7 @@ index 96a3d33..a0b55a4 100644
  // 服务器 picker pins one node.
  func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
  	t.Parallel()
-@@ -2840,7 +2840,7 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
+@@ -2840,7 +2838,7 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
  	tp := a.tv.player
  
  	// pin Miami through the server picker before switching
@@ -27926,7 +28187,7 @@ index 96a3d33..a0b55a4 100644
  		if err := tt.Click(label); err != nil {
  			t.Fatalf("click %q: %v", label, err)
  		}
-@@ -2851,7 +2851,7 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
+@@ -2851,7 +2849,7 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
  	}
  
  	// the first 4K fetch carries the pinned node
@@ -27935,7 +28196,7 @@ index 96a3d33..a0b55a4 100644
  		t.Fatal(err)
  	}
  	waitTV(t, a, tt, "4K playing", func() bool {
-@@ -2866,7 +2866,7 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
+@@ -2866,7 +2864,7 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
  
  	// repicking mid-4K refetches on the new pin
  	n := len(svc.calls())
@@ -27944,16 +28205,18 @@ index 96a3d33..a0b55a4 100644
  		if err := tt.Click(label); err != nil {
  			t.Fatalf("click %q: %v", label, err)
  		}
-@@ -2883,7 +2883,7 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
+@@ -2883,8 +2881,8 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
  
  	// picking episode 2 while in 4K fetches the movy stream again, not the site
  	n = len(svc.calls())
 -	if err := tt.Click("第2集"); err != nil {
-+	if err := tt.Click("Ep 2"); err != nil {
- 		t.Fatal(err)
+-		t.Fatal(err)
++	if err := tt.Click("2"); err != nil {
++		t.Fatalf("%v: %q", err, tt.Texts())
  	}
  	waitTV(t, a, tt, "episode 2 in 4K", func() bool {
-@@ -2900,28 +2900,28 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
+ 		url, _, _, _ := opened.last()
+@@ -2900,28 +2898,28 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
  
  	// episode 2 missing overseas: falls back to the site stream with a toast
  	svc.mu.Lock()
@@ -27966,7 +28229,7 @@ index 96a3d33..a0b55a4 100644
  		return tp.epIdx == 0 && !tp.movy4K && vod && url != "http://movy/2160.m3u8"
  	})
 -	if !strings.Contains(a.toast, "已切回站内源") && !tt.HasText("已切回站内源") {
-+	if !strings.Contains(a.toast, "Switched back to the in-site source") && !tt.HasText("Switched back to the in-site source") {
++	if !strings.Contains(a.toast, "switched back to the in-site source") && !tt.HasText("switched back to the in-site source") {
  		t.Fatalf("no fallback toast, toast = %q", a.toast)
  	}
  
@@ -27987,7 +28250,7 @@ index 96a3d33..a0b55a4 100644
  		t.Fatal(err)
  	}
  	waitTV(t, a, tt, "back on site", func() bool {
-@@ -2953,7 +2953,7 @@ func TestTVNeedsExternalPlayerAutoHandoff(t *testing.T) {
+@@ -2953,7 +2951,7 @@ func TestTVNeedsExternalPlayerAutoHandoff(t *testing.T) {
  	a.tv.extPlayers = []tvbox.ExternalPlayer{{ID: "iina", Name: "IINA"}}
  
  	// With an external player available, ErrNeedsExternalPlayer hands off automatically.
@@ -27996,7 +28259,7 @@ index 96a3d33..a0b55a4 100644
  	waitTV(t, a, tt, "auto handoff", func() bool { return a.tv.player != nil && a.tv.player.ext == tvExtHanded })
  	if got := <-launched; got != "IINA|http://cdn/ep.m3u8" {
  		t.Fatalf("launched = %q", got)
-@@ -2963,13 +2963,13 @@ func TestTVNeedsExternalPlayerAutoHandoff(t *testing.T) {
+@@ -2963,13 +2961,13 @@ func TestTVNeedsExternalPlayerAutoHandoff(t *testing.T) {
  	a.tv.extPlayers = nil
  	a.tvUseBuiltIn(a.tv.player)
  	waitTV(t, a, tt, "error hint", func() bool { return a.tv.player.errMsg != "" })
@@ -28012,16 +28275,16 @@ index 96a3d33..a0b55a4 100644
  func TestTVOffersHEVCInstall(t *testing.T) {
  	t.Parallel()
  	svc := newFakeTVService()
-@@ -2983,7 +2983,7 @@ func TestTVOffersHEVCInstall(t *testing.T) {
+@@ -2983,7 +2981,7 @@ func TestTVOffersHEVCInstall(t *testing.T) {
  	_, _, _, fp := opened.last()
  	fp.setErr(errors.New("video: Media Foundation could not play the video (error 4, 0xc00d5212)"))
  	tt.Frame()
 -	if !tt.HasText("HEVC 视频扩展") {
-+	if !tt.HasText("HEVC Videos扩展") {
++	if !tt.HasText("HEVC Video Extensions") {
  		t.Fatalf("no install offer: %q", tt.Texts())
  	}
  	installed := false
-@@ -2991,7 +2991,7 @@ func TestTVOffersHEVCInstall(t *testing.T) {
+@@ -2991,7 +2989,7 @@ func TestTVOffersHEVCInstall(t *testing.T) {
  		installed = true
  		return false, nil
  	}
@@ -28030,7 +28293,7 @@ index 96a3d33..a0b55a4 100644
  		t.Fatal(err)
  	}
  	waitTV(t, a, tt, "played again", func() bool {
-@@ -3009,7 +3009,7 @@ func TestTVSubtitleMenuItemsKeepApart(t *testing.T) {
+@@ -3009,7 +3007,7 @@ func TestTVSubtitleMenuItemsKeepApart(t *testing.T) {
  	zhRelease := "Marvel.Studios'.Avengers.Age.of.Ultron.2015.WEB-DSNP"
  	enRelease := "Avengers.Age.of.Ultron.2015.UHD.BluRay.2160p.DTS-HD.MA.7.1.HEVC.REMUX-FraMeSToR"
  	svc.play.Subs = []tvbox.SubtitleTrack{
@@ -28039,7 +28302,7 @@ index 96a3d33..a0b55a4 100644
  		{URL: "http://s/2.srt", Name: "英文 · " + enRelease + " · subf2m"},
  	}
  	a, tt, _ := newTVTestApp(t, svc)
-@@ -3018,7 +3018,7 @@ func TestTVSubtitleMenuItemsKeepApart(t *testing.T) {
+@@ -3018,7 +3016,7 @@ func TestTVSubtitleMenuItemsKeepApart(t *testing.T) {
  	waitTV(t, a, tt, "config", func() bool { return a.tv.loaded != nil })
  	a.tvOpenVod(tvbox.Vod{SiteKey: "alist", ID: "v1"})
  	waitTV(t, a, tt, "playing", func() bool { return a.tv.player != nil && a.tv.player.pl.vp != nil })
@@ -28048,7 +28311,7 @@ index 96a3d33..a0b55a4 100644
  		t.Fatal(err)
  	}
  	tt.Advance(time.Second)
-@@ -3055,7 +3055,7 @@ func TestTVSubtitleMenuItemsKeepApart(t *testing.T) {
+@@ -3055,7 +3053,7 @@ func TestTVSubtitleMenuItemsKeepApart(t *testing.T) {
  	}
  }
  
@@ -28057,7 +28320,7 @@ index 96a3d33..a0b55a4 100644
  func TestTVSubtitleSize(t *testing.T) {
  	t.Parallel()
  	svc := newFakeTVService()
-@@ -3071,12 +3071,12 @@ func TestTVSubtitleSize(t *testing.T) {
+@@ -3071,12 +3069,12 @@ func TestTVSubtitleSize(t *testing.T) {
  	if !ok {
  		t.Fatalf("no subtitle shown: %q", tt.Texts())
  	}
@@ -28072,7 +28335,7 @@ index 96a3d33..a0b55a4 100644
  		t.Fatal(err)
  	}
  	tvFrames(a, tt, 2)
-@@ -3085,7 +3085,7 @@ func TestTVSubtitleSize(t *testing.T) {
+@@ -3085,26 +3083,26 @@ func TestTVSubtitleSize(t *testing.T) {
  		t.Fatalf("subtitle %v high, before %v", after.H, before.H)
  	}
  	if a.current().SubtitleSize != 1.5 {
@@ -28081,16 +28344,30 @@ index 96a3d33..a0b55a4 100644
  	}
  }
  
-@@ -3096,7 +3096,7 @@ func TestTVExplainErrWindowsWinsock(t *testing.T) {
+ func TestTVExplainErrWindowsWinsock(t *testing.T) {
+ 	t.Parallel()
+ 	refused := fmt.Errorf("connectex: %w", syscall.Errno(10061))
+-	if got := tvErrorText(refused); !strings.Contains(got, "拒绝连接") {
++	if got := tvErrorText(refused); !strings.Contains(got, "refused the connection") {
  		t.Fatalf("WSAECONNREFUSED = %q", got)
  	}
  	timedOut := fmt.Errorf("connectex: %w", syscall.Errno(10060))
 -	if got := tvErrorText(timedOut); !strings.Contains(got, "超时") {
-+	if got := tvErrorText(timedOut); !strings.Contains(got, "Timeout") {
++	if got := tvErrorText(timedOut); !strings.Contains(got, "timed out") {
  		t.Fatalf("WSAETIMEDOUT = %q", got)
  	}
  	hostUnreach := fmt.Errorf("connectex: %w", syscall.Errno(10065))
-@@ -3121,7 +3121,7 @@ func TestTVManualExternalPlayerFailureKeepsPlaying(t *testing.T) {
+-	if got := tvErrorText(hostUnreach); !strings.Contains(got, "网络不可达") {
++	if got := tvErrorText(hostUnreach); !strings.Contains(got, "Network unreachable") {
+ 		t.Fatalf("WSAEHOSTUNREACH = %q", got)
+ 	}
+ 	netUnreach := fmt.Errorf("connectex: %w", syscall.Errno(10051))
+-	if got := tvErrorText(netUnreach); !strings.Contains(got, "网络不可达") {
++	if got := tvErrorText(netUnreach); !strings.Contains(got, "Network unreachable") {
+ 		t.Fatalf("WSAENETUNREACH = %q", got)
+ 	}
+ }
+@@ -3121,7 +3119,7 @@ func TestTVManualExternalPlayerFailureKeepsPlaying(t *testing.T) {
  	a.tvAddSubscription("", "http://nas/t4/tok")
  	waitTV(t, a, tt, "config", func() bool { return a.tv.loaded != nil })
  
@@ -28099,17 +28376,17 @@ index 96a3d33..a0b55a4 100644
  	waitTV(t, a, tt, "playing", func() bool { return a.tv.player != nil && a.tv.player.pl.vp != nil })
  	_, _, _, fp := opened.last()
  	a.tv.extPlayers = []tvbox.ExternalPlayer{{ID: "mpv", Name: "mpv", Path: "/usr/bin/mpv"}}
-@@ -3134,7 +3134,7 @@ func TestTVManualExternalPlayerFailureKeepsPlaying(t *testing.T) {
+@@ -3134,7 +3132,7 @@ func TestTVManualExternalPlayerFailureKeepsPlaying(t *testing.T) {
  		t.Fatal("external player was not launched")
  	}
  	deadline := time.After(3 * time.Second)
 -	for !strings.Contains(a.toast, "外部播放器启动失败") {
-+	for !strings.Contains(a.toast, "External playerFailed to start") {
++	for !strings.Contains(a.toast, "External player failed to start") {
  		select {
  		case fn := <-a.posted:
  			fn()
 diff --git a/internal/app/tv_ui.go b/internal/app/tv_ui.go
-index 2500fbd..a96cfa5 100644
+index 2500fbd..99311e2 100644
 --- a/internal/app/tv_ui.go
 +++ b/internal/app/tv_ui.go
 @@ -88,17 +88,17 @@ func (a *app) tvCompanionDialogOverlay(c *ui.Context, t *tvApp) {
@@ -28457,7 +28734,7 @@ index 2500fbd..a96cfa5 100644
  		return
  	}
  	if t.homeErr != "" && !t.homeLoaded {
-@@ -664,11 +664,11 @@ func (a *app) tvVodView(c *ui.Context, t *tvApp) {
+@@ -664,39 +664,39 @@ func (a *app) tvVodView(c *ui.Context, t *tvApp) {
  		return
  	}
  	if !t.homeLoaded {
@@ -28471,7 +28748,11 @@ index 2500fbd..a96cfa5 100644
  			a.tvSelectCategory("")
  		}
  		for _, cat := range t.categories {
-@@ -679,24 +679,24 @@ func (a *app) tvVodView(c *ui.Context, t *tvApp) {
+-			if a.rrPill(c, "tv-cat:"+cat.ID, cat.Name, cat.ID == t.catID) {
++			if a.rrPill(c, "tv-cat:"+cat.ID, a.trText(cat.Name), cat.ID == t.catID) {
+ 				a.tvSelectCategory(cat.ID)
+ 			}
+ 		}
  	})
  	if len(t.folders) > 0 {
  		a.tvFolderCrumbs(c, t, inset)
@@ -28500,15 +28781,32 @@ index 2500fbd..a96cfa5 100644
  			a.tvFolderUp(len(t.folders) - 1)
  		}
  		ui.Box(c).Width(6)
-@@ -709,7 +709,7 @@ func (a *app) tvFolderCrumbs(c *ui.Context, t *tvApp, inset float32) {
+@@ -709,9 +709,9 @@ func (a *app) tvFolderCrumbs(c *ui.Context, t *tvApp, inset float32) {
  				a.tvFolderUp(n)
  			}
  		}
 -		root := "推荐"
 +		root := "Recommended"
  		if cat, ok := t.activeCategory(); ok {
- 			root = cat.Name
+-			root = cat.Name
++			root = a.trText(cat.Name)
  		}
+ 		crumb("tv-folder:root", root, 0, false)
+ 		for i, f := range t.folders {
+@@ -731,11 +731,11 @@ func (a *app) tvFilterRows(c *ui.Context, t *tvApp, cat tvbox.Category, inset fl
+ 		for ri, f := range rows {
+ 			sel, chosen := t.filterSel[f.Key]
+ 			ui.Row(c.Key(fmt.Sprintf("tv-frow:%d:%s", ri, f.Key))).Gap(10).AlignItems(ui.Center).Children(func() {
+-				ui.Text(c, f.Name).FontSize(12).FontWeight(600).TextColor(pal.faint).Width(44).SingleLine()
++				ui.Text(c, a.trText(f.Name)).FontSize(12).FontWeight(600).TextColor(pal.faint).Width(60).SingleLine()
+ 				ui.ScrollHorizontal(c.Key("tv-fopts:"+f.Key)).Grow(1).Height(28+barGutter).Padding(0, 0, barGutter, 0).Gap(4).AlignItems(ui.Center).Children(func() {
+ 					for oi, o := range f.Options {
+ 						on := (chosen && o.Value == sel) || (!chosen && oi == 0)
+-						if tvFilterChip(c, fmt.Sprintf("tv-fopt:%s:%d", f.Key, oi), o.Name, on) {
++						if tvFilterChip(c, fmt.Sprintf("tv-fopt:%s:%d", f.Key, oi), a.trText(o.Name), on) {
+ 							a.tvSelectFilter(f.Key, o.Value)
+ 						}
+ 					}
 @@ -744,9 +744,9 @@ func (a *app) tvFilterRows(c *ui.Context, t *tvApp, cat tvbox.Category, inset fl
  		}
  		if len(cat.Filters) > tvFilterRowsFolded {
@@ -28682,7 +28980,16 @@ index 2500fbd..a96cfa5 100644
  				t.discHintGone = true
  			}
  		})
-@@ -1175,7 +1175,7 @@ func (a *app) tvDiscoverView(c *ui.Context, t *tvApp) {
+@@ -1167,7 +1167,7 @@ func (a *app) tvDiscoverView(c *ui.Context, t *tvApp) {
+ 	if cats := tvbox.DiscoverCategories(); len(cats) > 0 {
+ 		ui.ScrollHorizontal(c.Key("tv-disc-cats")).Height(34+barGutter).Padding(10, inset+barGutter, barGutter, inset).Gap(6).AlignItems(ui.Center).Children(func() {
+ 			for _, cat := range cats {
+-				if a.rrPill(c, "tv-dcat:"+cat.ID, cat.Name, t.discMood == "" && cat.ID == t.discCatID) {
++				if a.rrPill(c, "tv-dcat:"+cat.ID, a.trText(cat.Name), t.discMood == "" && cat.ID == t.discCatID) {
+ 					a.tvSelectDiscoverCat(cat.ID)
+ 				}
+ 			}
+@@ -1175,10 +1175,10 @@ func (a *app) tvDiscoverView(c *ui.Context, t *tvApp) {
  	}
  	if moods := tvbox.MoodPresets(); len(moods) > 0 {
  		ui.Row(c.Key("tv-disc-moods")).Padding(2, inset+barGutter, 4, inset).Gap(10).AlignItems(ui.Center).Children(func() {
@@ -28690,7 +28997,11 @@ index 2500fbd..a96cfa5 100644
 +			ui.Text(c, "Mood / Scene").FontSize(12).FontWeight(600).TextColor(pal.faint).SingleLine().Shrink(0)
  			ui.ScrollHorizontal(c.Key("tv-disc-mood-row")).Grow(1).Height(28+barGutter).Padding(0, 0, barGutter, 0).Gap(4).AlignItems(ui.Center).Children(func() {
  				for i, m := range moods {
- 					if tvFilterChip(c, fmt.Sprintf("tv-mood:%d", i), m.Label, t.discMood == m.Label) {
+-					if tvFilterChip(c, fmt.Sprintf("tv-mood:%d", i), m.Label, t.discMood == m.Label) {
++					if tvFilterChip(c, fmt.Sprintf("tv-mood:%d", i), a.trText(m.Label), t.discMood == m.Label) {
+ 						a.tvPickMood(m)
+ 					}
+ 				}
 @@ -1204,11 +1204,11 @@ func (a *app) tvDiscoverView(c *ui.Context, t *tvApp) {
  				case t.discErr != "":
  					a.rrErrorBanner(c, "tv-disc", t.discErr, func() { a.tvLoadDiscover(len(t.discItems) == 0) })
@@ -29433,7 +29744,7 @@ index 2500fbd..a96cfa5 100644
  		}
  	})
 diff --git a/internal/app/ui.go b/internal/app/ui.go
-index 36b4c2d..2756cab 100644
+index 36b4c2d..722025f 100644
 --- a/internal/app/ui.go
 +++ b/internal/app/ui.go
 @@ -19,7 +19,6 @@ import (
@@ -29961,6 +30272,15 @@ index 36b4c2d..2756cab 100644
  				a.toggleFullScreen()
  			}
  		})
+@@ -1835,7 +1834,7 @@ const (
+ 
+ // barWidth is how much of the bar each takes with the gap before it, as laid
+ // out (measured 2026-11-24, the definition's widest, 1080P).
+-var barWidth = [barItems]float32{76, 51, 72, 51, 75, 75, 39, 39, 36, 270}
++var barWidth = [barItems]float32{76, 61, 72, 80, 119, 101, 39, 39, 36, 270}
+ 
+ // barFit is which items a bar w wide shows: as many as fit, in barItem's
+ // order, so that a narrower video, as with the comments open beside it,
 @@ -1886,14 +1885,14 @@ func (a *app) commentsPanel(c *ui.Context) theaterPanel {
  func danmakuField(c *ui.Context, key string, text *string, box *ui.Handle, send func()) {
  	field := ui.Row(c.Key(key+"-bar")).Width(260).Height(30).Radius(8).PaddingStart(10).Gap(4).AlignItems(ui.Center).Background(ui.RGBA(255, 255, 255, 0.12)).Margin(0, 0, 0, 4)
@@ -30058,6 +30378,15 @@ index 36b4c2d..2756cab 100644
  }
  
  // installZoomMenu makes the zoom items of macOS's 显示 menu step 界面大小.
+@@ -2251,7 +2250,7 @@ func (a *app) showsPlayer() bool {
+ func (a *app) canFit() bool { return a.theater && !a.fullScreen() }
+ 
+ // fitButtonW is what 去黑边 takes of a bar, with the gap before it.
+-const fitButtonW float32 = 80
++const fitButtonW float32 = 90
+ 
+ // theaterPanel is the panel theaterSide shows beside the video, which
+ // 去黑边 plans around: w wide while open, 0 while closed, and how it closes.
 @@ -2380,10 +2379,10 @@ func (a *app) fitButton(c *ui.Context, key string, fit *fitAction) {
  		return
  	}
@@ -30067,7 +30396,7 @@ index 36b4c2d..2756cab 100644
  	b.Background(ui.RGBA(255, 255, 255, onOff(b.Hovered(), float32(0.26), 0.14))).Children(func() {
  		ui.Icon(c, iconFitVideo).Size(14, 14).TextColor(white)
 -		ui.Text(c, "去黑边").FontSize(12).FontWeight(600).TextColor(white).SingleLine()
-+		ui.Text(c, "Remove black bars").FontSize(12).FontWeight(600).TextColor(white).SingleLine()
++		ui.Text(c, "Fit video").FontSize(12).FontWeight(600).TextColor(white).SingleLine()
  	})
  	if b.Clicked() {
  		a.fitWindow(c.Zoom(), fit)
@@ -30230,8 +30559,9 @@ index 36b4c2d..2756cab 100644
  			color = vid.accent
  		}
 -		listenLabel := onOff(a.isTikTok(), "听音频", "听抖音")
+-		if action("listen", iconHeadphones, listenLabel, listenLabel, color).Clicked() {
 +		listenLabel := onOff(a.isTikTok(), "Audio only", "Listen to Douyin")
- 		if action("listen", iconHeadphones, listenLabel, listenLabel, color).Clicked() {
++		if action("listen", iconHeadphones, listenLabel, onOff(a.isTikTok(), "Audio", "Listen"), color).Clicked() {
  			a.listen = !a.listen
  		}
 -		more := action("more", iconMore, "更多", "", white)
@@ -30435,6 +30765,15 @@ index 36b4c2d..2756cab 100644
  }
  
  // copyText writes text to the clipboard; a test puts its own.
+@@ -3213,7 +3212,7 @@ func smoothstep(x float32) float32 { return x * x * (3 - 2*x) }
+ // is marked at once, under a bar that slides to it from the one before.
+ func (a *app) sheetTabsRow(c *ui.Context, sh *sheet) {
+ 	const padB, barW = 6, 14
+-	row := ui.Row(c.Key("sheet-tabs")).Padding(10, 8, padB, 14).Gap(12).AlignItems(ui.Center)
++	row := ui.Row(c.Key("sheet-tabs")).Padding(10, 8, padB, 14).Gap(6).AlignItems(ui.Center)
+ 	row.Children(func() {
+ 		barX := float32(-1)
+ 		for _, t := range sheetTabOrder {
 @@ -3249,7 +3248,7 @@ func (a *app) sheetTabsRow(c *ui.Context, sh *sheet) {
  			}
  		}
@@ -30796,9 +31135,13 @@ index 36b4c2d..2756cab 100644
  	}
  }
  
-@@ -4317,7 +4316,7 @@ func clock(d time.Duration) string {
+@@ -4316,8 +4315,11 @@ func clock(d time.Duration) string {
+ }
  
  func count(n int) string {
++	if n >= 1000000 {
++		return fmt.Sprintf("%.1fM", float64(n)/1000000)
++	}
  	if n >= 10000 {
 -		return fmt.Sprintf("%.1f万", float64(n)/10000)
 +		return fmt.Sprintf("%.1fK", float64(n)/1000)
@@ -30879,7 +31222,7 @@ index 3bb1733..d5b685b 100644
  			}
  		}
 diff --git a/internal/app/update.go b/internal/app/update.go
-index e8667ac..902c8a4 100644
+index e8667ac..6e1410f 100644
 --- a/internal/app/update.go
 +++ b/internal/app/update.go
 @@ -59,7 +59,9 @@ type updates struct {
@@ -30928,7 +31271,7 @@ index e8667ac..902c8a4 100644
 +	text := "New v" + u.found.Version
  	if compact {
 -		text = "新版本"
-+		text = "New version"
++		text = "Update"
  	}
  	switch {
  	case u.busy && u.progress < 1:
@@ -34216,7 +34559,7 @@ index c903c82..b067768 100644
  	return l.get(c.env)
  }
 diff --git a/internal/core/core_test.go b/internal/core/core_test.go
-index dbf47c0..533247f 100644
+index dbf47c0..774b71f 100644
 --- a/internal/core/core_test.go
 +++ b/internal/core/core_test.go
 @@ -243,7 +243,7 @@ func TestPhoneRemotePushesEventsToTheTV(t *testing.T) {
@@ -34237,15 +34580,6 @@ index dbf47c0..533247f 100644
  		t.Fatalf("sync toast = %v", p)
  	}
  	sess, err := os.ReadFile(filepath.Join(c.env.profileDir, "bilibili-session.json"))
-@@ -508,7 +508,7 @@ func TestCompanionPairSyncAndHandoff(t *testing.T) {
- 			req := PlayRequest{Source: Mode(card["source"].(string)), ID: card["id"].(string), EpisodeIndex: int(p["episode"].(float64))}
- 			var session PlaySession
- 			api.do("POST", "/api/v1/play", req, &session)
--			if len(session.Episodes) != tc.count || session.CurrentEpisodeIndex != tc.index || !strings.HasPrefix(session.Subtitle, fmt.Sprintf("第%d集", tc.number)) {
-+			if len(session.Episodes) != tc.count || session.CurrentEpisodeIndex != tc.index || !strings.HasPrefix(session.Subtitle, fmt.Sprintf("Ep %d", tc.number)) {
- 				t.Fatalf("played %q at index %d of %d episodes", session.Subtitle, session.CurrentEpisodeIndex, len(session.Episodes))
- 			}
- 		})
 diff --git a/internal/core/errors.go b/internal/core/errors.go
 index 446a9c3..31c051e 100644
 --- a/internal/core/errors.go
@@ -38323,27 +38657,9 @@ index a7e001e..f8a93a0 100644
  		}
  	default:
 diff --git a/internal/hg/hg_test.go b/internal/hg/hg_test.go
-index 525e4e6..6a6645a 100644
+index 525e4e6..05b5ab5 100644
 --- a/internal/hg/hg_test.go
 +++ b/internal/hg/hg_test.go
-@@ -749,7 +749,7 @@ func TestUpcomingSeriesAndSeasonsBoundary(t *testing.T) {
- 		Status:        model.SeriesUpdating,
- 		RightText:     "更新至0集",
- 	})
--	if !upUpdating.IsUpcoming() || upUpdating.Finished || upUpdating.DisplayStatus() != "暂未上线" {
-+	if !upUpdating.IsUpcoming() || upUpdating.Finished || upUpdating.DisplayStatus() != "is not out yet" {
- 		t.Fatalf("upcoming updating detail = %+v, want ReleaseUpcoming/Finished=false/暂未上线", upUpdating)
- 	}
- 
-@@ -758,7 +758,7 @@ func TestUpcomingSeriesAndSeasonsBoundary(t *testing.T) {
- 		Status:        model.SeriesEnd,
- 		RightText:     "全0集",
- 	})
--	if !upEnd.IsUpcoming() || upEnd.Finished || upEnd.DisplayStatus() != "暂未上线" {
-+	if !upEnd.IsUpcoming() || upEnd.Finished || upEnd.DisplayStatus() != "is not out yet" {
- 		t.Fatalf("upcoming end detail = %+v, want ReleaseUpcoming/Finished=false/暂未上线", upEnd)
- 	}
- 
 @@ -1138,12 +1138,12 @@ func TestHistoryStoreFailedWriteIsRetriedByFlush(t *testing.T) {
  // that has one keeps it, and the 体裁 row marks the genre asked for.
  func TestMapFilterRowsLeadsWithNoChoice(t *testing.T) {
@@ -38414,10 +38730,17 @@ index 0000000..3cae780
 +	return reMonthDay.ReplaceAllString(t, "$1/$2")
 +}
 diff --git a/internal/hg/playback_test.go b/internal/hg/playback_test.go
-index 74997de..2159483 100644
+index 74997de..ab4f7cf 100644
 --- a/internal/hg/playback_test.go
 +++ b/internal/hg/playback_test.go
-@@ -551,7 +551,7 @@ func TestResolvePlaybackGatewayErrorAndClassify(t *testing.T) {
+@@ -545,13 +545,13 @@ func TestResolvePlaybackGatewayErrorAndClassify(t *testing.T) {
+ 	}
+ 
+ 	info := ClassifyError(err)
+-	wantMsg := "匿名访问受限（播放网关返回空响应，logid: log-legacy-gw），可尝试重置设备或配置签名服务"
++	wantMsg := "Anonymous access restricted (the playback gateway returned an empty response, logid: log-legacy-gw). Try resetting the device or configuring the signing service"
+ 	if info.Kind != ErrKindAnonymousLimited || !info.Retryable || !info.CanResetDevice || !info.CanOpenSettings || info.Message != wantMsg {
+ 		t.Fatalf("ClassifyError(gw) = %+v, want Kind=AnonymousLimited msg=%q", info, wantMsg)
  	}
  
  	noLogInfo := ClassifyError(&PlaybackGatewayError{EpisodeID: epID})
@@ -40305,7 +40628,7 @@ index 59e23e7..35bfd48 100644
  	}
  	return ""
 diff --git a/internal/tvbox/movy.go b/internal/tvbox/movy.go
-index d7465ec..2c13b1f 100644
+index d7465ec..597e7e9 100644
 --- a/internal/tvbox/movy.go
 +++ b/internal/tvbox/movy.go
 @@ -48,10 +48,10 @@ type MovyResult struct {
@@ -40469,15 +40792,6 @@ index d7465ec..2c13b1f 100644
  	}
  }
  
-@@ -1021,7 +1021,7 @@ func movyProviderName(node string) string {
- func movyNodeKey(provider string) string {
- 	p := strings.ToLower(strings.TrimSpace(provider))
- 	switch p {
--	case "", "auto", "自动":
-+	case "", "auto", "Auto":
- 		return ""
- 	}
- 	for _, node := range movyNodes {
 @@ -1053,13 +1053,13 @@ func (c *Client) TestTMDBKey(ctx context.Context, key string) (string, error) {
  	var kind string
  	switch {

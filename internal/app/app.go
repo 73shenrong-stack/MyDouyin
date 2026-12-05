@@ -1616,7 +1616,7 @@ const (
 var sheetTabs = [...]struct{ label, empty string }{
 	sheetTabComments: {"Comments", ""},
 	sheetTabMix:      {"Collection", "No videos in this collection yet"},
-	sheetTabAuthor:   {"Their posts", "No posts yet"},
+	sheetTabAuthor:   {"Posts", "No posts yet"},
 	sheetTabRelated:  {"Related", "No related recommendations"},
 }
 

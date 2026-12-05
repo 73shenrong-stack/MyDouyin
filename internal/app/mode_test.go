@@ -606,8 +606,8 @@ func TestModeListsFollowLayout(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	hgItem, okHG := tt.Find("切换到 MyHongguo")
-	dyItem, okDY := tt.Find("切换到 MyDouyin")
+	hgItem, okHG := tt.Find("Switch to MyHongguo")
+	dyItem, okDY := tt.Find("Switch to MyDouyin")
 	if _, bili := tt.Find("Switch to MyBili"); !okHG || !okDY || bili || hgItem.Y >= dyItem.Y {
 		t.Fatalf("menu: 红果 %v at %v, 抖音 %v at %v, B站 listed %v", okHG, hgItem.Y, okDY, dyItem.Y, bili)
 	}
@@ -635,7 +635,7 @@ func TestModeSettingsPage(t *testing.T) {
 	}
 	a.openSettings(settingsModes)
 	tt.Frame()
-	for _, label := range []string{"MyHongguo 上移", "显示 MyHongguo", "显示 MyDouyin"} {
+	for _, label := range []string{"MyHongguo move up", "Show MyHongguo", "Show MyDouyin"} {
 		if err := tt.Click(label); err != nil {
 			t.Fatalf("%s: %v", label, err)
 		}

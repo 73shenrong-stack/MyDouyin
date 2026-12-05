@@ -99,7 +99,7 @@ func TestRecommendAllShownBatchesStop(t *testing.T) {
 	a := withRoots(&app{pages: []*page{feed}, posted: make(chan func(), 64)})
 	a.more(feed)
 	waitPosted(t, a, func() bool { return feed.msg != "" && !feed.fetching })
-	if got := fetches.Load(); got != 1+maxEmptySkipBatches || feed.msg != "接连几批都是Watched videos，已先停下。再点一次左侧栏可刷新" {
+	if got := fetches.Load(); got != 1+maxEmptySkipBatches || feed.msg != "The last several batches were all Watched videos; stopped for now. Click the sidebar item again to refresh" {
 		t.Fatalf("fetched %d batches, msg %q", got, feed.msg)
 	}
 }

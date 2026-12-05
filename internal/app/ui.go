@@ -1834,7 +1834,7 @@ const (
 
 // barWidth is how much of the bar each takes with the gap before it, as laid
 // out (measured 2026-11-24, the definition's widest, 1080P).
-var barWidth = [barItems]float32{76, 51, 72, 51, 75, 75, 39, 39, 36, 270}
+var barWidth = [barItems]float32{76, 61, 72, 80, 119, 101, 39, 39, 36, 270}
 
 // barFit is which items a bar w wide shows: as many as fit, in barItem's
 // order, so that a narrower video, as with the comments open beside it,
@@ -2250,7 +2250,7 @@ func (a *app) showsPlayer() bool {
 func (a *app) canFit() bool { return a.theater && !a.fullScreen() }
 
 // fitButtonW is what 去黑边 takes of a bar, with the gap before it.
-const fitButtonW float32 = 80
+const fitButtonW float32 = 90
 
 // theaterPanel is the panel theaterSide shows beside the video, which
 // 去黑边 plans around: w wide while open, 0 while closed, and how it closes.
@@ -2382,7 +2382,7 @@ func (a *app) fitButton(c *ui.Context, key string, fit *fitAction) {
 		FocusRing(false).Label("Remove black bars: fit the window to the video ratio")
 	b.Background(ui.RGBA(255, 255, 255, onOff(b.Hovered(), float32(0.26), 0.14))).Children(func() {
 		ui.Icon(c, iconFitVideo).Size(14, 14).TextColor(white)
-		ui.Text(c, "Remove black bars").FontSize(12).FontWeight(600).TextColor(white).SingleLine()
+		ui.Text(c, "Fit video").FontSize(12).FontWeight(600).TextColor(white).SingleLine()
 	})
 	if b.Clicked() {
 		a.fitWindow(c.Zoom(), fit)
@@ -2882,7 +2882,7 @@ func (a *app) rail(c *ui.Context, p *page, s *slot, height, alpha float32, activ
 			color = vid.accent
 		}
 		listenLabel := onOff(a.isTikTok(), "Audio only", "Listen to Douyin")
-		if action("listen", iconHeadphones, listenLabel, listenLabel, color).Clicked() {
+		if action("listen", iconHeadphones, listenLabel, onOff(a.isTikTok(), "Audio", "Listen"), color).Clicked() {
 			a.listen = !a.listen
 		}
 		more := action("more", iconMore, "More", "", white)
@@ -3212,7 +3212,7 @@ func smoothstep(x float32) float32 { return x * x * (3 - 2*x) }
 // is marked at once, under a bar that slides to it from the one before.
 func (a *app) sheetTabsRow(c *ui.Context, sh *sheet) {
 	const padB, barW = 6, 14
-	row := ui.Row(c.Key("sheet-tabs")).Padding(10, 8, padB, 14).Gap(12).AlignItems(ui.Center)
+	row := ui.Row(c.Key("sheet-tabs")).Padding(10, 8, padB, 14).Gap(6).AlignItems(ui.Center)
 	row.Children(func() {
 		barX := float32(-1)
 		for _, t := range sheetTabOrder {
@@ -4315,6 +4315,9 @@ func clock(d time.Duration) string {
 }
 
 func count(n int) string {
+	if n >= 1000000 {
+		return fmt.Sprintf("%.1fM", float64(n)/1000000)
+	}
 	if n >= 10000 {
 		return fmt.Sprintf("%.1fK", float64(n)/1000)
 	}

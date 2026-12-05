@@ -815,7 +815,7 @@ func TestBiliOriginalHomepagePartitionsRefreshPopularRankSearch(t *testing.T) {
 		return a.bili != nil && a.bili.hotLoaded && a.bili.homeList(0).loaded
 	})
 
-	if !tt.HasText("Go 原生桌面客户端实录") || !tt.HasText("12.5万") || !tt.HasText("12:34") || !tt.HasText("硬核UP") {
+	if !tt.HasText("Go 原生桌面客户端实录") || !tt.HasText("125.0K") || !tt.HasText("12:34") || !tt.HasText("硬核UP") {
 		t.Fatalf("homepage card missing expected fields: %q", tt.Texts())
 	}
 
@@ -1005,10 +1005,10 @@ func TestBiliPlayerMultiPartDanmakuCommentsAndRelated(t *testing.T) {
 	// Comments drawer renders comment, expands replies, and shows guest notice.
 	a.bili.player.drawerTab = biliDrawerTabComments
 	tt.Frame()
-	if !tt.HasText("讲得真清楚") || !tt.HasText("游客模式") {
+	if !tt.HasText("讲得真清楚") || !tt.HasText("Guest mode: only some popular comments are shown") {
 		t.Fatalf("comments drawer missing content: %q", tt.Texts())
 	}
-	if err := tt.Click("共 1 条Reply ›"); err != nil {
+	if err := tt.Click("1 replies ›"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "sub replies loaded", func() bool {
@@ -1354,7 +1354,7 @@ func TestBiliPhase3DynamicMineSpacePGCAndLive(t *testing.T) {
 	waitUntil(t, a, tt, "pgc ep1 playing", func() bool {
 		return a.bili.player != nil && a.bili.player.pgc != nil && a.bili.player.pl.vp != nil && opened.len() == 1
 	})
-	if err := tt.Click("第2话  激战"); err != nil {
+	if err := tt.Click("Ep 2  激战"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "pgc ep2 playing", func() bool {
@@ -2133,5 +2133,5 @@ func TestBiliDrawerShowsUploaderFansForGuest(t *testing.T) {
 	if err := tt.Click("Followers数Videos"); err != nil {
 		t.Fatal(err)
 	}
-	waitUntil(t, a, tt, "uploader fans shown", func() bool { return tt.HasText("Followers 1900.0万") })
+	waitUntil(t, a, tt, "uploader fans shown", func() bool { return tt.HasText("Followers 19.0M") })
 }

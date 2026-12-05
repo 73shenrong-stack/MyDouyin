@@ -80,15 +80,15 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
 	a.openSettings(settingsHongguo)
 	tt.Frame()
 	if tt.HasText("External player (4K upscaling / frame interpolation)") {
-		t.Fatal("设置 → 红果短剧 still holds 外部播放器")
+		t.Fatal("Settings → Hongguo Short Dramas still holds External player")
 	}
 	a.openSettings(settingsPlay)
 	tt.Frame()
-	tt.Scroll(650, 300, 0, 520) // below 播放's own settings
+	tt.Scroll(650, 300, 0, 900) // below 播放's own settings
 	tt.Frame()
 	shot(t, tt, "ext-settings.png")
-	if !tt.HasText("外部播放器（4K 超分 / 插帧）") {
-		t.Fatalf("设置 → 播放 has no 外部播放器: %q", tt.Texts())
+	if !tt.HasText("External player (4K upscaling / frame interpolation)") {
+		t.Fatalf("Settings → Play has no External player: %q", tt.Texts())
 	}
 	rtx := extPresets(runtime.GOOS)[0]
 	if err := tt.Click("Fill in"); err != nil {
@@ -103,7 +103,7 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
 	tt.Frame()
 
 	shot(t, tt, "ext-bar.png")
-	if err := tt.Click("用 mpv 打开"); err != nil {
+	if err := tt.Click("Open with mpv"); err != nil {
 		t.Fatalf("External player: %v; %q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "mpv launched", func() bool {
@@ -112,7 +112,7 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
 		return launched != nil
 	})
 	want := append([]string{"--start=65"}, splitArgs(rtx.args)...)
-	want = append(want, "--force-media-title=漫剧 第1集", "--", "http://127.0.0.1:5000/s/tok/stream.mp4")
+	want = append(want, "--force-media-title=漫剧 Ep 1", "--", "http://127.0.0.1:5000/s/tok/stream.mp4")
 	key, _ := hex.DecodeString(keyHex)
 	lmu.Lock()
 	defer lmu.Unlock()
@@ -185,7 +185,7 @@ func (h *handoffs) click(t *testing.T, a *app, tt *ui.Tester, n int) handoffCall
 	tt.Advance(300 * time.Millisecond) // the controls fade in
 	tt.Frame()
 	tt.Frame()
-	if err := tt.Click("用 mpv 打开"); err != nil {
+	if err := tt.Click("Open with mpv"); err != nil {
 		t.Fatalf("External player: %v; %q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "mpv launched and its route kept, the one before let go", func() bool {
@@ -400,7 +400,7 @@ func TestRRHandoffHandsTheEpisodeWithItsHeaders(t *testing.T) {
 	extFits(t, tt, true)
 
 	got := h.click(t, a, tt, 1)
-	wantMpv(t, got.args, "125", "绝命毒师 第1集", "http://127.0.0.1:5000/s/tok0/stream.m3u8")
+	wantMpv(t, got.args, "125", "绝命毒师 Ep 1", "http://127.0.0.1:5000/s/tok0/stream.m3u8")
 	if got.src != "https://vod.rrys.example/58458/index.m3u8" || !got.vod ||
 		got.opts.Headers["X-Play-Token"] != "tok" || got.opts.Headers["Referer"] != rr.DefaultWebReferer {
 		t.Fatalf("handed over %q vod=%v headers %v", got.src, got.vod, got.opts.Headers)
@@ -447,10 +447,10 @@ func extFits(t *testing.T, tt *ui.Tester, timed bool) {
 		if i == 0 {
 			clockW = c.W
 		}
-		ext, ok := tt.Access("用 mpv 打开")
+		ext, ok := tt.Access("Open with mpv")
 		shown := ok && ext.Bounds.W > 0
 		if i == 0 && !shown {
-			t.Fatalf("外部播放 is not on the bar at %d wide: %q", w, tt.Texts())
+			t.Fatalf("External player is not on the bar at %d wide: %q", w, tt.Texts())
 		}
 		if !shown {
 			continue // the bar as it was before 外部播放
@@ -459,11 +459,11 @@ func extFits(t *testing.T, tt *ui.Tester, timed bool) {
 			t.Fatalf("at %d wide, beside External player, the time is %.1f wide, %.1f at 1400", w, c.W, clockW)
 		}
 		if overlap(ext.Bounds, c) || ext.Bounds.X+ext.Bounds.W > float32(w) {
-			t.Fatalf("at %d wide 外部播放 %+v runs into the time %+v or past the window", w, ext.Bounds, c)
+			t.Fatalf("at %d wide External player %+v runs into the time %+v or past the window", w, ext.Bounds, c)
 		}
 		for _, name := range []string{"音量", "Split screen", "Fullscreen"} {
 			if other, ok := tt.Access(name); ok && overlap(ext.Bounds, other.Bounds) {
-				t.Fatalf("at %d wide 外部播放 %+v runs into %s %+v", w, ext.Bounds, name, other.Bounds)
+				t.Fatalf("at %d wide External player %+v runs into %s %+v", w, ext.Bounds, name, other.Bounds)
 			}
 		}
 	}

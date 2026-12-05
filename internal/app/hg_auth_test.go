@@ -471,12 +471,12 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 		t.Fatalf("source switcher still shown: %q", texts)
 	}
 	for _, want := range []string{"My follows (2)", "Recently watched (4)", "My reservations (4)", "Refresh",
-		"云端追的剧", "Watched to ep  12 集 · 01:15", "共80集", "本机追的剧", "This device only", "Sync to account"} {
+		"云端追的剧", "Watched to ep 12 · 01:15", "80 eps", "本机追的剧", "This device only", "Sync to account"} {
 		if !tt.HasText(want) {
 			t.Fatalf("My follows lacks %q: %q", want, tt.Texts())
 		}
 	}
-	if r, ok := tt.Find("Watched to ep  12 集 · 01:15"); !ok || r.W >= 200 {
+	if r, ok := tt.Find("Watched to ep 12 · 01:15"); !ok || r.W >= 200 {
 		t.Fatalf("progress pill stretched: %+v (%v)", r, ok)
 	}
 	if err := tt.Click("Sync to account"); err != nil {
@@ -491,12 +491,12 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	for _, want := range []string{"两边都看的剧", "Watched to ep  5 集 · 00:30", "单集漫剧", "Watched to ep  1 集 · 00:42", "共1集", "Delete record"} {
+	for _, want := range []string{"两边都看的剧", "Watched to ep 5 · 00:30", "单集漫剧", "Watched to ep 1 · 00:42", "1 eps", "Delete record"} {
 		if !tt.HasText(want) {
 			t.Fatalf("Recently watched lacks %q: %q", want, tt.Texts())
 		}
 	}
-	if tt.HasText("Watched to ep  2 集 · 00:05") {
+	if tt.HasText("Watched to ep 2 · 00:05") {
 		t.Fatal("older device record shown over the account's newer one")
 	}
 
@@ -542,7 +542,7 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if tt.HasText("单集漫剧") || !tt.HasText("Watched to ep  2 集 · 00:05") || !tt.HasText("本机追的剧") {
+	if tt.HasText("单集漫剧") || !tt.HasText("Watched to ep 2 · 00:05") || !tt.HasText("本机追的剧") {
 		t.Fatalf("Recently watched after logout: %q", tt.Texts())
 	}
 }

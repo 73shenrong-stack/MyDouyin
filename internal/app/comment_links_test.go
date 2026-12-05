@@ -51,7 +51,7 @@ func TestCommentInlineLinkClickAndGroupEscape(t *testing.T) {
 	a.group = groupPreview{open: true, data: &groupDetails{group: dy.CommentGroup{Name: "车友群", Members: 12}}}
 	a.group.data.group.Owner.Name, a.group.data.group.Owner.SecUID = "小王", "owner-id"
 	tt.Frame()
-	if !tt.HasText("Owner · 小王") || !tt.HasText("车友群 · 12 人") {
+	if !tt.HasText("Owner · 小王") || !tt.HasText("车友群 · 12 people") {
 		t.Fatalf("group preview: %q", tt.Texts())
 	}
 	tt.Key(0, ui.KeyEscape)

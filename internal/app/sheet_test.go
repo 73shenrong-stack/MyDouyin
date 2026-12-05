@@ -150,7 +150,7 @@ func TestSheetVideoClickKeepsPanel(t *testing.T) {
 			a.sheet.tab = tc.tab
 			tt := newTester(a)
 
-			if err := tt.Click("第2集Main feature"); err != nil {
+			if err := tt.Click("Ep 2Main feature"); err != nil {
 				t.Fatal(err)
 			}
 			tt.Frame()
@@ -158,11 +158,11 @@ func TestSheetVideoClickKeepsPanel(t *testing.T) {
 			if len(a.pages) != 2 || q.title != tc.title || q.idx != 1 || len(q.list) != 3 {
 				t.Fatalf("after a click: %d pages, %q idx %d of %d", len(a.pages), q.title, q.idx, len(q.list))
 			}
-			if a.sheet == nil || a.sheet.tab != tc.tab || a.sheet.v.ID != "e2" || !tt.HasText("第3集Main feature") {
+			if a.sheet == nil || a.sheet.tab != tc.tab || a.sheet.v.ID != "e2" || !tt.HasText("Ep 3Main feature") {
 				t.Fatalf("panel after a click: %+v, texts %q", a.sheet, tt.Texts())
 			}
 
-			if err := tt.Click("第3集Main feature"); err != nil {
+			if err := tt.Click("Ep 3Main feature"); err != nil {
 				t.Fatal(err)
 			}
 			tt.Frame()
@@ -236,7 +236,7 @@ func TestSearchPromptBarAndLink(t *testing.T) {
 	}
 	client.SetBaseURLForTest(srv.URL)
 	for _, tc := range []struct{ name, click, word string }{
-		{"bar", "大家都在搜: 猫咪", "猫咪"},
+		{"bar", "Everyone is searching: 猫咪", "猫咪"},
 		{"link", "小狗", "小狗"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -287,7 +287,7 @@ func TestSearchPromptAskedOnce(t *testing.T) {
 func TestSheetTabsFitNarrowPanel(t *testing.T) {
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
 	sh := &sheet{total: 123456, done: true, v: dy.Video{ID: "v", AuthorID: "au", Mix: dy.Mix{ID: "m", Name: "某剧"}}}
-	labels := []string{"Their posts", "Comments " + count(sh.total), "Collection", "Related", "Close comments"}
+	labels := []string{"Posts", "Comments " + count(sh.total), "Collection", "Related", "Close comments"}
 	widths := func(winW int) []ui.Rect {
 		tt := ui.NewTester(func(c *ui.Context) { a.commentPanel(c, sh) }, winW, 760)
 		var rs []ui.Rect
@@ -317,7 +317,7 @@ func TestSheetTabsFitNarrowPanel(t *testing.T) {
 	}
 	a.mode = modeTikTok
 	tt := ui.NewTester(func(c *ui.Context) { a.commentPanel(c, sh) }, 1100, 760)
-	if tt.HasText("Collection") || tt.HasText("Related") || !tt.HasText("Their posts") {
+	if tt.HasText("Collection") || tt.HasText("Related") || !tt.HasText("Posts") {
 		t.Fatalf("TikTok tabs: %q", tt.Texts())
 	}
 }
@@ -385,14 +385,14 @@ func TestVideoSheetShortcuts(t *testing.T) {
 // composer.
 func TestSheetTabsDissolve(t *testing.T) {
 	const composer = "Log in to post comments, emoji and images" // the composer, signed out
-	labels := map[sheetTab]string{sheetTabComments: "Comments", sheetTabMix: "Collection", sheetTabAuthor: "Their posts", sheetTabRelated: "Related"}
+	labels := map[sheetTab]string{sheetTabComments: "Comments", sheetTabMix: "Collection", sheetTabAuthor: "Posts", sheetTabRelated: "Related"}
 	for _, tc := range []struct {
 		name   string
 		clicks []string
 		want   sheetTab
 		text   string
 	}{
-		{"one", []string{"Their posts"}, sheetTabAuthor, "No posts yet"},
+		{"one", []string{"Posts"}, sheetTabAuthor, "No posts yet"},
 		{"another", []string{"Collection", "Related"}, sheetTabRelated, "No related recommendations"},
 		{"back", []string{"Collection", "Comments"}, sheetTabComments, composer},
 		{"mix", []string{"Related", "Collection"}, sheetTabMix, "No videos in this collection yet"},
@@ -467,7 +467,7 @@ func TestWorksTab(t *testing.T) {
 	}, 1100, 760)
 	drain(t, a, func() bool { return f.profile.Followers > 0 })
 	tt.Frame()
-	if !tt.HasText(count(12345)+" Followers · "+count(67890)+" likes") || !tt.HasText("Follow") {
+	if !tt.HasText(count(12345)+" followers · "+count(67890)+" likes") || !tt.HasText("Follow") {
 		t.Fatalf("head: %q", tt.Texts())
 	}
 	var cells []ui.Rect
@@ -531,8 +531,8 @@ func TestSheetHeadsReadInBothThemes(t *testing.T) {
 			tab   sheetTab
 			texts []string
 		}{
-			{sheetTabAuthor, []string{"@Author", count(12345) + " Followers · " + count(67890) + " likes", "Their posts"}},
-			{sheetTabMix, []string{"Collection · 某剧", "Updates至第 40 集", "View earlier episodes (from ep 1)"}},
+			{sheetTabAuthor, []string{"@Author", count(12345) + " followers · " + count(67890) + " likes", "Posts"}},
+			{sheetTabMix, []string{"Collection · 某剧", "Updated to ep 40", "View earlier episodes (from ep 1)"}},
 		} {
 			sh.tab = tc.tab
 			f := sh.feed(tc.tab)

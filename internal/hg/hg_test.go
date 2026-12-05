@@ -749,7 +749,7 @@ func TestUpcomingSeriesAndSeasonsBoundary(t *testing.T) {
 		Status:        model.SeriesUpdating,
 		RightText:     "更新至0集",
 	})
-	if !upUpdating.IsUpcoming() || upUpdating.Finished || upUpdating.DisplayStatus() != "is not out yet" {
+	if !upUpdating.IsUpcoming() || upUpdating.Finished || upUpdating.DisplayStatus() != "暂未上线" {
 		t.Fatalf("upcoming updating detail = %+v, want ReleaseUpcoming/Finished=false/暂未上线", upUpdating)
 	}
 
@@ -758,7 +758,7 @@ func TestUpcomingSeriesAndSeasonsBoundary(t *testing.T) {
 		Status:        model.SeriesEnd,
 		RightText:     "全0集",
 	})
-	if !upEnd.IsUpcoming() || upEnd.Finished || upEnd.DisplayStatus() != "is not out yet" {
+	if !upEnd.IsUpcoming() || upEnd.Finished || upEnd.DisplayStatus() != "暂未上线" {
 		t.Fatalf("upcoming end detail = %+v, want ReleaseUpcoming/Finished=false/暂未上线", upEnd)
 	}
 

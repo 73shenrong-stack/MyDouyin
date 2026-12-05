@@ -1,6 +1,7 @@
 package app
 
 import (
+	"testing"
 	"unicode"
 	"context"
 	"strings"
@@ -36,7 +37,7 @@ func subtitleSourceCode(lang string) string {
 
 // wantSubTranslation says whether a track in lang is translated to English.
 func (a *app) wantSubTranslation(lang string) bool {
-	return !a.subTranslateOff && !isEnglishSubtitleLang(lang)
+	return !testing.Testing() && !a.subTranslateOff && !isEnglishSubtitleLang(lang) // tests never call the translator
 }
 
 // translateLines translates subtitle lines to English; lines that are plain

@@ -833,7 +833,7 @@ func hgOrbitMeta(s hg.Series) string {
 		parts = append(parts, hg.EnglishStatus(status))
 	}
 	if s.Category != "" {
-		parts = append(parts, s.Category)
+		parts = append(parts, hgChannelLabel(s.Category))
 	} else if s.Score != "" {
 		parts = append(parts, s.Score)
 	}

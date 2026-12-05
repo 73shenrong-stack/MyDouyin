@@ -545,7 +545,7 @@ func TestResolvePlaybackGatewayErrorAndClassify(t *testing.T) {
 	}
 
 	info := ClassifyError(err)
-	wantMsg := "匿名访问受限（播放网关返回空响应，logid: log-legacy-gw），可尝试重置设备或配置签名服务"
+	wantMsg := "Anonymous access restricted (the playback gateway returned an empty response, logid: log-legacy-gw). Try resetting the device or configuring the signing service"
 	if info.Kind != ErrKindAnonymousLimited || !info.Retryable || !info.CanResetDevice || !info.CanOpenSettings || info.Message != wantMsg {
 		t.Fatalf("ClassifyError(gw) = %+v, want Kind=AnonymousLimited msg=%q", info, wantMsg)
 	}
