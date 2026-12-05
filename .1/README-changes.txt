@@ -78,3 +78,5 @@ Known failures that are not English-related: TestCompanionServiceServesAPairedTV
 Windows 0600 file-mode tests, and network/timing tests (TestStreamPlayerDrawsAndLoops, TestNewCollectFolder, YT tests, ...).
 
 * hg_feed.go/hg_state.go: Browse-dramas resets the anonymous Hongguo device once when a channel page fails with "anonymous response was empty" (the Comic channel gets refused per device; plain retries never help, a reset does). Not an English change; worth sending upstream.
+
+* hg_ui.go: hgPill/hgUnderlineTab translate their label (server genre/chart names), rank score, and follows/recent titles go through trText.

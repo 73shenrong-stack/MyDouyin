@@ -14678,7 +14678,7 @@ index 77b4e32..71ac6c1 100644
  			if clearCookies() == nil && p != nil {
  				post(func() { _ = p.LoadURL(hgWebLoginURL) })
 diff --git a/internal/app/hg_ui.go b/internal/app/hg_ui.go
-index cd26ba6..ccbf9a8 100644
+index cd26ba6..faa8e71 100644
 --- a/internal/app/hg_ui.go
 +++ b/internal/app/hg_ui.go
 @@ -77,7 +77,7 @@ func (a *app) hgInitErrorView(c *ui.Context, h *hgApp) {
@@ -14779,7 +14779,23 @@ index cd26ba6..ccbf9a8 100644
  			ui.Text(c, title).FontSize(12).FontWeight(600).TextColor(pal.faint).Margin(2, 8, 2, 8)
  			items := board.Items[:min(10, len(board.Items))]
  			for i, it := range items {
-@@ -330,9 +330,9 @@ func (a *app) hgPill(c *ui.Context, key, label string, active bool) bool {
+@@ -292,6 +292,7 @@ func (a *app) hgSearchList(c *ui.Context) {
+ }
+ 
+ func (a *app) hgUnderlineTab(c *ui.Context, key, label string, active bool) bool {
++	label = a.trText(label)
+ 	b := ui.ButtonBase(c.Key(key)).Column().Gap(5).AlignItems(ui.Center).FocusRing(false).Label(label)
+ 	b.Children(func() {
+ 		color, weight := pal.muted, 500
+@@ -311,6 +312,7 @@ func (a *app) hgUnderlineTab(c *ui.Context, key, label string, active bool) bool
+ }
+ 
+ func (a *app) hgPill(c *ui.Context, key, label string, active bool) bool {
++	label = a.trText(label) // the server's names (genres, charts) come in Chinese
+ 	b := ui.ButtonBase(c.Key(key)).Height(28).PaddingX(12).Radius(14).Center().FocusRing(false).Label(label)
+ 	bg, tc := ui.Transparent, pal.muted
+ 	switch {
+@@ -330,9 +332,9 @@ func (a *app) hgPill(c *ui.Context, key, label string, active bool) bool {
  }
  
  func hgSeasonBaseLabel(sn hg.Season, idx int) string {
@@ -14791,7 +14807,7 @@ index cd26ba6..ccbf9a8 100644
  	}
  	return hgFirstNonEmpty(sn.Label, sn.Title, fallback)
  }
-@@ -341,7 +341,7 @@ func hgSeasonPillLabel(sn hg.Season, idx int) string {
+@@ -341,7 +343,7 @@ func hgSeasonPillLabel(sn hg.Season, idx int) string {
  	base := hgSeasonBaseLabel(sn, idx)
  	if sn.IsUpcoming() {
  		if st := sn.DisplayStatus(); st != "" {
@@ -14800,7 +14816,7 @@ index cd26ba6..ccbf9a8 100644
  		}
  	}
  	return base
-@@ -349,16 +349,16 @@ func hgSeasonPillLabel(sn hg.Season, idx int) string {
+@@ -349,16 +351,16 @@ func hgSeasonPillLabel(sn hg.Season, idx int) string {
  
  func hgEmptyEpisodesNotice(s hg.Series, multiSeason bool) string {
  	if s.IsUpcoming() {
@@ -14822,7 +14838,7 @@ index cd26ba6..ccbf9a8 100644
  }
  
  func (a *app) hgSeasonPill(c *ui.Context, key, label string, active, upcoming bool) bool {
-@@ -393,11 +393,11 @@ func (a *app) hgErrorBanner(c *ui.Context, key string, info hg.ErrorInfo, onRetr
+@@ -393,11 +395,11 @@ func (a *app) hgErrorBanner(c *ui.Context, key string, info hg.ErrorInfo, onRetr
  			if info.CanInstallCodec {
  				a.hevcFixButtons(c, key, info, onRetry)
  			}
@@ -14836,7 +14852,7 @@ index cd26ba6..ccbf9a8 100644
  				if a.hgResetBusy {
  					b.Disabled(true)
  				} else if b.Clicked() {
-@@ -405,7 +405,7 @@ func (a *app) hgErrorBanner(c *ui.Context, key string, info hg.ErrorInfo, onRetr
+@@ -405,7 +407,7 @@ func (a *app) hgErrorBanner(c *ui.Context, key string, info hg.ErrorInfo, onRetr
  				}
  			}
  			if info.CanOpenSettings {
@@ -14845,7 +14861,7 @@ index cd26ba6..ccbf9a8 100644
  					a.settingsOpen = true
  				}
  			}
-@@ -416,13 +416,13 @@ func (a *app) hgErrorBanner(c *ui.Context, key string, info hg.ErrorInfo, onRetr
+@@ -416,13 +418,13 @@ func (a *app) hgErrorBanner(c *ui.Context, key string, info hg.ErrorInfo, onRetr
  func (a *app) hgDiscoverView(c *ui.Context, h *hgApp) {
  	ui.Row(c.Key("hg-disc-tabs")).Height(42).PaddingX(24).Gap(24).AlignItems(ui.Center).Children(func() {
  		for _, ch := range hgDiscoverChannels {
@@ -14861,7 +14877,7 @@ index cd26ba6..ccbf9a8 100644
  		a.hgLoadDiscover(h.discChannel, false)
  	}, func() {
  		a.hgLoadDiscover(h.discChannel, len(l.items) == 0)
-@@ -476,11 +476,11 @@ func (a *app) hgRankView(c *ui.Context, h *hgApp) {
+@@ -476,11 +478,11 @@ func (a *app) hgRankView(c *ui.Context, h *hgApp) {
  				text := ""
  				switch {
  				case h.rankLoading:
@@ -14876,7 +14892,7 @@ index cd26ba6..ccbf9a8 100644
  				}
  				if text != "" {
  					ui.Text(c, text).FontSize(12.5).TextColor(pal.faint)
-@@ -499,7 +499,7 @@ func (a *app) hgRankRow(c *ui.Context, h *hgApp, idx int, it hg.RankItem) {
+@@ -499,7 +501,7 @@ func (a *app) hgRankRow(c *ui.Context, h *hgApp, idx int, it hg.RankItem) {
  	if pos <= 0 {
  		pos = idx + 1
  	}
@@ -14885,7 +14901,7 @@ index cd26ba6..ccbf9a8 100644
  	ui.Box(c).Padding(4, 24+barGutter, 4, 24).Children(func() {
  		b := ui.ButtonBase(c.Key(fmt.Sprintf("rank-row:%d", idx))).Row().FillWidth().Padding(10, 14).Gap(14).Radius(12).
  			AlignItems(ui.Center).Justify(ui.Start).FocusRing(false).Label(title)
-@@ -533,17 +533,17 @@ func (a *app) hgRankRow(c *ui.Context, h *hgApp, idx int, it hg.RankItem) {
+@@ -533,22 +535,22 @@ func (a *app) hgRankRow(c *ui.Context, h *hgApp, idx int, it hg.RankItem) {
  					ui.Text(c, title).FontSize(14.5).FontWeight(600).TextColor(onOff(b.Hovered(), pal.strong, pal.text)).SingleLine().Shrink(1).MinWidth(0)
  					if isActor {
  						ui.Row(c).Height(20).PaddingX(7).Radius(6).AlignItems(ui.Center).Background(pal.pillBg).Border(1, pal.pillBorder).Children(func() {
@@ -14907,7 +14923,13 @@ index cd26ba6..ccbf9a8 100644
  				}
  			})
  			if it.Score != "" {
-@@ -582,10 +582,10 @@ func (a *app) hgFilterView(c *ui.Context, h *hgApp) {
+ 				ui.Row(c).Height(26).PaddingX(10).Radius(13).AlignItems(ui.Center).Background(pal.accent.Alpha(0.12)).Children(func() {
+-					ui.Text(c, it.Score).FontSize(12).FontWeight(600).TextColor(pal.accent).SingleLine()
++					ui.Text(c, a.trText(it.Score)).FontSize(12).FontWeight(600).TextColor(pal.accent).SingleLine()
+ 				})
+ 			}
+ 		})
+@@ -582,10 +584,10 @@ func (a *app) hgFilterView(c *ui.Context, h *hgApp) {
  			// their room; 展开, in the same place, or a pick, unfolds them (#155).
  			fold := func() {
  				b := ui.ButtonBase(c.Key("hg-filter-fold")).Row().Height(28).PaddingX(10).Gap(3).Radius(14).Margin(0, 0, barGutter, 0).
@@ -14920,7 +14942,7 @@ index cd26ba6..ccbf9a8 100644
  					ui.Icon(c, iconChevronDown).Size(14, 14).TextColor(color).AnimatePose(ui.Pose{Rotate: onOff(h.filterFolded, float32(0), 180)}, ui.Snappy)
  				})
  				if b.Clicked() {
-@@ -633,7 +633,7 @@ func (a *app) hgFilterView(c *ui.Context, h *hgApp) {
+@@ -633,7 +635,7 @@ func (a *app) hgFilterView(c *ui.Context, h *hgApp) {
  		})
  	}
  	l := h.filterResult
@@ -14929,7 +14951,7 @@ index cd26ba6..ccbf9a8 100644
  		a.hgLoadFilterResults(false)
  	}, func() {
  		a.hgLoadFilterResults(len(l.items) == 0)
-@@ -657,7 +657,7 @@ func hgFilterPicks(h *hgApp) []string {
+@@ -657,7 +659,7 @@ func hgFilterPicks(h *hgApp) []string {
  		}
  	}
  	if len(names) == 0 {
@@ -14938,7 +14960,7 @@ index cd26ba6..ccbf9a8 100644
  	}
  	return names
  }
-@@ -675,7 +675,7 @@ func (a *app) hgNewView(c *ui.Context, h *hgApp) {
+@@ -675,7 +677,7 @@ func (a *app) hgNewView(c *ui.Context, h *hgApp) {
  		})
  	}
  	l := h.newResult
@@ -14947,7 +14969,7 @@ index cd26ba6..ccbf9a8 100644
  		a.hgLoadNewReleases(false)
  	}, func() {
  		a.hgLoadNewReleases(len(l.items) == 0)
-@@ -720,9 +720,9 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
+@@ -720,9 +722,9 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
  		}
  		return name
  	}
@@ -14959,7 +14981,7 @@ index cd26ba6..ccbf9a8 100644
  	}
  
  	tab := h.trackTab
-@@ -731,11 +731,11 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
+@@ -731,11 +733,11 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
  	}
  	au := &h.auth
  	ui.Row(c.Key("hg-track-tabs")).Height(42).Padding(0, 24+barGutter, 0, 24).Gap(24).AlignItems(ui.Center).Children(func() {
@@ -14973,7 +14995,7 @@ index cd26ba6..ccbf9a8 100644
  			tab, h.trackTab, h.trackPicked = 1, 1, true
  			h.trackList = ui.ListState{}
  		}
-@@ -749,12 +749,12 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
+@@ -749,12 +751,12 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
  		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
  			busy := au.histLoading || au.favLoading || au.resvLoading
  			if msg := hgFirstNonEmpty(au.histErr, au.favErr, au.resvErr); msg != "" && !busy {
@@ -14989,7 +15011,7 @@ index cd26ba6..ccbf9a8 100644
  				a.hgRefreshCloud()
  				if h.res != nil && len(h.res.Upcoming()) > 0 {
  					a.hgCheckReleases(false)
-@@ -768,15 +768,15 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
+@@ -768,15 +770,15 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
  	}
  
  	entries := favs
@@ -15008,7 +15030,7 @@ index cd26ba6..ccbf9a8 100644
  		})
  		return
  	}
-@@ -792,23 +792,23 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
+@@ -792,23 +794,23 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
  		s := e.series()
  		onlyHere := au.signedIn && e.InLocal && !e.InCloud
  		meta := func() {
@@ -15037,7 +15059,7 @@ index cd26ba6..ccbf9a8 100644
  				if e.EpisodeIndex > 0 {
  					a.hgOpenPlayer(s, nil, 0)
  				} else {
-@@ -817,14 +817,14 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
+@@ -817,19 +819,19 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
  			}
  			switch {
  			case tab == 0:
@@ -15055,7 +15077,13 @@ index cd26ba6..ccbf9a8 100644
  					a.hgRemoveHistory(s.ID)
  				}
  			}
-@@ -840,7 +840,7 @@ func (a *app) hgListCard(c *ui.Context, h *hgApp, key string, s hg.Series, title
+ 		}
+-		a.hgListCard(c, h, "track", s, s.Title, true, meta, e.UpdatedAt, actions)
++		a.hgListCard(c, h, "track", s, a.trText(s.Title), true, meta, e.UpdatedAt, actions)
+ 	}).Grow(1).Padding(4, 0, 12, 0)
+ }
+ 
+@@ -840,7 +842,7 @@ func (a *app) hgListCard(c *ui.Context, h *hgApp, key string, s hg.Series, title
  	ui.Box(c).Padding(5, 24+barGutter, 5, 24).Children(func() {
  		ui.Row(c.Key(key+"-item:"+s.ID)).FillWidth().Padding(12, 14).Gap(14).Radius(12).
  			AlignItems(ui.Center).Background(pal.raised).Border(1, pal.hairline).Children(func() {
@@ -15064,7 +15092,7 @@ index cd26ba6..ccbf9a8 100644
  			openBtn := ui.ButtonBase(c.Key(key + "-open:" + s.ID)).Row().Grow(1).Shrink(1).MinWidth(0).Gap(14).
  				AlignItems(ui.Center).Justify(ui.Start).FocusRing(false).Label(title).Disabled(!openable)
  			openBtn.Children(func() {
-@@ -883,7 +883,7 @@ func (a *app) hgSearchView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -883,7 +885,7 @@ func (a *app) hgSearchView(c *ui.Context, h *hgApp, p *hgPage) {
  		}
  	})
  	load := func() { a.hgLoadSearch(p) }
@@ -15073,7 +15101,7 @@ index cd26ba6..ccbf9a8 100644
  }
  
  func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
-@@ -916,7 +916,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -916,7 +918,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  
  			ui.Column(c).Gap(10).Grow(1).Shrink(1).MinWidth(0).Children(func() {
  				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
@@ -15082,7 +15110,7 @@ index cd26ba6..ccbf9a8 100644
  				})
  
  				// Status, score, category & tags
-@@ -926,7 +926,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -926,7 +928,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  							ui.Text(c, s.Score).FontSize(12).FontWeight(700).TextColor(pal.accent).SingleLine()
  						})
  					}
@@ -15091,7 +15119,7 @@ index cd26ba6..ccbf9a8 100644
  					if status != "" {
  						pill := ui.Row(c).Height(24).PaddingX(9).Radius(12).AlignItems(ui.Center)
  						tc := pal.text
-@@ -951,23 +951,23 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -951,23 +953,23 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  							ui.Text(c, tag).FontSize(11.5).TextColor(pal.muted).SingleLine()
  						})
  					}
@@ -15120,7 +15148,7 @@ index cd26ba6..ccbf9a8 100644
  							})
  							if ab.Clicked() {
  								a.hgOpenPerson("", actor, "")
-@@ -977,7 +977,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -977,7 +979,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  				}
  
  				if s.Abstract != "" {
@@ -15129,7 +15157,7 @@ index cd26ba6..ccbf9a8 100644
  				}
  
  				// Primary CTA + Favorite toggle
-@@ -987,14 +987,14 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -987,14 +989,14 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  						cloudRes := a.hgCloudReserved(p.seriesID)
  						reserved := localRes || cloudRes
  						busy := h.auth.reserveBusy[p.seriesID]
@@ -15148,7 +15176,7 @@ index cd26ba6..ccbf9a8 100644
  						}
  						rb := ui.ButtonBase(c.Key("hg-detail-reserve")).Height(38).PaddingX(20).Gap(8).Radius(10).
  							AlignItems(ui.Center).FocusRing(false).Label(label).Disabled(busy)
-@@ -1012,10 +1012,10 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -1012,10 +1014,10 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  						}
  					} else {
  						resumeIdx := 0
@@ -15161,7 +15189,7 @@ index cd26ba6..ccbf9a8 100644
  						}
  						playBtn := ui.ButtonBase(c.Key("hg-detail-play")).Height(38).PaddingX(20).Gap(8).Radius(10).
  							AlignItems(ui.Center).FocusRing(false).Label(playLabel).
-@@ -1032,7 +1032,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -1032,7 +1034,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  						}
  					}
  
@@ -15170,7 +15198,7 @@ index cd26ba6..ccbf9a8 100644
  					favBtn := ui.ButtonBase(c.Key("hg-detail-fav")).Height(38).PaddingX(16).Gap(6).Radius(10).
  						AlignItems(ui.Center).FocusRing(false).Label(favLabel)
  					if fav {
-@@ -1054,7 +1054,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -1054,7 +1056,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  		// Multi-season strip
  		if len(p.seasons) > 1 {
  			ui.Column(c.Key("hg-seasons")).Gap(10).Children(func() {
@@ -15179,7 +15207,7 @@ index cd26ba6..ccbf9a8 100644
  				ui.ScrollHorizontal(c.Key("hg-seasons-row")).Height(34+barGutter).Padding(0, 0, barGutter, 0).Gap(8).AlignItems(ui.Center).Children(func() {
  					for i, sn := range p.seasons {
  						label := a.hgSeasonLabel(sn, i)
-@@ -1070,11 +1070,11 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -1070,11 +1072,11 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  		// Episode list with grouped pagination
  		ui.Column(c.Key("hg-episodes")).Gap(12).Children(func() {
  			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
@@ -15194,7 +15222,7 @@ index cd26ba6..ccbf9a8 100644
  				}
  			})
  			if s.IsUpcoming() && len(p.episodes) == 0 {
-@@ -1084,9 +1084,9 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -1084,9 +1086,9 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  					a.hgLoadDetail(p)
  				})
  			} else if p.epLoading && len(p.episodes) == 0 {
@@ -15206,7 +15234,7 @@ index cd26ba6..ccbf9a8 100644
  			} else {
  				groups := (len(p.episodes) + hgEpisodeGroupSize - 1) / hgEpisodeGroupSize
  				if p.epGroup < 0 || p.epGroup >= groups {
-@@ -1123,7 +1123,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -1123,7 +1125,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  							num = i + 1
  						}
  						watched := hasHist && ((histEntry.EpisodeID != "" && histEntry.EpisodeID == ep.ID) || (histEntry.EpisodeIndex > 0 && histEntry.EpisodeIndex == num))
@@ -15215,7 +15243,7 @@ index cd26ba6..ccbf9a8 100644
  						eb := ui.ButtonBase(c.Key(fmt.Sprintf("ep:%s:%d", ep.ID, i))).MinWidth(74).Height(38).PaddingX(12).Radius(10).
  							Center().FocusRing(false).Label(epLabel)
  						switch {
-@@ -1152,7 +1152,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -1152,7 +1154,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
  		// Related recommendations
  		if len(p.recommends) > 0 {
  			ui.Column(c.Key("hg-recs")).Gap(12).Children(func() {
@@ -15224,7 +15252,7 @@ index cd26ba6..ccbf9a8 100644
  				ui.ScrollHorizontal(c.Key("hg-recs-row")).Height(268+barGutter).Padding(0, 0, barGutter, 0).Gap(14).AlignItems(ui.Start).Children(func() {
  					for i, rec := range p.recommends {
  						a.hgSeriesCard(c.Key(fmt.Sprintf("rec:%s:%d", rec.ID, i)), h, rec).Width(154)
-@@ -1174,19 +1174,19 @@ func (a *app) hgPersonView(c *ui.Context, h *hgApp, p *hgPage) {
+@@ -1174,19 +1176,19 @@ func (a *app) hgPersonView(c *ui.Context, h *hgApp, p *hgPage) {
  			a.hgAvatar(c, h, p.person.AvatarURL, p.person.Name, 68)
  			ui.Column(c).Gap(5).Grow(1).Shrink(1).MinWidth(0).Children(func() {
  				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
@@ -15248,7 +15276,7 @@ index cd26ba6..ccbf9a8 100644
  		a.hgLoadPersonWorks(p, false)
  	}, func() {
  		a.hgLoadPersonWorks(p, len(p.works.items) == 0)
-@@ -1225,11 +1225,11 @@ func (a *app) hgSeriesGrid(c *ui.Context, h *hgApp, key string, l *hgSeriesList,
+@@ -1225,11 +1227,11 @@ func (a *app) hgSeriesGrid(c *ui.Context, h *hgApp, key string, l *hgSeriesList,
  				text := ""
  				switch {
  				case l.loading:
@@ -15262,7 +15290,7 @@ index cd26ba6..ccbf9a8 100644
  				}
  				if text != "" {
  					ui.Text(c, text).FontSize(12.5).TextColor(pal.faint)
-@@ -1263,9 +1263,9 @@ func (a *app) hgSeriesCard(c *ui.Context, h *hgApp, s hg.Series) ui.Element {
+@@ -1263,9 +1265,9 @@ func (a *app) hgSeriesCard(c *ui.Context, h *hgApp, s hg.Series) ui.Element {
  			if b.Hovered() {
  				ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(ui.RGBA(255, 255, 255, 0.06))
  			}
@@ -15274,7 +15302,7 @@ index cd26ba6..ccbf9a8 100644
  			}
  			if badge != "" || s.Score != "" {
  				ui.Row(c).Absolute().Left(0).Right(0).Bottom(0).Padding(22, 8, 7, 8).Gap(6).AlignItems(ui.Center).
-@@ -1281,11 +1281,11 @@ func (a *app) hgSeriesCard(c *ui.Context, h *hgApp, s hg.Series) ui.Element {
+@@ -1281,11 +1283,11 @@ func (a *app) hgSeriesCard(c *ui.Context, h *hgApp, s hg.Series) ui.Element {
  				})
  			}
  		})
@@ -15288,7 +15316,7 @@ index cd26ba6..ccbf9a8 100644
  		if sub != "" {
  			ui.Text(c, sub).FontSize(11.5).TextColor(pal.faint).SingleLine()
  		}
-@@ -1325,3 +1325,17 @@ func (a *app) hgAvatar(c *ui.Context, h *hgApp, url, name string, size float32)
+@@ -1325,3 +1327,17 @@ func (a *app) hgAvatar(c *ui.Context, h *hgApp, url, name string, size float32)
  		ui.Text(c, ch).FontSize(size * 0.42).FontWeight(600).TextColor(pal.muted)
  	})
  }

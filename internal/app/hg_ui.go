@@ -292,6 +292,7 @@ func (a *app) hgSearchList(c *ui.Context) {
 }
 
 func (a *app) hgUnderlineTab(c *ui.Context, key, label string, active bool) bool {
+	label = a.trText(label)
 	b := ui.ButtonBase(c.Key(key)).Column().Gap(5).AlignItems(ui.Center).FocusRing(false).Label(label)
 	b.Children(func() {
 		color, weight := pal.muted, 500
@@ -311,6 +312,7 @@ func (a *app) hgUnderlineTab(c *ui.Context, key, label string, active bool) bool
 }
 
 func (a *app) hgPill(c *ui.Context, key, label string, active bool) bool {
+	label = a.trText(label) // the server's names (genres, charts) come in Chinese
 	b := ui.ButtonBase(c.Key(key)).Height(28).PaddingX(12).Radius(14).Center().FocusRing(false).Label(label)
 	bg, tc := ui.Transparent, pal.muted
 	switch {
@@ -548,7 +550,7 @@ func (a *app) hgRankRow(c *ui.Context, h *hgApp, idx int, it hg.RankItem) {
 			})
 			if it.Score != "" {
 				ui.Row(c).Height(26).PaddingX(10).Radius(13).AlignItems(ui.Center).Background(pal.accent.Alpha(0.12)).Children(func() {
-					ui.Text(c, it.Score).FontSize(12).FontWeight(600).TextColor(pal.accent).SingleLine()
+					ui.Text(c, a.trText(it.Score)).FontSize(12).FontWeight(600).TextColor(pal.accent).SingleLine()
 				})
 			}
 		})
@@ -829,7 +831,7 @@ func (a *app) hgTrackView(c *ui.Context, h *hgApp) {
 				}
 			}
 		}
-		a.hgListCard(c, h, "track", s, s.Title, true, meta, e.UpdatedAt, actions)
+		a.hgListCard(c, h, "track", s, a.trText(s.Title), true, meta, e.UpdatedAt, actions)
 	}).Grow(1).Padding(4, 0, 12, 0)
 }
 
