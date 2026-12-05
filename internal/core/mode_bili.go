@@ -1401,9 +1401,9 @@ func adaptColor(c uint32) string {
 func adaptCount(n int64) string {
 	switch {
 	case n >= 100_000_000:
-		return strconv.FormatFloat(float64(n)/100_000_000, 'f', 1, 64) + "亿"
+		return strconv.FormatFloat(float64(n)/1_000_000, 'f', 1, 64) + "M"
 	case n >= 10_000:
-		return strconv.FormatFloat(float64(n)/10_000, 'f', 1, 64) + "万"
+		return strconv.FormatFloat(float64(n)/1_000, 'f', 1, 64) + "K"
 	}
 	return strconv.FormatInt(n, 10)
 }

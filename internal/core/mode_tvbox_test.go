@@ -29,7 +29,7 @@ func fakeTVBox(t *testing.T, episodeCount int) *httptest.Server {
 		episodes[i] = fmt.Sprintf("第%d集$%s/v/%d.m3u8", i+1, base, i+1)
 	}
 	vod := func(withPlay bool) map[string]any {
-		v := map[string]any{"vod_id": "42", "vod_name": "三体", "vod_pic": base + "/pic.jpg", "vod_remarks": fmt.Sprintf("%d eps", episodeCount), "vod_year": "2026", "type_name": "科幻"}
+		v := map[string]any{"vod_id": "42", "vod_name": "三体", "vod_pic": base + "/pic.jpg", "vod_remarks": fmt.Sprintf("全%d集", episodeCount), "vod_year": "2026", "type_name": "科幻"}
 		if withPlay {
 			v["vod_play_from"] = "m3u8线路"
 			v["vod_play_url"] = strings.Join(episodes, "#")

@@ -1904,7 +1904,7 @@ func cutReplyTo(msg string, mentions map[string]int64) (string, int64, string) {
 		if body, ok := strings.CutPrefix(after, ":"); ok {
 			return name, mid, strings.TrimSpace(body)
 		}
-		if body, ok := strings.CutPrefix(after, ": "); ok {
+		if body, ok := strings.CutPrefix(after, "："); ok {
 			return name, mid, strings.TrimSpace(body)
 		}
 	}

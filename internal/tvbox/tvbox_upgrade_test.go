@@ -1145,7 +1145,7 @@ func TestPlayResolvesDwnzAndInlineHeaders(t *testing.T) {
 
 	// Case 2: unauthenticated dwnz returns empty URL prefix (starts with @Headers=).
 	dwnzBody = `@Headers={"X-AIRecommend-Episode-Name":"MDEubXA0"}###TS:0@Headers={"Cookie":"__sdid=anon"}`
-	if _, err := c.Play(context.Background(), site, "夸克R原畫", "ep1"); !errors.Is(err, ErrNoPlayableURL) || !strings.Contains(err.Error(), "网盘原画未返回播放直链") {
+	if _, err := c.Play(context.Background(), site, "夸克R原畫", "ep1"); !errors.Is(err, ErrNoPlayableURL) || !strings.Contains(err.Error(), "returned no direct playback link") {
 		t.Fatalf("Play(dwnz empty) err = %v, want ErrNoPlayableURL with hint", err)
 	}
 

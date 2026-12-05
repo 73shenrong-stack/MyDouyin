@@ -38,7 +38,7 @@ func TestRecordSeekBackOverwritesProgress(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	l.Record(Item{Source: YouTube, ID: "yt1", Title: "Videos", Duration: 3 * time.Minute, Progress: 70 * time.Second, WatchedAt: at(1)})
+	l.Record(Item{Source: YouTube, ID: "yt1", Title: "视频", Duration: 3 * time.Minute, Progress: 70 * time.Second, WatchedAt: at(1)})
 	l.Record(Item{Source: YouTube, ID: "yt1", Progress: 30 * time.Second, WatchedAt: at(2)})
 	got := l.Recent(0)
 	if len(got) != 1 {
@@ -47,7 +47,7 @@ func TestRecordSeekBackOverwritesProgress(t *testing.T) {
 	if got[0].Progress != 30*time.Second {
 		t.Fatalf("progress after seek back = %v, want 30s", got[0].Progress)
 	}
-	if got[0].Duration != 3*time.Minute || got[0].Title != "Videos" {
+	if got[0].Duration != 3*time.Minute || got[0].Title != "视频" {
 		t.Fatalf("metadata lost after seek back: %+v", got[0])
 	}
 
@@ -91,7 +91,7 @@ func TestMergeKeepsBothSides(t *testing.T) {
 		{Source: Bili, ID: "b", Title: "本地", WatchedAt: at(1)},
 	}
 	server := []Item{
-		{Source: Douyin, ID: "a", Title: "服务端标题", Author: "Author", Progress: 40 * time.Second, WatchedAt: at(9)},
+		{Source: Douyin, ID: "a", Title: "服务端标题", Author: "作者", Progress: 40 * time.Second, WatchedAt: at(9)},
 		{Source: YouTube, ID: "c", Title: "服务端", WatchedAt: at(7)},
 	}
 	got := Merge(local, server)
@@ -102,7 +102,7 @@ func TestMergeKeepsBothSides(t *testing.T) {
 		t.Fatalf("newest first = %s, want a", got[0].ID)
 	}
 	a := got[0]
-	if a.Title != "服务端标题" || a.Author != "Author" || a.Progress != 40*time.Second {
+	if a.Title != "服务端标题" || a.Author != "作者" || a.Progress != 40*time.Second {
 		t.Fatalf("server entry did not win metadata: %+v", a)
 	}
 	if b := got[2]; b.ID != "b" || b.Title != "本地" {
@@ -239,7 +239,7 @@ func TestLogPersists(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	l.Record(Item{Source: YouTube, ID: "v1", Title: "Videos", Progress: 42 * time.Second})
+	l.Record(Item{Source: YouTube, ID: "v1", Title: "视频", Progress: 42 * time.Second})
 	l.RecordSearch("golang", YouTube)
 	if err := l.Flush(); err != nil {
 		t.Fatal(err)

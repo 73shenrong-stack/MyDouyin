@@ -17,7 +17,7 @@ func TestPublishCommentTextReplyAndImage(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	w := &fakeWeb{
 		replies: []string{
-			reply(`{"status_code":0,"comment":{"cid":"c99","text":"真不错[赞]","create_time":1700000000,"user":{"nickname":"Me"},"image_list":[{"medium_url":{"url_list":["m1"]},"origin_url":{"url_list":["o1"]}}]}}`),
+			reply(`{"status_code":0,"comment":{"cid":"c99","text":"真不错[赞]","create_time":1700000000,"user":{"nickname":"我"},"image_list":[{"medium_url":{"url_list":["m1"]},"origin_url":{"url_list":["o1"]}}]}}`),
 		},
 		cookies: []Cookie{{Name: "sessionid", Value: "s"}},
 	}
@@ -35,7 +35,7 @@ func TestPublishCommentTextReplyAndImage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cm.ID != "c99" || cm.Text != "真不错[赞]" || cm.Author != "Me" || !slices.Equal(cm.Pics, []CommentPic{{Thumb: "m1", Origin: "o1"}}) {
+	if cm.ID != "c99" || cm.Text != "真不错[赞]" || cm.Author != "我" || !slices.Equal(cm.Pics, []CommentPic{{Thumb: "m1", Origin: "o1"}}) {
 		t.Fatalf("unexpected comment: %+v", cm)
 	}
 	if len(w.scripts) != 1 {

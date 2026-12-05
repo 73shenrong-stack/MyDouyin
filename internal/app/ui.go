@@ -4257,7 +4257,7 @@ func clock(d time.Duration) string {
 
 func count(n int) string {
 	if n >= 10000 {
-		return fmt.Sprintf("%.1fK", float64(n)/10000)
+		return fmt.Sprintf("%.1fK", float64(n)/1000)
 	}
 	return fmt.Sprint(n)
 }

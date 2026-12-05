@@ -61,7 +61,7 @@ func TestLiveUserUsesPublicBadgeOrder(t *testing.T) {
 		bytes(2, pb(nil).varint(12).varint(6).varint(12)).uint(2, 21)
 	legacy := pb(nil).str(3, "观众甲").bytes(21, honor).bytes(21, honor)
 	name, badges := liveUser(append(slices.Clone(legacy), pb(nil).bytes(78, public)...))
-	want := []LiveBadge{{Kind: 7, Label: "小星星 5"}, {Kind: 1, Label: "荣誉 18"}, {Kind: 27, Label: "房管"}}
+	want := []LiveBadge{{Kind: 7, Label: "小星星 5"}, {Kind: 1, Label: "Honor 18"}, {Kind: 27, Label: "房管"}}
 	if name != "观众甲" || !slices.Equal(badges, want) {
 		t.Fatalf("name %q, badges %v", name, badges)
 	}

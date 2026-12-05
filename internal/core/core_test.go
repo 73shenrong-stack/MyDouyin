@@ -451,14 +451,14 @@ func TestCompanionPairSyncAndHandoff(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer srv.Close()
-	c := startCore(t, Config{DeviceID: "tv-test", DeviceName: "Living room TV"})
+	c := startCore(t, Config{DeviceID: "tv-test", DeviceName: "客厅电视"})
 	events := dialWS(t, c, "/api/v1/events")
 	code, _ := srv.NewCode()
 	var paired map[string]any
 	if st := call(t, c, "POST", "/api/v1/companion/pair", map[string]any{"host": "127.0.0.1", "port": srv.Port(), "code": code}, &paired); st != 200 || paired["peerName"] != "书房电脑" {
 		t.Fatalf("pair: %d %v", st, paired)
 	}
-	if p := readEvent(t, events, EvToast); !strings.Contains(p["message"].(string), "已从电脑同步 2 项") {
+	if p := readEvent(t, events, EvToast); !strings.Contains(p["message"].(string), "Synced from computer: 2 settings") {
 		t.Fatalf("sync toast = %v", p)
 	}
 	sess, err := os.ReadFile(filepath.Join(c.env.profileDir, "bilibili-session.json"))
@@ -508,7 +508,7 @@ func TestCompanionPairSyncAndHandoff(t *testing.T) {
 			req := PlayRequest{Source: Mode(card["source"].(string)), ID: card["id"].(string), EpisodeIndex: int(p["episode"].(float64))}
 			var session PlaySession
 			api.do("POST", "/api/v1/play", req, &session)
-			if len(session.Episodes) != tc.count || session.CurrentEpisodeIndex != tc.index || !strings.HasPrefix(session.Subtitle, fmt.Sprintf("Ep %d", tc.number)) {
+			if len(session.Episodes) != tc.count || session.CurrentEpisodeIndex != tc.index || !strings.HasPrefix(session.Subtitle, fmt.Sprintf("第%d集", tc.number)) {
 				t.Fatalf("played %q at index %d of %d episodes", session.Subtitle, session.CurrentEpisodeIndex, len(session.Episodes))
 			}
 		})

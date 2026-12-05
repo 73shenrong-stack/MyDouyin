@@ -194,7 +194,7 @@ type SearchPrompt struct {
 	Word string
 }
 
-const searchPromptHint = "Everyone is searching"
+const searchPromptHint = "大家都在搜"
 
 // SubtitleTrack describes one WebVTT caption track attached to a video.
 type SubtitleTrack struct {
@@ -1087,7 +1087,7 @@ func (a aweme) commentSearchPrompt() SearchPrompt {
 		if p.Word == "" {
 			continue
 		}
-		p.Hint = firstNonEmpty(strings.TrimSpace(strings.TrimRight(strings.TrimSpace(s.Hint), ": :")), searchPromptHint)
+		p.Hint = firstNonEmpty(strings.TrimSpace(strings.TrimRight(strings.TrimSpace(s.Hint), "：:")), searchPromptHint)
 		if s.Scene == "comment_top_rec" {
 			return p
 		}

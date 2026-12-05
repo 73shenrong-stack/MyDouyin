@@ -24,14 +24,14 @@ func TestParseLiveStreamsAndRoom(t *testing.T) {
 			"live_core_sdk_data": {
 				"pull_data": {
 					"options": {
-						"default_quality": {"name": "HD", "sdk_key": "sd"},
+						"default_quality": {"name": "高清", "sdk_key": "sd"},
 						"qualities": [
-							{"name": "SD", "sdk_key": "ld", "level": 1},
+							{"name": "标清", "sdk_key": "ld", "level": 1},
 							{"name": "音频", "sdk_key": "ao", "level": 0},
-							{"name": "Original", "sdk_key": "origin", "level": 5},
-							{"name": "HD", "sdk_key": "sd", "level": 2},
-							{"name": "Blu-ray", "sdk_key": "uhd", "level": 4},
-							{"name": "UHD", "sdk_key": "hd", "level": 3},
+							{"name": "原画", "sdk_key": "origin", "level": 5},
+							{"name": "高清", "sdk_key": "sd", "level": 2},
+							{"name": "蓝光", "sdk_key": "uhd", "level": 4},
+							{"name": "超清", "sdk_key": "hd", "level": 3},
 							{"name": "空流", "sdk_key": "empty", "level": 6}
 						]
 					},
@@ -45,7 +45,7 @@ func TestParseLiveStreamsAndRoom(t *testing.T) {
 	if !ok || v.Live == nil {
 		t.Fatalf("room() failed: ok=%v live=%v", ok, v.Live)
 	}
-	wantNames := []string{"Original", "Blu-ray", "UHD", "HD", "SD"}
+	wantNames := []string{"原画", "蓝光", "超清", "高清", "标清"}
 	if len(v.Live.Streams) != len(wantNames) || len(v.Qualities) != len(wantNames) {
 		t.Fatalf("streams=%d qualities=%d, want %d", len(v.Live.Streams), len(v.Qualities), len(wantNames))
 	}
@@ -63,7 +63,7 @@ func TestParseLiveStreamsAndRoom(t *testing.T) {
 	if v.Live.Streams[4].URL != "https://bak.test/ld.m3u8" || v.Live.Streams[4].BackupURL != "" || !v.Live.Streams[4].H264 {
 		t.Fatalf("backup-only ld stream: %+v", v.Live.Streams[4])
 	}
-	if v.Live.DefaultQuality != "HD" {
+	if v.Live.DefaultQuality != "高清" {
 		t.Fatalf("defaultQuality = %q, want 高清", v.Live.DefaultQuality)
 	}
 	if v.Live.HLS != "https://cdn.test/sd.m3u8" {
@@ -82,9 +82,9 @@ func TestParseLiveStreamsFallbacks(t *testing.T) {
 		"FULL_HD1": "http://cdn.test/fhd.m3u8",
 		"HD1":      "http://cdn.test/hd1.m3u8",
 	}
-	s.ResolutionName = map[string]string{"FULL_HD1": "Blu-ray", "HD1": "UHD"}
+	s.ResolutionName = map[string]string{"FULL_HD1": "蓝光", "HD1": "超清"}
 	streams, qualities, _, hls, _ := parseLiveStreams(s)
-	want := []string{"Blu-ray", "UHD", "SD"}
+	want := []string{"蓝光", "超清", "SD"}
 	if len(streams) != len(want) || len(qualities) != len(want) {
 		t.Fatalf("streams=%+v qualities=%+v", streams, qualities)
 	}
@@ -105,7 +105,7 @@ func TestParseLiveStreamsFLV(t *testing.T) {
 		"flv_pull_url": {"FULL_HD1": "http://pull-flv.test/stage/stream-1.flv?sign=a", "HD1": "http://pull-flv.test/stage/stream-1_hd5.flv?sign=b"},
 		"live_core_sdk_data": {"pull_data": {
 			"options": {"default_quality": {"sdk_key": "hd"}, "qualities": [
-				{"name": "Original", "sdk_key": "origin", "level": 5}, {"name": "UHD", "sdk_key": "hd", "level": 3}, {"name": "SD", "sdk_key": "ld", "level": 1}]},
+				{"name": "原画", "sdk_key": "origin", "level": 5}, {"name": "超清", "sdk_key": "hd", "level": 3}, {"name": "标清", "sdk_key": "ld", "level": 1}]},
 			"stream_data": "{\"data\":{` +
 		`\"origin\":{\"main\":{\"hls\":\"http://pull-hls.test/stage/stream-1.m3u8\",\"flv\":\"http://pull-flv.test/stage/stream-1.flv?sign=m\",\"sdk_params\":\"{\\\"VCodec\\\":\\\"h264\\\"}\"},` +
 		`\"backup\":{\"hls\":\"http://pull-h5.test/stage/stream-1.m3u8\",\"flv\":\"http://pull-h5.test/stage/stream-1.flv?sign=k\"}},` +
@@ -117,10 +117,10 @@ func TestParseLiveStreamsFLV(t *testing.T) {
 		t.Fatal("room() failed")
 	}
 	want := []LiveStream{
-		{Name: "Original", SDKKey: "origin", URL: "https://pull-hls.test/stage/stream-1.m3u8", BackupURL: "https://pull-h5.test/stage/stream-1.m3u8",
+		{Name: "原画", SDKKey: "origin", URL: "https://pull-hls.test/stage/stream-1.m3u8", BackupURL: "https://pull-h5.test/stage/stream-1.m3u8",
 			FLV: "https://pull-flv.test/stage/stream-1.flv?sign=m", BackupFLV: "https://pull-h5.test/stage/stream-1.flv?sign=k", H264: true, Level: 5},
-		{Name: "UHD", SDKKey: "hd", URL: "https://pull-hls.test/stage/stream-1_hd5.m3u8", FLV: "https://pull-flv.test/stage/stream-1_hd5.flv?sign=b", Level: 3},
-		{Name: "SD", SDKKey: "ld", URL: "https://pull-h5.test/stage/stream-1_ld5.m3u8", FLV: "https://pull-h5.test/stage/stream-1_ld5.flv", H264: true, Level: 1},
+		{Name: "超清", SDKKey: "hd", URL: "https://pull-hls.test/stage/stream-1_hd5.m3u8", FLV: "https://pull-flv.test/stage/stream-1_hd5.flv?sign=b", Level: 3},
+		{Name: "标清", SDKKey: "ld", URL: "https://pull-h5.test/stage/stream-1_ld5.m3u8", FLV: "https://pull-h5.test/stage/stream-1_ld5.flv", H264: true, Level: 1},
 	}
 	if !slices.Equal(v.Live.Streams, want) {
 		t.Fatalf("streams:\n got %+v\nwant %+v", v.Live.Streams, want)
@@ -176,10 +176,10 @@ func TestLiveRoomSignedRequestAndEndedDetection(t *testing.T) {
 					"live_core_sdk_data": {
 						"pull_data": {
 							"options": {
-								"default_quality": {"name": "UHD", "sdk_key": "hd"},
+								"default_quality": {"name": "超清", "sdk_key": "hd"},
 								"qualities": [
-									{"name": "Original", "sdk_key": "origin", "level": 5},
-									{"name": "UHD", "sdk_key": "hd", "level": 3}
+									{"name": "原画", "sdk_key": "origin", "level": 5},
+									{"name": "超清", "sdk_key": "hd", "level": 3}
 								]
 							},
 							"stream_data": "{\"data\":{\"origin\":{\"main\":{\"hls\":\"http://live.test/origin.m3u8\",\"sdk_params\":\"{\\\"VCodec\\\":\\\"h264\\\"}\"},\"backup\":{\"hls\":\"http://bak.test/origin.m3u8\"}},\"hd\":{\"main\":{\"hls\":\"http://live.test/hd.m3u8\",\"sdk_params\":\"{\\\"VCodec\\\":\\\"h264\\\"}\"}}}}"

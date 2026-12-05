@@ -458,7 +458,7 @@ func TestLiveSearchProfile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	us, err := c.SearchUsers("Food")
+	us, err := c.SearchUsers("美食")
 	if err != nil || len(us) == 0 || us[0].ID == "" || us[0].Name == "" {
 		t.Fatalf("users: %d, %v", len(us), err)
 	}
@@ -466,8 +466,8 @@ func TestLiveSearchProfile(t *testing.T) {
 	if err != nil || p.Name != us[0].Name || p.Followers == 0 || p.Handle == "" {
 		t.Fatalf("profile: %+v, %v", p, err)
 	}
-	ws, err := c.Suggest("Food")
-	if err != nil || len(ws) == 0 || !strings.Contains(ws[0], "Food") {
+	ws, err := c.Suggest("美食")
+	if err != nil || len(ws) == 0 || !strings.Contains(ws[0], "美食") {
 		t.Fatalf("suggest: %q, %v", ws, err)
 	}
 }
@@ -942,13 +942,13 @@ func TestVideosCommentSearchPrompt(t *testing.T) {
 		{"comment_top_rec wins over an earlier feed_bottom_rec", `,"suggest_words":{"suggest_words":[
 			{"hint_text":"相关搜索","scene":"feed_bottom_rec","words":[{"word":"底部词"}]},
 			{"hint_text":" 大家都在搜： ","scene":"comment_top_rec","words":[{"word":"  "},{"word":" 荒野独居生存技巧 ","word_id":"1"}]}]}`,
-			SearchPrompt{"Everyone is searching", "荒野独居生存技巧"}},
+			SearchPrompt{"大家都在搜", "荒野独居生存技巧"}},
 		{"ascii colon and empty hint", `,"suggest_words":{"suggest_words":[{"hint_text":"","scene":"comment_top_rec","words":[{"word":"词"}]}]}`,
-			SearchPrompt{"Everyone is searching", "词"}},
+			SearchPrompt{"大家都在搜", "词"}},
 		{"labelled 大家都在搜 in another scene", `,"suggest_words":{"suggest_words":[
 			{"hint_text":"","scene":"detail_inbox_rex","words":[{"word":"收件箱词"}]},
 			{"hint_text":"大家都在搜:","scene":"other","words":[{"word":"标注词"}]}]}`,
-			SearchPrompt{"Everyone is searching", "标注词"}},
+			SearchPrompt{"大家都在搜", "标注词"}},
 		{"only 相关搜索", `,"suggest_words":{"suggest_words":[{"hint_text":"相关搜索","scene":"feed_bottom_rec","words":[{"word":"底部词"}]}]}`,
 			SearchPrompt{}},
 		{"comment_top_rec with no word", `,"suggest_words":{"suggest_words":[{"hint_text":"大家都在搜：","scene":"comment_top_rec","words":[]}]}`,
@@ -1020,7 +1020,7 @@ func TestCommentSearchPrompt(t *testing.T) {
 	body := `{"StabilityStatistics":{"1":"1"},"data":[{"source":"inbox","type":"inbox","words":[{"word":" "},{"word":"《奇遇》全集解说","id":"1"}]}]}`
 	c, reqs := fakeDouyin(func(*http.Request) string { return body })
 	p, err := c.CommentSearchPrompt("7708362520989355299")
-	if err != nil || p != (SearchPrompt{"Everyone is searching", "《奇遇》全集解说"}) {
+	if err != nil || p != (SearchPrompt{"大家都在搜", "《奇遇》全集解说"}) {
 		t.Fatalf("prompt %+v, %v", p, err)
 	}
 	q := (*reqs)[0].URL.Query()
@@ -1036,13 +1036,13 @@ func TestCommentSearchPrompt(t *testing.T) {
 // Self reads the signed-in account the way Profile reads another's, so the
 // top bar's card has its 作品 and 收藏 counts, 抖音号 and IP属地.
 func TestSelf(t *testing.T) {
-	body := `{"status_code":0,"user":{"sec_uid":"MS4wLjAB","nickname":"Me","signature":"签名","uid":"42","unique_id":"me_1","following_count":3,"follower_count":12,"total_favorited":45,"aweme_count":7,"favoriting_count":19,"ip_location":"IP属地：上海"}}`
+	body := `{"status_code":0,"user":{"sec_uid":"MS4wLjAB","nickname":"我","signature":"签名","uid":"42","unique_id":"me_1","following_count":3,"follower_count":12,"total_favorited":45,"aweme_count":7,"favoriting_count":19,"ip_location":"IP属地：上海"}}`
 	c, reqs := fakeDouyin(func(*http.Request) string { return body })
 	u, err := c.Self()
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := User{ID: "MS4wLjAB", Name: "Me", Signature: "签名", UID: "42", Handle: "me_1", Place: "上海",
+	want := User{ID: "MS4wLjAB", Name: "我", Signature: "签名", UID: "42", Handle: "me_1", Place: "上海",
 		Following: 3, Followers: 12, Liked: 45, Works: 7, Saves: 19}
 	if u != want || (*reqs)[0].URL.Path != "/aweme/v1/web/user/profile/self/" {
 		t.Fatalf("Self = %+v from %s", u, (*reqs)[0].URL)
@@ -1093,7 +1093,7 @@ func feedJSON(n int, withSuggest, withMeta bool) []byte {
 		if withSuggest {
 			suggest = `,"suggest_words":{"suggest_words":[{"hint_text":"大家都在搜：","icon_url":"","scene":"comment_top_rec","words":[{` + info + `,"word":"小聖云南美猴王","word_id":"7663385276849362203"},{` + info + `,"word":"第二个词","word_id":"2"}]},{"hint_text":"","scene":"detail_inbox_rex","words":[{` + info + `,"word":"收件箱","word_id":"3"}]},{"hint_text":"相关搜索","scene":"feed_bottom_rec","words":[{` + info + `,"word":"底部","word_id":"4"}]}]}`
 		}
-		items = append(items, fmt.Sprintf(`{"aweme_id":"77026852015366996%02d","desc":"视频 %d","create_time":1764000000,"author":{"nickname":"Author","uid":"1","sec_uid":"MS4wLjAB","avatar_thumb":{"url_list":["https://p3.douyinpic.com/a.jpeg"]}},"video":{"duration":15000,%s"cover":{"url_list":["https://p3.douyinpic.com/c.jpeg"]},"play_addr":{"width":1080,"height":1920,"data_size":3000000,"url_list":["https://www.douyin.com/aweme/v1/play/?video_id=v0a&ratio=1080p"]},"bit_rate":[{"gear_name":"normal_1080_0","is_h265":0,"format":"mp4","play_addr":{"width":1080,"height":1920,"data_size":3000000,"url_list":["https://www.douyin.com/aweme/v1/play/?video_id=v0b&ratio=1080p"]}},{"gear_name":"normal_720_0","is_h265":0,"format":"mp4","play_addr":{"width":720,"height":1280,"data_size":2000000,"url_list":["https://www.douyin.com/aweme/v1/play/?video_id=v0c&ratio=720p"]}}]},"statistics":{"digg_count":10,"comment_count":2,"collect_count":1,"share_count":0}%s}`, i, i, meta, suggest))
+		items = append(items, fmt.Sprintf(`{"aweme_id":"77026852015366996%02d","desc":"视频 %d","create_time":1764000000,"author":{"nickname":"作者","uid":"1","sec_uid":"MS4wLjAB","avatar_thumb":{"url_list":["https://p3.douyinpic.com/a.jpeg"]}},"video":{"duration":15000,%s"cover":{"url_list":["https://p3.douyinpic.com/c.jpeg"]},"play_addr":{"width":1080,"height":1920,"data_size":3000000,"url_list":["https://www.douyin.com/aweme/v1/play/?video_id=v0a&ratio=1080p"]},"bit_rate":[{"gear_name":"normal_1080_0","is_h265":0,"format":"mp4","play_addr":{"width":1080,"height":1920,"data_size":3000000,"url_list":["https://www.douyin.com/aweme/v1/play/?video_id=v0b&ratio=1080p"]}},{"gear_name":"normal_720_0","is_h265":0,"format":"mp4","play_addr":{"width":720,"height":1280,"data_size":2000000,"url_list":["https://www.douyin.com/aweme/v1/play/?video_id=v0c&ratio=720p"]}}]},"statistics":{"digg_count":10,"comment_count":2,"collect_count":1,"share_count":0}%s}`, i, i, meta, suggest))
 	}
 	return []byte(`{"status_code":0,"aweme_list":[` + strings.Join(items, ",") + `]}`)
 }

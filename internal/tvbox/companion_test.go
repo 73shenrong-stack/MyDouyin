@@ -361,7 +361,7 @@ func TestCompanionErrorsAndCancel(t *testing.T) {
 		t.Fatalf("code!=0 error = %v", err)
 	}
 	login := Site{Key: "login", Name: "网盘", Type: SiteSpider, API: "csp_Pan"}
-	if _, err := c.Detail(ctx, login, "1"); err == nil || !strings.Contains(err.Error(), "交互") || !strings.Contains(err.Error(), "扫码登录") {
+	if _, err := c.Detail(ctx, login, "1"); err == nil || !strings.Contains(err.Error(), "interactive step") || !strings.Contains(err.Error(), "扫码登录") {
 		t.Fatalf("interaction error = %v", err)
 	}
 
@@ -482,7 +482,7 @@ func TestInstallOfficialEngine(t *testing.T) {
 	}
 
 	sum = strings.Repeat("0", 64)
-	if _, err := c.InstallCompanion(ctx, "", nil); err == nil || !strings.Contains(err.Error(), "不完整") {
+	if _, err := c.InstallCompanion(ctx, "", nil); err == nil || !strings.Contains(err.Error(), "incomplete") {
 		t.Fatalf("checksum mismatch err = %v", err)
 	}
 	if b, _ := os.ReadFile(filepath.Join(engine, companionJar)); string(b) != "OFFICIAL" {

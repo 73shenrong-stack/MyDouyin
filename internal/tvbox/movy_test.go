@@ -91,8 +91,8 @@ func TestTestTMDBKey(t *testing.T) {
 		{v4, "v4 Read Access Token", ""},
 		{" " + v3 + "\n", "v3 API Key", ""},
 		{"ffffffffffffffffffffffffffffffff", "", "HTTP 401"},
-		{"not-a-key", "", "无法识别"},
-		{"", "", "请先填写"},
+		{"not-a-key", "", "Unrecognized TMDB credential"},
+		{"", "", "Enter your TMDB credential"},
 	} {
 		kind, err := c.TestTMDBKey(context.Background(), tc.key)
 		if kind != tc.kind || (tc.errHas == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), tc.errHas)) {
@@ -521,8 +521,8 @@ func TestFetchMovy4KFallsBackAcrossNodesAndWaves(t *testing.T) {
 		up.setBehavior(node, "404")
 	}
 	if _, err := c.FetchMovy4K(context.Background(), 554, "", "Fight Club", "1999", false, "", 1, 1); err == nil ||
-		!strings.Contains(err.Error(), "都没有这部影片") {
-		t.Errorf("all-404 error = %v, want 都没有这部影片", err)
+		!strings.Contains(err.Error(), "has this title") {
+		t.Errorf("all-404 error = %v, want \"has this title\"", err)
 	}
 	if up.nodeHits["phoenix"] != nil && up.hits("phoenix") != 0 {
 		t.Error("nodes beyond the two waves were probed")
@@ -557,8 +557,8 @@ func TestFetchMovy4KRejectsBadDecrypt(t *testing.T) {
 	c := New(Config{})
 
 	_, err := c.FetchMovy4K(context.Background(), 556, "", "Fight Club", "1999", false, "", 1, 1)
-	if err == nil || !strings.Contains(err.Error(), "解密失败") {
-		t.Fatalf("err = %v, want 解密失败", err)
+	if err == nil || !strings.Contains(err.Error(), "Decryption failed") {
+		t.Fatalf("err = %v, want Decryption failed", err)
 	}
 }
 
@@ -594,11 +594,11 @@ func TestFetchMovy4KRetriesTransientFailure(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected failure")
 	}
-	if strings.Contains(err.Error(), "都没有这部影片") {
+	if strings.Contains(err.Error(), "has this title") {
 		t.Errorf("500s misreported as missing media: %v", err)
 	}
-	if !strings.Contains(err.Error(), "获取失败") {
-		t.Errorf("error = %v, want 获取失败", err)
+	if !strings.Contains(err.Error(), "fetch failed") {
+		t.Errorf("error = %v, want fetch failed", err)
 	}
 }
 
@@ -666,8 +666,8 @@ func TestFetchMovy4KPinnedNode(t *testing.T) {
 	resetMovyCaches(t)
 	up.setBehavior("boise", "404")
 	_, err = c.FetchMovy4K(ctx, 561, "", "Fight Club", "1999", false, "Boise", 1, 1)
-	if err == nil || !strings.Contains(err.Error(), "Boise 没有这部影片") {
-		t.Fatalf("err = %v, want Boise 没有这部影片", err)
+	if err == nil || !strings.Contains(err.Error(), "Boise does not have this title") {
+		t.Fatalf("err = %v, want Boise does not have this title", err)
 	}
 	if up.hits("vegas") != 0 || up.hits("nashville") != 0 {
 		t.Error("pinned miss fell back to other nodes")

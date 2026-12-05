@@ -40,7 +40,7 @@ func TestQRLoginSessionPersistAndLogout(t *testing.T) {
 			case 1:
 				_, _ = w.Write([]byte(`{"code":0,"data":{"code":86101,"message":"未扫码"}}`))
 			case 2:
-				_, _ = w.Write([]byte(`{"code":0,"data":{"code":86090,"message":"Scanned"}}`))
+				_, _ = w.Write([]byte(`{"code":0,"data":{"code":86090,"message":"已扫码"}}`))
 			default:
 				http.SetCookie(w, &http.Cookie{Name: "SESSDATA", Value: "SESS_VAL_1"})
 				http.SetCookie(w, &http.Cookie{Name: "bili_jct", Value: "CSRF_VAL_1"})
@@ -244,7 +244,7 @@ func TestPlayURLDASHCodecAndGuestFallback(t *testing.T) {
 						"quality":80,
 						"timelength":120000,
 						"accept_quality":[120,80,64],
-						"accept_description":["超清 4K","高清 1080P","HD 720P"],
+						"accept_description":["超清 4K","高清 1080P","高清 720P"],
 						"dash":{
 							"duration":120,
 							"video":[
@@ -266,7 +266,7 @@ func TestPlayURLDASHCodecAndGuestFallback(t *testing.T) {
 						"quality":64,
 						"timelength":60000,
 						"accept_quality":[64,32],
-						"accept_description":["HD 720P","清晰 480P"],
+						"accept_description":["高清 720P","清晰 480P"],
 						"durl":[{"url":"https://upos-sz-mirrorcos.bilivideo.com/720.mp4","length":60000}]
 					}
 				}`))
@@ -481,7 +481,7 @@ func TestVideoDetailTags(t *testing.T) {
 			}}})
 		case "/x/web-interface/wbi/view":
 			_ = json.NewEncoder(w).Encode(map[string]any{"code": 0, "data": map[string]any{
-				"aid": 1, "bvid": "BV1aa411c7m1", "cid": 10, "title": "Videos",
+				"aid": 1, "bvid": "BV1aa411c7m1", "cid": 10, "title": "视频",
 				"pages": []map[string]any{{"cid": 10, "page": 1, "part": "P1", "duration": 60}},
 			}})
 		case "/x/web-interface/view/detail/tag":
@@ -509,7 +509,7 @@ func TestVideoDetailTags(t *testing.T) {
 
 	tagsFail = true
 	d, err = c.VideoDetail(context.Background(), "BV1aa411c7m1")
-	if err != nil || d.Title != "Videos" || len(d.Tags) != 0 {
+	if err != nil || d.Title != "视频" || len(d.Tags) != 0 {
 		t.Fatalf("with tags failing: detail=%+v err=%v", d, err)
 	}
 }

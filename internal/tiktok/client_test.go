@@ -449,13 +449,13 @@ func TestParseTikTokLiveRoomsAndMultiQuality(t *testing.T) {
 		t.Fatalf("unexpected live rooms: %+v", vs)
 	}
 	lv := vs[0].Live
-	if lv.RoomID != "741999888777" || lv.WebRID != "piano_host" || lv.Viewers != "1.5万" {
+	if lv.RoomID != "741999888777" || lv.WebRID != "piano_host" || lv.Viewers != "15.2K" {
 		t.Fatalf("unexpected live meta: %+v", lv)
 	}
 	if lv.HLS != "https://pull.tiktokcdn.com/origin.m3u8" || lv.H264HLS != "https://pull.tiktokcdn.com/origin.m3u8" {
 		t.Fatalf("expected HTTPS upgraded origin H264 HLS, got %+v", lv)
 	}
-	if len(lv.Streams) != 2 || lv.Streams[0].Name != "Original" || lv.Streams[1].Name != "UHD" {
+	if len(lv.Streams) != 2 || lv.Streams[0].Name != "原画" || lv.Streams[1].Name != "超清" {
 		t.Fatalf("unexpected live streams: %+v", lv.Streams)
 	}
 }

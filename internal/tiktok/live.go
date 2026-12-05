@@ -57,7 +57,7 @@ func formatLiveViewers(n int64) string {
 	case n <= 0:
 		return ""
 	case n >= 10000:
-		return fmt.Sprintf("%.1fK", float64(n)/10000)
+		return fmt.Sprintf("%.1fK", float64(n)/1000)
 	default:
 		return fmt.Sprintf("%d", n)
 	}

@@ -147,7 +147,7 @@ func TestYouTubePlayWithoutSignerAsksForCompanion(t *testing.T) {
 	if status != http.StatusServiceUnavailable || env.Error.Code != "need_companion" || env.Error.Action != ActionCompanion {
 		t.Fatalf("got %d %+v", status, env)
 	}
-	if !strings.Contains(env.Error.Message, "客厅伴侣") {
+	if !strings.Contains(env.Error.Message, "Living room companion") {
 		t.Fatalf("message gives no way out: %q", env.Error.Message)
 	}
 }

@@ -23,7 +23,7 @@ func startPair(t *testing.T, h Handlers) (*Server, *Client) {
 		t.Fatal(err)
 	}
 	t.Cleanup(s.Close)
-	c := NewClient(filepath.Join(t.TempDir(), "pair.json"), "tv-1", "Living room TV")
+	c := NewClient(filepath.Join(t.TempDir(), "pair.json"), "tv-1", "客厅电视")
 	code, _ := s.NewCode()
 	ctx := context.Background()
 	wrong := "000000"

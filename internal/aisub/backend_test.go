@@ -43,7 +43,7 @@ func TestTranscriptionRequestsWAVAndReturnsMediaTimes(t *testing.T) {
 			t.Error("ASR did not receive 16 kHz mono PCM16 WAV")
 		}
 		if requests.Add(1) == 1 {
-			fmt.Fprint(w, `{"language":"japanese","text":"Subtitles","segments":[{"start":0.25,"end":1.5,"text":" 字幕 "},{"start":0,"end":0.25,"text":"noise","no_speech_prob":0.98}]}`)
+			fmt.Fprint(w, `{"language":"japanese","text":"字幕","segments":[{"start":0.25,"end":1.5,"text":" 字幕 "},{"start":0,"end":0.25,"text":"noise","no_speech_prob":0.98}]}`)
 		} else {
 			fmt.Fprint(w, `{"text":"plain reply"}`)
 		}
@@ -52,7 +52,7 @@ func TestTranscriptionRequestsWAVAndReturnsMediaTimes(t *testing.T) {
 	cfg := Config{BaseURL: server.URL + "/v1", APIKey: "test-key", Model: "whisper", Language: "ja"}
 	chunk := media.SubtitlePCM{Start: 30 * time.Second, End: 31 * time.Second, Samples: make([]int16, 16000)}
 	for _, want := range []Cue{
-		{Start: 30250 * time.Millisecond, End: 31 * time.Second, Text: "Subtitles"},
+		{Start: 30250 * time.Millisecond, End: 31 * time.Second, Text: "字幕"},
 		{Start: 30 * time.Second, End: 31 * time.Second, Text: "plain reply"},
 	} {
 		got, err := transcribe(t.Context(), server.Client(), cfg, chunk.Samples)
@@ -131,7 +131,7 @@ func TestSubtitleConfigProbeAndLLMAlignment(t *testing.T) {
 	}))
 	defer server.Close()
 	cfg := Config{BaseURL: server.URL + "/asr", APIKey: "asr-key", TranslateMode: TranslateLLM, LLMBaseURL: server.URL + "/llm", LLMModel: "translator"}.Normalized()
-	if message, err := NewEngine().TestConfig(t.Context(), cfg); err != nil || !strings.Contains(message, "Connected") || probe.Load() != 1 || completion.Load() != 1 {
+	if message, err := NewEngine().TestConfig(t.Context(), cfg); err != nil || !strings.Contains(message, "connected") || probe.Load() != 1 || completion.Load() != 1 {
 		t.Fatalf("test config = %q, %v (probes %d, completions %d)", message, err, probe.Load(), completion.Load())
 	}
 	values, err := (translator{cfg: cfg, http: server.Client()}).translate(t.Context(), []Cue{{Text: "First"}, {Text: "已经是中文"}, {Text: "Second"}}, []string{"earlier", "previous"}, "English")

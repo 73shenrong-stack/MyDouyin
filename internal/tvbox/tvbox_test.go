@@ -295,7 +295,7 @@ func TestT4Actions(t *testing.T) {
 		t.Fatal(err)
 	}
 	if det.Vod.Content != "简介&说明" || len(det.Routes) != 2 || det.Routes[0].Flag != "夸克原画" ||
-		det.Routes[0].Episodes[1] != (Episode{Name: "第2集", URL: "q2", Index: 1}) || det.Routes[1].Episodes[0].Name != "第1集" {
+		det.Routes[0].Episodes[1] != (Episode{Name: "第2集", URL: "q2", Index: 1}) || det.Routes[1].Episodes[0].Name != "Ep 1" {
 		t.Fatalf("detail = %+v", det)
 	}
 
@@ -389,7 +389,7 @@ func TestCMSJSONAndXML(t *testing.T) {
 		t.Fatalf("cms search fallback = %+v %v", res, err)
 	}
 	det, err := c.Detail(ctx, js, "9")
-	if err != nil || det.Routes[0].Flag != "默认线路" || det.Routes[0].Episodes[0].URL != "https://v/9.m3u8" || det.Routes[0].Episodes[0].Name != "第1集" {
+	if err != nil || det.Routes[0].Flag != "Default line" || det.Routes[0].Episodes[0].URL != "https://v/9.m3u8" || det.Routes[0].Episodes[0].Name != "Ep 1" {
 		t.Fatalf("cms detail = %+v %v", det, err)
 	}
 	pr, err := c.Play(ctx, js, "默认线路", "https://v/9.m3u8")

@@ -938,10 +938,10 @@ func biliCount(n int64) string {
 		n = 0
 	}
 	if n >= 100000000 {
-		return fmt.Sprintf("%.1fM", float64(n)/1e8)
+		return fmt.Sprintf("%.1fM", float64(n)/1e6)
 	}
 	if n >= 10000 {
-		return fmt.Sprintf("%.1fK", float64(n)/1e4)
+		return fmt.Sprintf("%.1fK", float64(n)/1e3)
 	}
 	return fmt.Sprint(n)
 }
