@@ -126,7 +126,7 @@ func (a *app) splitOpen() {
 // splitButton is the long-video player bars' 分屏: this player goes beside
 // the main pane and plays on there.
 func (a *app) splitButton(c *ui.Context) {
-	if iconButton(c.Key("split"), iconLayers, 16, white, onOff(a.split.on, "固定到分屏", "分屏")).Clicked() {
+	if iconButton(c.Key("split"), iconLayers, 16, white, onOff(a.split.on, "Pin to split screen", "Split screen")).Clicked() {
 		if a.split.on {
 			a.splitPin()
 		} else {
@@ -172,7 +172,7 @@ func (a *app) splitSetSide(m appMode) {
 func (a *app) splitSwap() {
 	if a.split.on && a.split.side != modeNone {
 		if !sideable(a.mode) {
-			a.toast = a.windowTitle() + " 只能放主栏：在这里选好内容后，点「固定到分屏」放回副栏"
+			a.toast = a.windowTitle() + " can only go in the main pane: choose content here, then click \"Pin to split screen\" to put it back in the side pane"
 		}
 		a.switchMode(a.split.side)
 	}
@@ -256,7 +256,7 @@ func (a *app) sidePlayback() (sidePlay, bool) {
 		hp := a.hg.player
 		title := hp.series.Title
 		if _, ok := hp.currentEpisode(); ok {
-			title += fmt.Sprintf(" · 第%d集", hp.episodeNumber(hp.epIdx))
+			title += fmt.Sprintf(" · Ep %d", hp.episodeNumber(hp.epIdx))
 		}
 		return sidePlay{
 			vp: hp.pl.vp, title: title, err: errText(hp.pl.vp, hp.errInfo.Message), paused: hp.paused, loading: hp.loading,
@@ -350,7 +350,7 @@ func (a *app) splitView(c *ui.Context, main func()) {
 		split = ui.SplitVerticalPercent
 	}
 	split(c, &a.split.percent, mainPane, sidePane).SplitReset(50).
-		SplitLimits(ui.SplitLimits{FirstMin: 320, SecondMin: 240}).Label("分屏分隔条").Fill()
+		SplitLimits(ui.SplitLimits{FirstMin: 320, SecondMin: 240}).Label("Split divider").Fill()
 }
 
 // sidePane is the side mode's player: whose it is, its title and buttons
@@ -372,28 +372,28 @@ func (a *app) sidePane(c *ui.Context, sp sidePlay, playing bool) {
 			}
 			ui.Text(c, sp.title).FontSize(12.5).TextColor(vid.muted).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 			if side != modeNone {
-				if button(iconSearch, "副栏搜索") {
+				if button(iconSearch, "Side pane search") {
 					a.splitSearch()
 				}
-				if button(onOff(a.split.sideMuted, iconMuted, iconVolume), onOff(a.split.sideMuted, "副栏取消静音", "副栏静音")) {
+				if button(onOff(a.split.sideMuted, iconMuted, iconVolume), onOff(a.split.sideMuted, "Unmute side pane", "Mute side pane")) {
 					a.split.sideMuted = !a.split.sideMuted
 					a.setVolume(a.volume, a.muted)
 				}
-				if button(iconShuffle, "交换主副栏") {
+				if button(iconShuffle, "Swap main and side panes") {
 					a.splitSwap()
 				}
 			}
-			if button(onOff(a.split.zoomed, iconShrink, iconExpand), onOff(a.split.zoomed, "退出副栏全屏", "副栏全屏")) {
+			if button(onOff(a.split.zoomed, iconShrink, iconExpand), onOff(a.split.zoomed, "Exit side pane fullscreen", "Side pane fullscreen")) {
 				a.split.zoomed = !a.split.zoomed
 			}
-			if !a.split.zoomed && button(iconLayers, onOff(a.split.vertical, "改为左右分屏", "改为上下分屏")) {
+			if !a.split.zoomed && button(iconLayers, onOff(a.split.vertical, "Switch to side-by-side", "Switch to top-and-bottom")) {
 				a.split.vertical = !a.split.vertical
 			}
-			if button(iconClose, "关闭分屏") {
+			if button(iconClose, "Close split screen") {
 				a.splitClose()
 			}
 		})
-		stage := ui.ButtonBase(c.Key("split-side-stage")).Grow(1).Clip().FocusRing(false).Label("副栏画面")
+		stage := ui.ButtonBase(c.Key("split-side-stage")).Grow(1).Clip().FocusRing(false).Label("Side pane video")
 		stage.Children(func() {
 			surface.background(c, ui.RGB(0, 0, 0))
 			switch {
@@ -408,7 +408,7 @@ func (a *app) sidePane(c *ui.Context, sp sidePlay, playing bool) {
 				a.sideEmpty(c, sp, playing)
 			}
 			if sp.err != "" {
-				ui.Text(c, "播放出错："+sp.err).FontSize(12).TextColor(white).Absolute().Left(12).Right(12).Bottom(12)
+				ui.Text(c, "Playback error: "+sp.err).FontSize(12).TextColor(white).Absolute().Left(12).Right(12).Bottom(12)
 			}
 		})
 		if stage.Clicked() && sp.toggle != nil && sp.vp != nil {
@@ -418,14 +418,14 @@ func (a *app) sidePane(c *ui.Context, sp sidePlay, playing bool) {
 			return
 		}
 		ui.Row(c.Key("split-side-controls")).Height(40).PaddingX(10).Gap(4).AlignItems(ui.Center).Background(ui.RGB(16, 16, 20)).Children(func() {
-			if button(onOff(sp.paused, iconPlay, iconPause), onOff(sp.paused, "副栏播放", "副栏暂停")) && sp.toggle != nil {
+			if button(onOff(sp.paused, iconPlay, iconPause), onOff(sp.paused, "Play side pane", "Pause side pane")) && sp.toggle != nil {
 				sp.toggle()
 			}
 			if sp.step != nil {
-				if iconButton(c, iconBack, 16, vid.text, "副栏上一集").Disabled(!sp.canPrev).Clicked() {
+				if iconButton(c, iconBack, 16, vid.text, "Side pane previous episode").Disabled(!sp.canPrev).Clicked() {
 					sp.step(-1)
 				}
-				if iconButton(c, iconNext, 16, vid.text, "副栏下一集").Disabled(!sp.canNext).Clicked() {
+				if iconButton(c, iconNext, 16, vid.text, "Side pane next episode").Disabled(!sp.canNext).Clicked() {
 					sp.step(1)
 				}
 			}
@@ -446,21 +446,21 @@ func (a *app) sideEmpty(c *ui.Context, sp sidePlay, playing bool) {
 	ui.Column(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Center().Gap(12).Padding(20).Children(func() {
 		switch {
 		case playing && (sp.loading || sp.vp == nil):
-			ui.Text(c, "正在打开…").FontSize(13).TextColor(vid.muted)
+			ui.Text(c, "Opening…").FontSize(13).TextColor(vid.muted)
 			return
 		case a.split.side == modeNone:
-			ui.Text(c, "副栏还没有内容").FontSize(15).FontWeight(600).TextColor(white)
+			ui.Text(c, "The side pane is empty").FontSize(15).FontWeight(600).TextColor(white)
 		default:
-			ui.Text(c, modeTitle(a.split.side)+" 现在没有在播").FontSize(15).FontWeight(600).TextColor(white)
+			ui.Text(c, modeTitle(a.split.side)+" is not playing right now").FontSize(15).FontWeight(600).TextColor(white)
 		}
-		ui.Text(c, "在主栏打开红果、B站、YouTube、人人或影视的视频，点左上角菜单里的「固定到分屏」放到这里").
+		ui.Text(c, "Open a video from Hongguo, Bilibili, YouTube, Renren or MyTV in the main pane, then choose \"Pin to split screen\" from the top-left menu to put it here").
 			FontSize(12).TextColor(vid.muted).TextAlign(ui.Center)
 		ui.Row(c).Gap(8).Wrap().Justify(ui.Center).Children(func() {
 			for _, m := range []appMode{modeHongguo, modeBili, modeYouTube, modeRenren, modeTVBox} {
 				if m == a.mode || m == a.split.side {
 					continue
 				}
-				if ui.Button(c.Key("split-side:"+m.String()), "副栏看 "+modeTitle(m)).Clicked() {
+				if ui.Button(c.Key("split-side:"+m.String()), "Side pane: "+modeTitle(m)).Clicked() {
 					a.splitSetSide(m)
 				}
 			}

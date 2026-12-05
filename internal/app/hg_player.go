@@ -1397,11 +1397,11 @@ func (a *app) hgNextSeason(hp *hgPlayer) {
 		if sn := hp.seasons[i]; !sn.IsUpcoming() && sn.SeriesID != hp.series.ID {
 			hp.showEpisodes()
 			a.hgPlayerSwitchSeason(sn, false)
-			a.indicate("选季", a.hgSeasonLabel(sn, i))
+			a.indicate("Season", a.hgSeasonLabel(sn, i))
 			return
 		}
 	}
-	a.indicate(onOff(len(hp.seasons) > 1, "没有别的已上线的季", "这部剧只有一季"), "")
+	a.indicate(onOff(len(hp.seasons) > 1, "No other season is out yet", "This drama has only one season"), "")
 }
 
 // hgToggleComments opens the drawer on the episode's comments, or closes it.
@@ -1554,7 +1554,7 @@ func (a *app) hgTick(hp *hgPlayer, at, dur time.Duration) {
 					a.hgRecordWatch(hp.series, ep, donePos, dur)
 				}
 			}
-			done := "全剧播放完毕"
+			done := "Series finished"
 			if next, n, ok := hgNextSeason(hp.seasons, hp.series.ID); ok && !hp.feed && !a.hgNextSeasonOff {
 				label := hgSeasonBaseLabel(next, n)
 				if !next.IsUpcoming() {
@@ -1562,12 +1562,12 @@ func (a *app) hgTick(hp *hgPlayer, at, dur time.Duration) {
 					a.post(func() {
 						if a.hg == h && h.player == hp && hp.series.ID == id {
 							a.hgPlayerSwitchSeason(next, true)
-							a.toast = "已自动连播下一季：" + label
+							a.toast = "Playing the next season automatically: " + label
 						}
 					})
 					return
 				}
-				done = "本季播放完毕，" + label + "暂未上线"
+				done = "Season finished, " + label + " is not out yet"
 			}
 			hp.paused = true
 			hp.pauseMedia()
@@ -2092,7 +2092,7 @@ func (a *app) hgControls(c *ui.Context, hp *hgPlayer, at, dur time.Duration, w, 
 			if show[hgBarSplit] {
 				a.splitButton(c)
 			}
-			if iconButton(c.Key("hg-theater"), onOff(a.theater && !a.fullScreen(), iconUnfill, iconFillWindow), 16, white, onOff(a.theater && !a.fullScreen(), "退出网页全屏", "网页全屏")).Clicked() {
+			if iconButton(c.Key("hg-theater"), onOff(a.theater && !a.fullScreen(), iconUnfill, iconFillWindow), 16, white, onOff(a.theater && !a.fullScreen(), "Exit web fullscreen", "Web fullscreen")).Clicked() {
 				a.toggleTheater()
 			}
 			full := a.fullScreen()
@@ -2585,7 +2585,7 @@ func (a *app) hgEpisodeDrawer(c *ui.Context, h *hgApp, hp *hgPlayer) {
 					watched := !active && hasHist && ((ep.ID != "" && histEntry.Positions[ep.ID] > 0) || (ep.ID != "" && histEntry.EpisodeID == ep.ID))
 					epLabel := fmt.Sprintf("%d", num)
 					eb := ui.ButtonBase(c.Key(fmt.Sprintf("dep:%s:%d", ep.ID, i))).Width(hgEpisodeCellW).Height(36).Radius(8).
-						Center().FocusRing(false).Label(fmt.Sprintf("第%d集", num))
+						Center().FocusRing(false).Label(fmt.Sprintf("Ep %d", num))
 					if picking && i == hp.pick {
 						eb.Shadow(0, 0, 0, 2.5, pal.strong).AccessSelected(true) // a ring around it, whatever its fill
 						if hp.pickMoved {

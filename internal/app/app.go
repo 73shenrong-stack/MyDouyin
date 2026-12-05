@@ -2539,13 +2539,13 @@ func (a *app) more(p *page) {
 			if added == 0 && !p.done && a.filters(p) && p.emptyBatches < maxEmptySkipBatches {
 				p.emptyBatches++
 				if p.emptyBatches == maxEmptySkipBatches {
-					what := "看过的视频"
+					what := "Watched videos"
 					switch {
 					case skipped == 0 && isFeed:
 					case a.skipsAds(p):
-						what = onOff(a.skipsLive(p), "直播和广告", "广告")
+						what = onOff(a.skipsLive(p), "Live streams and ads", "Ads")
 					default:
-						what = "直播"
+						what = "Live"
 					}
 					p.msg = "The last several batches were all " + what + "; stopped for now. Click the sidebar item again to refresh"
 				}

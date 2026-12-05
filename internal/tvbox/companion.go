@@ -872,14 +872,14 @@ func parseEnginePackage(data []byte, platform string) (enginePackage, error) {
 	}
 	p, ok := m.Packages[platform]
 	if !ok {
-		return enginePackage{}, fmt.Errorf("tvbox: 暂时没有适用于 %s 的安卓源引擎安装包", platform)
+		return enginePackage{}, fmt.Errorf("tvbox: no Android source engine package for %s yet", platform)
 	}
 	u, err := url.Parse(p.URL)
 	if err != nil || !isHTTP(p.URL) || u.Hostname() == "" || u.User != nil {
-		return enginePackage{}, errors.New("tvbox: 安卓源引擎下载地址无效")
+		return enginePackage{}, errors.New("tvbox: the Android source engine download address is invalid")
 	}
 	if sum, err := hex.DecodeString(p.SHA256); err != nil || len(sum) != sha256.Size {
-		return enginePackage{}, errors.New("tvbox: 安卓源引擎下载校验值无效")
+		return enginePackage{}, errors.New("tvbox: the Android source engine download checksum is invalid")
 	}
 	return p, nil
 }
@@ -949,7 +949,7 @@ func (c *Client) InstallCompanion(ctx context.Context, source string, onProgress
 	m.mu.Lock()
 	if m.installing != nil || m.resolvedDirLocked() != target {
 		m.mu.Unlock()
-		return c.CompanionStatus(), errors.New("tvbox: 引擎正在安装或安装目录已更改，请重试")
+		return c.CompanionStatus(), errors.New("tvbox: the engine is being installed or the install folder changed; retry")
 	}
 	m.installing = make(chan struct{})
 	m.mu.Unlock()
@@ -982,7 +982,7 @@ func (c *Client) InstallCompanion(ctx context.Context, source string, onProgress
 	if err := os.Rename(staging, target); err != nil {
 		if old != "" {
 			if restoreErr := os.Rename(old, target); restoreErr != nil {
-				return c.CompanionStatus(), fmt.Errorf("tvbox: 无法写入引擎目录：%w；旧引擎保留在 %s，恢复失败：%v", err, old, restoreErr)
+				return c.CompanionStatus(), fmt.Errorf("tvbox: cannot write the engine folder: %w; the old engine is kept at %s, restore failed: %v", err, old, restoreErr)
 			}
 		}
 		return c.CompanionStatus(), fmt.Errorf("tvbox: cannot write the engine directory: %w", err)
@@ -1049,10 +1049,10 @@ func (c *Client) downloadTo(ctx context.Context, src string, w io.Writer, onProg
 func unpackEngine(zipPath, dst string) error {
 	fi, err := os.Stat(zipPath)
 	if err != nil {
-		return fmt.Errorf("tvbox: 无法读取引擎安装包：%w", err)
+		return fmt.Errorf("tvbox: cannot read the engine package: %w", err)
 	}
 	if !fi.Mode().IsRegular() || fi.Size() > maxCompanionZipBytes {
-		return errors.New("tvbox: 请选择不超过 1 GB 的引擎 ZIP 安装包")
+		return errors.New("tvbox: choose an engine ZIP package no larger than 1 GB")
 	}
 	zr, err := zip.OpenReader(zipPath)
 	if err != nil {
@@ -1083,7 +1083,7 @@ func unpackEngine(zipPath, dst string) error {
 		}
 		localName, err := filepath.Localize(name)
 		if err != nil {
-			return fmt.Errorf("tvbox: 安装包包含非法路径 %q", f.Name)
+			return fmt.Errorf("tvbox: the package contains an illegal path %q", f.Name)
 		}
 		out := filepath.Join(dst, localName)
 		if f.FileInfo().IsDir() {
@@ -1109,15 +1109,15 @@ func unpackEngine(zipPath, dst string) error {
 func validateEngine(dir string) error {
 	jar, err := zip.OpenReader(filepath.Join(dir, companionJar))
 	if errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("tvbox: 安装包里没有 %s", companionJar)
+		return fmt.Errorf("tvbox: %s is not in the package", companionJar)
 	}
 	if err != nil {
-		return fmt.Errorf("tvbox: %s 不是有效的 JAR：%w", companionJar, err)
+		return fmt.Errorf("tvbox: %s is not a valid JAR: %w", companionJar, err)
 	}
 	defer jar.Close()
 	manifest, err := jar.Open("META-INF/MANIFEST.MF")
 	if err != nil {
-		return fmt.Errorf("tvbox: %s 缺少启动清单", companionJar)
+		return fmt.Errorf("tvbox: %s has no launch manifest", companionJar)
 	}
 	defer manifest.Close()
 	var mainClass string
@@ -1130,7 +1130,7 @@ func validateEngine(dir string) error {
 	}
 	entry, err := jar.Open(strings.ReplaceAll(mainClass, ".", "/") + ".class")
 	if mainClass == "" || err != nil {
-		return fmt.Errorf("tvbox: %s 缺少启动类", companionJar)
+		return fmt.Errorf("tvbox: %s has no launch class", companionJar)
 	}
 	entry.Close()
 	for _, subdir := range []string{"jre", "runtime"} {
@@ -1140,7 +1140,7 @@ func validateEngine(dir string) error {
 				continue
 			}
 			if !engineJavaMatchesPlatform(bin, exe) {
-				return fmt.Errorf("tvbox: 安装包自带的 Java 无法在 %s-%s 上运行，请下载适用于本机的安装包", runtime.GOOS, runtime.GOARCH)
+				return fmt.Errorf("tvbox: the Java bundled in the package cannot run on %s-%s; download the package for this machine", runtime.GOOS, runtime.GOARCH)
 			}
 		}
 	}

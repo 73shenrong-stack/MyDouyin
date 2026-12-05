@@ -863,13 +863,13 @@ func (a *app) brandSwitcher(c *ui.Context) {
 // modeAbout is what the brand menu says under each mode's name, and the
 // short name the edge dock gives it.
 var modeAbout = [modeCount]struct{ short, sub string }{
-	modeDouyin:  {"抖音", "刷抖音 · 直播 · 精选"},
-	modeHongguo: {"红果", "免费短剧 · 漫剧 · 榜单"},
-	modeTikTok:  {"TikTok", "For You · 字幕翻译 · 直播"},
-	modeBili:    {"B站", "B站首页 · 热门 · 弹幕"},
-	modeYouTube: {"YouTube", "YouTube · 双语字幕 · 订阅"},
-	modeRenren:  {"人人", "人人视频 · 美剧韩剧 · 弹幕"},
-	modeTVBox:   {"MyTV", "TVBox 订阅 · T4 / CMS · 直播"},
+	modeDouyin:  {"Douyin", "Browse Douyin · Live · Featured"},
+	modeHongguo: {"Hongguo", "Free short dramas · Comic dramas · Charts"},
+	modeTikTok:  {"TikTok", "For You · Subtitle translation · Live"},
+	modeBili:    {"Bilibili", "Bilibili home · Popular · Danmaku"},
+	modeYouTube: {"YouTube", "YouTube · Bilingual subtitles · Subscriptions"},
+	modeRenren:  {"Renren", "Renren Video · US/Korean dramas · Danmaku"},
+	modeTVBox:   {"MyTV", "TVBox subscriptions · T4 / CMS · Live"},
 }
 
 // modeKeyName is the window key that switches to m, ⌘1 to ⌘7 in appMode's
@@ -899,10 +899,10 @@ func (a *app) brandMenu(c *ui.Context, x float32) {
 			active := a.mode == m
 			subtitle := modeAbout[m].sub
 			if a.split.on && m == a.split.side {
-				subtitle = "在副栏播放 · 点这里换到主栏"
+				subtitle = "Playing in the side pane · click to move to the main pane"
 			}
 			b := ui.ButtonBase(c.Key("mode:"+m.String())).Row().Padding(9, 10).Gap(10).Radius(10).
-				AlignItems(ui.Center).FocusRing(false).Label("切换到 " + modeTitle(m))
+				AlignItems(ui.Center).FocusRing(false).Label("Switch to " + modeTitle(m))
 			switch {
 			case b.Hovered():
 				b.Background(pal.hover)
@@ -946,21 +946,21 @@ func (a *app) brandMenu(c *ui.Context, x float32) {
 			return b.Clicked()
 		}
 		if !a.split.on {
-			sub := "副栏接着播上次的长视频，主栏照常用"
+			sub := "The side pane resumes the last long video; the main pane works as usual"
 			if sideable(a.mode) {
-				sub = "这里在播的挪到副栏，主栏回到上一个模式"
+				sub = "Move what is playing here to the side pane; the main pane returns to the previous mode"
 			}
-			if action("split-open", iconLayers, "分屏", sub) {
+			if action("split-open", iconLayers, "Split screen", sub) {
 				a.brandMenuOpen = false
 				a.splitOpen()
 			}
 			return
 		}
-		if sideable(a.mode) && action("split-pin", iconPin, "固定到分屏", "把这里在播的挪到副栏") {
+		if sideable(a.mode) && action("split-pin", iconPin, "Pin to split screen", "Move what is playing here to the side pane") {
 			a.brandMenuOpen = false
 			a.splitPin()
 		}
-		if action("split-close", iconClose, "退出分屏", "副栏停止播放，只留主栏") {
+		if action("split-close", iconClose, "Exit split screen", "The side pane stops playing; only the main pane stays") {
 			a.brandMenuOpen = false
 			a.splitClose()
 		}
@@ -1031,7 +1031,7 @@ func (a *app) edgeDock(c *ui.Context, px float32, over, offered bool) {
 		}
 		ui.Scroll(c.Key("mode-dock")).MaxHeight(h-16).Padding(6).Gap(4).Radius(14).
 			Background(pal.popover).Border(1, pal.popoverBd).Shadow(0, 10, 28, -8, pal.cardShadow).
-			Transition(dockMotion).Label("切换模式").Children(func() {
+			Transition(dockMotion).Label("Switch mode").Children(func() {
 			for _, m := range a.modes.shown() {
 				a.dockItem(c, m)
 			}
@@ -1045,10 +1045,10 @@ func (a *app) dockItem(c *ui.Context, m appMode) {
 	active := m == a.mode
 	name, about := modeAbout[m].short, modeAbout[m].sub
 	if a.split.on && m == a.split.side {
-		name, about = name+"·副", "在副栏播放 · 点这里换到主栏"
+		name, about = name+" (side)", "Playing in the side pane · click to move to the main pane"
 	}
 	b := ui.ButtonBase(c.Key("dock:" + m.String())).Column().Width(60).PaddingY(7).Gap(4).Radius(10).
-		AlignItems(ui.Center).Label("切换到 " + modeTitle(m)).Tooltip(modeTitle(m) + " · " + about + "（" + modeKeyName(m) + "）")
+		AlignItems(ui.Center).Label("Switch to " + modeTitle(m)).Tooltip(modeTitle(m) + " · " + about + " (" + modeKeyName(m) + ")")
 	switch {
 	case b.Hovered():
 		b.Background(pal.hover)
@@ -1068,37 +1068,37 @@ func (a *app) dockItem(c *ui.Context, m appMode) {
 // modeSettings is 设置 → 模式 (#197): the order the lists have the modes in,
 // the ones they leave out, and whether the left edge brings the dock out.
 func (a *app) modeSettings(c *ui.Context, group func(string, func()), row func(string, string, func())) {
-	group("顺序和显示", func() {
+	group("Order and visibility", func() {
 		ms := a.modes.ordered()
 		lastShown := len(a.modes.shown()) == 1
 		for i, m := range ms {
 			row(modeTitle(m), modeAbout[m].sub, func() {
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					if ui.Button(c.Key("mode-up:"+m.String()), "上移").Disabled(i == 0).Label(modeTitle(m) + " 上移").Clicked() {
+					if ui.Button(c.Key("mode-up:"+m.String()), "Move up").Disabled(i == 0).Label(modeTitle(m) + " move up").Clicked() {
 						a.modes.move(m, -1)
 					}
-					if ui.Button(c.Key("mode-down:"+m.String()), "下移").Disabled(i == len(ms)-1).Label(modeTitle(m) + " 下移").Clicked() {
+					if ui.Button(c.Key("mode-down:"+m.String()), "Move down").Disabled(i == len(ms)-1).Label(modeTitle(m) + " move down").Clicked() {
 						a.modes.move(m, 1)
 					}
 					shown := !a.modes.hidden[m]
-					sw := ui.Switch(c.Key("mode-shown:"+m.String()), &shown).Label("显示 " + modeTitle(m)).Disabled(shown && lastShown)
+					sw := ui.Switch(c.Key("mode-shown:"+m.String()), &shown).Label("Show " + modeTitle(m)).Disabled(shown && lastShown)
 					if sw.Changed() {
 						a.modes.hide(m, !shown)
 					}
 				})
 			})
 		}
-		row("恢复默认", "顺序和显示同时用于左上角的模式菜单、左边缘浮窗和「循环切换模式」快捷键，至少留一个", func() {
+		row("Restore defaults", "Order and visibility apply to the mode menu at the top left, the left-edge dock and the \"Cycle mode\" shortcut; keep at least one", func() {
 			order, hidden := a.modes.names()
-			if ui.Button(c.Key("modes-reset"), "恢复默认").Disabled(order == nil && hidden == nil).Clicked() {
+			if ui.Button(c.Key("modes-reset"), "Restore defaults").Disabled(order == nil && hidden == nil).Clicked() {
 				a.modes = modeLayout{}
 			}
 		})
 	})
-	group("左边缘浮窗", func() {
-		row("窗口左边缘呼出模式浮窗", "播放时把鼠标停在窗口最左边，弹出上面显示的模式，点一下直接切过去", func() {
+	group("Left-edge dock", func() {
+		row("Show the mode dock at the window's left edge", "While playing, rest the mouse at the far left of the window to pop up the modes shown above; click one to switch", func() {
 			on := !a.dockOff
-			if ui.Switch(c.Key("edgeDock"), &on).Label("左边缘模式浮窗开关").Changed() {
+			if ui.Switch(c.Key("edgeDock"), &on).Label("Left-edge mode dock switch").Changed() {
 				a.dockOff = !on
 			}
 		})

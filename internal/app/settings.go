@@ -447,7 +447,7 @@ const (
 	settingsUpdate
 )
 
-var settingsPageNames = [...]string{"播放", "模式", "AI 字幕", "弹幕", "红果短剧", "MyTV", "快捷键", "账号", "备份", "更新"}
+var settingsPageNames = [...]string{"Play", "Modes", "AI subtitles", "Danmaku", "Hongguo Short Dramas", "MyTV", "Shortcuts", "Account", "Backup", "Updates"}
 
 // openSettings opens the settings on page p rather than the mode's own.
 func (a *app) openSettings(p settingsPage) {
@@ -668,8 +668,8 @@ func (a *app) settingsBody(c *ui.Context) {
 			})
 		})
 		a.extPlayerSettings(c, group, row)
-		group("窗口", func() {
-			row("界面大小", "文字和按钮一起放大缩小，也可按 "+zoomKeyName, func() {
+		group("Window", func() {
+			row("Interface size", "Text and buttons scale together; you can also press "+zoomKeyName, func() {
 				labels := make([]string, len(uiScales))
 				label := ""
 				for i, s := range uiScales {
@@ -820,8 +820,8 @@ func (a *app) settingsBody(c *ui.Context) {
 				}
 			})
 			nextSeason := !a.hgNextSeasonOff
-			row("自动连播下一季", "多季短剧播完一季的最后一集，接着播下一季第 1 集（刷剧时不切换）", func() {
-				if ui.Switch(c.Key("hgNextSeason"), &nextSeason).Label("自动连播下一季开关").Changed() {
+			row("Auto-play next season", "When a multi-season drama finishes a season's last episode, continue with episode 1 of the next season (not while browsing)", func() {
+				if ui.Switch(c.Key("hgNextSeason"), &nextSeason).Label("Auto-play next season switch").Changed() {
 					a.hgNextSeasonOff = !nextSeason
 				}
 			})

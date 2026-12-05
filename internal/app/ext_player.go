@@ -46,13 +46,13 @@ func extPresets(goos string) []extPreset {
 	}
 	var out []extPreset
 	if goos == "windows" {
-		out = append(out, extPreset{"RTX 超分", "RTX 显卡，NVIDIA 控制面板里打开「RTX 视频增强」",
+		out = append(out, extPreset{"RTX upscaling", "RTX graphics card; turn on \"RTX Video Enhancement\" in the NVIDIA Control Panel",
 			"--hwdec=d3d11va --gpu-api=d3d11 --vf=d3d11vpp=scale=2:scaling-mode=nvidia"})
 	}
 	return append(out,
-		extPreset{"Anime4K", "先把 Anime4K 着色器放进 mpv 配置目录的 shaders 文件夹",
+		extPreset{"Anime4K", "First put the Anime4K shaders in the shaders folder of mpv's config directory",
 			"--glsl-shaders-append=~~/shaders/Anime4K_Clamp_Highlights.glsl --glsl-shaders-append=~~/shaders/Anime4K_Restore_CNN_VL.glsl --glsl-shaders-append=~~/shaders/Anime4K_Upscale_CNN_x2_VL.glsl"},
-		extPreset{"SVP 插帧", "开着 SVP 4，用 SVP 带的 mpv",
+		extPreset{"SVP frame interpolation", "Keep SVP 4 running and use the mpv that comes with SVP",
 			"--input-ipc-server=" + svp + " --hwdec=auto-copy --hwdec-codecs=all --hr-seek-framedrop=no"},
 	)
 }
@@ -151,7 +151,7 @@ const extHandoffTimeout = 60 * time.Second
 func (a *app) extHandoff(s extStream, pause func()) {
 	player, ok := a.extPlayer()
 	if !ok {
-		a.toast = "没找到 mpv、PotPlayer、IINA 或 VLC：在 设置 → 播放 里点「选择程序」指定"
+		a.toast = "mpv, PotPlayer, IINA or VLC not found: in Settings → Play, click \"Choose program\""
 		return
 	}
 	if !s.live {
@@ -166,7 +166,7 @@ func (a *app) extHandoff(s extStream, pause func()) {
 	if expose == nil {
 		expose = media.ExposeProxy
 	}
-	a.toast = "正在交给 " + player.Name + "…"
+	a.toast = "Handing over to " + player.Name + "…"
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), extHandoffTimeout)
 		u, release, err := expose(ctx, s.url, s.opts, !s.live)
@@ -178,14 +178,14 @@ func (a *app) extHandoff(s extStream, pause func()) {
 		}
 		a.post(func() {
 			if err != nil {
-				a.toast = player.Name + " 没打开：" + err.Error()
+				a.toast = player.Name + " did not open: " + err.Error()
 				return
 			}
 			if a.ext.release != nil {
 				a.ext.release()
 			}
 			a.ext.release = release
-			a.toast = "已用 " + player.Name + " 打开"
+			a.toast = "Opened with " + player.Name + ""
 		})
 	}()
 }
@@ -201,13 +201,13 @@ func (a *app) hgHandoff() {
 	if hp.pb.Protected {
 		var err error
 		if key, err = hg.DecodeKeyHex(hp.pb.KeyHex); err != nil {
-			a.toast = "这一集的密钥读不出来：" + err.Error()
+			a.toast = "Could not read this episode's key: " + err.Error()
 			return
 		}
 	}
 	cands := hgCandidates(hp.pb, hp.quality, key)
 	if len(cands) == 0 {
-		a.toast = "这一集还没有播放地址，等它开始播放后再试"
+		a.toast = "This episode has no play address yet; try again once it starts playing"
 		return
 	}
 	cand := cands[0]
@@ -216,7 +216,7 @@ func (a *app) hgHandoff() {
 		s.opts.DecryptKey = key
 	}
 	if _, ok := hp.currentEpisode(); ok {
-		s.title += fmt.Sprintf(" 第%d集", hp.episodeNumber(hp.epIdx))
+		s.title += fmt.Sprintf(" Ep %d", hp.episodeNumber(hp.epIdx))
 	}
 	a.extHandoff(s, func() {
 		if !hp.paused {
@@ -234,7 +234,7 @@ func (a *app) biliHandoff() {
 	}
 	bp := b.player
 	if bp.pl.vp == nil {
-		a.toast = "视频还没开始播放，等它开始播放后再试"
+		a.toast = "The video has not started playing; try again once it starts"
 		return
 	}
 	pb := bp.pb
@@ -263,7 +263,7 @@ func (a *app) biliLiveHandoff() {
 	}
 	lp := b.live
 	if lp.pl.vp == nil || lp.pl.stream >= len(lp.pb.URLs) {
-		a.toast = "直播还没开始播放，等它开始播放后再试"
+		a.toast = "The live stream has not started playing; try again once it starts"
 		return
 	}
 	s := extStream{
@@ -288,7 +288,7 @@ func (a *app) ytHandoff() {
 	}
 	yp := y.player
 	if yp.pl.vp == nil || (yp.stream.url == "" && yp.stream.opts.SABR == nil) {
-		a.toast = "视频还没开始播放，等它开始播放后再试"
+		a.toast = "The video has not started playing; try again once it starts"
 		return
 	}
 	s := yp.stream
@@ -313,7 +313,7 @@ func (a *app) rrHandoff() {
 	}
 	rp := r.player
 	if rp.pl.vp == nil || strings.TrimSpace(rp.pb.URL) == "" {
-		a.toast = "视频还没开始播放，等它开始播放后再试"
+		a.toast = "The video has not started playing; try again once it starts"
 		return
 	}
 	s := extStream{
@@ -326,7 +326,7 @@ func (a *app) rrHandoff() {
 	case rp.playingTrailer:
 		s.title = strings.TrimSpace(s.title + " " + rp.trailerTitle)
 	case rp.currentEpisodeNo() > 0 && len(rp.detail.Episodes) > 1:
-		s.title += fmt.Sprintf(" 第%d集", rp.currentEpisodeNo())
+		s.title += fmt.Sprintf(" Ep %d", rp.currentEpisodeNo())
 	}
 	a.extHandoff(s, func() {
 		if !rp.paused {
@@ -337,11 +337,11 @@ func (a *app) rrHandoff() {
 
 // extPlayerButton is a player bar's 外部播放, which handoff carries out.
 func (a *app) extPlayerButton(c *ui.Context, key string, handoff func()) {
-	label := "外部播放"
+	label := "External player"
 	if p, ok := a.extPlayer(); ok {
-		label = "用 " + p.Name + " 打开"
+		label = "Open with " + p.Name + ""
 	}
-	if iconButton(c.Key(key), iconSpark, 16, white, label).Tooltip(label + "（超分、插帧在 设置 → 播放）").Clicked() {
+	if iconButton(c.Key(key), iconSpark, 16, white, label).Tooltip(label + " (upscaling and frame interpolation are in Settings → Play)").Clicked() {
 		handoff()
 	}
 }
@@ -349,18 +349,18 @@ func (a *app) extPlayerButton(c *ui.Context, key string, handoff func()) {
 // extPlayerSettings is 设置 → 播放's 外部播放器: which player, the options it
 // starts with, and mpv's 超分 and 插帧 to put there.
 func (a *app) extPlayerSettings(c *ui.Context, group func(string, func()), row func(string, string, func())) {
-	group("外部播放器（4K 超分 / 插帧）", func() {
+	group("External player (4K upscaling / frame interpolation)", func() {
 		ps := a.extPlayers()
-		note := "红果、B 站、YouTube 和人人播放栏的「外部播放」用它打开，从内置播放器停下的地方接着播"
+		note := "The \"External player\" button on the Hongguo, Bilibili, YouTube and Renren player bars opens with this, resuming where the built-in player stopped"
 		if len(ps) == 0 {
-			note = "没找到 mpv、PotPlayer、IINA 或 VLC。装在别处的点「选择程序」指定"
+			note = "mpv, PotPlayer, IINA or VLC not found. If installed elsewhere, click \"Choose program\""
 		}
-		row("播放器", note, func() {
-			if ui.Button(c.Key("ext-pick"), "选择程序").Disabled(a.ext.picking).Clicked() {
+		row("Player", note, func() {
+			if ui.Button(c.Key("ext-pick"), "Choose program").Disabled(a.ext.picking).Clicked() {
 				a.extPick()
 			}
 			if len(ps) == 0 {
-				if ui.Button(c.Key("ext-scan"), "重新检测").Clicked() {
+				if ui.Button(c.Key("ext-scan"), "Rescan").Clicked() {
 					a.ext.scanned = false
 				}
 				return
@@ -372,7 +372,7 @@ func (a *app) extPlayerSettings(c *ui.Context, group func(string, func()), row f
 					label = p.Name
 				}
 			}
-			if ui.Select(c.Key("ext-player"), &label, labels).Width(140).Label("外部播放器").Changed() {
+			if ui.Select(c.Key("ext-player"), &label, labels).Width(140).Label("External player").Changed() {
 				for _, p := range ps {
 					if p.Name == label {
 						a.ext.id = p.ID
@@ -380,16 +380,16 @@ func (a *app) extPlayerSettings(c *ui.Context, group func(string, func()), row f
 				}
 			}
 		})
-		row("启动参数", "交给播放器的选项，对 mpv、VLC、PotPlayer 和自选的程序有效", func() {
+		row("Launch options", "Options passed to the player; work with mpv, VLC, PotPlayer and a program you choose", func() {
 			ui.Row(c.Key("ext-args-wrap")).Width(320).Height(32).PaddingX(10).Radius(8).AlignItems(ui.Center).
 				Background(pal.searchTint).Border(1, onOff(c.Focused(a.ext.argsBox), pal.focusBorder, pal.searchBorder)).Children(func() {
-				ui.TextInputBase(c.Key("ext-args"), &a.ext.args).Bind(&a.ext.argsBox).Grow(1).Placeholder("例如 --fullscreen").FontSize(12.5).Label("外部播放器启动参数")
+				ui.TextInputBase(c.Key("ext-args"), &a.ext.args).Bind(&a.ext.argsBox).Grow(1).Placeholder("e.g. --fullscreen").FontSize(12.5).Label("External player launch options")
 			})
 		})
 		for _, pr := range extPresets(runtime.GOOS) {
 			row(pr.name+"（mpv）", pr.note, func() {
 				on := strings.TrimSpace(a.ext.args) == pr.args
-				if ui.Button(c.Key("ext-preset:"+pr.name), onOff(on, "已填入", "填入")).Disabled(on).Clicked() {
+				if ui.Button(c.Key("ext-preset:"+pr.name), onOff(on, "Filled in", "Fill in")).Disabled(on).Clicked() {
 					a.ext.args = pr.args
 				}
 			})
@@ -401,9 +401,9 @@ func (a *app) extPlayerSettings(c *ui.Context, group func(string, func()), row f
 // portable mpv, and makes it the one used.
 func (a *app) extPick() {
 	a.ext.picking = true
-	opts := mygo.OpenDialogOptions{Parent: a.win, Title: "选择外部播放器"}
+	opts := mygo.OpenDialogOptions{Parent: a.win, Title: "Choose external player"}
 	if runtime.GOOS == "windows" {
-		opts.Filters = []mygo.FileFilter{{Name: "播放器程序", Extensions: []string{"exe"}}}
+		opts.Filters = []mygo.FileFilter{{Name: "Player program", Extensions: []string{"exe"}}}
 	}
 	go func() {
 		paths, err := mygo.Dialog.Open(opts)

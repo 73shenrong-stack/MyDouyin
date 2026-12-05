@@ -155,17 +155,17 @@ var keyActions = [actCount]keyAction{
 	actRotateVideo:   {"rotateVideo", scopePlayer, "Rotate the picture 90° clockwise", key1(ui.KeyR), func(a *app, _ *slot) { a.videoRotation.rotate(false) }},
 	actResetRotation: {"resetRotation", scopePlayer, "Reset rotation", []keyCombo{{ui.Shift, ui.KeyR}}, func(a *app, _ *slot) { a.videoRotation.rotate(true) }},
 
-	actHGComments:  {"hgComments", scopeHG, "打开/关闭评论", key1(ui.KeyX), func(a *app, _ *slot) { a.hgToggleComments(a.hg.player) }},
-	actHGNextDrama: {"hgNextDrama", scopeHG, "换一部（刷剧里的下一部，别处进入刷剧）", key1(ui.KeyN), func(a *app, _ *slot) { a.hgNextDrama() }},
-	actHGFavorite: {"hgFavorite", scopeHG, "追剧/取消追剧", key1(ui.KeyC), func(a *app, _ *slot) {
+	actHGComments:  {"hgComments", scopeHG, "Open/close comments", key1(ui.KeyX), func(a *app, _ *slot) { a.hgToggleComments(a.hg.player) }},
+	actHGNextDrama: {"hgNextDrama", scopeHG, "Next drama (the next one while browsing; starts browsing elsewhere)", key1(ui.KeyN), func(a *app, _ *slot) { a.hgNextDrama() }},
+	actHGFavorite: {"hgFavorite", scopeHG, "Follow / unfollow drama", key1(ui.KeyC), func(a *app, _ *slot) {
 		if s := a.hg.player.series; s.ID != "" {
 			a.hgToggleFavorite(s)
 		}
 	}},
-	actHGEpisodes: {"hgEpisodes", scopeHG, "选集：方向键挑、回车播放、Esc 关闭", key1(ui.KeyE), func(a *app, _ *slot) { a.hg.player.togglePicker() }},
-	actHGSeason:   {"hgSeason", scopeHG, "选季：换到下一季", []keyCombo{{ui.Shift, ui.KeyE}}, func(a *app, _ *slot) { a.hgNextSeason(a.hg.player) }},
+	actHGEpisodes: {"hgEpisodes", scopeHG, "Episodes: arrow keys to pick, Enter to play, Esc to close", key1(ui.KeyE), func(a *app, _ *slot) { a.hg.player.togglePicker() }},
+	actHGSeason:   {"hgSeason", scopeHG, "Season: switch to the next season", []keyCombo{{ui.Shift, ui.KeyE}}, func(a *app, _ *slot) { a.hgNextSeason(a.hg.player) }},
 
-	actCycleMode: {"cycleMode", scopeWindow, "循环切换模式", key1(ui.KeyM), nil},
+	actCycleMode: {"cycleMode", scopeWindow, "Cycle mode", key1(ui.KeyM), nil},
 
 	// None by default: a key taken system wide is taken from every app.
 	actBoss: {"boss", scopeGlobal, "Boss key", nil, nil},
@@ -225,13 +225,13 @@ var keyGroups = []struct {
 		{"↑ / ↓  or  W / S", "Previous/Next (Hongguo: previous/next episode; in Browse dramas: switch drama or episode)"},
 		{"?", "Shortcut list"},
 	}, []keyActionID{actPlayPause, actSeekBack, actSeekForward, actClear, actFullscreen, actTheater, actVolumeUp, actVolumeDown, actSpeedUp, actSpeedDown, actSpeedReset, actRotateVideo, actResetRotation}},
-	{"抖音 / TikTok", nil, []keyActionID{actLike, actComments, actCollect, actAuthor, actFollow, actLater, actAutoNext, actDanmaku, actNotInterested, actRecommend}},
-	{"红果短剧", nil, []keyActionID{actHGComments, actHGNextDrama, actHGFavorite, actHGEpisodes, actHGSeason}},
-	{"窗口", []fixedKey{
-		{onOff(runtime.GOOS == "darwin", "⌘1 / ⌘2 / ⌘3 / ⌘4 / ⌘5 / ⌘6 / ⌘7", "Ctrl + 1 / 2 / 3 / 4 / 5 / 6 / 7"), "切换抖音 / 红果短剧 / TikTok / 哔哩哔哩 / YouTube / 人人视频 / MyTV"},
-		{pinKeyName, "窗口置顶"},
-		{seeThroughKeyName, "置顶窗口和小窗更不透明 / 更透明（会先置顶）"},
-		{zoomKeyName, "放大 / 缩小 / 还原界面"},
+	{"Douyin / TikTok", nil, []keyActionID{actLike, actComments, actCollect, actAuthor, actFollow, actLater, actAutoNext, actDanmaku, actNotInterested, actRecommend}},
+	{"Hongguo Short Dramas", nil, []keyActionID{actHGComments, actHGNextDrama, actHGFavorite, actHGEpisodes, actHGSeason}},
+	{"Window", []fixedKey{
+		{onOff(runtime.GOOS == "darwin", "⌘1 / ⌘2 / ⌘3 / ⌘4 / ⌘5 / ⌘6 / ⌘7", "Ctrl + 1 / 2 / 3 / 4 / 5 / 6 / 7"), "Switch Douyin / Hongguo Short Dramas / TikTok / Bilibili / YouTube / Renren Video / MyTV"},
+		{pinKeyName, "Pin window on top"},
+		{seeThroughKeyName, "Make the pinned window and mini-window more opaque / more transparent (pins first)"},
+		{zoomKeyName, "Zoom in / out / reset interface"},
 	}, []keyActionID{actCycleMode, actBoss}},
 }
 

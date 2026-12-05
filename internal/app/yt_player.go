@@ -1729,7 +1729,7 @@ func (a *app) ytControlsBar(c *ui.Context, yp *ytPlayer, at, dur time.Duration, 
 				a.extPlayerButton(c, "yt-ext", a.ytHandoff)
 			}
 			a.splitButton(c)
-			if iconButton(c.Key("yt-fs-btn"), onOff(a.fullScreen(), iconShrink, iconExpand), 16, white, "全屏").Clicked() {
+			if iconButton(c.Key("yt-fs-btn"), onOff(a.fullScreen(), iconShrink, iconExpand), 16, white, "Fullscreen").Clicked() {
 				a.toggleFullScreen()
 			}
 		})

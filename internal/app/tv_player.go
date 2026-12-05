@@ -654,7 +654,7 @@ func (a *app) tvOpenConfigCard(tp *tvPlayer) {
 	t.configCardGen++
 	gen := t.configCardGen
 	a.tvStartCompanionUI()
-	a.toast = "正在打开「" + tvFirst(tp.vod.Title, "网盘配置") + "」…"
+	a.toast = "Opening \"" + tvFirst(tp.vod.Title, "cloud drive config") + "\"…"
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		d, err := svc.Detail(ctx, tp.site, tp.vod.ID)
@@ -664,7 +664,7 @@ func (a *app) tvOpenConfigCard(tp *tvPlayer) {
 				return
 			}
 			if err != nil {
-				a.toast = "操作失败：" + tvErrorText(err)
+				a.toast = "Action failed: " + tvErrorText(err)
 				return
 			}
 			if d == nil || !slices.ContainsFunc(d.Routes, func(r tvbox.PlayRoute) bool { return len(r.Episodes) > 0 }) {
@@ -896,7 +896,7 @@ func (a *app) tvShowDetail(tp *tvPlayer, d *tvbox.VodDetail, err error) {
 	tp.vod = tvMergeVod(tp.vod, d.Vod)
 	routeIdx := tvbox.PickDefaultRoute(d.Routes, tp.wantRoute)
 	if len(d.Routes) == 0 || len(d.Routes[routeIdx].Episodes) == 0 {
-		tp.detailErr = "这部影片没有可播放的剧集"
+		tp.detailErr = "This title has no playable episodes"
 		return
 	}
 	epIdx, resume := tp.wantEp, tp.resume
@@ -2130,7 +2130,7 @@ func (a *app) tvControls(c *ui.Context, tp *tvPlayer, at, dur time.Duration, w, 
 			if show[tvBarSplit] {
 				a.splitButton(c)
 			}
-			if iconButton(c.Key("tv-theater"), onOff(a.theater && !a.fullScreen(), iconUnfill, iconFillWindow), 16, white, onOff(a.theater && !a.fullScreen(), "退出网页全屏", "网页全屏")).Clicked() {
+			if iconButton(c.Key("tv-theater"), onOff(a.theater && !a.fullScreen(), iconUnfill, iconFillWindow), 16, white, onOff(a.theater && !a.fullScreen(), "Exit web fullscreen", "Web fullscreen")).Clicked() {
 				a.toggleTheater()
 			}
 			full := a.fullScreen()
@@ -2863,7 +2863,7 @@ func (a *app) tvEpisodesBody(c *ui.Context, tp *tvPlayer) {
 	eps := tp.episodes()
 	if len(tp.remoteFiles) > 1 {
 		ui.Row(c.Key("tv-ep-order")).Padding(4, 14, 6, 14).Justify(ui.End).Children(func() {
-			if a.rrPill(c, "tv-ep-reverse", onOff(tp.remoteReverse, "倒序", "正序"), tp.remoteReverse) {
+			if a.rrPill(c, "tv-ep-reverse", onOff(tp.remoteReverse, "Reverse", "Normal order"), tp.remoteReverse) {
 				slices.Reverse(eps)
 				tp.remoteReverse = !tp.remoteReverse
 				tp.epIdx = len(eps) - 1 - tp.epIdx

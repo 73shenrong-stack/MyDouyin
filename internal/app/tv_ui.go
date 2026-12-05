@@ -1345,7 +1345,7 @@ func (a *app) tvRemoteView(c *ui.Context, t *tvApp) {
 		})
 		return
 	case t.remoteLoading:
-		a.tvEmpty(c, "正在读取网盘…", "")
+		a.tvEmpty(c, "Reading cloud drive…", "")
 		return
 	case t.remoteLoaded && len(t.remoteEntries) == 0:
 		a.tvEmpty(c, onOff(t.remoteSearchActive, "No matching videos found", "No videos in this folder"), "")
@@ -1676,17 +1676,17 @@ func (a *app) tvEngineSetting(c *ui.Context, t *tvApp) {
 			}
 		})
 		ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			if a.rrPill(c, "tv-set-engine-download", "下载链接", t.compDownloadOpen) {
+			if a.rrPill(c, "tv-set-engine-download", "Download link", t.compDownloadOpen) {
 				t.compDownloadOpen = !t.compDownloadOpen
 				revealDownload = t.compDownloadOpen
 				if t.compDownloadOpen && t.compDownloadURL == "" {
 					a.tvLoadCompanionDownload(t)
 				}
 			}
-			if a.rrPill(c, "tv-set-engine-import", "从文件安装", false) {
+			if a.rrPill(c, "tv-set-engine-import", "Install from file", false) {
 				a.tvPickCompanionPackage()
 			}
-			if a.rrPill(c, "tv-set-engine-cfg", "手动配置", t.compConfigOpen) {
+			if a.rrPill(c, "tv-set-engine-cfg", "Manual config", t.compConfigOpen) {
 				t.compConfigOpen = !t.compConfigOpen
 			}
 			if compReady(st) && st.EngineDir != "" {
@@ -1749,10 +1749,10 @@ func (a *app) tvEngineDownload(c *ui.Context, t *tvApp) ui.Element {
 	const mirrorURL = "https://github.com/margbug01/xiugou-tv/releases"
 	u := t.compDownloadURL
 	return ui.Column(c.Key("tv-engine-download")).Gap(6).Padding(10, 12).Radius(8).Background(pal.well).Children(func() {
-		ui.Text(c, "本机安装包 · "+runtime.GOOS+"-"+runtime.GOARCH).FontSize(12.5).FontWeight(600).TextColor(pal.text)
+		ui.Text(c, "Installer for this PC · "+runtime.GOOS+"-"+runtime.GOARCH).FontSize(12.5).FontWeight(600).TextColor(pal.text)
 		switch {
 		case t.compDownloadLoading:
-			ui.Text(c, "正在读取下载链接…").FontSize(12).TextColor(pal.faint)
+			ui.Text(c, "Reading download link…").FontSize(12).TextColor(pal.faint)
 		case t.compDownloadErr != "":
 			ui.Text(c, t.compDownloadErr).FontSize(12).TextColor(tvErrColor).MaxLines(2)
 		case u != "":
@@ -1760,20 +1760,20 @@ func (a *app) tvEngineDownload(c *ui.Context, t *tvApp) ui.Element {
 		}
 		ui.Row(c).Wrap().Gap(8).Children(func() {
 			if u != "" {
-				if a.rrPill(c, "tv-engine-copy", "复制链接", false) {
+				if a.rrPill(c, "tv-engine-copy", "Copy link", false) {
 					if err := copyText(u); err != nil {
-						a.toast = "复制失败：" + err.Error()
+						a.toast = "Copy failed: " + err.Error()
 					} else {
-						a.toast = "已复制引擎下载链接"
+						a.toast = "Engine download link copied"
 					}
 				}
-				if a.rrPill(c, "tv-engine-open", "浏览器下载", false) {
+				if a.rrPill(c, "tv-engine-open", "Download in browser", false) {
 					c.OpenURL(u)
 				}
-			} else if t.compDownloadErr != "" && a.rrPill(c, "tv-engine-link-retry", "重试", false) {
+			} else if t.compDownloadErr != "" && a.rrPill(c, "tv-engine-link-retry", "Retry", false) {
 				a.tvLoadCompanionDownload(t)
 			}
-			if a.rrPill(c, "tv-engine-mirror", "GitHub 备用下载", false) {
+			if a.rrPill(c, "tv-engine-mirror", "GitHub backup download", false) {
 				c.OpenURL(mirrorURL)
 			}
 		})

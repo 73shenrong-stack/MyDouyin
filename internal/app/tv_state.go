@@ -2318,7 +2318,7 @@ func (a *app) tvPickCompanionPackage() {
 		return
 	}
 	t.compFilePicking = true
-	opts := mygo.OpenDialogOptions{Parent: a.win, Title: "选择安卓源引擎安装包", Filters: []mygo.FileFilter{{Name: "引擎 ZIP 安装包", Extensions: []string{"zip"}}}}
+	opts := mygo.OpenDialogOptions{Parent: a.win, Title: "Choose the Android source engine package", Filters: []mygo.FileFilter{{Name: "Engine ZIP package", Extensions: []string{"zip"}}}}
 	go func() {
 		paths, err := mygo.Dialog.Open(opts)
 		a.post(func() {
@@ -2327,7 +2327,7 @@ func (a *app) tvPickCompanionPackage() {
 			}
 			t.compFilePicking = false
 			if err != nil {
-				a.toast = "无法选择引擎安装包：" + tvErrorText(err)
+				a.toast = "Could not choose the engine package: " + tvErrorText(err)
 				return
 			}
 			if len(paths) > 0 {
@@ -2351,7 +2351,7 @@ func (a *app) tvInstallCompanion(source string) {
 	t.compDialogs, t.compHint = nil, ""
 	lower := strings.ToLower(source)
 	online := source == "" || strings.HasPrefix(lower, "http://") || strings.HasPrefix(lower, "https://")
-	verb := onOff(online, "下载中", "导入中")
+	verb := onOff(online, "Downloading", "Importing")
 	t.compInstallBusy, t.compInstallProg, t.compMsg = true, verb+"…", ""
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), tvCompanionInstallTimeout)
@@ -2391,9 +2391,9 @@ func (a *app) tvInstallCompanion(source string) {
 			}
 			t.compInstallBusy, t.compInstallProg = false, ""
 			if err != nil {
-				msg := "安装失败：" + tvErrorText(err)
+				msg := "Install failed: " + tvErrorText(err)
 				if online && errors.Is(err, context.DeadlineExceeded) {
-					msg = "安装超时。可打开「下载链接」，用浏览器下载后再从文件安装"
+					msg = "Install timed out. Open \"Download link\", download in a browser, then install from file"
 				}
 				a.tvCompanionDone(t, cs.CompanionStatus(), false, msg, false)
 				return
