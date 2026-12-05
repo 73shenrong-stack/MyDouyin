@@ -65,9 +65,11 @@ type tvPlayer struct {
 	triedRoutes map[int]bool
 	triedAlts   map[int]bool
 
-	// A video file in an OpenList / WebDAV library, played without a site.
-	remoteLib   *tvbox.RemoteLibrary
-	remoteEntry *tvbox.RemoteEntry
+	// OpenList / WebDAV files resolve without a site. Directory episodes
+	// keep their own cover, title and history, keyed by server path.
+	remoteLib     *tvbox.RemoteLibrary
+	remoteFiles   map[string]tvbox.RemoteEntry
+	remoteReverse bool
 
 	// Live
 	channel   tvbox.LiveChannel
@@ -183,7 +185,7 @@ func (tp *tvPlayer) title() string {
 func (tp *tvPlayer) year() string { return tvFirst(tp.vod.Year, tp.detail.Vod.Year) }
 
 // series reports whether the VOD has episodes, so lookups ask for a TV show.
-func (tp *tvPlayer) series() bool { return len(tp.episodes()) > 1 }
+func (tp *tvPlayer) series() bool { return tp.remoteLib == nil && len(tp.episodes()) > 1 }
 
 // seasonEpisode is the 1-based season and episode sent upstream; a movie is 1/1.
 func (tp *tvPlayer) seasonEpisode() (int, int) {
@@ -225,7 +227,7 @@ func (tp *tvPlayer) stageKey() string {
 	if tp.live {
 		return fmt.Sprintf("live:%s:%d", tp.channel.Name, tp.lineIdx)
 	}
-	return fmt.Sprintf("%s:%s:%d:%d", tp.site.Key, tp.vod.ID, tp.routeIdx, tp.epIdx)
+	return fmt.Sprintf("%s:%s:%d:%d", tp.site.Key, tp.vod.ID, tp.routeIdx, tp.vodEpisodeIndex())
 }
 
 func (tp *tvPlayer) releasePlayer() {
@@ -403,8 +405,7 @@ func (a *app) tvStopPlayer() {
 		tp.subGen++
 		a.tv.player = nil
 	}
-	a.mainVideo.hide()
-	a.mainVideo.player = nil
+	a.dropPicture(modeTVBox)
 	if a.theater || a.fullScreen() {
 		a.setFullScreen(false)
 	}
@@ -466,6 +467,7 @@ func (a *app) tvCheckpoint(force bool) {
 	tp.lastSave = now
 	route, _ := tp.route()
 	dur := tp.duration()
+	epIdx := tp.vodEpisodeIndex()
 	if t.store != nil {
 		_ = t.store.SaveHistory(tvbox.HistoryEntry{
 			SiteKey:     tp.site.Key,
@@ -474,7 +476,7 @@ func (a *app) tvCheckpoint(force bool) {
 			Title:       tp.title(),
 			CoverURL:    tp.vod.CoverURL,
 			RouteFlag:   route.Flag,
-			EpisodeIdx:  tp.epIdx,
+			EpisodeIdx:  epIdx,
 			EpisodeName: ep.Name,
 			Position:    pos,
 			Duration:    dur,
@@ -484,13 +486,22 @@ func (a *app) tvCheckpoint(force bool) {
 	a.recordItem(hub.Item{
 		Source:   hub.TVBox,
 		ID:       tvHubEncodeID(tp.site.Key, tp.vod.ID),
-		Episode:  tp.epIdx + 1,
+		Episode:  epIdx + 1,
 		Title:    tp.title(),
 		Author:   tvJoin(tp.site.Name, ep.Name),
 		Cover:    tp.vod.CoverURL,
 		Duration: dur,
 		Progress: pos,
 	})
+}
+
+// vodEpisodeIndex identifies the episode within its VOD. Each remote file
+// is its own VOD regardless of its position in the directory playlist.
+func (tp *tvPlayer) vodEpisodeIndex() int {
+	if tp.remoteLib != nil {
+		return 0
+	}
+	return tp.epIdx
 }
 
 func (a *app) tvTogglePlay() {
@@ -506,7 +517,7 @@ func (a *app) tvTogglePlay() {
 		tp.seekMedia(0)
 		tp.seekWait.start()
 		tp.paused = false
-		tp.playMedia(a.loudness(), a.muted)
+		tp.playMedia(a.sound(modeTVBox))
 		return
 	}
 	tp.paused = !tp.paused
@@ -515,7 +526,7 @@ func (a *app) tvTogglePlay() {
 		tp.pauseMedia()
 	} else {
 		volumeNow.Store(a.loudness())
-		tp.playMedia(a.loudness(), a.muted)
+		tp.playMedia(a.sound(modeTVBox))
 	}
 }
 
@@ -586,7 +597,7 @@ func (a *app) tvOpenVodAt(siteKey string, v tvbox.Vod, epIdx int, route string, 
 			a.toast = "Cloud drive \"" + tvFirst(v.SiteName, libID) + "\" was removed"
 			return
 		}
-		a.tvOpenRemoteAt(lib, tvbox.RemoteEntry{LibraryID: lib.ID, LibraryName: lib.Name, Path: v.ID, Name: path.Base(v.ID), CoverURL: v.CoverURL}, progress)
+		a.tvOpenRemoteAt(lib, tvbox.RemoteEntry{LibraryID: lib.ID, LibraryName: lib.Name, Path: v.ID, Name: path.Base(v.ID), CoverURL: v.CoverURL}, progress, nil)
 		return
 	}
 	if t.loaded == nil {
@@ -603,7 +614,7 @@ func (a *app) tvOpenVodAt(siteKey string, v tvbox.Vod, epIdx int, route string, 
 		a.toast = "No site \"" + tvFirst(v.SiteName, siteKey) + "\""
 		return
 	}
-	if v.Action != "" || tvIsConfigCenterSite(site) {
+	if v.Action != "" {
 		a.tvRunSpiderAction(site, v)
 		return
 	}
@@ -621,8 +632,48 @@ func (a *app) tvOpenVodAt(siteKey string, v tvbox.Vod, epIdx int, route string, 
 	if t.store != nil {
 		tp.favorite = t.store.IsFavorite(site.Key, v.ID)
 	}
+	if tvIsConfigCenterSite(site) {
+		a.tvOpenConfigCard(tp)
+		return
+	}
 	a.tvPushPlayer(&tvPage{kind: tvPagePlayer, title: tp.title()}, tp)
 	a.tvLoadDetail(tp)
+}
+
+// tvOpenConfigCard opens a config center's card that has no action. 王二小's
+// 🐮配置┃中心🐮 cards do their work in the spider's detail, which pops its
+// dialog and has nothing to play; the netdisk files 饭太硬's 我的云盘┃配置
+// lists beside its config cards play. So the detail decides: the player
+// opens only when it has episodes.
+func (a *app) tvOpenConfigCard(tp *tvPlayer) {
+	t := a.tv
+	svc := t.svc
+	if svc == nil {
+		return
+	}
+	t.configCardGen++
+	gen := t.configCardGen
+	a.tvStartCompanionUI()
+	a.toast = "正在打开「" + tvFirst(tp.vod.Title, "网盘配置") + "」…"
+	go func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		d, err := svc.Detail(ctx, tp.site, tp.vod.ID)
+		cancel()
+		a.post(func() {
+			if a.tv != t || t.configCardGen != gen {
+				return
+			}
+			if err != nil {
+				a.toast = "操作失败：" + tvErrorText(err)
+				return
+			}
+			if d == nil || !slices.ContainsFunc(d.Routes, func(r tvbox.PlayRoute) bool { return len(r.Episodes) > 0 }) {
+				return
+			}
+			a.tvPushPlayer(&tvPage{kind: tvPagePlayer, title: tp.title()}, tp)
+			a.tvShowDetail(tp, d, nil)
+		})
+	}()
 }
 
 // tvOpenMergedVod opens one title found on several sources: the one watched
@@ -730,12 +781,16 @@ func (a *app) tvOpenRemoteFile(lib tvbox.RemoteLibrary, e tvbox.RemoteEntry) {
 			pos = h.Position
 		}
 	}
-	a.tvOpenRemoteAt(lib, e, pos)
+	var entries []tvbox.RemoteEntry
+	if lib.Kind == tvbox.RemoteOpenList && t.remoteLoaded && !t.remoteLoading && !t.remoteSearchActive &&
+		t.remoteLibID == lib.ID && t.remotePath == path.Dir(e.Path) {
+		entries = t.remoteEntries
+	}
+	a.tvOpenRemoteAt(lib, e, pos, entries)
 }
 
-// tvOpenRemoteAt shows a netdisk file as a one-episode VOD, so history,
-// favorites, subtitles and handoff work as for a site's.
-func (a *app) tvOpenRemoteAt(lib tvbox.RemoteLibrary, e tvbox.RemoteEntry, resume time.Duration) {
+// tvOpenRemoteAt opens a netdisk file in its directory playlist, if available.
+func (a *app) tvOpenRemoteAt(lib tvbox.RemoteLibrary, e tvbox.RemoteEntry, resume time.Duration, entries []tvbox.RemoteEntry) {
 	t := a.ensureTV()
 	if t.cine() == nil {
 		a.toast = "This client doesn't support cloud-drive playback"
@@ -743,30 +798,48 @@ func (a *app) tvOpenRemoteAt(lib tvbox.RemoteLibrary, e tvbox.RemoteEntry, resum
 	}
 	v := tvRemoteVod(lib, e)
 	v.Remarks = ""
-	name := tvFirst(e.Name, path.Base(e.Path))
+	route := tvbox.PlayRoute{Flag: lib.Kind.Label()}
+	start := -1
+	var files map[string]tvbox.RemoteEntry
+	if len(entries) > 1 {
+		files = make(map[string]tvbox.RemoteEntry, len(entries))
+		// BrowseRemote already filters non-video files and sorts by name.
+		for _, entry := range entries {
+			if entry.IsDir {
+				continue
+			}
+			if entry.Path == e.Path {
+				start = len(route.Episodes)
+			}
+			files[entry.Path] = entry
+			route.Episodes = append(route.Episodes, tvbox.Episode{Name: entry.Name, URL: entry.Path})
+		}
+	}
+	if start < 0 {
+		start, files = 0, nil
+		route.Episodes = []tvbox.Episode{{Name: tvFirst(e.Name, path.Base(e.Path)), URL: e.Path}}
+	}
 	tp := &tvPlayer{
 		site:         tvbox.Site{Key: v.SiteKey, Name: lib.Name},
 		vod:          v,
 		remoteLib:    &lib,
-		remoteEntry:  &e,
+		remoteFiles:  files,
 		detailLoaded: true,
-		detail: tvbox.VodDetail{Vod: v, Routes: []tvbox.PlayRoute{{
-			Flag:     lib.Kind.Label(),
-			Episodes: []tvbox.Episode{{Name: name, URL: e.Path}},
-		}}},
-		epIdx:  -1,
-		subIdx: -1,
+		detail:       tvbox.VodDetail{Vod: v, Routes: []tvbox.PlayRoute{route}},
+		epIdx:        -1,
+		subIdx:       -1,
 	}
 	if t.store != nil {
 		tp.favorite = t.store.IsFavorite(v.SiteKey, v.ID)
 	}
 	a.tvPushPlayer(&tvPage{kind: tvPagePlayer, title: v.Title}, tp)
-	a.tvPlayEpisode(0, 0, resume)
+	a.tvPlayEpisode(0, start, resume)
 }
 
 // tvPushPlayer shows tp on page pg, replacing a player already on top.
 func (a *app) tvPushPlayer(pg *tvPage, tp *tvPlayer) {
 	t := a.tv
+	t.configCardGen++
 	t.siteMenuOpen = false
 	if top := t.top(); top != nil && top.kind != tvPageSearch {
 		if t.player != nil {
@@ -776,8 +849,7 @@ func (a *app) tvPushPlayer(pg *tvPage, tp *tvPlayer) {
 			t.player.detailGen++
 			t.player.subGen++
 		}
-		a.mainVideo.hide()
-		a.mainVideo.player = nil
+		a.dropPicture(modeTVBox)
 		t.stack[len(t.stack)-1] = pg
 	} else {
 		a.tvStopPlayer()
@@ -803,29 +875,35 @@ func (a *app) tvLoadDetail(tp *tvPlayer) {
 			if a.tv != t || t.player != tp || tp.detailGen != gen {
 				return
 			}
-			tp.detailLoading = false
-			if err == nil && d == nil {
-				err = tvbox.ErrNoPlayableURL
-			}
-			if err != nil {
-				tp.detailErr = tvErrorText(err)
-				return
-			}
-			tp.detailLoaded = true
-			tp.detail = *d
-			tp.vod = tvMergeVod(tp.vod, d.Vod)
-			routeIdx := tvbox.PickDefaultRoute(d.Routes, tp.wantRoute)
-			if len(d.Routes) == 0 || len(d.Routes[routeIdx].Episodes) == 0 {
-				tp.detailErr = "This title has no playable episodes"
-				return
-			}
-			epIdx, resume := tp.wantEp, tp.resume
-			if epIdx < 0 || epIdx >= len(d.Routes[routeIdx].Episodes) {
-				epIdx, resume = 0, 0
-			}
-			a.tvPlayEpisode(routeIdx, epIdx, resume)
+			a.tvShowDetail(tp, d, err)
 		})
 	}()
+}
+
+// tvShowDetail shows the detail fetched for the current player tp and plays
+// its wanted episode.
+func (a *app) tvShowDetail(tp *tvPlayer, d *tvbox.VodDetail, err error) {
+	tp.detailLoading = false
+	if err == nil && d == nil {
+		err = tvbox.ErrNoPlayableURL
+	}
+	if err != nil {
+		tp.detailErr = tvErrorText(err)
+		return
+	}
+	tp.detailLoaded = true
+	tp.detail = *d
+	tp.vod = tvMergeVod(tp.vod, d.Vod)
+	routeIdx := tvbox.PickDefaultRoute(d.Routes, tp.wantRoute)
+	if len(d.Routes) == 0 || len(d.Routes[routeIdx].Episodes) == 0 {
+		tp.detailErr = "这部影片没有可播放的剧集"
+		return
+	}
+	epIdx, resume := tp.wantEp, tp.resume
+	if epIdx < 0 || epIdx >= len(d.Routes[routeIdx].Episodes) {
+		epIdx, resume = 0, 0
+	}
+	a.tvPlayEpisode(routeIdx, epIdx, resume)
 }
 
 // tvMergeVod keeps what the list knew where the detail leaves it out.
@@ -868,6 +946,16 @@ func (a *app) tvPlayEpisodeCore(tp *tvPlayer, routeIdx, epIdx int, resume time.D
 		a.tvCheckpoint(true)
 	}
 	tp.releasePlayer()
+	ep := tp.detail.Routes[routeIdx].Episodes[epIdx]
+	if file, ok := tp.remoteFiles[ep.URL]; ok && file.Path != tp.vod.ID {
+		tp.vod = tvRemoteVod(*tp.remoteLib, file)
+		tp.vod.Remarks = ""
+		tp.detail.Vod = tp.vod
+		tp.favorite = t.store != nil && t.store.IsFavorite(tp.site.Key, tp.vod.ID)
+		if page := t.top(); page != nil && page.kind == tvPagePlayer {
+			page.title = tp.title()
+		}
+	}
 	tp.routeIdx, tp.epIdx = routeIdx, epIdx
 	tp.epGroup = epIdx / tvEpisodeGroupSize
 	tp.wantRoute, tp.wantEp = tp.detail.Routes[routeIdx].Flag, epIdx
@@ -1066,7 +1154,7 @@ func (a *app) tvFinishStream(tp *tvPlayer, gen int, ctx context.Context, cancel 
 		return
 	}
 	tp.paused = false
-	tp.playMedia(a.loudness(), a.muted)
+	tp.playMedia(a.sound(modeTVBox))
 }
 
 // tvApplyStart settles where a freshly opened VOD stream starts once dur is
@@ -1589,13 +1677,20 @@ func (a *app) tvTick(tp *tvPlayer, at, dur time.Duration) {
 	if skipOutro || tp.ended(at, dur) {
 		tp.finished = true
 		a.tvCheckpoint(true)
-		if next := tp.epIdx + 1; next < len(tp.episodes()) {
+		if tp.epIdx+1 < len(tp.episodes()) {
 			if skipOutro {
 				a.toast = "Skipped outro; playing next episode"
 			}
+			gen := tp.loadGen
 			a.post(func() {
-				if a.tv == t && t.player == tp && tp.epIdx+1 == next {
+				if a.tv != t || t.player != tp || tp.loadGen != gen || !tp.finished {
+					return
+				}
+				if next := tp.epIdx + 1; next < len(tp.episodes()) {
 					a.tvPlayEpisode(tp.routeIdx, next, 0)
+				} else {
+					tp.paused = true
+					tp.pauseMedia()
 				}
 			})
 		} else {
@@ -1615,7 +1710,7 @@ func (a *app) tvPlayerView(c *ui.Context, t *tvApp) {
 	if tp == nil {
 		return
 	}
-	winW, _ := c.Size()
+	winW, _ := a.roomSize(c)
 	if !tp.drawerInit {
 		tp.drawerOpen = winW >= rrPlayerDrawerDefaultMinW
 		tp.drawerInit = true
@@ -1688,16 +1783,7 @@ func (a *app) tvStage(c *ui.Context, t *tvApp, tp *tvPlayer) {
 		box.Background(ui.Color{})
 	}
 	box.Children(func() {
-		picture := ui.Box(c.Key("tv-picture")).Absolute().Top(0).Left(0).Right(0).Bottom(0).HandleInput(func(ev ui.InputEvent) bool {
-			switch {
-			case ev.Kind == ui.InputPointerDown && ev.Button == 0:
-				return true
-			case ev.Kind == ui.InputPointerUp && !ev.Canceled && ev.Button == 0:
-				a.tvTogglePlay()
-				return true
-			}
-			return false
-		})
+		picture := ui.Box(c.Key("tv-picture")).Absolute().Top(0).Left(0).Right(0).Bottom(0).HandleInput(a.videoInput(a.tvTogglePlay))
 		bounds := box.Bounds()
 		px, py, over := box.PointerPosition()
 		overBar := over && bounds.H > 0 && (py >= bounds.H-72 || a.overVideoRotation(px, py, bounds, onOff(tp.live, rotationLiveBottom, rotationVODBottom)))
@@ -1951,6 +2037,7 @@ const (
 	tvBarSub
 	tvBarSpeed
 	tvBarCast
+	tvBarSplit // 分屏 (#166)
 	tvBarSkip
 	tvBarExt
 )
@@ -1964,13 +2051,14 @@ func (a *app) tvControls(c *ui.Context, tp *tvPlayer, at, dur time.Duration, w, 
 	multi := !tp.live && len(tp.episodes()) > 1
 	streams := (tp.res != nil && len(tp.res.Streams) > 1) || (tp.live && len(tp.channel.URLs) > 1)
 	subs := !tp.live || (tp.res != nil && len(tp.res.Subs) > 0) // VOD can always search online
-	winW, _ := c.Size()
+	winW, _ := a.roomSize(c)
 	fit := a.fitFor(c, tp.pl.vp, w, tvBarBase, sidePanel(&tp.drawerOpen, sideW(winW)))
 	show := fitBar(w-fit.width(), tvBarBase, []float32{
 		tvBarDrawer: 61,
 		tvBarNav:    onOff(multi, float32(70), 0),
 		tvBarStream: onOff(streams, float32(82), 0),
 		tvBarSub:    onOff(subs, float32(64), 0),
+		tvBarSplit:  36,
 		tvBarSpeed:  onOff(!tp.live, float32(49), 0),
 		tvBarCast:   onOff(tp.cast != nil, float32(62), 49),
 		tvBarSkip:   onOff(!tp.live, float32(74), 0),
@@ -2039,7 +2127,10 @@ func (a *app) tvControls(c *ui.Context, tp *tvPlayer, at, dur time.Duration, w, 
 			}
 			a.tvVolumeButton(c, tp)
 			a.fitButton(c, "tv-fit", fit)
-			if iconButton(c.Key("tv-theater"), onOff(a.theater && !a.fullScreen(), iconUnfill, iconFillWindow), 16, white, onOff(a.theater && !a.fullScreen(), "Exit web fullscreen", "Web fullscreen")).Clicked() {
+			if show[tvBarSplit] {
+				a.splitButton(c)
+			}
+			if iconButton(c.Key("tv-theater"), onOff(a.theater && !a.fullScreen(), iconUnfill, iconFillWindow), 16, white, onOff(a.theater && !a.fullScreen(), "退出网页全屏", "网页全屏")).Clicked() {
 				a.toggleTheater()
 			}
 			full := a.fullScreen()
@@ -2464,7 +2555,7 @@ func (tp *tvPlayer) aiSubKey() string {
 	if tp.live {
 		return "tvlive:" + tvFirst(tp.channel.Name, tp.streamURL())
 	}
-	return fmt.Sprintf("tv:%s:%d:%d", tvFirst(tp.vod.ID, tp.detail.Vod.ID, tp.title()), tp.routeIdx, tp.epIdx)
+	return fmt.Sprintf("tv:%s:%d:%d", tvFirst(tp.vod.ID, tp.detail.Vod.ID, tp.title()), tp.routeIdx, tp.vodEpisodeIndex())
 }
 
 func (tp *tvPlayer) aiSubSource() aisub.StreamSource {
@@ -2770,6 +2861,18 @@ func (a *app) tvEpisodesBody(c *ui.Context, tp *tvPlayer) {
 		})
 	}
 	eps := tp.episodes()
+	if len(tp.remoteFiles) > 1 {
+		ui.Row(c.Key("tv-ep-order")).Padding(4, 14, 6, 14).Justify(ui.End).Children(func() {
+			if a.rrPill(c, "tv-ep-reverse", onOff(tp.remoteReverse, "倒序", "正序"), tp.remoteReverse) {
+				slices.Reverse(eps)
+				tp.remoteReverse = !tp.remoteReverse
+				tp.epIdx = len(eps) - 1 - tp.epIdx
+				tp.wantEp = tp.epIdx
+				tp.epGroup = tp.epIdx / tvEpisodeGroupSize
+				tp.epList = ui.ListState{}
+			}
+		})
+	}
 	grouped := len(eps) > tvEpisodeGroupMin
 	nGroups := 1
 	if grouped {

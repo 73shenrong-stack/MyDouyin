@@ -271,6 +271,8 @@ func (h *stageHUD) want(s *slot, now time.Time, px, py float32, over, pinned boo
 type app struct {
 	win                 *mygo.Window
 	mainVideo, pipVideo nativeSurface
+	splitVideo          nativeSurface // 分屏's side pane, in the main window (split.go)
+	split               splitState
 	videoRotation       videoRotation
 	captureMu           sync.Mutex
 	c                   *dy.Client
@@ -503,6 +505,7 @@ type app struct {
 	settingsFile string       // where the settings are kept, "" not to keep them
 	saved        settings     // latest settings queued for disk
 	settingsSave settingsWriter
+	backup       backupState // the settings' 备份 page (#189)
 
 	hub     *hub.Log   // the cross-mode watch timeline and recent searches (hub_ui.go)
 	hubUI   hubUIState // its 历史 / 全部来源搜索 panel
@@ -511,6 +514,9 @@ type app struct {
 
 	mode          appMode
 	brandMenuOpen bool
+	modes         modeLayout // their order and the ones hidden from the lists (#197)
+	edge          modeDock   // the mode switcher out of the window's left edge
+	dockOff       bool       // 边缘浮窗 off: the left edge brings no dock out
 	hg            *hgApp
 	bili          *biliApp
 	yt            *ytApp
@@ -545,6 +551,7 @@ type app struct {
 	hgSignerToken        string
 	hgFeedScope          string // what 红果刷剧 plays, one of hgFeedScopes' values (#62)
 	hgFeedEpisodes       bool   // 刷剧's wheel and ↑/↓ go to another episode before another drama (#62)
+	hgNextSeasonOff      bool   // a season's last episode ends there, not on the next season's first (#189)
 	hgSourceReader       bool   // Media Engine here rejected 红果's HEVC: open episodes with Source Reader (#52)
 	hgSignerURLBox       ui.Handle
 	hgSignerTokenBox     ui.Handle
@@ -570,7 +577,9 @@ type app struct {
 	openExternalURL      func(rawURL string) error // test hook for external browser launches
 	newTVService         func(tvbox.Config) tvbox.Service
 	openTVStream         func(ctx context.Context, rawURL string, opts media.StreamOptions, native, vod bool) (players, error)
-	launchExternalPlayer func(p tvbox.ExternalPlayer, url, title string, headers map[string]string) error // defaults to tvbox.LaunchExternalPlayer
+	launchExternalPlayer func(p tvbox.ExternalPlayer, url, title string, headers map[string]string) error                     // defaults to tvbox.LaunchExternalPlayer
+	exposeStream         func(ctx context.Context, source string, opts media.StreamOptions, vod bool) (string, func(), error) // defaults to media.ExposeProxy
+	ext                  extPlayback                                                                                          // 外部播放器 for 红果 (ext_player.go)
 
 	web       web  // the app's Douyin page, which logs in and writes (web.go)
 	signedIn  bool // WebKit holds a login
@@ -583,6 +592,8 @@ type app struct {
 	acctBack *string // the account to go back to if the login shown to add or switch closes without one
 	acctBusy bool    // the client's login is being read or changed
 	acctGen  int     // counts the accounts used: what one before asked for lands nowhere
+
+	feedSeen map[string][]string // per account session, the IDs 推荐 showed (feed_seen.go); nil until read
 }
 
 // notes is the notifications, loaded a page at a time.
@@ -1246,11 +1257,11 @@ func (a *app) setVolume(v float64, muted bool) {
 			a.clip.pl.live.SetVolume(g)
 		}
 	}
-	a.hgApplyVolume(g, muted)
-	a.biliApplyVolume(g, muted)
-	a.ytApplyVolume(g, muted)
-	a.rrApplyVolume(g, muted)
-	a.tvApplyVolume(g, muted)
+	a.hgApplyVolume(a.sound(modeHongguo))
+	a.biliApplyVolume(a.sound(modeBili))
+	a.ytApplyVolume(a.sound(modeYouTube))
+	a.rrApplyVolume(a.sound(modeRenren))
+	a.tvApplyVolume(a.sound(modeTVBox))
 }
 
 // setLoudnessNorm turns 音量均衡 on or off for every stream, open or not.
@@ -2092,6 +2103,14 @@ func (a *app) escape() {
 		a.brandMenuOpen = false
 		return
 	}
+	if a.edge.open {
+		a.edge = modeDock{}
+		return
+	}
+	if a.split.zoomed {
+		a.split.zoomed = false
+		return
+	}
 	if a.picViewer.open {
 		a.picViewer.open = false
 		return
@@ -2278,8 +2297,11 @@ func (a *app) skips(p *page, v dy.Video) bool {
 	return (v.Live != nil && a.skipsLive(p)) || (v.Ad && a.skipsAds(p))
 }
 
-// filters reports whether p leaves anything out, which can empty a batch.
-func (a *app) filters(p *page) bool { return a.skipsLive(p) || a.skipsAds(p) }
+// filters reports whether p leaves anything out, which can empty a batch:
+// 推荐 always leaves out what it showed before (feed_seen.go).
+func (a *app) filters(p *page) bool {
+	return a.skipsLive(p) || a.skipsAds(p) || (p != nil && p == a.feed)
+}
 
 // setSkipLive enables or disables automatic skipping of live rooms across mixed
 // video feeds while leaving dedicated live tabs untouched.
@@ -2475,9 +2497,17 @@ func (a *app) more(p *page) {
 					existing[s.v.ID] = true
 				}
 			}
-			added := 0
+			isFeed := p == a.feed
+			if isFeed {
+				for _, id := range a.shownInFeed() {
+					existing[id] = true
+				}
+			}
+			added, skipped := 0, 0
+			var shown []string
 			for _, v := range vs {
 				if a.skips(p, v) {
+					skipped++
 					continue
 				}
 				if v.ID != "" && existing[v.ID] {
@@ -2488,9 +2518,15 @@ func (a *app) more(p *page) {
 					if p == a.picks {
 						a.picksIDs.Store(v.ID, struct{}{})
 					}
+					if isFeed && v.Live == nil { // a live room goes on, and may well be worth showing again
+						shown = append(shown, v.ID)
+					}
 				}
 				p.list = append(p.list, &slot{v: v})
 				added++
+			}
+			if len(shown) > 0 {
+				a.keepShownInFeed(shown)
 			}
 			if added > 0 {
 				p.emptyBatches = 0
@@ -2503,9 +2539,13 @@ func (a *app) more(p *page) {
 			if added == 0 && !p.done && a.filters(p) && p.emptyBatches < maxEmptySkipBatches {
 				p.emptyBatches++
 				if p.emptyBatches == maxEmptySkipBatches {
-					what := "Live"
-					if a.skipsAds(p) {
-						what = onOff(a.skipsLive(p), "Live streams and ads", "Ads")
+					what := "看过的视频"
+					switch {
+					case skipped == 0 && isFeed:
+					case a.skipsAds(p):
+						what = onOff(a.skipsLive(p), "直播和广告", "广告")
+					default:
+						what = "直播"
 					}
 					p.msg = "The last several batches were all " + what + "; stopped for now. Click the sidebar item again to refresh"
 				}
@@ -3392,6 +3432,9 @@ func (a *app) syncAwake() {
 	case (a.tvPlaying() || a.tvLivePlaying()) && a.tv.player != nil:
 		vp := a.tv.player.pl.vp
 		on, display = vp != nil && vp.Playing(), true
+	}
+	if sp, ok := a.sidePlayback(); !on && ok && sp.vp != nil && sp.vp.Playing() { // 分屏's side plays on
+		on, display = true, true
 	}
 	if on == (a.awake != nil) && (!on || display == a.awakeDisplay) {
 		return

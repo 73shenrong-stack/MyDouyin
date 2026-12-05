@@ -290,6 +290,8 @@ type ytPlayer struct {
 	heights    []int
 
 	pl       players
+	stream   extStream // what pl plays, as 外部播放 hands it over
+	extShown bool      // 外部播放 fit in the controls row as last laid out
 	loading  bool
 	status   string
 	cancel   context.CancelFunc
@@ -551,8 +553,7 @@ func (a *app) ytStopPlayer() {
 		a.yt.player.releasePlayer()
 		a.yt.player = nil
 	}
-	a.mainVideo.hide()
-	a.mainVideo.player = nil
+	a.dropPicture(modeYouTube)
 }
 
 // ytCheckpoint puts the video playing, at where it is, on the cross-mode
@@ -633,7 +634,7 @@ func (a *app) ytTogglePlay() {
 			yp.jump(0)
 		}
 		yp.paused = false
-		yp.playMedia(a.loudness(), a.muted)
+		yp.playMedia(a.sound(modeYouTube))
 	} else {
 		yp.paused = true
 		yp.pauseMedia()
@@ -855,6 +856,7 @@ func (a *app) ytLoadPlayback(yp *ytPlayer, resume time.Duration, rejectedItag in
 
 		var (
 			pl      players
+			stream  extStream
 			selH    int
 			selFPS  int
 			selItag int
@@ -865,6 +867,7 @@ func (a *app) ytLoadPlayback(yp *ytPlayer, resume time.Duration, rejectedItag in
 				Client:   svc.MediaClient(),
 				Loudness: ws.Loudness,
 			}
+			stream = extStream{url: ws.HLSManifestURL, opts: opts, live: true}
 			pl, err = openFn(ctx, ws.HLSManifestURL, opts, native)
 		} else {
 			if ws.ServerABRURL == "" || len(ws.UstreamerConfig) == 0 {
@@ -910,6 +913,7 @@ func (a *app) ytLoadPlayback(yp *ytPlayer, resume time.Duration, rejectedItag in
 							SABR:     sabrSrc,
 							Loudness: ws.Loudness,
 						}
+						stream = extStream{opts: opts, live: ws.IsLive}
 						pl, err = openFn(ctx, "", opts, native)
 						if errors.Is(err, media.ErrSABRLiveUnsupported) {
 							err = errors.New("The Windows version doesn't support playing YouTube live streams yet. Click \"Open in browser\" to watch")
@@ -939,7 +943,7 @@ func (a *app) ytLoadPlayback(yp *ytPlayer, resume time.Duration, rejectedItag in
 				}
 				return
 			}
-			yp.pl = pl
+			yp.pl, yp.stream = pl, stream
 			yp.streamItag = selItag
 			yp.curHeight = selH
 			yp.curFPS = selFPS
@@ -956,10 +960,10 @@ func (a *app) ytLoadPlayback(yp *ytPlayer, resume time.Duration, rejectedItag in
 			volumeNow.Store(a.loudness())
 			yp.paused = keepPaused
 			if keepPaused {
-				yp.applyVolume(a.loudness(), a.muted)
+				yp.applyVolume(a.sound(modeYouTube))
 				yp.pauseMedia()
 			} else {
-				yp.playMedia(a.loudness(), a.muted)
+				yp.playMedia(a.sound(modeYouTube))
 			}
 		})
 	}()
@@ -1405,7 +1409,7 @@ func (a *app) ytPlayerView(c *ui.Context, y *ytApp, p *ytPage) {
 	if yp == nil {
 		return
 	}
-	winW, winH := c.Size()
+	winW, winH := a.roomSize(c)
 	if !yp.drawerInit || yp.drawerFor != a.theater {
 		// 剧场 gives the video the whole width: the side panel waits for 展开栏 (#130).
 		yp.drawerOpen = !a.theater && winW >= biliDrawerDefaultMinW
@@ -1446,19 +1450,7 @@ func (a *app) ytStage(c *ui.Context, y *ytApp, yp *ytPlayer) {
 	}
 
 	box.Children(func() {
-		picture := ui.Box(c.Key("yt-picture")).Absolute().Top(0).Left(0).Right(0).Bottom(0).HandleInput(func(ev ui.InputEvent) bool {
-			switch {
-			case ev.Kind == ui.InputPointerDown && ev.Button == 0:
-				return true
-			case ev.Kind == ui.InputPointerUp && !ev.Canceled && ev.Button == 0:
-				a.ytTogglePlay()
-				if ev.Clicks == 2 { // the first click's pause undone, as YouTube's own double click
-					a.toggleTheater()
-				}
-				return true
-			}
-			return false
-		})
+		picture := ui.Box(c.Key("yt-picture")).Absolute().Top(0).Left(0).Right(0).Bottom(0).HandleInput(a.videoInput(a.ytTogglePlay))
 
 		bounds := box.Bounds()
 		now := c.Now()
@@ -1682,7 +1674,11 @@ func (a *app) ytControlsBar(c *ui.Context, yp *ytPlayer, at, dur time.Duration, 
 					ui.Text(c, "· "+curCh).FontSize(12).TextColor(ui.RGBA(255, 255, 255, 0.72)).SingleLine().MaxWidth(240)
 				}
 			}
-			ui.Spacer(c)
+			// 外部播放 shows only where the row has room for it beside all
+			// the rest: what this took in the last layout, more the button's
+			// own width then, with the least room bars keep between.
+			room := ui.Box(c.Key("yt-bar-room")).Grow(1).Bounds().W
+			yp.extShown = room+onOff(yp.extShown, float32(ytExtWidth), 0) >= ytExtWidth+8
 
 			// Subtitles button (always shown so AI real-time subtitles are reachable even without CC tracks).
 			subLbl := "Subtitles"
@@ -1729,13 +1725,21 @@ func (a *app) ytControlsBar(c *ui.Context, yp *ytPlayer, at, dur time.Duration, 
 			if a.theater && ytHudPill(c, "yt-drawer-btn", onOff(yp.drawerOpen, "Collapse panel", "Expand panel"), yp.drawerOpen) {
 				yp.drawerOpen = !yp.drawerOpen
 			}
-			if iconButton(c.Key("yt-fs-btn"), onOff(a.fullScreen(), iconShrink, iconExpand), 16, white, "Fullscreen").Clicked() {
+			if yp.extShown {
+				a.extPlayerButton(c, "yt-ext", a.ytHandoff)
+			}
+			a.splitButton(c)
+			if iconButton(c.Key("yt-fs-btn"), onOff(a.fullScreen(), iconShrink, iconExpand), 16, white, "全屏").Clicked() {
 				a.toggleFullScreen()
 			}
 		})
 		a.rotateVideoButton(c, rotationVODBottom)
 	})
 }
+
+// ytExtWidth is what 外部播放 takes of the controls row: the button and the
+// gap before it.
+const ytExtWidth = 32 + 8
 
 func ytHudPill(c *ui.Context, key, label string, active bool) bool {
 	btn := ui.ButtonBase(c.Key(key)).Height(26).PaddingX(9).Radius(6).Center().FocusRing(false).Label(label)

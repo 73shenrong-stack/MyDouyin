@@ -48,12 +48,19 @@ type settings struct {
 	AutoUpdate     bool          `json:"autoUpdate"`
 	Theme          string        `json:"theme,omitempty"` // "", "light", or "dark"
 	Mode           string        `json:"mode,omitempty"`
+	ModeOrder      []string      `json:"modeOrder,omitempty"`   // the modes' order in the lists, by appMode.String; nil for appMode's (#197)
+	HiddenModes    []string      `json:"hiddenModes,omitempty"` // the modes the lists leave out
+	EdgeDockOff    bool          `json:"edgeDockOff,omitempty"` // the window's left edge brings no mode dock out
 	HGDirect       *bool         `json:"hgDirect,omitempty"`
 	HGSignerURL    string        `json:"hgSignerURL,omitempty"`
 	HGSignerToken  string        `json:"hgSignerToken,omitempty"`
 	HGFeedScope    string        `json:"hgFeedScope,omitempty"`    // what 红果刷剧 plays: "" for all, 真人剧 or 漫剧
 	HGFeedEpisodes bool          `json:"hgFeedEpisodes,omitempty"` // 刷剧's wheel and ↑/↓ go to the next episode, not drama
+	HGNextSeason   *bool         `json:"hgNextSeason,omitempty"`   // nil or true: a season's last episode goes on to the next season's first (#189)
 	HGSourceReader bool          `json:"hgSourceReader,omitempty"` // Media Engine here rejected 红果's HEVC (#52)
+	ExtPlayer      string        `json:"extPlayer,omitempty"`      // 外部播放器's ID, "" for the first found (#185)
+	ExtPlayerPath  string        `json:"extPlayerPath,omitempty"`  // the player program picked by hand
+	ExtPlayerArgs  string        `json:"extPlayerArgs,omitempty"`  // the options it starts with: 超分, 插帧
 	ProxyURL       string        `json:"proxyUrl,omitempty"`       // TikTok's proxy, http(s):// or socks5://; "" finds the system's
 	TikTokRegion   string        `json:"tiktokRegion,omitempty"`   // e.g. "US", "JP", "GB"
 	Subtitles      *bool         `json:"subtitles,omitempty"`      // nil or true shows WebVTT subtitles on TikTok
@@ -126,12 +133,17 @@ func (s settings) equal(other settings) bool {
 		s.AutoUpdate == other.AutoUpdate &&
 		s.Theme == other.Theme &&
 		s.Mode == other.Mode &&
+		slices.Equal(s.ModeOrder, other.ModeOrder) &&
+		slices.Equal(s.HiddenModes, other.HiddenModes) &&
+		s.EdgeDockOff == other.EdgeDockOff &&
 		d1 == d2 &&
 		s.HGSignerURL == other.HGSignerURL &&
 		s.HGSignerToken == other.HGSignerToken &&
 		s.HGFeedScope == other.HGFeedScope &&
 		s.HGFeedEpisodes == other.HGFeedEpisodes &&
+		eqBoolPtr(s.HGNextSeason, other.HGNextSeason, true) &&
 		s.HGSourceReader == other.HGSourceReader &&
+		s.ExtPlayer == other.ExtPlayer && s.ExtPlayerPath == other.ExtPlayerPath && s.ExtPlayerArgs == other.ExtPlayerArgs &&
 		s.ProxyURL == other.ProxyURL &&
 		s.TikTokRegion == other.TikTokRegion &&
 		eqBoolPtr(s.Subtitles, other.Subtitles, true) &&
@@ -193,6 +205,7 @@ func (a *app) loadSettings(file string) {
 	a.setDanmakuBlock(s.DanmakuBlock)
 	a.orbit.theme = s.Theme
 	a.mode = parseAppMode(s.Mode)
+	a.modes, a.dockOff = parseModeLayout(s.ModeOrder, s.HiddenModes), s.EdgeDockOff
 	a.hgDirect = hgDirect
 	a.hgSignerURL = strings.TrimSpace(s.HGSignerURL)
 	a.hgSignerToken = strings.TrimSpace(s.HGSignerToken)
@@ -200,7 +213,9 @@ func (a *app) loadSettings(file string) {
 		a.hgFeedScope = s.HGFeedScope
 	}
 	a.hgFeedEpisodes = s.HGFeedEpisodes
+	a.hgNextSeasonOff = s.HGNextSeason != nil && !*s.HGNextSeason
 	a.hgSourceReader = s.HGSourceReader
+	a.ext.id, a.ext.path, a.ext.args = s.ExtPlayer, s.ExtPlayerPath, s.ExtPlayerArgs
 	a.applyThemeSource()
 	a.loudnessNorm = s.LoudnessNorm
 	loudnessNormNow.Store(a.loudnessNorm)
@@ -235,6 +250,8 @@ func (a *app) loadSettings(file string) {
 			a.toast = "Invalid proxy settings: " + err.Error()
 		}
 	}
+	a.backup.dav = loadWebDAV(webdavFile(file))
+	a.backup.saved = a.backup.dav
 	a.settingsFile, a.saved = file, a.current()
 }
 
@@ -246,10 +263,14 @@ func (a *app) current() settings {
 	if region == "" || region == "US" {
 		region = ""
 	}
-	var subs, subTr, dmMerge *bool
+	var subs, subTr, dmMerge, nextSeason *bool
 	if a.dmMergeOff {
 		f := false
 		dmMerge = &f
+	}
+	if a.hgNextSeasonOff {
+		f := false
+		nextSeason = &f
 	}
 	if a.subtitlesOff {
 		f := false
@@ -268,6 +289,7 @@ func (a *app) current() settings {
 	if norm := a.aiSub.cfg.Normalized(); !norm.IsZero() {
 		aiSubCfg = &norm
 	}
+	modeOrder, hiddenModes := a.modes.names()
 	return settings{
 		AutoNext:       a.autoNext,
 		SkipLive:       a.skipLive,
@@ -292,12 +314,19 @@ func (a *app) current() settings {
 		AutoUpdate:     a.upd.auto,
 		Theme:          a.orbit.theme,
 		Mode:           a.mode.String(),
+		ModeOrder:      modeOrder,
+		HiddenModes:    hiddenModes,
+		EdgeDockOff:    a.dockOff,
 		HGDirect:       &hgDirect,
 		HGSignerURL:    strings.TrimSpace(a.hgSignerURL),
 		HGSignerToken:  strings.TrimSpace(a.hgSignerToken),
 		HGFeedScope:    a.hgFeedScope,
 		HGFeedEpisodes: a.hgFeedEpisodes,
+		HGNextSeason:   nextSeason,
 		HGSourceReader: a.hgSourceReader,
+		ExtPlayer:      a.ext.id,
+		ExtPlayerPath:  a.ext.path,
+		ExtPlayerArgs:  a.ext.args,
 		ProxyURL:       a.proxyURL,
 		TikTokRegion:   region,
 		Subtitles:      subs,
@@ -407,16 +436,18 @@ type settingsPage int
 
 const (
 	settingsPlay settingsPage = iota
+	settingsModes
 	settingsAISub
 	settingsDanmaku
 	settingsHongguo
 	settingsTV
 	settingsKeys
 	settingsAccount
+	settingsBackup
 	settingsUpdate
 )
 
-var settingsPageNames = [...]string{"Play", "AI subtitles", "Danmaku", "Hongguo Short Dramas", "MyTV", "Shortcuts", "Account", "Updates"}
+var settingsPageNames = [...]string{"播放", "模式", "AI 字幕", "弹幕", "红果短剧", "MyTV", "快捷键", "账号", "备份", "更新"}
 
 // openSettings opens the settings on page p rather than the mode's own.
 func (a *app) openSettings(p settingsPage) {
@@ -504,6 +535,9 @@ func (a *app) settingsDialog(c *ui.Context) {
 		a.hgSignerURLFocused, a.hgSignerTokenFocused = false, false
 		if a.hg != nil && a.hgConfig() != a.hg.cfg {
 			a.reconfigureHG()
+		}
+		if err := a.saveWebDAV(); err != nil {
+			a.toast = err.Error()
 		}
 	}
 	a.settingsWasOpen = a.settingsOpen
@@ -633,8 +667,9 @@ func (a *app) settingsBody(c *ui.Context) {
 				}
 			})
 		})
-		group("Window", func() {
-			row("Interface size", "Text and buttons scale together; you can also press "+zoomKeyName, func() {
+		a.extPlayerSettings(c, group, row)
+		group("窗口", func() {
+			row("界面大小", "文字和按钮一起放大缩小，也可按 "+zoomKeyName, func() {
 				labels := make([]string, len(uiScales))
 				label := ""
 				for i, s := range uiScales {
@@ -700,6 +735,8 @@ func (a *app) settingsBody(c *ui.Context) {
 				})
 			})
 		}
+	case settingsModes:
+		a.modeSettings(c, group, row)
 	case settingsAISub:
 		a.aiSubSettings(c, group, row)
 	case settingsDanmaku:
@@ -782,6 +819,12 @@ func (a *app) settingsBody(c *ui.Context) {
 					a.reconfigureHG()
 				}
 			})
+			nextSeason := !a.hgNextSeasonOff
+			row("自动连播下一季", "多季短剧播完一季的最后一集，接着播下一季第 1 集（刷剧时不切换）", func() {
+				if ui.Switch(c.Key("hgNextSeason"), &nextSeason).Label("自动连播下一季开关").Changed() {
+					a.hgNextSeasonOff = !nextSeason
+				}
+			})
 			a.hgAccountSettingsRow(c, row)
 			row("Anonymous device", "Reset if something goes wrong", func() {
 				b := ui.Button(c.Key("hg-reset-device"), onOff(a.hgResetBusy, "Resetting…", "Reset"))
@@ -802,6 +845,8 @@ func (a *app) settingsBody(c *ui.Context) {
 		})
 	case settingsTV:
 		a.tvSettings(c, group, row)
+	case settingsBackup:
+		a.backupSettings(c, group, row)
 	case settingsKeys:
 		pill := func(e ui.Element, name string, color ui.Color) {
 			e.Height(26).PaddingX(10).Radius(6).AlignItems(ui.Center).Background(pal.raised).Border(1, color).Children(func() {
