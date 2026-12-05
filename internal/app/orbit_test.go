@@ -546,7 +546,7 @@ func TestRelationsDialog(t *testing.T) {
 	pic, _ := tt.Find("Me")
 	tt.Move(pic.X+pic.W/2, pic.Y+pic.H/2)
 	tt.Frame()
-	if err := tt.Click("ViewFollowers"); err != nil {
+	if err := tt.Click("View Followers"); err != nil {
 		t.Fatal(err)
 	}
 	pump(func() bool { return tt.HasText("Fan0") })
@@ -600,7 +600,7 @@ func TestRelationsDialog(t *testing.T) {
 	a.mineTab = "Posts"
 	tt.Move(10, 700)
 	tt.Frame()
-	if err := tt.Click("ViewFollow"); err != nil {
+	if err := tt.Click("View Follow"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -630,7 +630,7 @@ func TestDouyinFollowersFromCard(t *testing.T) {
 	pic, _ := tt.Find("Me")
 	tt.Move(pic.X+pic.W/2, pic.Y+pic.H/2)
 	tt.Frame()
-	if err := tt.Click("ViewFollowers"); err != nil {
+	if err := tt.Click("View Followers"); err != nil {
 		t.Fatal(err)
 	}
 	drain(t, a, func() bool { tt.Frame(); return tt.HasText("甲") && tt.HasText("签名") })

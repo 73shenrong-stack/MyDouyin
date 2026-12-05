@@ -275,7 +275,7 @@ func TestLoginLostKeepsLoginUnlessInvalid(t *testing.T) {
 			if a.signedIn != tc.wantSignedIn {
 				t.Fatalf("signedIn=%v want=%v toast=%q", a.signedIn, tc.wantSignedIn, a.toast)
 			}
-			if tc.wantSignedIn && !strings.Contains(a.toast, "Log in还在") {
+			if tc.wantSignedIn && !strings.Contains(a.toast, "still logged in") {
 				t.Fatalf("expected keep-login toast, got %q", a.toast)
 			}
 		})

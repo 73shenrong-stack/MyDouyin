@@ -394,7 +394,7 @@ func TestFollowAndProfileLiveEntrances(t *testing.T) {
 	if !tt.HasText("Live") || !tt.HasText("离线Author") {
 		t.Fatalf("following row = %v", tt.Texts())
 	}
-	click("WatchStreamer甲's live stream")
+	click("Watch Streamer甲's live stream")
 	assertPlays()
 	click("Back")
 	click("Streamer甲")

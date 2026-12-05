@@ -1971,7 +1971,7 @@ func (a *app) ytWatchHeader(c *ui.Context, yp *ytPlayer) {
 func (a *app) ytWatchFoot(c *ui.Context, yp *ytPlayer, winH float32) {
 	ui.Scroll(c.Key("yt-below-stage:"+yp.video.ID)).MaxHeight(watchFootMaxHeight(winH, yp.descOpen)).Shrink(0).FillWidth().
 		AlignItems(ui.Stretch).Padding(16, 2, 0, 2).Gap(14).TrackScroll(&yp.belowScroll).Children(func() {
-		if desc := strings.TrimSpace(yp.detail.FullDescription); desc != "" {
+		if desc := a.trText(strings.TrimSpace(yp.detail.FullDescription)); desc != "" {
 			btn := ui.ButtonBase(c.Key("yt-desc-toggle")).Column().FillWidth().AlignItems(ui.Stretch).FocusRing(false).Label("Description")
 			btn.Children(func() {
 				lines := onOff(yp.descOpen, 0, 2)

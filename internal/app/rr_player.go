@@ -1724,7 +1724,7 @@ func (a *app) rrDanmakuFooterBar(c *ui.Context, r *rrApp, rp *rrPlayer) {
 func (a *app) rrWatchToolbarAndDesc(c *ui.Context, rp *rrPlayer, winH float32) {
 	ui.Scroll(c.Key("rr-watch-foot:"+rp.drama.ID)).MaxHeight(watchFootMaxHeight(winH, rp.descOpen)).Shrink(0).FillWidth().
 		AlignItems(ui.Stretch).Padding(14, 2, 0, 2).Gap(12).TrackScroll(&rp.footScroll).Children(func() {
-		intro := strings.TrimSpace(rrFirstNonEmpty(rp.detail.Intro, rp.drama.Brief))
+		intro := a.trText(strings.TrimSpace(rrFirstNonEmpty(rp.detail.Intro, rp.drama.Brief)))
 		if intro != "" || rp.drama.Actors != "" || rp.drama.Director != "" {
 			btn := ui.ButtonBase(c.Key("rr-desc-toggle")).Column().FillWidth().AlignItems(ui.Stretch).Gap(4).FocusRing(false).Label("Synopsis")
 			btn.Children(func() {
