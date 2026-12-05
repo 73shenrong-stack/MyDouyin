@@ -749,7 +749,7 @@ func TestUpcomingSeriesAndSeasonsBoundary(t *testing.T) {
 		Status:        model.SeriesUpdating,
 		RightText:     "更新至0集",
 	})
-	if !upUpdating.IsUpcoming() || upUpdating.Finished || upUpdating.DisplayStatus() != "暂未上线" {
+	if !upUpdating.IsUpcoming() || upUpdating.Finished || upUpdating.DisplayStatus() != "is not out yet" {
 		t.Fatalf("upcoming updating detail = %+v, want ReleaseUpcoming/Finished=false/暂未上线", upUpdating)
 	}
 
@@ -758,7 +758,7 @@ func TestUpcomingSeriesAndSeasonsBoundary(t *testing.T) {
 		Status:        model.SeriesEnd,
 		RightText:     "全0集",
 	})
-	if !upEnd.IsUpcoming() || upEnd.Finished || upEnd.DisplayStatus() != "暂未上线" {
+	if !upEnd.IsUpcoming() || upEnd.Finished || upEnd.DisplayStatus() != "is not out yet" {
 		t.Fatalf("upcoming end detail = %+v, want ReleaseUpcoming/Finished=false/暂未上线", upEnd)
 	}
 
@@ -1138,12 +1138,12 @@ func TestHistoryStoreFailedWriteIsRetriedByFlush(t *testing.T) {
 // that has one keeps it, and the 体裁 row marks the genre asked for.
 func TestMapFilterRowsLeadsWithNoChoice(t *testing.T) {
 	got := mapFilterRows([]model.FilterRow{
-		{Key: "genre", Name: "全部体裁", Options: []model.FilterOption{{Name: "真人剧", Value: "short_play"}, {Name: "漫剧", Value: "comic_series"}}},
+		{Key: "genre", Name: "全部体裁", Options: []model.FilterOption{{Name: "Live-action", Value: "short_play"}, {Name: "漫剧", Value: "comic_series"}}},
 		{Key: "category_dim_theme", Name: "全部主题", Options: []model.FilterOption{{Name: "动作", Value: "cate_9165"}}},
 		{Key: "theme", Name: "题材", Options: []model.FilterOption{{Name: "全部题材", Value: ""}, {Name: "古装", Value: "ancient"}}},
 	}, "comic_series")
 	want := []FilterRow{
-		{Key: "genre", Name: "全部体裁", Options: []FilterOption{{Name: "全部体裁"}, {Name: "真人剧", Value: "short_play"}, {Name: "漫剧", Value: "comic_series", Selected: true}}},
+		{Key: "genre", Name: "全部体裁", Options: []FilterOption{{Name: "全部体裁"}, {Name: "Live-action", Value: "short_play"}, {Name: "漫剧", Value: "comic_series", Selected: true}}},
 		{Key: "category_dim_theme", Name: "全部主题", Options: []FilterOption{{Name: "全部主题", Selected: true}, {Name: "动作", Value: "cate_9165"}}},
 		{Key: "theme", Name: "题材", Options: []FilterOption{{Name: "全部题材", Selected: true}, {Name: "古装", Value: "ancient"}}},
 	}

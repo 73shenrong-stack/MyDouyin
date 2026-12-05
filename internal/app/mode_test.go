@@ -602,13 +602,13 @@ func TestModeListsFollowLayout(t *testing.T) {
 	for _, m := range []appMode{modeTikTok, modeBili, modeYouTube, modeRenren, modeTVBox} {
 		a.modes.hide(m, true)
 	}
-	if err := tt.Click("切换模式"); err != nil {
+	if err := tt.Click("Switch mode"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	hgItem, okHG := tt.Find("切换到 MyHongguo")
 	dyItem, okDY := tt.Find("切换到 MyDouyin")
-	if _, bili := tt.Find("切换到 MyBili"); !okHG || !okDY || bili || hgItem.Y >= dyItem.Y {
+	if _, bili := tt.Find("Switch to MyBili"); !okHG || !okDY || bili || hgItem.Y >= dyItem.Y {
 		t.Fatalf("menu: 红果 %v at %v, 抖音 %v at %v, B站 listed %v", okHG, hgItem.Y, okDY, dyItem.Y, bili)
 	}
 	tt.Key(0, ui.KeyEscape)

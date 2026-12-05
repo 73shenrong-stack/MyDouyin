@@ -610,7 +610,7 @@ func TestHGPlayerLastEpisodeGoesOnToNextSeason(t *testing.T) {
 		if hp := a.hg.player; hp.epIdx != 0 || svc.resolveCount("s2-ep-1") != 1 || svc.resolveCount("s2-ep-2") != 0 {
 			t.Fatalf("season 2 started at episode index %d, resolves ep1=%d ep2=%d", hp.epIdx, svc.resolveCount("s2-ep-1"), svc.resolveCount("s2-ep-2"))
 		}
-		if !toasted(a, tt, "已自动连播下一季：第2季") {
+		if !toasted(a, tt, "Playing the next season automatically: 第2季") {
 			t.Fatalf("no toast for season 2: %q", tt.Texts())
 		}
 
@@ -619,7 +619,7 @@ func TestHGPlayerLastEpisodeGoesOnToNextSeason(t *testing.T) {
 			return a.hg.player.epIdx == 1 && a.hg.player.pl.vp != nil && !a.hg.player.loading
 		})
 		end() // the next season is not out yet
-		if hp := a.hg.player; hp.series.ID != "ser-s2" || !hp.paused || !toasted(a, tt, "本季播放完毕，第3季暂未上线") {
+		if hp := a.hg.player; hp.series.ID != "ser-s2" || !hp.paused || !toasted(a, tt, "Season finished, 第3季is not out yet") {
 			t.Fatalf("after season 2: series=%s paused=%v texts=%q", hp.series.ID, hp.paused, tt.Texts())
 		}
 	})
@@ -639,7 +639,7 @@ func TestHGPlayerLastEpisodeGoesOnToNextSeason(t *testing.T) {
 			for range 5 {
 				tt.Frame()
 			}
-			if hp := a.hg.player; hp.series.ID != "ser-s1" || !hp.paused || !toasted(a, tt, "全剧播放完毕") || svc.resolveCount("s2-ep-1") != 0 {
+			if hp := a.hg.player; hp.series.ID != "ser-s1" || !hp.paused || !toasted(a, tt, "Series finished") || svc.resolveCount("s2-ep-1") != 0 {
 				t.Fatalf("series=%s paused=%v texts=%q", hp.series.ID, hp.paused, tt.Texts())
 			}
 		})
@@ -2503,7 +2503,7 @@ func TestEdgeModeDock(t *testing.T) {
 	waitUntil(t, a, tt, "episode 1 playing", func() bool { return a.hg.player.pl.vp != nil && !a.hg.player.loading })
 	a.modes.hide(modeTikTok, true)
 	docked := func() bool {
-		_, ok := tt.Find("切换到 MyBili")
+		_, ok := tt.Find("Switch to MyBili")
 		return ok
 	}
 	rest := func(x float32, d time.Duration) {
@@ -2521,7 +2521,7 @@ func TestEdgeModeDock(t *testing.T) {
 	if !docked() {
 		t.Fatalf("no dock after resting at the edge; texts %q", tt.Texts())
 	}
-	if _, ok := tt.Find("切换到 MyTikTok"); ok {
+	if _, ok := tt.Find("Switch to MyTikTok"); ok {
 		t.Fatal("the dock lists TikTok, which is hidden")
 	}
 	rest(40, time.Second)
@@ -2574,7 +2574,7 @@ func TestEdgeModeDockInSplit(t *testing.T) {
 	a, tt, _, _ := newHGPlayerTestEnv(t, svc, 90*time.Second)
 	a.switchMode(modeHongguo)
 	tt.Frame()
-	a.hgOpenPlayer(hg.Series{ID: "ser-s", Title: "分屏短剧"}, []hg.Episode{{ID: "ep-1", Index: 1}}, 0)
+	a.hgOpenPlayer(hg.Series{ID: "ser-s", Title: "Split screen短剧"}, []hg.Episode{{ID: "ep-1", Index: 1}}, 0)
 	waitUntil(t, a, tt, "episode 1 playing", func() bool { return a.hg.player.pl.vp != nil && !a.hg.player.loading })
 	a.splitOpen()
 	tt.Frame()

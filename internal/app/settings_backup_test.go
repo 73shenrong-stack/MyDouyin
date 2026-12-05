@@ -149,7 +149,7 @@ func TestSettingsBackupThroughWebDAV(t *testing.T) {
 		// 外部播放器 (#201): which and its options come along; where it is on
 		// disk is this computer's.
 		if s.ExtPlayer != "custom" || s.ExtPlayerArgs != "--fs" || s.ExtPlayerPath != `D:\mpv\mpv.exe` {
-			t.Fatalf("外部播放器: %q %q at %q", s.ExtPlayer, s.ExtPlayerArgs, s.ExtPlayerPath)
+			t.Fatalf("External player: %q %q at %q", s.ExtPlayer, s.ExtPlayerArgs, s.ExtPlayerPath)
 		}
 		if s.AISub == nil || s.AISub.BaseURL != "https://asr.example" || s.AISub.Model != "whisper" || s.AISub.APIKey != "sk-to" {
 			t.Fatalf("AI 字幕: %+v", s.AISub)
@@ -157,7 +157,7 @@ func TestSettingsBackupThroughWebDAV(t *testing.T) {
 	}
 
 	wrong := davClient{cfg: webdavConfig{URL: srv.URL + "/dav/MyDouyin/", User: "me", Password: "nope"}, http: srv.Client()}
-	if err := wrong.upload(ctx, data); err == nil || !strings.Contains(err.Error(), "用户名或密码不对") {
+	if err := wrong.upload(ctx, data); err == nil || !strings.Contains(err.Error(), "Username或密码不对") {
 		t.Fatalf("wrong password: %v", err)
 	}
 }

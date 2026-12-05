@@ -1022,7 +1022,7 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
 				return hg.Series{
 					ID:            "s4",
 					Title:         "保镖第四季",
-					StatusText:    "暂未上线",
+					StatusText:    "is not out yet",
 					ReleaseStatus: hg.ReleaseUpcoming,
 					Abstract:      "第四季Plot预告",
 				}, nil
@@ -1098,7 +1098,7 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
 	if tt.HasText("Loading episode list…") || tt.HasText("Start playing") || tt.HasText("Updates至0集") {
 		t.Fatalf("unexpected loading/play/0-ep text on upcoming season: %q", tt.Texts())
 	}
-	for _, want := range []string{"保镖第四季", "暂未上线", "This seasonNot released yet; watch it once it is", "Follows"} {
+	for _, want := range []string{"保镖第四季", "is not out yet", "This seasonNot released yet; watch it once it is", "Follows"} {
 		if !tt.HasText(want) {
 			t.Fatalf("upcoming season detail missing %q: %q", want, tt.Texts())
 		}
@@ -1120,7 +1120,7 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
 		return top != nil && top.seriesID == "nr-up" && !top.loading
 	})
 	tt.Frame()
-	for _, want := range []string{"预计12月4日上线", "This drama暂未上线（预计12月4日上线），上线后即可Watch"} {
+	for _, want := range []string{"预计12月4日上线", "This dramais not out yet（预计12月4日上线），上线后即可Watch"} {
 		if !tt.HasText(want) {
 			t.Fatalf("upcoming new release detail missing %q: %q", want, tt.Texts())
 		}

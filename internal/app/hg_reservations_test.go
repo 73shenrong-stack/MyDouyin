@@ -37,7 +37,7 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
 	a.hgOpenDetail(hg.Series{ID: "2002", Title: "逆袭千金", ReleaseStatus: hg.ReleaseUpcoming, StatusText: "预计12月3日上线", PublishAt: publish})
 	tt.Frame()
 	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
-	if tt.HasText("暂未上线") && !tt.HasText("Remind me on release") {
+	if tt.HasText("is not out yet") && !tt.HasText("Remind me on release") {
 		t.Fatalf("detail still offers only 暂未上线: %q", tt.Texts())
 	}
 

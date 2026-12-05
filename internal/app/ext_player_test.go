@@ -79,7 +79,7 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
 	// which the settings keep. 红果短剧's page no longer has it.
 	a.openSettings(settingsHongguo)
 	tt.Frame()
-	if tt.HasText("外部播放器（4K 超分 / 插帧）") {
+	if tt.HasText("External player (4K upscaling / frame interpolation)") {
 		t.Fatal("设置 → 红果短剧 still holds 外部播放器")
 	}
 	a.openSettings(settingsPlay)
@@ -91,7 +91,7 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
 		t.Fatalf("设置 → 播放 has no 外部播放器: %q", tt.Texts())
 	}
 	rtx := extPresets(runtime.GOOS)[0]
-	if err := tt.Click("填入"); err != nil {
+	if err := tt.Click("Fill in"); err != nil {
 		t.Fatalf("no preset to fill in: %v; %q", err, tt.Texts())
 	}
 	tt.Frame()
@@ -104,7 +104,7 @@ func TestHGHandoffOpensTheEpisodeInMpv(t *testing.T) {
 
 	shot(t, tt, "ext-bar.png")
 	if err := tt.Click("用 mpv 打开"); err != nil {
-		t.Fatalf("外部播放: %v; %q", err, tt.Texts())
+		t.Fatalf("External player: %v; %q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "mpv launched", func() bool {
 		lmu.Lock()
@@ -186,7 +186,7 @@ func (h *handoffs) click(t *testing.T, a *app, tt *ui.Tester, n int) handoffCall
 	tt.Frame()
 	tt.Frame()
 	if err := tt.Click("用 mpv 打开"); err != nil {
-		t.Fatalf("外部播放: %v; %q", err, tt.Texts())
+		t.Fatalf("External player: %v; %q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "mpv launched and its route kept, the one before let go", func() bool {
 		h.mu.Lock()
@@ -456,12 +456,12 @@ func extFits(t *testing.T, tt *ui.Tester, timed bool) {
 			continue // the bar as it was before 外部播放
 		}
 		if c.W < clockW-0.5 {
-			t.Fatalf("at %d wide, beside 外部播放, the time is %.1f wide, %.1f at 1400", w, c.W, clockW)
+			t.Fatalf("at %d wide, beside External player, the time is %.1f wide, %.1f at 1400", w, c.W, clockW)
 		}
 		if overlap(ext.Bounds, c) || ext.Bounds.X+ext.Bounds.W > float32(w) {
 			t.Fatalf("at %d wide 外部播放 %+v runs into the time %+v or past the window", w, ext.Bounds, c)
 		}
-		for _, name := range []string{"音量", "分屏", "全屏"} {
+		for _, name := range []string{"音量", "Split screen", "Fullscreen"} {
 			if other, ok := tt.Access(name); ok && overlap(ext.Bounds, other.Bounds) {
 				t.Fatalf("at %d wide 外部播放 %+v runs into %s %+v", w, ext.Bounds, name, other.Bounds)
 			}

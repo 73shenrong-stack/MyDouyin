@@ -399,9 +399,9 @@ func TestNewDefaultsYieldToCustomKeys(t *testing.T) {
 	t.Parallel()
 	b := resolveKeys(map[string]string{"clear": "N", "theater": "M"})
 	if b[actClear].name != "N" || len(b[actHGNextDrama].combos) != 0 || b[actTheater].name != "M" || len(b[actCycleMode].combos) != 0 {
-		t.Fatalf("clear %q 换一部 %q theater %q 循环切换模式 %q", b[actClear].name, b[actHGNextDrama].name, b[actTheater].name, b[actCycleMode].name)
+		t.Fatalf("clear %q 换一部 %q theater %q Cycle mode %q", b[actClear].name, b[actHGNextDrama].name, b[actTheater].name, b[actCycleMode].name)
 	}
 	if d := resolveKeys(nil); d[actHGNextDrama].name != "N" || d[actCycleMode].name != "M" {
-		t.Fatalf("defaults: 换一部 %q 循环切换模式 %q", d[actHGNextDrama].name, d[actCycleMode].name)
+		t.Fatalf("defaults: 换一部 %q Cycle mode %q", d[actHGNextDrama].name, d[actCycleMode].name)
 	}
 }

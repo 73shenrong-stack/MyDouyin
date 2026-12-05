@@ -76,7 +76,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 	svc := &stubHGService{
 		discoverFn: func(_ context.Context, channel, cursor string) (hg.Page[hg.Series], error) {
 			switch channel {
-			case "真人剧":
+			case "Live-action":
 				return hg.Page[hg.Series]{Items: makeSeries("真人", 0, 12)}, nil
 			case "漫剧":
 				return hg.Page[hg.Series]{Items: makeSeries("漫剧", 0, 12)}, nil
@@ -93,7 +93,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 			}, nil
 		},
 		getSeriesFn: func(_ context.Context, id string) (hg.Series, error) {
-			return hg.Series{ID: id, Title: "真人剧0号", EpisodeCount: 60}, nil
+			return hg.Series{ID: id, Title: "Live-action0号", EpisodeCount: 60}, nil
 		},
 	}
 
@@ -101,11 +101,11 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 	waitUntil(t, a, tt, "both wings loaded", func() bool {
-		return a.hg.discoverList("真人剧").loaded && a.hg.discoverList("漫剧").loaded && a.hg.hotLoaded
+		return a.hg.discoverList("Live-action").loaded && a.hg.discoverList("漫剧").loaded && a.hg.hotLoaded
 	})
 
 	// Default dual-wing view displays 4 真人剧 (0..3) and 4 漫剧 (0..3).
-	if !tt.HasText("真人剧0号") || !tt.HasText("真人剧3号") || tt.HasText("真人剧4号") {
+	if !tt.HasText("Live-action0号") || !tt.HasText("Live-action3号") || tt.HasText("Live-action4号") {
 		t.Fatalf("left wing mismatch: %q", tt.Texts())
 	}
 	if !tt.HasText("漫剧剧0号") || !tt.HasText("漫剧剧3号") || tt.HasText("漫剧剧4号") {
@@ -115,7 +115,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 	// Wheel down advances BOTH wings by 4 simultaneously.
 	tt.Wheel(400, 300, 0, 40)
 	tt.Frame()
-	if a.hg.orbit.offset != hgOrbitWing || !tt.HasText("真人剧4号") || !tt.HasText("漫剧剧4号") {
+	if a.hg.orbit.offset != hgOrbitWing || !tt.HasText("Live-action4号") || !tt.HasText("漫剧剧4号") {
 		t.Fatalf("dual wheel down did not advance both wings: offset=%d texts=%q", a.hg.orbit.offset, tt.Texts())
 	}
 
@@ -123,7 +123,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 	tt.Advance(450 * time.Millisecond)
 	tt.Wheel(400, 300, 0, -40)
 	tt.Frame()
-	if a.hg.orbit.offset != 0 || !tt.HasText("真人剧0号") {
+	if a.hg.orbit.offset != 0 || !tt.HasText("Live-action0号") {
 		t.Fatalf("wheel up did not return to offset 0: offset=%d", a.hg.orbit.offset)
 	}
 
@@ -132,7 +132,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if a.hg.orbit.source != hgOrbitComic || !tt.HasText("漫剧剧7号") || tt.HasText("真人剧0号") {
+	if a.hg.orbit.source != hgOrbitComic || !tt.HasText("漫剧剧7号") || tt.HasText("Live-action0号") {
 		t.Fatalf("switching to pure 漫剧 failed: src=%v texts=%q", a.hg.orbit.source, tt.Texts())
 	}
 
@@ -159,19 +159,19 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.hg.orbit.hidden || tt.HasText("真人剧0号") {
+	if !a.hg.orbit.hidden || tt.HasText("Live-action0号") {
 		t.Fatal("expected posters hidden")
 	}
 	if err := tt.Click("Show surrounding posters"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if a.hg.orbit.hidden || !tt.HasText("真人剧0号") {
+	if a.hg.orbit.hidden || !tt.HasText("Live-action0号") {
 		t.Fatal("expected posters restored")
 	}
 
 	// Clicking a poster opens detail page; Escape returns to Hongguo orbit.
-	if err := tt.Click("真人剧0号"); err != nil {
+	if err := tt.Click("Live-action0号"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

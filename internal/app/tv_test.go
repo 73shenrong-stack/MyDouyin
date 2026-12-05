@@ -1689,7 +1689,7 @@ func TestTVOpenListDirectoryPlaylist(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := tt.Click("正序"); err != nil {
+	if err := tt.Click("Normal order"); err != nil {
 		t.Fatal(err)
 	}
 	checkOrder("第11集.mp4", "第10集.mp4", "第2集.mp4", "第1集.mp4")
@@ -1698,7 +1698,7 @@ func TestTVOpenListDirectoryPlaylist(t *testing.T) {
 	}
 	fp.setPos(40 * time.Minute)
 	waitPlaying("第2集")
-	if err := tt.Click("倒序"); err != nil {
+	if err := tt.Click("Reverse"); err != nil {
 		t.Fatal(err)
 	}
 	checkOrder("第1集.mp4", "第2集.mp4", "第10集.mp4", "第11集.mp4")
@@ -2768,16 +2768,16 @@ func TestTVCompanionDownloadLinks(t *testing.T) {
 	a, tt, _ := newTVTestApp(t, svc)
 	a.switchMode(modeTVBox)
 	tvOpenSettings(t, a, tt)
-	tvClickScrolled(t, a, tt, "下载链接")
+	tvClickScrolled(t, a, tt, "Download link")
 	waitTV(t, a, tt, "independent download link", func() bool { return tt.HasText(primary) })
-	if !tt.HasText("从文件安装") {
+	if !tt.HasText("Install from file") {
 		t.Fatal("the local import action is missing next to the download actions")
 	}
 	oldCopy := copyText
 	defer func() { copyText = oldCopy }()
 	var copied string
 	copyText = func(s string) error { copied = s; return nil }
-	if err := tt.Click("复制链接"); err != nil {
+	if err := tt.Click("Copy link"); err != nil {
 		t.Fatal(err)
 	}
 	if copied != primary {
