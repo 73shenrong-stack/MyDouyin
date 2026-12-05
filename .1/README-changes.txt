@@ -77,4 +77,4 @@ KNOWN GAPS
 Known failures that are not English-related: TestCompanionServiceServesAPairedTV and core login tests (real local login files),
 Windows 0600 file-mode tests, and network/timing tests (TestStreamPlayerDrawsAndLoops, TestNewCollectFolder, YT tests, ...).
 
-* hg_feed.go/hg_state.go: Browse-dramas retries a failed Discover page (Comic channel fails ~50% anonymously, left Comic-only mode stuck on "Finding more"). Not an English change; also worth sending upstream.
+* hg_feed.go/hg_state.go: Browse-dramas resets the anonymous Hongguo device once when a channel page fails with "anonymous response was empty" (the Comic channel gets refused per device; plain retries never help, a reset does). Not an English change; worth sending upstream.

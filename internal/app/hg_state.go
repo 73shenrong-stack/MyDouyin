@@ -215,7 +215,7 @@ type hgApp struct {
 	feedIdx  int
 	feedSeen map[string]bool
 	feedNav  time.Time  // the last move to another drama
-	feedRetry time.Time // the last try again of a discover page that failed
+	feedRetries int // 1 once the feed has reset the anonymous device for a failed page, until it picks a drama
 	feedFrom hgRootKind // where Back from 刷剧 goes
 
 	// Rank

@@ -12107,7 +12107,7 @@ index 14ebd9d..d4ebc93 100644
  				}
  			})
 diff --git a/internal/app/hg_feed.go b/internal/app/hg_feed.go
-index cd242df..8d9ca87 100644
+index cd242df..c27c0f9 100644
 --- a/internal/app/hg_feed.go
 +++ b/internal/app/hg_feed.go
 @@ -20,7 +20,7 @@ const hgFeedMinFresh = 6
@@ -12128,21 +12128,30 @@ index cd242df..8d9ca87 100644
  }
  
  // hgSetFeedScope makes 刷剧 play only scope from the next drama on, and moves
-@@ -123,6 +123,13 @@ func (a *app) hgFeedLoadMore() {
+@@ -109,6 +109,7 @@ func (a *app) hgFeedPick() (hg.Series, bool) {
+ 		}
+ 		return hg.Series{}, false
+ 	}
++	h.feedRetries = 0
+ 	s := pool[rand.IntN(len(pool))]
+ 	h.feedSeen[s.ID] = true
+ 	return s, true
+@@ -123,6 +124,14 @@ func (a *app) hgFeedLoadMore() {
  		case l.loading:
  			return
  		case l.err.Kind != hg.ErrKindNone:
-+			// A failed page is tried again (Hongguo's anonymous calls fail now and then),
-+			// else a channel that failed once, as the only one picked from, never fills.
-+			if time.Since(h.feedRetry) > 1500*time.Millisecond {
-+				h.feedRetry = time.Now()
-+				a.hgLoadDiscover(ch, len(l.items) == 0)
++			// Hongguo's anonymous device is sometimes refused one channel for good (the
++			// Comic one, say), so trying the same page again cannot help: reset the device
++			// once, which tries it again, else the error shows with its buttons.
++			if l.err.CanResetDevice && h.feedRetries == 0 && !a.hgResetBusy {
++				h.feedRetries = 1
++				a.resetHGDevice()
 +				return
 +			}
  			continue
  		case !l.loaded:
  			a.hgLoadDiscover(ch, len(l.items) == 0)
-@@ -170,13 +177,13 @@ func (a *app) hgFeedStep(delta int) {
+@@ -170,13 +179,13 @@ func (a *app) hgFeedStep(delta int) {
  	}
  	next := h.feedIdx + delta
  	if next < 0 {
@@ -12158,7 +12167,7 @@ index cd242df..8d9ca87 100644
  			return
  		}
  		h.feed = append(h.feed, s)
-@@ -214,7 +221,7 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
+@@ -214,7 +223,7 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
  		for i, label := range labels {
  			on := i == sel
  			b := ui.ButtonBase(c.Key(key + ":" + label)).Height(24).PaddingX(10).Radius(12).Center().
@@ -12167,7 +12176,7 @@ index cd242df..8d9ca87 100644
  			switch {
  			case on:
  				b.Background(ui.RGBA(255, 255, 255, 0.92))
-@@ -236,8 +243,8 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
+@@ -236,8 +245,8 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
  // hgFeedBar is 刷剧's part of the bar over the video (#62): what the wheel
  // and ↑/↓ move to, and what it plays. It tells whether the pointer is over it.
  func (a *app) hgFeedBar(c *ui.Context) bool {
@@ -12178,7 +12187,7 @@ index cd242df..8d9ca87 100644
  	if step >= 0 {
  		a.hgFeedEpisodes = step == 1
  	}
-@@ -249,7 +256,7 @@ func (a *app) hgFeedBar(c *ui.Context) bool {
+@@ -249,7 +258,7 @@ func (a *app) hgFeedBar(c *ui.Context) bool {
  			sel = i
  		}
  	}
@@ -12187,7 +12196,7 @@ index cd242df..8d9ca87 100644
  	if scope >= 0 {
  		a.hgSetFeedScope(hgFeedScopes[scope].value)
  	}
-@@ -265,6 +272,6 @@ func (a *app) hgFeedView(c *ui.Context, h *hgApp) {
+@@ -265,6 +274,6 @@ func (a *app) hgFeedView(c *ui.Context, h *hgApp) {
  				return
  			}
  		}
@@ -14350,7 +14359,7 @@ index d5e9d0c..e511c19 100644
  	}
  
 diff --git a/internal/app/hg_state.go b/internal/app/hg_state.go
-index b070eed..5245d6e 100644
+index b070eed..d1788a3 100644
 --- a/internal/app/hg_state.go
 +++ b/internal/app/hg_state.go
 @@ -31,21 +31,21 @@ const (
@@ -14404,7 +14413,7 @@ index b070eed..5245d6e 100644
  	feedIdx  int
  	feedSeen map[string]bool
  	feedNav  time.Time  // the last move to another drama
-+	feedRetry time.Time // the last try again of a discover page that failed
++	feedRetries int // 1 once the feed has reset the anonymous device for a failed page, until it picks a drama
  	feedFrom hgRootKind // where Back from 刷剧 goes
  
  	// Rank

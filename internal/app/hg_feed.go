@@ -109,6 +109,7 @@ func (a *app) hgFeedPick() (hg.Series, bool) {
 		}
 		return hg.Series{}, false
 	}
+	h.feedRetries = 0
 	s := pool[rand.IntN(len(pool))]
 	h.feedSeen[s.ID] = true
 	return s, true
@@ -123,11 +124,12 @@ func (a *app) hgFeedLoadMore() {
 		case l.loading:
 			return
 		case l.err.Kind != hg.ErrKindNone:
-			// A failed page is tried again (Hongguo's anonymous calls fail now and then),
-			// else a channel that failed once, as the only one picked from, never fills.
-			if time.Since(h.feedRetry) > 1500*time.Millisecond {
-				h.feedRetry = time.Now()
-				a.hgLoadDiscover(ch, len(l.items) == 0)
+			// Hongguo's anonymous device is sometimes refused one channel for good (the
+			// Comic one, say), so trying the same page again cannot help: reset the device
+			// once, which tries it again, else the error shows with its buttons.
+			if l.err.CanResetDevice && h.feedRetries == 0 && !a.hgResetBusy {
+				h.feedRetries = 1
+				a.resetHGDevice()
 				return
 			}
 			continue
