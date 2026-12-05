@@ -127,8 +127,8 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 		t.Fatalf("wheel up did not return to offset 0: offset=%d", a.hg.orbit.offset)
 	}
 
-	// Clicking wing label 「Only 漫剧」 switches to pure 漫剧 8-poster orbit.
-	if err := tt.Click("Only 漫剧"); err != nil {
+	// Clicking wing label 「Only Comic」 switches to pure 漫剧 8-poster orbit.
+	if err := tt.Click("Only Comic"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

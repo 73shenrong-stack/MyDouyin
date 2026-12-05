@@ -164,8 +164,9 @@ func TestTikTokPhase2CapabilitiesAndUI(t *testing.T) {
 	}
 }
 
-// A foreign TikTok comment has Translate under it, which shows the translation in
-// its place, and Original brings the text back; a Chinese one has none (#51).
+// A Chinese or other non-English comment has Translate under it, which shows the
+// English translation in its place, and Original brings the text back; an English
+// one has none (#51).
 func TestTikTokCommentTranslation(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	v := dy.Video{ID: "741", Desc: "你好", Author: "Alice"}
@@ -176,16 +177,16 @@ func TestTikTokCommentTranslation(t *testing.T) {
 	asked := 0
 	a.translateText = func(text, target string) (string, error) {
 		asked++
-		return "太好看了", nil
+		return "so beautiful", nil
 	}
 	a.sheet = &sheet{v: v, total: 2, done: true, items: []dy.Comment{
-		{ID: "c1", Author: "Bob", Text: "so beautiful"},
-		{ID: "c2", Author: "小明", Text: "中文Comments不用Translate"},
+		{ID: "c1", Author: "Bob", Text: "太好看了"},
+		{ID: "c2", Author: "Amy", Text: "English comments need no translating"},
 	}}
 	tt := newTester(a)
 	tt.Frame()
 	if n := len(slices.DeleteFunc(tt.Texts(), func(s string) bool { return s != "Translate" })); n != 2 { // one button: its label and its text
-		t.Fatalf("want one Translate, under the English comment only, got: %q", tt.Texts())
+		t.Fatalf("want one Translate, under the Chinese comment only, got: %q", tt.Texts())
 	}
 	if err := tt.Click("Translate"); err != nil {
 		t.Fatal(err)
@@ -200,21 +201,21 @@ func TestTikTokCommentTranslation(t *testing.T) {
 		}
 	}
 	tt.Frame()
-	if !tt.HasText("太好看了") || tt.HasText("so beautiful") || !tt.HasText("Original") {
+	if !tt.HasText("so beautiful") || tt.HasText("太好看了") || !tt.HasText("Original") {
 		t.Fatalf("after Translate: %q", tt.Texts())
 	}
 	if err := tt.Click("Original"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !tt.HasText("so beautiful") || tt.HasText("太好看了") {
+	if !tt.HasText("太好看了") || tt.HasText("so beautiful") {
 		t.Fatalf("after Original: %q", tt.Texts())
 	}
 	if err := tt.Click("Translate"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !tt.HasText("太好看了") || asked != 1 {
+	if !tt.HasText("so beautiful") || asked != 1 {
 		t.Fatalf("second Translate should reuse the translation, asked %d times: %q", asked, tt.Texts())
 	}
 }
@@ -248,23 +249,23 @@ func TestTikTokPhase3SubtitlesAndLive(t *testing.T) {
 
 	v := dy.Video{
 		ID:       "741999111222",
-		Desc:     "Rules absolute, between you and me. #dubbing",
+		Desc:     "你我之间的绝对规则。#配音",
 		Author:   "Carol",
 		AuthorID: "MS4w_carol",
 		Subtitles: []dy.SubtitleTrack{
-			{Lang: "en", Label: "English", URL: "https://v16.tiktokcdn.com/en.vtt", Format: "webvtt"},
+			{Lang: "zh-Hans", Label: "Chinese", URL: "https://v16.tiktokcdn.com/zh.vtt", Format: "webvtt"},
 		},
 	}
 	s := &slot{
 		v:      v,
 		resume: 2 * time.Second,
 		subRawCues: []tiktok.SubtitleCue{
-			{Start: 1 * time.Second, End: 4 * time.Second, Text: "Hello world"},
-		},
-		subTransCues: []tiktok.SubtitleCue{
 			{Start: 1 * time.Second, End: 4 * time.Second, Text: "你好世界"},
 		},
-		subLoadedURL: "https://v16.tiktokcdn.com/en.vtt",
+		subTransCues: []tiktok.SubtitleCue{
+			{Start: 1 * time.Second, End: 4 * time.Second, Text: "Hello world"},
+		},
+		subLoadedURL: "https://v16.tiktokcdn.com/zh.vtt",
 		subTrack:     0,
 		subPicked:    true,
 	}
@@ -273,7 +274,7 @@ func TestTikTokPhase3SubtitlesAndLive(t *testing.T) {
 	a.switchMode(modeTikTok)
 	a.pages = []*page{p}
 	a.translateText = func(text, target string) (string, error) {
-		return "你我之间的绝对规则。", nil
+		return "The absolute rules between you and me.", nil
 	}
 
 	if a.ttLive == nil {
@@ -287,14 +288,14 @@ func TestTikTokPhase3SubtitlesAndLive(t *testing.T) {
 
 	tt := newTester(a)
 	tt.Frame()
-	if !tt.HasText("你好世界") {
-		t.Fatalf("expected translated Chinese subtitle to render on stage, got: %q", tt.Texts())
+	if !tt.HasText("Hello world") {
+		t.Fatalf("expected translated English subtitle to render on stage, got: %q", tt.Texts())
 	}
 	if !tt.HasText("View translation") {
-		t.Fatalf("expected View translation button for non-Chinese caption, got: %q", tt.Texts())
+		t.Fatalf("expected View translation button for a Chinese caption, got: %q", tt.Texts())
 	}
 
-	// Clicking View translation switches caption to translated Chinese and button to View original.
+	// Clicking View translation switches caption to the English translation and button to View original.
 	if err := tt.Click("View translation"); err != nil {
 		t.Fatalf("click View translation: %v", err)
 	}
@@ -308,14 +309,14 @@ func TestTikTokPhase3SubtitlesAndLive(t *testing.T) {
 		}
 	}
 	tt.Frame()
-	if !tt.HasText("你我之间的绝对规则。") || !tt.HasText("View original") {
+	if !tt.HasText("The absolute rules between you and me.") || !tt.HasText("View original") {
 		t.Fatalf("expected translated caption and View original, got: %q", tt.Texts())
 	}
 
-	// Turning auto-translate off falls back to original English subtitle.
+	// Turning auto-translate off falls back to the original subtitle.
 	a.subTranslateOff = true
 	tt.Frame()
-	if !tt.HasText("Hello world") {
+	if !tt.HasText("你好世界") {
 		t.Fatalf("expected original subtitle when subTranslateOff=true, got: %q", tt.Texts())
 	}
 

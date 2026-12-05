@@ -446,7 +446,7 @@ func TestComments(t *testing.T) {
 		a.sheet = &sheet{total: 2, done: true, items: []dy.Comment{{Author: "甲", Text: "第一条", Replies: 3}, {Author: "乙", Text: "第二条"}}}
 		tt.Frame()
 		tt.Advance(videoSheetMotion.Duration)
-		if !tt.HasText("第一条") || !tt.HasText("Comments 2") || !tt.HasText("Expand 3 条Reply") || tt.HasText("Expand 0 条Reply") {
+		if !tt.HasText("第一条") || !tt.HasText("Comments 2") || !tt.HasText("Expand 3 replies") || tt.HasText("Expand 0 条Reply") {
 			t.Fatalf("panel shows %q", tt.Texts())
 		}
 	}
@@ -682,7 +682,7 @@ func TestRail(t *testing.T) {
 	ready(t, p.list[0])
 	a := withRoots(&app{pages: []*page{p}})
 	tt := newTester(a)
-	for _, want := range []string{"1.2万", "3", "4", "5", "Listen to Douyin"} {
+	for _, want := range []string{"12.0K", "3", "4", "5", "Listen to Douyin"} {
 		if !tt.HasText(want) {
 			t.Fatalf("rail lacks %q: %q", want, tt.Texts())
 		}
@@ -2156,7 +2156,7 @@ func TestReplies(t *testing.T) {
 		}
 		tt.Frame()
 	}
-	if err := tt.Click("Expand 2 条Reply"); err != nil {
+	if err := tt.Click("Expand 2 replies"); err != nil {
 		t.Fatal(err)
 	}
 	pump()
@@ -2170,10 +2170,10 @@ func TestReplies(t *testing.T) {
 	}
 	tt.Click("Collapse")
 	tt.Frame()
-	if tt.HasText("Reply一") || !tt.HasText("Expand 2 条Reply") {
+	if tt.HasText("Reply一") || !tt.HasText("Expand 2 replies") {
 		t.Fatalf("closed: %q", tt.Texts())
 	}
-	tt.Click("Expand 2 条Reply")
+	tt.Click("Expand 2 replies")
 	tt.Frame()
 	if !tt.HasText("Reply二") || asked != 2 {
 		t.Fatalf("opened again: asked %d, %q", asked, tt.Texts())
@@ -2946,7 +2946,7 @@ func TestCommentsAndRepliesRetryAndPrefetchVerify(t *testing.T) {
 			return []dy.Comment{{ID: "r1", Author: "乙", Text: "Retry后的Reply"}}, nil
 		}
 	}
-	if err := tt.Click("Expand 2 条Reply"); err != nil {
+	if err := tt.Click("Expand 2 replies"); err != nil {
 		t.Fatal(err)
 	}
 	select {
@@ -3060,7 +3060,7 @@ func TestDanmakuPlaybackSpeedCompensationAndStyleControls(t *testing.T) {
 	if !a.dmSettingsOpen {
 		t.Fatal("Danmaku settings popover did not open")
 	}
-	for _, label := range []string{"Speed：0.75x", "Font size：大", "Weight: bold", "Outline：45° projection", "Opacity：75%", "Display area：Full screen"} {
+	for _, label := range []string{"Speed: 0.75x", "Font size: Large", "Weight: bold", "Outline: 45° projection", "Opacity: 75%", "Display area: Full screen"} {
 		if err := tt.Click(label); err != nil {
 			t.Fatalf("click %s: %v (texts=%q)", label, err, tt.Texts())
 		}

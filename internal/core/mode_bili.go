@@ -1013,7 +1013,7 @@ func (b *biliMode) Danmaku(ctx context.Context, id string, ep, seg int) ([]Danma
 func (b *biliMode) Interact(ctx context.Context, in Interaction) (PlayActions, error) {
 	svc := b.service()
 	if !svc.LoggedIn() {
-		return PlayActions{}, ErrNeedLogin("Log in to Bilibili to" + biliActionName(in.Action))
+		return PlayActions{}, ErrNeedLogin("Log in to Bilibili to " + strings.ToLower(biliActionName(in.Action)))
 	}
 	t, err := parseBiliID(in.ID)
 	if err != nil {
@@ -1027,7 +1027,7 @@ func (b *biliMode) Interact(ctx context.Context, in Interaction) (PlayActions, e
 			}
 			return PlayActions{CanFollow: true, Followed: in.On}, nil
 		}
-		return PlayActions{}, ErrUnsupported("Not supported here" + biliActionName(in.Action))
+		return PlayActions{}, ErrUnsupported("Not supported here: " + biliActionName(in.Action))
 	}
 	d, err := b.detail(ctx, t.bvid)
 	if err != nil {

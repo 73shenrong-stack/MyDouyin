@@ -261,7 +261,7 @@ func (a *app) biliSearchList(c *ui.Context) {
 					color = ui.Hex("#ff9f43")
 				}
 				ui.Text(c, fmt.Sprint(i+1)).FontSize(12.5).FontWeight(700).TextColor(color).Width(18)
-				ui.Text(c, hw.ShowName).FontSize(13).TextColor(pal.text).SingleLine().Grow(1).Shrink(1).MinWidth(0)
+				ui.Text(c, a.trText(hw.ShowName)).FontSize(13).TextColor(pal.text).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 			})
 		}
 	})

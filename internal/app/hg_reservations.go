@@ -362,7 +362,7 @@ func (a *app) hgReservationsView(c *ui.Context, h *hgApp, items []hgReservation)
 		case cloud && au.resvErr != "":
 			summary += " · Account reservation sync failed: " + au.resvErr
 		case !h.resCheckedAt.IsZero():
-			summary += " · " + ago(h.resCheckedAt, time.Now()) + "Checked "
+			summary += " · Checked " + ago(h.resCheckedAt, time.Now())
 		}
 		ui.Text(c, summary).FontSize(12.5).TextColor(pal.muted).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 		check := ui.Button(c.Key("hg-res-check"), onOff(checking, "Checking…", "Check releases"))

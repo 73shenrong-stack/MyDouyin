@@ -176,7 +176,7 @@ func (a *app) hgFeedStep(delta int) {
 	if next >= len(h.feed) {
 		s, ok := a.hgFeedPick()
 		if !ok {
-			a.indicate("Finding more"+a.hgFeedNoun()+"…", "")
+			a.indicate("Finding more "+a.hgFeedNoun()+"…", "")
 			return
 		}
 		h.feed = append(h.feed, s)
@@ -265,6 +265,6 @@ func (a *app) hgFeedView(c *ui.Context, h *hgApp) {
 				return
 			}
 		}
-		ui.Text(c, "Picking"+a.hgFeedNoun()+"…").FontSize(13).TextColor(pal.faint)
+		ui.Text(c, "Picking "+a.hgFeedNoun()+"…").FontSize(13).TextColor(pal.faint)
 	})
 }

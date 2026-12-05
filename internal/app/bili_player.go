@@ -1390,7 +1390,7 @@ func (a *app) biliWatchHeader(c *ui.Context, bp *biliPlayer) {
 		ui.Row(c).Gap(14).AlignItems(ui.Center).Children(func() {
 			if bp.pgc != nil {
 				if bp.pgc.Score != "" {
-					ui.Text(c, "★ "+bp.pgc.Score+"min").FontSize(12).FontWeight(600).TextColor(ui.Hex("#ff9f43")).SingleLine()
+					ui.Text(c, "★ "+bp.pgc.Score+" pts").FontSize(12).FontWeight(600).TextColor(ui.Hex("#ff9f43")).SingleLine()
 				}
 				if bp.pgc.IndexShow != "" {
 					ui.Text(c, bp.pgc.IndexShow).FontSize(12).TextColor(pal.faint).SingleLine()

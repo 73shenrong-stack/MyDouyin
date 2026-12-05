@@ -40,12 +40,12 @@ func TestLiveGiftRequiresNativeConfirmation(t *testing.T) {
 	}
 	click("Send gift")
 	update()
-	click("小心心 · 1 钻")
+	click("小心心 · 1 diamonds")
 	if len(tt.OpenedURLs()) != 0 || len(sent) != 0 || !tt.HasText("Gift to Streamer甲") || !tt.HasText("扣除 1 钻") {
 		t.Fatalf("gift selection must only display confirmation: %v", tt.Texts())
 	}
 	click("Cancel")
-	click("小心心 · 1 钻")
+	click("小心心 · 1 diamonds")
 	click("Confirm send")
 	a.confirmLiveGift(chat)
 	update()

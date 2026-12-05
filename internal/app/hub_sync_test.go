@@ -201,7 +201,7 @@ func TestHubHongguoRecordsDuration(t *testing.T) {
 	dur := 90 * time.Second
 	vp := &fakeHGVideoPlayer{playing: true, pos: 30 * time.Second, dur: dur}
 	series := hg.Series{ID: "hg-s1", Title: "HongguoTestShort dramas", CoverURL: "https://example.com/c.jpg"}
-	ep := hg.Episode{ID: "ep-1", Index: 1, Title: "第1集"}
+	ep := hg.Episode{ID: "ep-1", Index: 1, Title: "Ep 1"}
 	hp := &hgPlayer{
 		series:   series,
 		episodes: []hg.Episode{ep},

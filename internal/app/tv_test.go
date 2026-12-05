@@ -342,8 +342,8 @@ func newFakeTVService() *fakeTVService {
 		detail: &tvbox.VodDetail{
 			Vod: tvbox.Vod{ID: "v1", Title: "漫长的季节", Year: "2023", Content: "Description"},
 			Routes: []tvbox.PlayRoute{
-				{Flag: "夸克Original", Episodes: []tvbox.Episode{{Name: "第1集", URL: "q1"}, {Name: "第2集", URL: "q2"}}},
-				{Flag: "115直连", Episodes: []tvbox.Episode{{Name: "第1集", URL: "o1"}, {Name: "第2集", URL: "o2"}}},
+				{Flag: "夸克Original", Episodes: []tvbox.Episode{{Name: "Ep 1", URL: "q1"}, {Name: "Ep 2", URL: "q2"}}},
+				{Flag: "115直连", Episodes: []tvbox.Episode{{Name: "Ep 1", URL: "o1"}, {Name: "Ep 2", URL: "o2"}}},
 			},
 		},
 		play: &tvbox.PlayResult{
@@ -686,7 +686,7 @@ func TestTVHubProviderAndOpenItem(t *testing.T) {
 	a.tvAddSubscription("", "http://nas/t4/tok")
 	waitTV(t, a, tt, "config", func() bool { return a.tv.loaded != nil })
 	_ = a.tv.store.SaveHistory(tvbox.HistoryEntry{SiteKey: "alist", SiteName: "Alist T4", VodID: "v1", Title: "漫长的季节",
-		RouteFlag: "115直连", EpisodeIdx: 1, EpisodeName: "第2集", Position: 5 * time.Minute, Duration: 40 * time.Minute, UpdatedAt: time.Now()})
+		RouteFlag: "115直连", EpisodeIdx: 1, EpisodeName: "Ep 2", Position: 5 * time.Minute, Duration: 40 * time.Minute, UpdatedAt: time.Now()})
 
 	var p hub.Provider
 	for _, pr := range a.hubProviders() {
@@ -905,7 +905,7 @@ func TestTVDefaultExternalPlayerFallback(t *testing.T) {
 	a, tt, opened := newTVTestApp(t, svc)
 	ep1, ep2 := make(chan error), make(chan error)
 	a.launchExternalPlayer = func(_ tvbox.ExternalPlayer, _, title string, _ map[string]string) error {
-		if strings.HasSuffix(title, "第2集") {
+		if strings.HasSuffix(title, "Ep 2") {
 			return <-ep2
 		}
 		return <-ep1
@@ -2154,7 +2154,7 @@ func TestTVCastSession(t *testing.T) {
 	waitTV(t, a, tt, "casting", func() bool { return tp.cast != nil && !tp.cast.pending })
 	e, p, _, _ := log()
 	if len(e) != 1 || e[0] != "http://cdn/ep.m3u8|192.168.1.50|http://nas/|true" ||
-		len(p) != 1 || p[0] != "uuid:tv1|http://192.168.1.2:9000/1.m3u8|"+tvJoin("漫长的季节", "第1集") {
+		len(p) != 1 || p[0] != "uuid:tv1|http://192.168.1.2:9000/1.m3u8|"+tvJoin("漫长的季节", "Ep 1") {
 		t.Fatalf("exposed=%v played=%v", e, p)
 	}
 	tvFrames(a, tt, 1)
@@ -2172,7 +2172,7 @@ func TestTVCastSession(t *testing.T) {
 	})
 	_, p, s, r := log()
 	_, _, _, fp2 := opened.last()
-	if r != 1 || len(s) != 0 || !strings.HasSuffix(p[1], "/2.m3u8|"+tvJoin("漫长的季节", "第2集")) || fp2.Playing() {
+	if r != 1 || len(s) != 0 || !strings.HasSuffix(p[1], "/2.m3u8|"+tvJoin("漫长的季节", "Ep 2")) || fp2.Playing() {
 		t.Fatalf("follow: released=%d stopped=%v played=%v playing=%v", r, s, p, fp2.Playing())
 	}
 
@@ -2267,7 +2267,7 @@ func TestTVMovy4KSwitch(t *testing.T) {
 	if err := tt.Click("4K overseas source"); err != nil {
 		t.Fatal(err)
 	}
-	want := "Switched to 4K overseas source (Movy · 2160p）"
+	want := "Switched to 4K overseas source (Movy · 2160p)"
 	sawToast := false
 	waitTV(t, a, tt, "4K playing", func() bool {
 		sawToast = sawToast || a.toast == want || tt.HasText(want)
@@ -2462,7 +2462,7 @@ func TestTVCompanionT3SitesVisible(t *testing.T) {
 
 	tv.subDialogOpen = true
 	tvFrames(a, tt, 1)
-	if want := "Supported 3 个站源 · 1 个Live sources · 已Enable 1 个 T3 源"; !tt.HasText(want) {
+	if want := "Supports 3 sites · 1 live sources · 1 T3 sources enabled"; !tt.HasText(want) {
 		t.Fatalf("SubscriptionsManage lacks %q", want)
 	}
 }
@@ -2699,7 +2699,7 @@ func TestTVMovyNodeAndEpisodeCarry(t *testing.T) {
 
 	// picking episode 2 while in 4K fetches the movy stream again, not the site
 	n = len(svc.calls())
-	if err := tt.Click("第2集"); err != nil {
+	if err := tt.Click("Ep 2"); err != nil {
 		t.Fatal(err)
 	}
 	waitTV(t, a, tt, "episode 2 in 4K", func() bool {

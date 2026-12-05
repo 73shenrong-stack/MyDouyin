@@ -411,7 +411,7 @@ func TestHGDiscoverChannelCacheAndDeduplication(t *testing.T) {
 	recCallsBefore := len(svc.discoverCalls)
 	svc.mu.Unlock()
 
-	if err := tt.Click("漫剧"); err != nil {
+	if err := tt.Click("Comic"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -733,7 +733,7 @@ func TestHGSearchSuggestFilterAndEscape(t *testing.T) {
 	})
 
 	// The filter has its own results and cursor.
-	if err := tt.Click("漫剧"); err != nil {
+	if err := tt.Click("Comic"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -818,7 +818,7 @@ func TestHGDetailFavoritePersistencePlayerAndTrackView(t *testing.T) {
 				ID:           id,
 				Title:        "太奶奶驾到",
 				Score:        "9.6分",
-				StatusText:   "全45集",
+				StatusText:   "45 eps",
 				Category:     "喜剧",
 				Abstract:     "穿越喜剧爆款",
 				Actors:       []string{"李柯以"},
@@ -857,7 +857,7 @@ func TestHGDetailFavoritePersistencePlayerAndTrackView(t *testing.T) {
 		return top != nil && top.kind == hgPageDetail && !top.loading && !top.epLoading && !top.seasonsLoading
 	})
 
-	for _, want := range []string{"太奶奶驾到", "9.6分", "全45集", "第一季", "第二季", "1-30", "31-45"} {
+	for _, want := range []string{"太奶奶驾到", "9.6分", "45 eps", "第一季", "第二季", "1-30", "31-45"} {
 		if !tt.HasText(want) {
 			t.Fatalf("detail view missing %q: %q", want, tt.Texts())
 		}

@@ -316,7 +316,7 @@ func TestHGPlayerDrawerSwitchCheckpointsAndClosesOutgoing(t *testing.T) {
 	vp1.setPos(18 * time.Second)
 	tt.Frame()
 
-	if err := tt.Click("第2集"); err != nil {
+	if err := tt.Click("Ep 2"); err != nil {
 		t.Fatalf("click 第2集 in drawer: %v (texts=%q)", err, tt.Texts())
 	}
 	tt.Frame()
@@ -1293,7 +1293,7 @@ func TestHGPlayerCommentsDrawerAndReplyThreads(t *testing.T) {
 	}
 
 	// Expand reply thread and load next page of replies.
-	if err := tt.Click("Expand 2 条Reply"); err != nil {
+	if err := tt.Click("Expand 2 replies"); err != nil {
 		t.Fatalf("expected expand replies button: %v, texts=%q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "first reply loaded", func() bool {

@@ -356,7 +356,7 @@ func hgEmptyEpisodesNotice(s hg.Series, multiSeason bool) string {
 		if st := s.DisplayStatus(); st != "" && st != "暂未上线" && st != "待上线" {
 			return fmt.Sprintf("%s is not yet released (%s); you can watch it once it is", subject, hg.EnglishStatus(st))
 		}
-		return subject + "Not released yet; watch it once it is"
+		return subject + " is not released yet; watch it once it is"
 	}
 	return "No playable episodes"
 }

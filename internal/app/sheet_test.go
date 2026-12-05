@@ -236,7 +236,7 @@ func TestSearchPromptBarAndLink(t *testing.T) {
 	}
 	client.SetBaseURLForTest(srv.URL)
 	for _, tc := range []struct{ name, click, word string }{
-		{"bar", "大家都在搜：猫咪", "猫咪"},
+		{"bar", "大家都在搜: 猫咪", "猫咪"},
 		{"link", "小狗", "小狗"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

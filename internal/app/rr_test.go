@@ -819,7 +819,7 @@ func TestRRZeroRedundantResolvePlayAndCDNFailover(t *testing.T) {
 				return rr.DramaDetail{
 					Drama: rr.Drama{ID: dramaID, Title: "绝命毒师"},
 					Episodes: []rr.Episode{
-						{ID: "1", SID: "438434", EpisodeNo: 1, Title: "第1集"},
+						{ID: "1", SID: "438434", EpisodeNo: 1, Title: "Ep 1"},
 					},
 					InitialPlay: &rr.Playback{
 						DramaID:    dramaID,
@@ -1210,7 +1210,7 @@ func TestRREpisodeStepDanmakuCommentsAndCheckpoint(t *testing.T) {
 	waitRRPost(t, a, tt, func() bool {
 		return rp.comments.loaded && rp.comments.sort == "createTime" && len(rp.comments.items) == 1 && rp.comments.items[0].ID == "c-new-1"
 	})
-	if err := tt.Click("共 2 条Reply ›"); err != nil {
+	if err := tt.Click("2 replies ›"); err != nil {
 		t.Fatalf("click reply thread: %v, texts=%q", err, tt.Texts())
 	}
 	waitRRPost(t, a, tt, func() bool {
@@ -1912,17 +1912,17 @@ func TestRRSeasonSwitcherLabelsAndNavigation(t *testing.T) {
 			case "39634":
 				_, _ = io.WriteString(w, `{"code":"0000","msg":"Success","data":{`+
 					`"dramaInfo":{"dramaId":39634,"title":"终极名单","dramaType":"TV"},`+
-					`"episodeList":[{"id":101,"sid":"101","episodeNo":1,"title":"第1集"},{"id":102,"sid":"102","episodeNo":2,"title":"第2集"}],`+
+					`"episodeList":[{"id":101,"sid":"101","episodeNo":1,"title":"Ep 1"},{"id":102,"sid":"102","episodeNo":2,"title":"Ep 2"}],`+
 					`"watchInfo":{"m3u8":{"url":"https://cdn.example/39634-ep1.mp4","currentQuality":"HD","episodeSid":"101","mainDuration":"2700"}}}}`)
 			case "53657":
 				_, _ = io.WriteString(w, `{"code":"0000","msg":"Success","data":{`+
 					`"dramaInfo":{"dramaId":53657,"title":"终极名单：黑狼","dramaType":"TV"},`+
-					`"episodeList":[{"id":201,"sid":"201","episodeNo":1,"title":"第1集"},{"id":202,"sid":"202","episodeNo":2,"title":"第2集"}],`+
+					`"episodeList":[{"id":201,"sid":"201","episodeNo":1,"title":"Ep 1"},{"id":202,"sid":"202","episodeNo":2,"title":"Ep 2"}],`+
 					`"watchInfo":{"m3u8":{"url":"https://cdn.example/53657-ep1.mp4","currentQuality":"HD","episodeSid":"201","mainDuration":"2700"}}}}`)
 			default:
 				_, _ = io.WriteString(w, `{"code":"0000","msg":"Success","data":{`+
 					`"dramaInfo":{"dramaId":58458,"title":"终极名单 第二季","dramaType":"TV"},`+
-					`"episodeList":[{"id":301,"sid":"301","episodeNo":1,"title":"第1集"},{"id":302,"sid":"302","episodeNo":2,"title":"第2集"}],`+
+					`"episodeList":[{"id":301,"sid":"301","episodeNo":1,"title":"Ep 1"},{"id":302,"sid":"302","episodeNo":2,"title":"Ep 2"}],`+
 					`"watchInfo":{"m3u8":{"url":"https://cdn.example/58458-ep1.mp4","currentQuality":"HD","episodeSid":"301","mainDuration":"2700"}}}}`)
 			}
 		default:

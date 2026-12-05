@@ -534,7 +534,7 @@ func (a *app) searchList(c *ui.Context) {
 			row.Children(func() {
 				if q != "" {
 					ui.Icon(c, iconSearch).Size(13, 13).TextColor(pal.faint)
-					ui.Text(c, w).FontSize(13.5).TextColor(pal.text).SingleLine().Grow(1).Shrink(1).MinWidth(0)
+					ui.Text(c, a.trText(w)).FontSize(13.5).TextColor(pal.text).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 					return
 				}
 				rank, color := fmt.Sprint(i), pal.faint
@@ -545,7 +545,7 @@ func (a *app) searchList(c *ui.Context) {
 					color = ui.Hex("#ff9f43")
 				}
 				ui.Text(c, rank).FontSize(13).FontWeight(700).TextColor(color).Width(20)
-				ui.Text(c, w).FontSize(13.5).TextColor(pal.text).SingleLine().Grow(1).Shrink(1).MinWidth(0)
+				ui.Text(c, a.trText(w)).FontSize(13.5).TextColor(pal.text).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 				if v := a.hot[i].Value; v > 0 {
 					ui.Text(c, count(v)).FontSize(11.5).TextColor(pal.faint)
 				}
@@ -625,7 +625,7 @@ func (a *app) usersRow(c *ui.Context, us []dy.User, rooms []dy.Video) {
 func (a *app) followLiveAvatar(c *ui.Context, v dy.Video) {
 	ui.Column(c).Width(68).Gap(2).AlignItems(ui.Center).Children(func() {
 		b := ui.ButtonBase(c.Key("watch")).Size(62, 54).Radius(10).Center().FocusRing(false).
-			Cursor(ui.CursorPointer).Label("Watch" + v.Author + "'s live stream")
+			Cursor(ui.CursorPointer).Label("Watch " + v.Author + "'s live stream")
 		if b.Hovered() {
 			b.Background(pal.hover)
 		}
@@ -751,7 +751,7 @@ func (a *app) profileHeader(c *ui.Context, u dy.User, isSelf bool) {
 			}
 			if u.Signature != "" {
 				// On one line: a signature's blank lines would leave the second empty but for its ellipsis.
-				sig := strings.Join(strings.Fields(u.Signature), " ")
+				sig := a.trText(strings.Join(strings.Fields(u.Signature), " "))
 				if a.isTikTok() {
 					ui.Text(c, sig).FontSize(12.5).TextColor(pal.faint).MaxLines(2)
 				} else {
@@ -811,7 +811,7 @@ func (a *app) accountCounts(c *ui.Context, u dy.User, own bool, nameSize, numSiz
 			continue
 		}
 		b := ui.ButtonBase(c.Key("count:" + kv[0])).Row().Gap(4).AlignItems(ui.Baseline).FocusRing(false).
-			Label("View" + kv[0]).Cursor(ui.CursorPointer)
+			Label("View " + kv[0]).Cursor(ui.CursorPointer)
 		b.Children(func() { body(onOff(b.Hovered(), pal.text, pal.muted), onOff(b.Hovered(), pal.accent, pal.text)) })
 		if b.Clicked() {
 			a.openRelations(tab)

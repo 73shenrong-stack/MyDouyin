@@ -1109,9 +1109,9 @@ func rrHistoryProgressText(it rr.HistoryItem) string {
 	}
 	switch {
 	case ep != "" && pos != "":
-		return "Watched to" + ep + " · " + pos
+		return "Watched to " + ep + " · " + pos
 	case ep != "":
-		return "Watched to" + ep
+		return "Watched to " + ep
 	case pos != "":
 		return "Watched to " + pos
 	default:

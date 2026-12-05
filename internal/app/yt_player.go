@@ -2188,7 +2188,7 @@ func (a *app) ytCommentItem(c *ui.Context, y *ytApp, yp *ytPlayer, cm yt.Comment
 			a.ytAvatar(c, y, cm.Avatar, cm.Author, cmAvatar)
 			ui.Column(c).Gap(6).Grow(1).Shrink(1).MinWidth(0).Children(func() {
 				ytCommenterLine(c, yp, cm, cmText-2)
-				a.ytCommentText(c, cm.Text, cmText)
+				a.ytCommentText(c, a.trText(cm.Text), cmText)
 				ytCommentMeta(c, cm)
 				a.ytCommentReplies(c, y, yp, cm)
 			})
@@ -2252,7 +2252,7 @@ func (a *app) ytCommentReplies(c *ui.Context, y *ytApp, yp *ytPlayer, cm yt.Comm
 				a.ytAvatar(c, y, rep.Avatar, rep.Author, cmReplyAvatar)
 				ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).Children(func() {
 					ytCommenterLine(c, yp, rep, cmReplyText-2)
-					a.ytCommentText(c, rep.Text, cmReplyText)
+					a.ytCommentText(c, a.trText(rep.Text), cmReplyText)
 					ytCommentMeta(c, rep)
 				})
 			})

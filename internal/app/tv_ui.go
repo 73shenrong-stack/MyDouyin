@@ -126,7 +126,7 @@ func (a *app) tvCompanionDialogOverlay(c *ui.Context, t *tvApp) {
 					a.tvCompanionDialogNode(c, &top, d.Content)
 				})
 				if top.qr() && t.compHint != "" {
-					ui.Text(c, "Open"+tvScanApp(t.compHint)+"; scan the QR code above and confirm the login on your phone").
+					ui.Text(c, "Open "+tvScanApp(t.compHint)+"; scan the QR code above and confirm the login on your phone").
 						FontSize(12.5).TextColor(pal.muted).LineHeight(1.4).TextAlign(ui.Center)
 				}
 				if tvDialogMentionsWebConfig(d.Content) {
@@ -796,7 +796,7 @@ func (a *app) tvVodGrid(c *ui.Context, t *tvApp, key string, l *tvVodList, list 
 					}
 				case prov != "":
 					p := tvPanProviderByID(prov)
-					if tvPrimaryButton(c, "tv-grid-pan:"+key, "Log in"+p.name, 32) {
+					if tvPrimaryButton(c, "tv-grid-pan:"+key, "Log in to "+p.name, 32) {
 						a.tvOpenPanLogin(prov)
 					}
 				case tvNeedsNetdiskLogin(l.err):

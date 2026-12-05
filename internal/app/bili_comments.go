@@ -216,7 +216,7 @@ func (a *app) biliCommentRuns(c *ui.Context, b *biliApp, cm bili.Comment, size f
 		return s.Kind == bili.SegmentMention || s.Kind == bili.SegmentURL || s.Kind == bili.SegmentSearch
 	}
 	if len(segs) == 1 && segs[0].Kind == bili.SegmentText {
-		ui.Text(c, cm.Content).FontSize(size).LineHeight(cmLineHeight).TextColor(pal.text).MaxLines(lines)
+		ui.Text(c, a.trText(cm.Content)).FontSize(size).LineHeight(cmLineHeight).TextColor(pal.text).MaxLines(lines)
 		return
 	}
 	pics := emojiPics{}

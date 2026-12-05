@@ -128,7 +128,7 @@ func TestHGFeedKeepsScreenPanelAndScope(t *testing.T) {
 
 	tt.Move(400, 200) // the top bar shows
 	tt.Frame()
-	if err := tt.Click("Browse range：漫剧"); err != nil {
+	if err := tt.Click("Browse range: Comic"); err != nil {
 		t.Fatalf("%v: %q", err, tt.Texts())
 	}
 	tt.Frame()
@@ -173,7 +173,7 @@ func TestHGFeedSwipesEpisodes(t *testing.T) {
 	waitUntil(t, a, tt, "a drama playing in Browse dramas", func() bool { return at() != "" })
 	tt.Move(400, 200) // the top bar shows
 	tt.Frame()
-	if err := tt.Click("Swipe down to browse dramas：Another episode"); err != nil {
+	if err := tt.Click("Swipe down to browse dramas: Another episode"); err != nil {
 		t.Fatalf("%v: %q", err, tt.Texts())
 	}
 	swipe := func(key ui.Key, what string, want func(before, now string) bool) string {

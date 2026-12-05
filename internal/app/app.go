@@ -1041,7 +1041,7 @@ func (a *app) toggleCommentLike(sh *sheet, id string, reply bool) {
 			if cm := sh.find(id); cm != nil { // the list may have grown meanwhile: find it again
 				cm.Liked, cm.Likes = !want, cm.Likes-step
 			}
-			a.toast = onOff(want, "", "Cancel") + "Liking the comment failed: " + err.Error()
+			a.toast = onOff(want, "Liking the comment failed: ", "Unliking the comment failed: ") + err.Error()
 			switch {
 			case errors.Is(err, tiktok.ErrNeedLogin):
 				a.signedIn = false
@@ -1049,7 +1049,7 @@ func (a *app) toggleCommentLike(sh *sheet, id string, reply bool) {
 			case errors.Is(err, tiktok.ErrVerify):
 				a.verifyTikTok(video, nil)
 			case errors.Is(err, dy.ErrNeedLogin):
-				a.recheckLogin(onOff(want, "", "Cancel") + "Like comment")
+				a.recheckLogin(onOff(want, "Like comment", "Unlike comment"))
 			}
 		})
 	}()
@@ -1068,7 +1068,7 @@ func (a *app) recheckLogin(what string) {
 
 func (a *app) applyLoginRecheck(what string, st loginCheck) {
 	if st != loginCheckInvalid {
-		a.toast = what + "Failed: Douyin did not accept it. You're still logged in; try again later"
+		a.toast = what + " failed: Douyin did not accept it. You're still logged in; try again later"
 		return
 	}
 	a.signedIn = false
@@ -1277,7 +1277,7 @@ func (a *app) toggleLater(v dy.Video) {
 			delete(a.laterBusy, v.ID)
 			if err != nil {
 				a.later[v.ID] = !on
-				a.toast = onOff(on, "Join", "Remove") + "Watch Later failed: " + err.Error()
+				a.toast = onOff(on, "Adding to Watch Later failed: ", "Removing from Watch Later failed: ") + err.Error()
 				return
 			}
 			a.toast = onOff(on, "Added to Watch Later", "Removed from Watch Later")

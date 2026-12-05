@@ -441,7 +441,7 @@ func (a *app) hgCommentContent(c *ui.Context, cm hg.Comment, size float32, isRep
 		ui.Text(c, who).FontSize(nameSize).FontWeight(600).TextColor(pal.muted).SingleLine().Shrink(1).MinWidth(0)
 		if cm.Score != "" {
 			ui.Row(c).Height(18).PaddingX(6).Radius(9).AlignItems(ui.Center).Background(pal.accent.Alpha(0.14)).Children(func() {
-				ui.Text(c, cm.Score+"min").FontSize(11).FontWeight(700).TextColor(pal.accent).SingleLine()
+				ui.Text(c, cm.Score+" pts").FontSize(11).FontWeight(700).TextColor(pal.accent).SingleLine()
 			})
 		}
 	})
@@ -449,7 +449,7 @@ func (a *app) hgCommentContent(c *ui.Context, cm hg.Comment, size float32, isRep
 	if cm.Text != "" {
 		spans, pics := a.emojiSpans(cm.Text, size, 0)
 		if len(pics) == 0 {
-			ui.Text(c, cm.Text).FontSize(size).LineHeight(cmLineHeight).TextColor(pal.text)
+			ui.Text(c, a.trText(cm.Text)).FontSize(size).LineHeight(cmLineHeight).TextColor(pal.text)
 		} else {
 			ui.RichText(c, spans...).FontSize(size).LineHeight(cmLineHeight).TextColor(pal.text).Label(cm.Text).DrawObjects(pics.draw)
 		}

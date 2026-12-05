@@ -1598,7 +1598,7 @@ func (a *app) rrWatchHeader(c *ui.Context, r *rrApp, rp *rrPlayer) {
 		})
 		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 			if rp.drama.Score != "" && rp.drama.Score != "0" && rp.drama.Score != "0.0" {
-				ui.Text(c, "★ "+rp.drama.Score+"min").FontSize(12).FontWeight(600).TextColor(ui.Hex("#ff9f43")).SingleLine()
+				ui.Text(c, "★ "+rp.drama.Score+" pts").FontSize(12).FontWeight(600).TextColor(ui.Hex("#ff9f43")).SingleLine()
 			}
 			if lbl := rp.drama.DramaTypeLabel(); lbl != "" {
 				ui.Row(c).Height(19).PaddingX(7).Radius(4).AlignItems(ui.Center).Background(pal.pillBg).Children(func() {
@@ -2716,7 +2716,7 @@ func (a *app) rrCommentItem(c *ui.Context, r *rrApp, f *rrCommentFeed, cm rr.Com
 			ui.Column(c).Gap(6).Grow(1).Shrink(1).MinWidth(0).Children(func() {
 				ui.Text(c, rrFirstNonEmpty(cm.Author, "Renren user")).FontSize(cmText - 2).FontWeight(600).
 					TextColor(pal.muted).SingleLine()
-				a.rrCommentBodyText(c, f, cmKey, cm.Content, cmText)
+				a.rrCommentBodyText(c, f, cmKey, a.trText(cm.Content), cmText)
 				a.rrCommentMetaRow(c, cm)
 				a.rrCommentReplies(c, r, f, cm)
 			})
@@ -2786,7 +2786,7 @@ func (a *app) rrCommentReplies(c *ui.Context, r *rrApp, f *rrCommentFeed, cm rr.
 				ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).Children(func() {
 					ui.Text(c, rrFirstNonEmpty(sub.Author, "Renren user")).FontSize(cmReplyText - 2).FontWeight(600).
 						TextColor(pal.muted).SingleLine()
-					a.rrCommentBodyText(c, f, "r:"+subKey, sub.Content, cmReplyText)
+					a.rrCommentBodyText(c, f, "r:"+subKey, a.trText(sub.Content), cmReplyText)
 					a.rrCommentMetaRow(c, sub)
 				})
 			})
@@ -2936,7 +2936,7 @@ func (a *app) rrRecommendDrawerBody(c *ui.Context, r *rrApp, rp *rrPlayer) {
 		}
 		badge := ""
 		if d.Score != "" && d.Score != "0" && d.Score != "0.0" {
-			badge = d.Score + "min"
+			badge = d.Score + " pts"
 		} else if d.CornerMark != "" {
 			badge = d.CornerMark
 		}

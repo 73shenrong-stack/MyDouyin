@@ -587,7 +587,7 @@ func (a *app) hubClearControl(c *ui.Context) {
 	if u.filter != "" {
 		scope = u.filter.Label()
 	}
-	ui.Text(c, "Clear"+scope+"watch records? History in each site's account is not affected").FontSize(12).TextColor(pal.faint).SingleLine()
+	ui.Text(c, "Clear "+scope+" watch records? History in each site's account is not affected").FontSize(12).TextColor(pal.faint).SingleLine()
 	hubPressText(c, "hub-clear-no", "Cancel", "Cancel", func() { u.clearAsk = false })
 	b := ui.ButtonBase(c.Key("hub-clear-yes")).Height(26).PaddingX(10).Radius(7).Center().FocusRing(false).Label("Confirm clear")
 	b.Background(onOff(b.Hovered(), pal.hover, ui.Transparent)).Border(1, pal.accent).Children(func() {
@@ -860,11 +860,11 @@ func (a *app) hubSearchBody(c *ui.Context, panelW float32, cols int) {
 						a.openLogin()
 					}
 				case !pending && sec.Err != "":
-					if hubTextButton(c, "hub-retry:"+string(src), "Retry", "Retry"+src.Label()) {
+					if hubTextButton(c, "hub-retry:"+string(src), "Retry", "Retry "+src.Label()) {
 						a.retryHubSearch(src)
 					}
 				case len(sec.Items) > 0:
-					if hubTextButton(c, "hub-more:"+string(src), "In"+src.Label()+"View all", "In"+src.Label()+"View all") {
+					if hubTextButton(c, "hub-more:"+string(src), "View all in "+src.Label(), "View all in "+src.Label()) {
 						a.hubOpenNative(src, a.hubUI.query)
 					}
 				}

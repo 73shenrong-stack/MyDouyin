@@ -1859,7 +1859,7 @@ func (a *app) tvStageStatus(c *ui.Context, tp *tvPlayer) {
 			Background(ui.RGBA(0, 0, 0, 0.7)).ZIndex(14).Children(func() {
 			ui.Text(c, errMsg).FontSize(13.5).TextColor(white).MaxLines(4).TextAlign(ui.Center).MaxWidth(520)
 			if tp.qrApp != "" {
-				ui.Text(c, "This source needs a cloud-drive login first: click \"Rescan\", then use"+tvScanApp(tp.qrApp)+" to scan. After logging in, close the popup and playback restarts").
+				ui.Text(c, "This source needs a cloud-drive login first: click \"Rescan\", then use "+tvScanApp(tp.qrApp)+" to scan. After logging in, close the popup and playback restarts").
 					FontSize(12.5).TextColor(white.Alpha(0.75)).MaxLines(3).TextAlign(ui.Center).MaxWidth(520)
 			}
 			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
@@ -1884,12 +1884,12 @@ func (a *app) tvStageStatus(c *ui.Context, tp *tvPlayer) {
 						}
 					case prov != "" && relogin:
 						p := tvPanProviderByID(prov)
-						if tvPrimaryButton(c, "tv-err-pan-relogin", "Switch"+p.name+"Account", 32) {
+						if tvPrimaryButton(c, "tv-err-pan-relogin", "Switch "+p.name+" account", 32) {
 							a.tvResetAndOpenPanLogin(prov)
 						}
 					case prov != "":
 						p := tvPanProviderByID(prov)
-						if tvPrimaryButton(c, "tv-err-pan", "Log in"+p.name, 32) {
+						if tvPrimaryButton(c, "tv-err-pan", "Log in to "+p.name, 32) {
 							a.tvOpenPanLogin(prov)
 						}
 					case tvNeedsNetdiskLogin(errMsg):

@@ -592,7 +592,7 @@ func (a *app) accountCardBody(c *ui.Context) {
 			})
 		})
 	})
-	if sig := strings.Join(strings.Fields(a.me.Signature), " "); sig != "" {
+	if sig := a.trText(strings.Join(strings.Fields(a.me.Signature), " ")); sig != "" {
 		ui.Text(c, sig).FontSize(11.5).TextColor(pal.faint).MaxLines(2)
 	}
 	var ids []string
@@ -758,7 +758,7 @@ func (a *app) relationsDialog(c *ui.Context) {
 					a.avatar(c, pal, u.Avatar, u.Name, 40)
 					ui.Column(c).Gap(3).Grow(1).Shrink(1).MinWidth(0).Children(func() {
 						ui.Text(c, u.Name).FontSize(14).FontWeight(600).TextColor(pal.text).SingleLine()
-						if sig := strings.Join(strings.Fields(u.Signature), " "); sig != "" {
+						if sig := a.trText(strings.Join(strings.Fields(u.Signature), " ")); sig != "" {
 							ui.Text(c, sig).FontSize(12).TextColor(pal.faint).SingleLine()
 						}
 					})
@@ -1291,7 +1291,7 @@ func (a *app) orbitCenterHub(c *ui.Context, w, h float32) {
 				Center().Background(pal.pillBg).Border(1, pal.pillBorder).
 				FocusRing(false).Label("Scan to log in and view")
 			b.Children(func() {
-				ui.Text(c, "Log in to view"+spec.label).FontSize(12).FontWeight(500).TextColor(pal.text)
+				ui.Text(c, "Log in to view "+spec.label).FontSize(12).FontWeight(500).TextColor(pal.text)
 			})
 			if b.Clicked() {
 				a.openLogin()
