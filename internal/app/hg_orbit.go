@@ -830,7 +830,7 @@ func (a *app) hgOrbitCards(c *ui.Context, h *hgApp, w, hWin float32) {
 func hgOrbitMeta(s hg.Series) string {
 	var parts []string
 	if status := s.DisplayStatus(); status != "" {
-		parts = append(parts, status)
+		parts = append(parts, hg.EnglishStatus(status))
 	}
 	if s.Category != "" {
 		parts = append(parts, s.Category)

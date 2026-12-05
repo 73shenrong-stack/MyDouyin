@@ -2299,7 +2299,7 @@ func (a *app) hgEpisodeDrawer(c *ui.Context, h *hgApp, hp *hgPlayer) {
 				}
 			})
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				meta := hp.series.DisplayStatus()
+				meta := hg.EnglishStatus(hp.series.DisplayStatus())
 				if meta == "" && len(hp.episodes) > 0 {
 					meta = fmt.Sprintf("All %d episodes", len(hp.episodes))
 				}

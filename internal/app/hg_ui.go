@@ -341,7 +341,7 @@ func hgSeasonPillLabel(sn hg.Season, idx int) string {
 	base := hgSeasonBaseLabel(sn, idx)
 	if sn.IsUpcoming() {
 		if st := sn.DisplayStatus(); st != "" {
-			return base + " · " + st
+			return base + " · " + hg.EnglishStatus(st)
 		}
 	}
 	return base
@@ -354,7 +354,7 @@ func hgEmptyEpisodesNotice(s hg.Series, multiSeason bool) string {
 			subject = "This season"
 		}
 		if st := s.DisplayStatus(); st != "" && st != "暂未上线" && st != "待上线" {
-			return fmt.Sprintf("%s is not yet released (%s); you can watch it once it is", subject, st)
+			return fmt.Sprintf("%s is not yet released (%s); you can watch it once it is", subject, hg.EnglishStatus(st))
 		}
 		return subject + "Not released yet; watch it once it is"
 	}
@@ -926,7 +926,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
 							ui.Text(c, s.Score).FontSize(12).FontWeight(700).TextColor(pal.accent).SingleLine()
 						})
 					}
-					status := s.DisplayStatus()
+					status := hg.EnglishStatus(s.DisplayStatus())
 					if status != "" {
 						pill := ui.Row(c).Height(24).PaddingX(9).Radius(12).AlignItems(ui.Center)
 						tc := pal.text
@@ -1074,7 +1074,7 @@ func (a *app) hgDetailView(c *ui.Context, h *hgApp, p *hgPage) {
 				if len(p.episodes) > 0 {
 					ui.Text(c, fmt.Sprintf("%d episodes", len(p.episodes))).FontSize(12.5).TextColor(pal.muted)
 				} else if s.IsUpcoming() {
-					ui.Text(c, s.DisplayStatus()).FontSize(12.5).TextColor(pal.faint)
+					ui.Text(c, hg.EnglishStatus(s.DisplayStatus())).FontSize(12.5).TextColor(pal.faint)
 				}
 			})
 			if s.IsUpcoming() && len(p.episodes) == 0 {
@@ -1263,7 +1263,7 @@ func (a *app) hgSeriesCard(c *ui.Context, h *hgApp, s hg.Series) ui.Element {
 			if b.Hovered() {
 				ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(ui.RGBA(255, 255, 255, 0.06))
 			}
-			badge := s.DisplayStatus()
+			badge := hg.EnglishStatus(s.DisplayStatus())
 			if s.IsUpcoming() && a.hgReserved(s.ID) {
 				badge = "Reserved · " + badge
 			}

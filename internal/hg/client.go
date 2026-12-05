@@ -1277,9 +1277,9 @@ func formatHeat(heat int64) string {
 		return ""
 	}
 	if heat >= 10000 {
-		return fmt.Sprintf("%.1f万热度", float64(heat)/10000.0)
+		return fmt.Sprintf("%.1fK heat", float64(heat)/1000.0)
 	}
-	return fmt.Sprintf("%d热度", heat)
+	return fmt.Sprintf("%d heat", heat)
 }
 
 func parseActors(raw string) []string {
