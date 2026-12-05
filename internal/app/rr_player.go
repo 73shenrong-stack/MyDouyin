@@ -2379,7 +2379,7 @@ func (a *app) rrDrawer(c *ui.Context, r *rrApp, rp *rrPlayer, width float32) {
 				{rrPlayerTabEpisodes, "ep", epLbl},
 				{rrPlayerTabComments, "cm", cmLbl},
 				{rrPlayerTabDanmaku, "dm", dmLbl},
-				{rrPlayerTabRecommend, "rec", "推荐"},
+				{rrPlayerTabRecommend, "rec", "Recommended"},
 			}
 			ui.Row(c.Key("rr-drawer-tabs")).Height(42).PaddingX(14).Gap(16).AlignItems(ui.Center).Children(func() {
 				for _, tb := range tabs {

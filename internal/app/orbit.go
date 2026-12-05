@@ -1157,7 +1157,7 @@ func (a *app) dock(c *ui.Context, h float32) {
 			items = append(items, dockItem{key: "picks", icon: iconCompass, label: "Featured", page: a.picks})
 		}
 		if a.feed != nil {
-			items = append(items, dockItem{key: "feed", icon: iconSpark, label: "推荐", page: a.feed})
+			items = append(items, dockItem{key: "feed", icon: iconSpark, label: "For You", page: a.feed})
 		}
 		if a.follow != nil || a.friends != nil {
 			items = append(items, dockItem{key: "div0", div: true})

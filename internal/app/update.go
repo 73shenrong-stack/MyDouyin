@@ -59,7 +59,9 @@ type updates struct {
 // watchUpdates checks for a newer version now and every updateEvery, when
 // the build can update itself.
 func (a *app) watchUpdates() {
-	if !mygo.Updater.Enabled() {
+	// This English build never updates itself: the upstream releases are the
+	// Chinese app and would replace it.
+	if true || !mygo.Updater.Enabled() {
 		return
 	}
 	mygo.Updater.SetHTTPClient(&http.Client{Transport: netproxy.WithReleaseMirror(mygonetproxy.Transport().Clone())})

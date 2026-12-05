@@ -3935,7 +3935,7 @@ func Run() error {
 		return err
 	}
 	a := &app{c: c, dir: filepath.Join(cache, "Douyin", "videos"), cacheDir: filepath.Join(cache, "Douyin"),
-		feed: &page{title: "推荐", next: c.Feed}, tabPages: map[int]*page{}}
+		feed: &page{title: "For You", next: c.Feed}, tabPages: map[int]*page{}}
 	a.picks = picksPage(c, "Featured", 0)
 	a.tabPages[0] = a.picks
 	a.home = &page{title: "Gravity Field", grid: true}

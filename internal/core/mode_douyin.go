@@ -104,7 +104,7 @@ func dyErr(err error) error {
 }
 
 var dyChannels = []ChannelTab{
-	{ID: "recommend", Title: "推荐", Kind: "short_feed"},
+	{ID: "recommend", Title: "Recommended", Kind: "short_feed"},
 	{ID: "follow", Title: "Follow", Kind: "grid"},
 	{ID: "live", Title: "Live", Kind: "live"},
 	{ID: "history", Title: "History", Kind: "grid"},

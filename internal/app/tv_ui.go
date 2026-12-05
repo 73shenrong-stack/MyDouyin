@@ -559,7 +559,7 @@ func (a *app) tvOnboarding(c *ui.Context, t *tvApp) {
 			Background(pal.accent.Alpha(0.08)).Border(1, pal.accent.Alpha(0.28)).Children(func() {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, "First time? One click does it").FontSize(14).FontWeight(700).TextColor(pal.strong)
-				tvProtoBadge(c, "推荐")
+				tvProtoBadge(c, "Recommended")
 			})
 			ui.Text(c, "11 built-in film sites (Movie Heaven, Feifan, 360, Wujin, iQiyi, Maoyan, etc.); no need to find a subscription address").FontSize(12).LineHeight(1.45).TextColor(pal.muted)
 			if tvPrimaryButton(c, "tv-onboard-cineflow", onOff(t.subSubmitting, "Connecting…", "One-click setup of built-in sources"), 38) && !t.subSubmitting {
@@ -667,7 +667,7 @@ func (a *app) tvVodView(c *ui.Context, t *tvApp) {
 		return
 	}
 	ui.ScrollHorizontal(c.Key("tv-cats")).Height(34+barGutter).Padding(10, inset+barGutter, barGutter, inset).Gap(6).AlignItems(ui.Center).Children(func() {
-		if len(t.homeItems) > 0 && a.rrPill(c, "tv-cat:", "推荐", t.catID == "") {
+		if len(t.homeItems) > 0 && a.rrPill(c, "tv-cat:", "Recommended", t.catID == "") {
 			a.tvSelectCategory("")
 		}
 		for _, cat := range t.categories {
@@ -708,7 +708,7 @@ func (a *app) tvFolderCrumbs(c *ui.Context, t *tvApp, inset float32) {
 				a.tvFolderUp(n)
 			}
 		}
-		root := "推荐"
+		root := "Recommended"
 		if cat, ok := t.activeCategory(); ok {
 			root = cat.Name
 		}

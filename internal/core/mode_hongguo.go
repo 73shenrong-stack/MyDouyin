@@ -107,9 +107,9 @@ var hgDiscoverChannel = map[string]string{hgChRecommend: "推荐", hgChLive: "�
 
 func (h *hongguoMode) Channels(context.Context) ([]ChannelTab, error) {
 	return []ChannelTab{
-		{ID: hgChRecommend, Title: "推荐", Kind: "grid"},
-		{ID: hgChLive, Title: "真人剧", Kind: "grid"},
-		{ID: hgChComic, Title: "漫剧", Kind: "grid"},
+		{ID: hgChRecommend, Title: "Recommended", Kind: "grid"},
+		{ID: hgChLive, Title: "Live-action", Kind: "grid"},
+		{ID: hgChComic, Title: "Comic", Kind: "grid"},
 		{ID: hgChRank, Title: "Charts", Kind: "grid"},
 		{ID: hgChTrack, Title: "Follows", Kind: "mine"},
 	}, nil
@@ -332,8 +332,14 @@ func hgCoverFormat(u string) string {
 
 func (h *hongguoMode) card(s hg.Series) MediaCard {
 	badge := s.Category
+	switch badge {
+	case "真人剧":
+		badge = "Live-action"
+	case "漫剧":
+		badge = "Comic"
+	}
 	if s.IsUpcoming() {
-		badge = "待上线"
+		badge = "Coming soon"
 	}
 	return MediaCard{
 		Source: ModeHongguo, ID: s.ID, Title: s.Title, Subtitle: s.DisplayStatus(),

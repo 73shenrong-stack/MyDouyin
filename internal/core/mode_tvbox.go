@@ -673,7 +673,7 @@ func libraryFilters(sites []tvbox.Site, site tvbox.Site, home *tvbox.HomeResult,
 	}
 	tg := FilterGroup{Key: "type", Label: "Categories"}
 	if len(home.Items) > 0 {
-		tg.Options = append(tg.Options, FilterOption{Value: "", Label: "推荐"})
+		tg.Options = append(tg.Options, FilterOption{Value: "", Label: "Recommended"})
 	}
 	for _, c := range home.Categories {
 		tg.Options = append(tg.Options, FilterOption{Value: c.ID, Label: c.Name})
