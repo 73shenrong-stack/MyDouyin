@@ -123,6 +123,13 @@ func (a *app) hgFeedLoadMore() {
 		case l.loading:
 			return
 		case l.err.Kind != hg.ErrKindNone:
+			// A failed page is tried again (Hongguo's anonymous calls fail now and then),
+			// else a channel that failed once, as the only one picked from, never fills.
+			if time.Since(h.feedRetry) > 1500*time.Millisecond {
+				h.feedRetry = time.Now()
+				a.hgLoadDiscover(ch, len(l.items) == 0)
+				return
+			}
 			continue
 		case !l.loaded:
 			a.hgLoadDiscover(ch, len(l.items) == 0)

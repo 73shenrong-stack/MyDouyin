@@ -12107,7 +12107,7 @@ index 14ebd9d..d4ebc93 100644
  				}
  			})
 diff --git a/internal/app/hg_feed.go b/internal/app/hg_feed.go
-index cd242df..da6b694 100644
+index cd242df..8d9ca87 100644
 --- a/internal/app/hg_feed.go
 +++ b/internal/app/hg_feed.go
 @@ -20,7 +20,7 @@ const hgFeedMinFresh = 6
@@ -12128,7 +12128,21 @@ index cd242df..da6b694 100644
  }
  
  // hgSetFeedScope makes 刷剧 play only scope from the next drama on, and moves
-@@ -170,13 +170,13 @@ func (a *app) hgFeedStep(delta int) {
+@@ -123,6 +123,13 @@ func (a *app) hgFeedLoadMore() {
+ 		case l.loading:
+ 			return
+ 		case l.err.Kind != hg.ErrKindNone:
++			// A failed page is tried again (Hongguo's anonymous calls fail now and then),
++			// else a channel that failed once, as the only one picked from, never fills.
++			if time.Since(h.feedRetry) > 1500*time.Millisecond {
++				h.feedRetry = time.Now()
++				a.hgLoadDiscover(ch, len(l.items) == 0)
++				return
++			}
+ 			continue
+ 		case !l.loaded:
+ 			a.hgLoadDiscover(ch, len(l.items) == 0)
+@@ -170,13 +177,13 @@ func (a *app) hgFeedStep(delta int) {
  	}
  	next := h.feedIdx + delta
  	if next < 0 {
@@ -12144,7 +12158,7 @@ index cd242df..da6b694 100644
  			return
  		}
  		h.feed = append(h.feed, s)
-@@ -214,7 +214,7 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
+@@ -214,7 +221,7 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
  		for i, label := range labels {
  			on := i == sel
  			b := ui.ButtonBase(c.Key(key + ":" + label)).Height(24).PaddingX(10).Radius(12).Center().
@@ -12153,7 +12167,7 @@ index cd242df..da6b694 100644
  			switch {
  			case on:
  				b.Background(ui.RGBA(255, 255, 255, 0.92))
-@@ -236,8 +236,8 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
+@@ -236,8 +243,8 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
  // hgFeedBar is 刷剧's part of the bar over the video (#62): what the wheel
  // and ↑/↓ move to, and what it plays. It tells whether the pointer is over it.
  func (a *app) hgFeedBar(c *ui.Context) bool {
@@ -12164,7 +12178,7 @@ index cd242df..da6b694 100644
  	if step >= 0 {
  		a.hgFeedEpisodes = step == 1
  	}
-@@ -249,7 +249,7 @@ func (a *app) hgFeedBar(c *ui.Context) bool {
+@@ -249,7 +256,7 @@ func (a *app) hgFeedBar(c *ui.Context) bool {
  			sel = i
  		}
  	}
@@ -12173,7 +12187,7 @@ index cd242df..da6b694 100644
  	if scope >= 0 {
  		a.hgSetFeedScope(hgFeedScopes[scope].value)
  	}
-@@ -265,6 +265,6 @@ func (a *app) hgFeedView(c *ui.Context, h *hgApp) {
+@@ -265,6 +272,6 @@ func (a *app) hgFeedView(c *ui.Context, h *hgApp) {
  				return
  			}
  		}
@@ -14336,7 +14350,7 @@ index d5e9d0c..e511c19 100644
  	}
  
 diff --git a/internal/app/hg_state.go b/internal/app/hg_state.go
-index b070eed..6b60d36 100644
+index b070eed..5245d6e 100644
 --- a/internal/app/hg_state.go
 +++ b/internal/app/hg_state.go
 @@ -31,21 +31,21 @@ const (
@@ -14386,7 +14400,15 @@ index b070eed..6b60d36 100644
  	}
  )
  
-@@ -786,7 +786,7 @@ func (a *app) hgSearch(query string) {
+@@ -215,6 +215,7 @@ type hgApp struct {
+ 	feedIdx  int
+ 	feedSeen map[string]bool
+ 	feedNav  time.Time  // the last move to another drama
++	feedRetry time.Time // the last try again of a discover page that failed
+ 	feedFrom hgRootKind // where Back from 刷剧 goes
+ 
+ 	// Rank
+@@ -786,7 +787,7 @@ func (a *app) hgSearch(query string) {
  		p.search.cancel()
  	}
  	ctx, cancel := context.WithCancel(context.Background())
@@ -14395,7 +14417,7 @@ index b070eed..6b60d36 100644
  	p.search = &hgSearchState{
  		query:   q,
  		results: map[hg.SearchFilter]*hgSeriesList{hg.SearchAll: newHGSeriesList()},
-@@ -1165,7 +1165,7 @@ func (a *app) hgOpenDetail(seed hg.Series) {
+@@ -1165,7 +1166,7 @@ func (a *app) hgOpenDetail(seed hg.Series) {
  	a.hgSeenRelease(seed.ID)
  	title := seed.Title
  	if title == "" {
@@ -14404,7 +14426,7 @@ index b070eed..6b60d36 100644
  	}
  	p := &hgPage{
  		kind:     hgPageDetail,
-@@ -1225,7 +1225,7 @@ func (a *app) hgSwitchSeason(p *hgPage, s hg.Season) {
+@@ -1225,7 +1226,7 @@ func (a *app) hgSwitchSeason(p *hgPage, s hg.Season) {
  	for i := range p.seasons {
  		p.seasons[i].Current = p.seasons[i].SeriesID == s.SeriesID
  	}
@@ -14413,7 +14435,7 @@ index b070eed..6b60d36 100644
  	p.episodes = nil
  	p.epLoaded = false
  	p.recommends = nil
-@@ -1536,11 +1536,11 @@ func (a *app) hgSetFavorite(series hg.Series, on bool) {
+@@ -1536,11 +1537,11 @@ func (a *app) hgSetFavorite(series hg.Series, on bool) {
  	if h.hist.IsFavorited(series.ID) != on {
  		h.trackRev++
  		if _, err := h.hist.ToggleFavorite(series); err != nil {
@@ -14427,7 +14449,7 @@ index b070eed..6b60d36 100644
  	a.hgSyncFavorite(series, on)
  }
  
-@@ -1551,10 +1551,10 @@ func (a *app) hgRemoveHistory(seriesID string) {
+@@ -1551,10 +1552,10 @@ func (a *app) hgRemoveHistory(seriesID string) {
  	}
  	h.trackRev++
  	if err := h.hist.RemoveHistory(seriesID); err != nil {
@@ -14440,7 +14462,7 @@ index b070eed..6b60d36 100644
  }
  
  func (a *app) hgOpenPerson(userID, name, avatarURL string) {
-@@ -1567,7 +1567,7 @@ func (a *app) hgOpenPerson(userID, name, avatarURL string) {
+@@ -1567,7 +1568,7 @@ func (a *app) hgOpenPerson(userID, name, avatarURL string) {
  	if userID == "" && name != "" {
  		userID = h.actorIDs[name]
  	}
