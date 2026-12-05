@@ -32,7 +32,7 @@ func TestHGFeedSwipesDramas(t *testing.T) {
 	a.switchMode(modeHongguo)
 	a.hgSelectRoot(hgRootDiscover)
 	tt.Frame()
-	if err := tt.Click("刷剧"); err != nil {
+	if err := tt.Click("Browse dramas"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -44,7 +44,7 @@ func TestHGFeedSwipesDramas(t *testing.T) {
 	}
 	waitUntil(t, a, tt, "a drama playing in 刷剧", func() bool { return playing() != "" })
 	first := playing()
-	if !tt.HasText("滚动或 ↑↓") || !tt.HasText("换一部") {
+	if !tt.HasText("Scroll or ↑↓") || !tt.HasText("Another drama") {
 		t.Fatalf("刷剧 does not say how to move on: %q", tt.Texts())
 	}
 
@@ -91,7 +91,7 @@ func TestHGFeedKeepsScreenPanelAndScope(t *testing.T) {
 	a.switchMode(modeHongguo)
 	a.hgSelectRoot(hgRootDiscover)
 	tt.Frame()
-	if err := tt.Click("刷剧"); err != nil {
+	if err := tt.Click("Browse dramas"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

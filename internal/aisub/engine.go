@@ -46,7 +46,7 @@ func (subtitleEngine) TestConfig(ctx context.Context, cfg Config) (string, error
 	}
 	client := configuredClient(nil)
 	var models struct{ Data []json.RawMessage }
-	err := endpointRequest(ctx, client, "语音识别", http.MethodGet, cfg.BaseURL, "models", cfg.APIKey, "", nil, &models)
+	err := endpointRequest(ctx, client, "Speech recognition", http.MethodGet, cfg.BaseURL, "models", cfg.APIKey, "", nil, &models)
 	var status endpointStatus
 	if (err == nil && models.Data == nil) || errors.Is(err, errEndpointJSON) || (errors.As(err, &status) && (status == 404 || status == 405)) {
 		_, err = transcribe(ctx, client, cfg, make([]int16, media.SubtitleSampleRate/2))
@@ -58,9 +58,9 @@ func (subtitleEngine) TestConfig(ctx context.Context, cfg Config) (string, error
 		if _, err := translateLLM(ctx, client, cfg, nil, []string{"Hello."}); err != nil {
 			return "", err
 		}
-		return "语音识别和 AI 翻译接口连接成功", nil
+		return "Speech recognition and AI translation connected", nil
 	}
-	return "语音识别接口连接成功", nil
+	return "Speech recognition connected", nil
 }
 
 var systemClient = &http.Client{Transport: netproxy.NewTransport(func(req *http.Request) (*url.URL, error) {

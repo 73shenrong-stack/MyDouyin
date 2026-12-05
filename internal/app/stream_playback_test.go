@@ -78,7 +78,7 @@ func TestStreamPlaybackRoundTrip(t *testing.T) {
 	a.sync()
 	before, at := s.vp, s.at()
 	for range 20 {
-		a.open(&page{title: "合集", grid: true, done: true})
+		a.open(&page{title: "Collection", grid: true, done: true})
 		pump()
 		if s.vp != before || s.vp.Playing() {
 			t.Fatal("collection discarded or played hidden video")
@@ -107,7 +107,7 @@ func TestStreamPlaybackRoundTrip(t *testing.T) {
 		}
 	}
 	// The short fixture can loop before pause under -race; retain the actual paused position.
-	other := &page{title: "收藏", grid: true, done: true}
+	other := &page{title: "Favorites", grid: true, done: true}
 	a.root(other)
 	if s.vp != nil || s.resume < at-100*time.Millisecond || s.resume > at+100*time.Millisecond {
 		t.Fatalf("released progress %v", s.resume)
@@ -120,7 +120,7 @@ func TestStreamPlaybackRoundTrip(t *testing.T) {
 		t.Fatal("root lost pause state")
 	}
 	// A hidden/paused Next must also close promptly during replacement.
-	a.setQuality("高清")
+	a.setQuality("HD")
 	wait("quality switch", func() bool {
 		return s.vp != nil && s.at() >= at-100*time.Millisecond && s.at() <= at+100*time.Millisecond
 	})

@@ -55,7 +55,7 @@ func (a *app) sendVideoFeedback(s *slot, action videoFeedbackAction) {
 	p := a.cur()
 	id, nav := s.v.ID, a.lastNav
 	want := !a.videoRecommended(s)
-	label := onOff(want, "推荐给朋友", "取消推荐")
+	label := onOff(want, "Recommend to friends", "Undo recommendation")
 	var send func() error
 	if action == feedbackNotInterested {
 		if !a.canMarkNotInterested(s) {
@@ -63,7 +63,7 @@ func (a *app) sendVideoFeedback(s *slot, action videoFeedbackAction) {
 		}
 		mark := a.markNotInterested
 		send = func() error { return mark(id) }
-		label = "不感兴趣"
+		label = "Not interested"
 	} else {
 		if !a.canRecommend(s) {
 			return
@@ -88,12 +88,12 @@ func (a *app) sendVideoFeedback(s *slot, action videoFeedbackAction) {
 	}
 	state.pending = true
 	a.moreOpen = false
-	pending := "正在推荐…"
+	pending := "Recommending…"
 	switch {
 	case action == feedbackNotInterested:
-		pending = "正在标记不感兴趣…"
+		pending = "Marking as not interested…"
 	case !want:
-		pending = "正在取消推荐…"
+		pending = "Undoing recommendation…"
 	}
 	notice := &videoFeedbackNotice{page: p, text: pending}
 	a.feedbackNotice = notice
@@ -110,13 +110,13 @@ func (a *app) sendVideoFeedback(s *slot, action videoFeedbackAction) {
 			if state.recommended == nil {
 				delete(a.videoFeedback, id)
 			}
-			result := "已标记不感兴趣"
+			result := "Marked as not interested"
 			switch {
 			case err != nil:
-				result = label + "没成功：" + err.Error()
+				result = label + " failed: " + err.Error()
 				log.Print(result)
 			case action == feedbackRecommend:
-				result = onOff(want, "已推荐给朋友", "已取消推荐")
+				result = onOff(want, "Recommended to friends", "Recommendation undone")
 			}
 			notice.text, notice.until = result, a.clockNow().Add(videoFeedbackNoticeTime)
 			if a.mode != modeDouyin {

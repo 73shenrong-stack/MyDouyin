@@ -54,7 +54,7 @@ func (a *app) biliReplyItem(c *ui.Context, b *biliApp, bp *biliPlayer, f *biliCo
 
 func (a *app) biliCommenterAvatar(c *ui.Context, b *biliApp, cm bili.Comment, size float32) {
 	btn := ui.ButtonBase(c.Key(fmt.Sprintf("bcm-av:%d", cm.RPID))).Size(size, size).Radius(size / 2).Clip().
-		FocusRing(false).Cursor(ui.CursorPointer).Label("查看 " + cm.Author + " 的主页")
+		FocusRing(false).Cursor(ui.CursorPointer).Label("View " + cm.Author + "'s profile")
 	btn.Children(func() {
 		a.biliAvatar(c, b, cm.Avatar, cm.Author, size)
 	})
@@ -79,20 +79,20 @@ func (a *app) biliCommenterLine(c *ui.Context, bp *biliPlayer, cm bili.Comment, 
 			a.biliCommenterName(c, fmt.Sprintf("bcm-to:%d", cm.RPID), cm.ReplyTo, cm.ReplyToMID, false, size)
 		}
 		if cm.Pinned {
-			biliTag(c, "置顶", biliAccent, biliAccent.Alpha(0.14))
+			biliTag(c, "Pinned", biliAccent, biliAccent.Alpha(0.14))
 		}
 	})
 }
 
 func (a *app) biliCommenterName(c *ui.Context, key, name string, mid int64, vip bool, size float32) {
-	name = biliFirstNonEmpty(name, "B站用户")
+	name = biliFirstNonEmpty(name, "Bilibili user")
 	color := onOff(vip, onOff(pal.dark, biliAccent, biliVIPLightColor), pal.muted)
 	if mid <= 0 {
 		ui.Text(c, name).FontSize(size).FontWeight(600).TextColor(color).SingleLine().Shrink(1).MinWidth(0)
 		return
 	}
 	btn := ui.ButtonBase(c.Key(key)).Radius(4).FocusRing(false).Cursor(ui.CursorPointer).Shrink(1).MinWidth(0).
-		Label("查看 " + name + " 的主页")
+		Label("View " + name + "'s profile")
 	btn.Children(func() {
 		ink := onOff(vip, hoverLinkInk(color, btn.Hovered()), onOff(btn.Hovered(), pal.strong, color))
 		ui.Text(c, name).FontSize(size).FontWeight(600).TextColor(ink).SingleLine()
@@ -143,7 +143,7 @@ func (a *app) biliCommentText(c *ui.Context, b *biliApp, f *biliCommentFeed, cm 
 			cut = whole.Bounds().H > shown.Bounds().H+1
 		}
 	})
-	if cut && biliTextButton(c, fmt.Sprintf("bcm-fold:%d", cm.RPID), onOff(folded, "展开", "收起")) {
+	if cut && biliTextButton(c, fmt.Sprintf("bcm-fold:%d", cm.RPID), onOff(folded, "Expand", "Collapse")) {
 		if f.unfolded == nil {
 			f.unfolded = map[int64]bool{}
 		}
@@ -284,7 +284,7 @@ func (a *app) biliCommentPictures(c *ui.Context, b *biliApp, cm bili.Comment) {
 				w, h = float32(p.Width)*s, float32(p.Height)*s
 			}
 			btn := ui.ButtonBase(c.Key(fmt.Sprintf("bcm-pic:%d:%d", cm.RPID, i))).Size(w, h).Radius(8).Clip().
-				Background(pal.press).FocusRing(false).Cursor(ui.CursorPointer).Label("查看评论图片")
+				Background(pal.press).FocusRing(false).Cursor(ui.CursorPointer).Label("View comment image")
 			btn.Children(func() {
 				if b != nil && b.img != nil {
 					if bmp := b.img.getSized(bili.ResizeImageURL(p.URL, 300, 300), commentPicEdge); bmp != nil {
@@ -318,9 +318,9 @@ func (a *app) biliCommentMeta(c *ui.Context, bp *biliPlayer, f *biliCommentFeed,
 		}
 		ui.Text(c, meta).FontSize(cmSmall).TextColor(pal.faint).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 		rb := ui.ButtonBase(c.Key(fmt.Sprintf("bcm-rbtn:%d", cm.RPID))).PaddingX(6).Height(26).Radius(6).Center().
-			FocusRing(false).Label("回复评论")
+			FocusRing(false).Label("Reply to comment")
 		rb.Children(func() {
-			ui.Text(c, "回复").FontSize(cmSmall).TextColor(onOff(rb.Hovered(), pal.text, pal.faint))
+			ui.Text(c, "Reply").FontSize(cmSmall).TextColor(onOff(rb.Hovered(), pal.text, pal.faint))
 		})
 		if rb.Clicked() {
 			bp.cmReplyRoot = root
@@ -329,7 +329,7 @@ func (a *app) biliCommentMeta(c *ui.Context, bp *biliPlayer, f *biliCommentFeed,
 			bp.cmWantFocus = true
 		}
 		lb := ui.ButtonBase(c.Key(fmt.Sprintf("bcm-like:%d", cm.RPID))).Row().Gap(4).PaddingX(6).Height(26).Radius(6).
-			AlignItems(ui.Center).FocusRing(false).Label(onOff(cm.Liked, "取消点赞评论", "点赞评论"))
+			AlignItems(ui.Center).FocusRing(false).Label(onOff(cm.Liked, "Unlike comment", "Like comment"))
 		color := onOff(cm.Liked, pal.accent, onOff(lb.Hovered(), pal.text, pal.faint))
 		lb.Children(func() {
 			ui.Icon(c, onOff(cm.Liked, iconHeartFill, iconHeart)).Size(14, 14).TextColor(color)
@@ -354,7 +354,7 @@ func (a *app) biliCommentReplies(c *ui.Context, b *biliApp, bp *biliPlayer, f *b
 	}
 	more := !open && cm.ReplyCount > int64(len(subs))
 	if len(subs) == 0 && !open {
-		if more && biliTextButton(c, fmt.Sprintf("bcm-rep:%d", cm.RPID), fmt.Sprintf("共 %d 条回复 ›", cm.ReplyCount)) {
+		if more && biliTextButton(c, fmt.Sprintf("bcm-rep:%d", cm.RPID), fmt.Sprintf("%d replies ›", cm.ReplyCount)) {
 			a.biliToggleReplyThread(f, cm.RPID)
 		}
 		return
@@ -367,17 +367,17 @@ func (a *app) biliCommentReplies(c *ui.Context, b *biliApp, bp *biliPlayer, f *b
 		ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 			switch {
 			case open && th.loading:
-				ui.Text(c, "正在加载回复…").FontSize(cmLink).TextColor(pal.faint)
+				ui.Text(c, "Loading replies…").FontSize(cmLink).TextColor(pal.faint)
 			case open && th.err != "":
 				ui.Text(c, th.err).FontSize(cmLink).TextColor(pal.accent).Shrink(1)
 			case open && th.hasMore:
-				if biliTextButton(c, fmt.Sprintf("bcm-more:%d", cm.RPID), "加载更多回复") {
+				if biliTextButton(c, fmt.Sprintf("bcm-more:%d", cm.RPID), "Load more replies") {
 					a.biliLoadReplies(f, cm.RPID, th)
 				}
 			}
-			label := fmt.Sprintf("共 %d 条回复 ›", cm.ReplyCount)
+			label := fmt.Sprintf("%d replies ›", cm.ReplyCount)
 			if open {
-				label = "收起回复"
+				label = "Collapse replies"
 			}
 			if (more || open) && biliTextButton(c, fmt.Sprintf("bcm-rep:%d", cm.RPID), label) {
 				a.biliToggleReplyThread(f, cm.RPID)

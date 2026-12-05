@@ -67,7 +67,7 @@ class ContractJsonTest {
         val feed = block(6, FeedPage.serializer())
         assertNull(feed.hero)
         assertEquals(Aspect.POSTER, feed.shelves.single().aspect)
-        assertEquals("全部", feed.filters.single().options.single().label)
+        assertEquals("All", feed.filters.single().options.single().label)
 
         val detail = block(7, Detail.serializer())
         assertNull("the contract's placeholder card {} is read as absent", detail.card)

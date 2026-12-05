@@ -43,7 +43,7 @@ func (c *Client) QuarkQRGenerate(ctx context.Context) (string, string, error) {
 	u := fmt.Sprintf("%s/getTokenForQrcodeLogin?client_id=%s&v=1.2&request_id=%s", quarkUOPBase, quarkClientID, quarkReqID())
 	data, _, err := c.do(ctx, http.MethodGet, u, nil, nil, DefaultUserAgent, 1<<20)
 	if err != nil {
-		return "", "", fmt.Errorf("夸克二维码获取失败：%w", err)
+		return "", "", fmt.Errorf("Failed to get the Quark QR code: %w", err)
 	}
 	var resp struct {
 		Status  int    `json:"status"`
@@ -55,11 +55,11 @@ func (c *Client) QuarkQRGenerate(ctx context.Context) (string, string, error) {
 		} `json:"data"`
 	}
 	if err := json.Unmarshal(data, &resp); err != nil {
-		return "", "", fmt.Errorf("夸克二维码响应解析失败：%w", err)
+		return "", "", fmt.Errorf("Failed to parse the Quark QR code response: %w", err)
 	}
 	tok := strings.TrimSpace(resp.Data.Members.Token)
 	if resp.Status != 2000000 || tok == "" {
-		return "", "", fmt.Errorf("夸克二维码生成失败（%d）：%s", resp.Status, resp.Message)
+		return "", "", fmt.Errorf("Quark QR code generation failed (%d): %s", resp.Status, resp.Message)
 	}
 	qrURL := fmt.Sprintf("https://su.quark.cn/4_eMHBJ?token=%s&client_id=%s&ssb=weblogin&uc_param_str=&uc_biz_str=S%%3Acustom%%7COPT%%3ASAREA%%400%%7COPT%%3AIMMERSIVE%%401%%7COPT%%3ABACK_BTN_STYLE%%400",
 		url.QueryEscape(tok), quarkClientID)
@@ -103,7 +103,7 @@ func (c *Client) QuarkQRPoll(ctx context.Context, token string) (string, string,
 		}
 		return "ok", cookie, nil
 	default:
-		return "waiting", "", fmt.Errorf("夸克扫码状态异常（%d）：%s", resp.Status, resp.Message)
+		return "waiting", "", fmt.Errorf("Quark QR status is abnormal (%d): %s", resp.Status, resp.Message)
 	}
 }
 
@@ -130,7 +130,7 @@ func (c *Client) quarkExchangeTicket(ctx context.Context, st string) (string, er
 		return nil
 	}
 	if err := doGet(quarkPanBase + "/account/info?st=" + url.QueryEscape(st) + "&lw=scan"); err != nil {
-		return "", fmt.Errorf("夸克换取 Cookie 失败：%w", err)
+		return "", fmt.Errorf("Failed to exchange the Quark cookie: %w", err)
 	}
 	// Touch drive-pc so __puus is issued alongside __pus.
 	_ = doGet(quarkDrivePC + "/1/clouddrive/config?pr=ucpro&fr=pc")
@@ -150,7 +150,7 @@ func (c *Client) quarkExchangeTicket(ctx context.Context, st string) (string, er
 		}
 	}
 	if len(order) == 0 {
-		return "", errors.New("夸克授权成功但未返回有效 Cookie")
+		return "", errors.New("Quark authorization succeeded but no valid cookie was returned")
 	}
 	parts := make([]string, 0, len(order))
 	for _, name := range order {
@@ -168,7 +168,7 @@ func (c *Client) quarkExchangeTicket(ctx context.Context, st string) (string, er
 func (c *Client) PushCompanionPanCookie(ctx context.Context, provider, cookie string) error {
 	cookie = strings.TrimSpace(cookie)
 	if cookie == "" {
-		return errors.New("Cookie 不能为空")
+		return errors.New("Cookie cannot be empty")
 	}
 	prov := strings.ToLower(strings.TrimSpace(provider))
 	wexMap := map[string]string{
@@ -185,7 +185,7 @@ func (c *Client) PushCompanionPanCookie(ctx context.Context, provider, cookie st
 	wexAct := wexMap[prov]
 	fanDo := fanMap[prov]
 	if wexAct == "" && fanDo == "" {
-		return fmt.Errorf("不支持的网盘类型：%s", provider)
+		return fmt.Errorf("Unsupported cloud drive type: %s", provider)
 	}
 
 	var targets []string
@@ -208,13 +208,13 @@ func (c *Client) PushCompanionPanCookie(ctx context.Context, provider, cookie st
 		}
 		resp, err := c.companionHTTP().Do(req)
 		if err != nil {
-			lastErr = fmt.Errorf("写入本地网盘配置失败（请确认 T3 引擎已运行）：%w", err)
+			lastErr = fmt.Errorf("Failed to write the local cloud-drive config (make sure the T3 engine is running): %w", err)
 			continue
 		}
 		data, _ := io.ReadAll(io.LimitReader(resp.Body, 256<<10))
 		resp.Body.Close()
 		if resp.StatusCode >= 400 {
-			lastErr = fmt.Errorf("写入 Cookie 失败（HTTP %d）", resp.StatusCode)
+			lastErr = fmt.Errorf("Failed to write cookie (HTTP %d)", resp.StatusCode)
 			continue
 		}
 		var out struct {
@@ -222,7 +222,7 @@ func (c *Client) PushCompanionPanCookie(ctx context.Context, provider, cookie st
 			Msg  string `json:"msg"`
 		}
 		if json.Unmarshal(data, &out) == nil && out.Code != 0 {
-			lastErr = errors.New(firstNonEmpty(out.Msg, "写入 Cookie 失败"))
+			lastErr = errors.New(firstNonEmpty(out.Msg, "Failed to write cookie"))
 			continue
 		}
 		okCount++

@@ -32,7 +32,7 @@ func (a *app) ensureTikTokClient() *tiktok.Client {
 	}
 	c, err := tiktok.New()
 	if err != nil {
-		a.toast = "TikTok 初始化失败：" + err.Error()
+		a.toast = "TikTok failed to initialize: " + err.Error()
 		return nil
 	}
 	a.ttWeb.a = a
@@ -45,8 +45,8 @@ func (a *app) ensureTikTokClient() *tiktok.Client {
 	}
 	a.tt = c
 	a.ttFeed = &page{title: "For You", next: c.Feed}
-	a.ttFollow = &page{title: "关注", next: c.FollowFeed(), grid: true, restart: c.FollowFeed}
-	a.ttLive = &page{title: "直播", next: c.LiveRooms(), grid: true, liveOnly: true, restart: c.LiveRooms, covers: liveCovers}
+	a.ttFollow = &page{title: "Follow", next: c.FollowFeed(), grid: true, restart: c.FollowFeed}
+	a.ttLive = &page{title: "Live", next: c.LiveRooms(), grid: true, liveOnly: true, restart: c.LiveRooms, covers: liveCovers}
 	return c
 }
 
@@ -151,7 +151,7 @@ func (a *app) imageFailed(err error) {
 	if ue := (*url.Error)(nil); errors.As(err, &ue) {
 		err = ue.Err // the address is long and says nothing
 	}
-	a.toast = "TikTok 图片没加载出来：" + err.Error()
+	a.toast = "TikTok image failed to load: " + err.Error()
 }
 
 // openActiveLogin launches the login flow for the currently active platform.
@@ -163,7 +163,7 @@ func (a *app) openActiveLogin() {
 	a.openLogin()
 }
 
-// buildTikTokMine constructs the "我的" tabs supported on TikTok (作品 / 喜欢 / 收藏).
+// buildTikTokMine constructs the "Me" tabs supported on TikTok (作品 / 喜欢 / 收藏).
 func (a *app) buildTikTokMine(me dy.User) map[string]*page {
 	if a.tt == nil || me.ID == "" {
 		return nil
@@ -171,12 +171,12 @@ func (a *app) buildTikTokMine(me dy.User) map[string]*page {
 	list := func(title string, from func() dy.Pager[dy.Video]) *page {
 		return &page{title: title, next: from(), grid: true, restart: from, covers: portraitCovers}
 	}
-	posts := list("作品", func() dy.Pager[dy.Video] { return a.tt.Posts(me.ID) })
+	posts := list("Posts", func() dy.Pager[dy.Video] { return a.tt.Posts(me.ID) })
 	posts.authorID = me.ID
 	return map[string]*page{
-		"作品": posts,
-		"喜欢": list("喜欢", func() dy.Pager[dy.Video] { return a.tt.Liked(me.ID) }),
-		"收藏": list("收藏", a.tt.Collected),
+		"Posts": posts,
+		"Likes": list("Likes", func() dy.Pager[dy.Video] { return a.tt.Liked(me.ID) }),
+		"Favorites": list("Favorites", a.tt.Collected),
 	}
 }
 
@@ -379,7 +379,7 @@ func (a *app) refreshFollows() {
 }
 
 // loadTikTokAccount fetches the signed-in TikTok account profile and populates
-// the TikTok "我的" tabs (作品, 喜欢, 收藏).
+// the TikTok "Me" tabs (作品, 喜欢, 收藏).
 func (a *app) loadTikTokAccount() {
 	tt := a.tt
 	if tt == nil {
@@ -415,11 +415,11 @@ func (a *app) loadTikTokAccount() {
 			// they were scrolled.
 			if a.isTikTok() {
 				if perr != nil {
-					a.toast = "TikTok 个人资料没取到，昵称和关注数可能不准：" + perr.Error()
+					a.toast = "TikTok profile could not be fetched; nickname and follow counts may be inaccurate: " + perr.Error()
 				}
 				if a.mine == nil || a.me.ID != me.ID {
 					if mine := a.buildTikTokMine(me); mine != nil {
-						a.mine, a.mineTab = mine, "作品"
+						a.mine, a.mineTab = mine, "Posts"
 					}
 				}
 				a.signedIn = true
@@ -427,7 +427,7 @@ func (a *app) loadTikTokAccount() {
 			} else if a.ttSnap != nil {
 				if a.ttSnap.mine == nil || a.ttSnap.me.ID != me.ID {
 					if mine := a.buildTikTokMine(me); mine != nil {
-						a.ttSnap.mine, a.ttSnap.mineTab = mine, "作品"
+						a.ttSnap.mine, a.ttSnap.mineTab = mine, "Posts"
 					}
 				}
 				a.ttSnap.signedIn = true
@@ -502,7 +502,7 @@ func (a *app) swapVideoState(toTikTok bool) {
 			a.fetchLiveRoom = nil
 			a.sendDanmaku = func(id string, at time.Duration, text string) error {
 				if a.me.UID == "" {
-					return errors.New("账号还没载入")
+					return errors.New("Account has not loaded yet")
 				}
 				return a.c.SendDanmaku(id, a.me.UID, at, text)
 			}

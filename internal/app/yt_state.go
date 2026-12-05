@@ -28,15 +28,15 @@ const (
 func (r ytRootKind) title() string {
 	switch r {
 	case ytRootExplore:
-		return "探索"
+		return "Explore"
 	case ytRootSubs:
-		return "订阅"
+		return "Subscriptions"
 	case ytRootLive:
-		return "直播"
+		return "Live"
 	case ytRootMine:
-		return "我的"
+		return "Me"
 	default:
-		return "首页"
+		return "Home"
 	}
 }
 
@@ -340,7 +340,7 @@ func (a *app) ytLoadFeed(l *ytVideoList, reset bool, fetchFn func(ctx context.Co
 			l.loaded = true
 			if err != nil {
 				if errors.Is(err, yt.ErrNeedLogin) {
-					l.err = "请先点击右上角「登录」授权 YouTube 账号"
+					l.err = "First click \"Log in\" at the top right to authorize a YouTube account"
 				} else {
 					l.err = err.Error()
 				}
@@ -461,7 +461,7 @@ func (a *app) ytSearch(raw string) {
 	res := newYTVideoList()
 	p := &ytPage{
 		kind:    ytPageSearch,
-		title:   "搜索：" + q,
+		title:   "Search: " + q,
 		query:   q,
 		results: res,
 	}
@@ -530,7 +530,7 @@ func (a *app) ytOpenChannel(channelID, name, avatar string) {
 	}
 	p := &ytPage{
 		kind:    ytPageChannel,
-		title:   ytFirstNonEmpty(name, "频道主页"),
+		title:   ytFirstNonEmpty(name, "Channel home"),
 		channel: st,
 	}
 	y.stack = append(y.stack, p)
@@ -650,7 +650,7 @@ func (a *app) ytLogout() {
 			for _, ml := range y.mineLists {
 				ml.reset()
 			}
-			a.toast = "已退出 YouTube 登录"
+			a.toast = "Logged out of YouTube"
 			a.ytLoadHome(true)
 		})
 	}()
@@ -679,11 +679,11 @@ func (a *app) ytToggleChannelSubscribe(st *ytChannelState) {
 			}
 			st.subBusy = false
 			if err != nil {
-				a.toast = "订阅操作失败：" + err.Error()
+				a.toast = "Subscription action failed: " + err.Error()
 				return
 			}
 			st.info.Subscribed = want
-			a.toast = onOff(want, "已订阅频道", "已取消订阅")
+			a.toast = onOff(want, "Subscribed to channel", "Unsubscribed")
 		})
 	}()
 }

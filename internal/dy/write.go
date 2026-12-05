@@ -150,9 +150,9 @@ func (g *pageGate) unlock() {
 }
 
 var (
-	errNoWeb = errors.New("要先扫码登录抖音")
+	errNoWeb = errors.New("Scan the QR code to log in to Douyin first")
 	// ErrNeedLogin is a write Douyin refused for want of a login.
-	ErrNeedLogin = errors.New("抖音说没登录，请重新扫码登录")
+	ErrNeedLogin = errors.New("Douyin says you're not logged in. Please scan the QR code to log in again")
 )
 
 const (
@@ -237,7 +237,7 @@ return { http: r.status, code, text: code === 0 ? t : t.slice(0, 300) };`
 	if err != nil {
 		return nil, err
 	}
-	return nil, fmt.Errorf("抖音没接受（HTTP %d）：%.200s", r.HTTP, r.Text)
+	return nil, fmt.Errorf("Douyin did not accept it (HTTP %d): %.200s", r.HTTP, r.Text)
 }
 
 // pageGet reads path with query from the page, whose scripts sign it as
@@ -366,7 +366,7 @@ return { ticket: sd.ticket, ts_sign: sd.ts_sign, private_key: cd.ec_privateKey, 
 	}
 	var g guard
 	if err := json.Unmarshal(b, &g); err != nil || g.Ticket == "" || g.PrivateKey == "" || g.ServerCert == "" {
-		return errors.New("抖音页面里没有签名素材，可能没登录")
+		return errors.New("The Douyin page has no signing material; you may not be logged in")
 	}
 	file, err := c.guardFilePath()
 	if err != nil {
@@ -405,7 +405,7 @@ func (c *Client) SetSaved(id string, awemeType int, on bool) error {
 // the logged-in WebView page and returns the resulting follow_status (0, 1, or 2).
 func (c *Client) SetFollowed(uid, _ string, on bool) (int, error) {
 	if uid == "" {
-		return 0, errors.New("缺少作者 UID")
+		return 0, errors.New("Missing author UID")
 	}
 	body := url.Values{"user_id": {uid}, "type": {strconv.Itoa(b2i(on))}}
 	b, err := c.sendResult("https://www.douyin.com/aweme/v1/web/commit/follow/user/", "", body.Encode(), form, 3, true, true)
@@ -419,10 +419,10 @@ func (c *Client) SetFollowed(uid, _ string, on bool) (int, error) {
 		return 0, err
 	}
 	if r.Follow == nil || *r.Follow < 0 || *r.Follow > 2 {
-		return 0, errors.New("抖音未返回有效的关注状态")
+		return 0, errors.New("Douyin did not return a valid follow state")
 	}
 	if (*r.Follow != 0) != on {
-		return 0, errors.New("抖音未更新关注状态")
+		return 0, errors.New("Douyin did not update the follow state")
 	}
 	return *r.Follow, nil
 }
@@ -614,9 +614,9 @@ func (c *Client) ShareTo(v Video, to Sharee, dry bool) error {
 	}
 	switch {
 	case r.OK && dry && !r.Dry:
-		return errors.New("演练没拦住发送")
+		return errors.New("The dry run did not block sending")
 	case !r.OK:
-		return fmt.Errorf("没分享出去：%.200s", r.Reply)
+		return fmt.Errorf("Not shared: %.200s", r.Reply)
 	}
 	c.syncCookies()
 	return nil
@@ -678,14 +678,14 @@ if (!window.__mdHooked) {
   const of = window.fetch;
   window.fetch = function (input, init) {
     if (!isSend(typeof input === "string" ? input : input && input.url)) return of.apply(this, arguments);
-    if (window.__mdDry) { window.__mdShare = { ok: true, dry: true, reply: "演练：发送已拦下" }; return Promise.reject(new TypeError("blocked")); }
+    if (window.__mdDry) { window.__mdShare = { ok: true, dry: true, reply: "Dry run: sending was blocked" }; return Promise.reject(new TypeError("blocked")); }
     return of.apply(this, arguments).then(r => { r.clone().arrayBuffer().then(b => { window.__mdShare = window.__mdDecode(new Uint8Array(b)); }); return r; });
   };
   const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.open = function (m, u) { this.__mdSend = isSend(u); return open.apply(this, arguments); };
   XMLHttpRequest.prototype.send = function () {
     if (!this.__mdSend) return send.apply(this, arguments);
-    if (window.__mdDry) { window.__mdShare = { ok: true, dry: true, reply: "演练：发送已拦下" }; return; }
+    if (window.__mdDry) { window.__mdShare = { ok: true, dry: true, reply: "Dry run: sending was blocked" }; return; }
     this.addEventListener("loadend", () => {
       const r = this.response;
       window.__mdShare = r instanceof ArrayBuffer ? window.__mdDecode(new Uint8Array(r)) : { ok: this.status === 200, reply: "HTTP " + this.status };
@@ -697,7 +697,7 @@ window.__mdDecode = decode;
 // Looked for at once and then every 100 ms: the page is often up already (#134).
 let icon = document.querySelector('[data-e2e="video-share-icon-container"]');
 for (let i = 0; i < 200 && !icon; i++) { await sleep(100); icon = document.querySelector('[data-e2e="video-share-icon-container"]'); }
-if (!icon) return { reply: "视频页没载入分享按钮" };
+if (!icon) return { reply: "The video page did not load the share button" };
 document.querySelectorAll("video").forEach(v => { v.muted = true; v.pause(); });
 const hover = (e) => { for (const t of ["pointerover", "pointerenter", "mouseover", "mouseenter", "mousemove"]) e.dispatchEvent(new MouseEvent(t, { bubbles: t !== "mouseenter" && t !== "pointerenter", cancelable: true, view: window })); };
 hover(icon);
@@ -709,10 +709,10 @@ for (let i = 0; i < 200 && !(btn instanceof Element); i++) {
   if (btn === "no panel" && i % 5 == 4) i == 19 ? icon.click() : hover(icon); // open it, or again where it closed
   if (btn === "not listed" && i % 5 == 4 && !scrollOn() && ++stuck > 3) break; // the list's end, once no more rows come
 }
-if (!(btn instanceof Element)) return { reply: !seen ? "分享面板没打开" : "抖音的分享面板里没有「" + name + "」" };
+if (!(btn instanceof Element)) return { reply: !seen ? "Share panel did not open" : "Douyin's share panel has no “" + name + "\"" };
 btn.click();
 for (let i = 0; i < 200 && window.__mdShare === undefined; i++) await sleep(100);
-return window.__mdShare || { reply: "等了 20 秒没见到发送" };
+return window.__mdShare || { reply: "Waited 20 seconds without seeing the send" };
 `
 
 // DeleteDanmaku takes back a bullet comment of the user's own, by its ID,

@@ -313,7 +313,7 @@ func TestHGLazyDiscoverHotSearchAndThemes(t *testing.T) {
 			return hg.HotSearch{
 				Guesses: []string{"战神归来"},
 				Boards: []hg.HotBoard{{
-					Name:  "短剧热搜榜",
+					Name:  "Short drama trending chart",
 					Items: []hg.HotItem{{Word: "闪婚总裁", Score: "1800万"}},
 				}},
 			}, nil
@@ -338,11 +338,11 @@ func TestHGLazyDiscoverHotSearchAndThemes(t *testing.T) {
 	}
 
 	// Focus search box to verify HotSearch dropdown renders guesses and board.
-	if err := tt.Click("搜索"); err != nil {
+	if err := tt.Click("Search"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !tt.HasText("猜你想搜") || !tt.HasText("战神归来") || !tt.HasText("闪婚总裁") {
+	if !tt.HasText("You might want to search") || !tt.HasText("战神归来") || !tt.HasText("闪婚总裁") {
 		t.Fatalf("hot search dropdown missing items: %q", tt.Texts())
 	}
 
@@ -444,7 +444,7 @@ func TestHGRankBoardSwitchSeriesAndActorNavigation(t *testing.T) {
 			contents := []hg.RankContent{
 				{
 					ID:       "drama",
-					Name:     "短剧",
+					Name:     "Short dramas",
 					Selected: true,
 					Boards: []hg.RankBoard{
 						{ID: "hot", Name: "热播榜", Selected: true},
@@ -453,7 +453,7 @@ func TestHGRankBoardSwitchSeriesAndActorNavigation(t *testing.T) {
 				},
 				{
 					ID:   "actor",
-					Name: "演员",
+					Name: "Actors",
 					Boards: []hg.RankBoard{
 						{ID: "star", Name: "人气榜", Selected: true},
 					},
@@ -505,7 +505,7 @@ func TestHGRankBoardSwitchSeriesAndActorNavigation(t *testing.T) {
 	a, tt := newHGTestApp(t, svc)
 	a.switchMode(modeHongguo)
 	tt.Frame()
-	if err := tt.Click("榜单"); err != nil {
+	if err := tt.Click("Charts"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -535,7 +535,7 @@ func TestHGRankBoardSwitchSeriesAndActorNavigation(t *testing.T) {
 	// Pop back to rank, switch to 演员 tab, click actor -> hgPagePerson.
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
-	if err := tt.Click("演员"); err != nil {
+	if err := tt.Click("Actors"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -597,7 +597,7 @@ func TestHGFilterPanelReloadAndDropStaleGen(t *testing.T) {
 	a, tt := newHGTestApp(t, svc)
 	a.switchMode(modeHongguo)
 	tt.Frame()
-	if err := tt.Click("分类"); err != nil {
+	if err := tt.Click("Categories"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -654,12 +654,12 @@ func TestHGSearchDropdownPutsEverySourceBelowSuggestions(t *testing.T) {
 	a.hg.suggestDelay = 10 * time.Millisecond
 	tt.Frame()
 	// 引力场 has a popover of its own; the shared dropdown is on the other pages.
-	if err := tt.Click("发现"); err != nil {
+	if err := tt.Click("Discover"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 
-	if err := tt.Click("搜索"); err != nil {
+	if err := tt.Click("Search"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Type("聚宝仙盆")
@@ -668,7 +668,7 @@ func TestHGSearchDropdownPutsEverySourceBelowSuggestions(t *testing.T) {
 
 	first, ok1 := tt.Find("聚宝仙盆第二季")
 	last, ok2 := tt.Find("聚宝仙盆第三季")
-	everywhere, ok3 := tt.Find("在所有来源中搜索")
+	everywhere, ok3 := tt.Find("Search all sources")
 	if !ok1 || !ok2 || !ok3 {
 		t.Fatalf("dropdown rows missing: %q", tt.Texts())
 	}
@@ -703,7 +703,7 @@ func TestHGSearchSuggestFilterAndEscape(t *testing.T) {
 	a.hg.suggestDelay = 10 * time.Millisecond
 	tt.Frame()
 
-	if err := tt.Click("搜索"); err != nil {
+	if err := tt.Click("Search"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Type("霸总")
@@ -745,7 +745,7 @@ func TestHGSearchSuggestFilterAndEscape(t *testing.T) {
 		t.Fatalf("expected filtered search result 霸总漫剧版: %q", tt.Texts())
 	}
 
-	if err := tt.Click("全部"); err != nil {
+	if err := tt.Click("All"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -788,7 +788,7 @@ func TestHGSearchEndsWhenPagesRepeat(t *testing.T) {
 	a.switchMode(modeHongguo)
 	tt.Frame()
 	a.hgSearch("万妖图录")
-	waitUntil(t, a, tt, "the list ends", func() bool { return tt.HasText("没有更多了") })
+	waitUntil(t, a, tt, "the list ends", func() bool { return tt.HasText("No more") })
 	for range 5 { // the end in view asks for nothing more
 		tt.Frame()
 		select {
@@ -864,11 +864,11 @@ func TestHGDetailFavoritePersistencePlayerAndTrackView(t *testing.T) {
 	}
 
 	// Click 追剧 -> persists to HistoryStore.
-	if err := tt.Click("追剧"); err != nil {
+	if err := tt.Click("Follows"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.hg.hist.IsFavorited("d1") || !tt.HasText("已追剧") {
+	if !a.hg.hist.IsFavorited("d1") || !tt.HasText("Following") {
 		t.Fatalf("expected series d1 favorited: fav=%v texts=%q", a.hg.hist.IsFavorited("d1"), tt.Texts())
 	}
 
@@ -882,7 +882,7 @@ func TestHGDetailFavoritePersistencePlayerAndTrackView(t *testing.T) {
 	}
 
 	// Clicking 开始播放 navigates cleanly to hgPagePlayer (PR-5 hook).
-	if err := tt.Click("开始播放"); err != nil {
+	if err := tt.Click("Start playing"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -936,14 +936,14 @@ func TestHGErrorBannerAnonymousLimitedAndResetRetry(t *testing.T) {
 	if !errInfo.CanResetDevice || !errInfo.CanOpenSettings {
 		t.Fatalf("expected CanResetDevice & CanOpenSettings true, got %+v", errInfo)
 	}
-	for _, want := range []string{"重试", "重置匿名设备", "红果设置"} {
+	for _, want := range []string{"Retry", "Reset anonymous device", "Hongguo settings"} {
 		if !tt.HasText(want) {
 			t.Fatalf("error banner missing action %q: %q", want, tt.Texts())
 		}
 	}
 
 	// Clicking 重置匿名设备 resets device and automatically retries the failing view.
-	if err := tt.Click("重置匿名设备"); err != nil {
+	if err := tt.Click("Reset anonymous device"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -1095,10 +1095,10 @@ func TestHGDetailUpcomingSeasonSwitchAndNewReleaseNote(t *testing.T) {
 	if calledS4 {
 		t.Fatalf("ListEpisodes should not be called for known upcoming season s4: calls=%v", epCalls)
 	}
-	if tt.HasText("正在加载剧集列表…") || tt.HasText("开始播放") || tt.HasText("更新至0集") {
+	if tt.HasText("Loading episode list…") || tt.HasText("Start playing") || tt.HasText("更新至0集") {
 		t.Fatalf("unexpected loading/play/0-ep text on upcoming season: %q", tt.Texts())
 	}
-	for _, want := range []string{"保镖第四季", "暂未上线", "该季暂未上线，上线后即可观看", "追剧"} {
+	for _, want := range []string{"保镖第四季", "暂未上线", "该季暂未上线，上线后即可观看", "Follows"} {
 		if !tt.HasText(want) {
 			t.Fatalf("upcoming season detail missing %q: %q", want, tt.Texts())
 		}
@@ -1145,7 +1145,7 @@ func TestHGTrackOpensOnRecentWithoutFavorites(t *testing.T) {
 		t.Fatalf("watched drama not shown on 追剧 page: %q", tt.Texts())
 	}
 
-	if err := tt.Click("我的追剧"); err != nil {
+	if err := tt.Click("My follows"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -1172,7 +1172,7 @@ func TestHGFilterFold(t *testing.T) {
 	a, tt := newHGTestApp(t, svc)
 	a.switchMode(modeHongguo)
 	tt.Frame()
-	if err := tt.Click("分类"); err != nil {
+	if err := tt.Click("Categories"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "filter loaded", func() bool { return a.hg.filterPanelLoaded && a.hg.filterResult.loaded })
@@ -1181,21 +1181,21 @@ func TestHGFilterFold(t *testing.T) {
 	}
 	waitUntil(t, a, tt, "古装 loaded", func() bool { return a.hg.filterResult.loaded && !a.hg.filterResult.loading })
 
-	if err := tt.Click("收起筛选"); err != nil {
+	if err := tt.Click("Collapse filters"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !tt.HasText("古装") || tt.HasText("全部题材") || tt.HasText("最高热度") || !tt.HasText("某部剧") {
 		t.Fatalf("folded: %q", tt.Texts())
 	}
-	if err := tt.Click("展开筛选"); err != nil {
+	if err := tt.Click("Expand filters"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !tt.HasText("全部题材") || !tt.HasText("最高热度") {
 		t.Fatalf("unfolded: %q", tt.Texts())
 	}
-	tt.Click("收起筛选")
+	tt.Click("Collapse filters")
 	tt.Frame()
 	if err := tt.Click("古装"); err != nil { // the pick unfolds too
 		t.Fatal(err)

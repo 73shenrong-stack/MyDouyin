@@ -82,12 +82,12 @@ const (
 
 func (b *biliMode) Channels(context.Context) ([]ChannelTab, error) {
 	return []ChannelTab{
-		{ID: biliChHome, Title: "首页", Kind: "grid"},
-		{ID: biliChDynamic, Title: "动态", Kind: "grid"},
-		{ID: biliChHot, Title: "热门", Kind: "grid"},
-		{ID: biliChPGC, Title: "番剧", Kind: "grid"},
-		{ID: biliChLive, Title: "直播", Kind: "live"},
-		{ID: biliChMine, Title: "我的", Kind: "mine"},
+		{ID: biliChHome, Title: "Home", Kind: "grid"},
+		{ID: biliChDynamic, Title: "Feed", Kind: "grid"},
+		{ID: biliChHot, Title: "Popular", Kind: "grid"},
+		{ID: biliChPGC, Title: "Anime", Kind: "grid"},
+		{ID: biliChLive, Title: "Live", Kind: "live"},
+		{ID: biliChMine, Title: "Me", Kind: "mine"},
 	}, nil
 }
 
@@ -114,7 +114,7 @@ func (b *biliMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 	)
 	switch q.Channel {
 	case biliChHome, "":
-		out.Filters = []FilterGroup{biliPartitionFilter("tid", "分区", bili.HomePartitions)}
+		out.Filters = []FilterGroup{biliPartitionFilter("tid", "Categories", bili.HomePartitions)}
 		if tid := adaptAtoi(q.Filter.Get("tid")); tid > 0 {
 			vs, more, err = svc.RegionFeed(ctx, tid, page)
 		} else {
@@ -123,7 +123,7 @@ func (b *biliMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 		}
 	case biliChDynamic:
 		if !svc.LoggedIn() {
-			return FeedPage{}, ErrNeedLogin("登录哔哩哔哩后查看动态")
+			return FeedPage{}, ErrNeedLogin("Log in to Bilibili to see the feed")
 		}
 		dp, derr := svc.DynamicVideos(ctx, q.Cursor)
 		if derr != nil {
@@ -134,9 +134,9 @@ func (b *biliMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 		return out, nil
 	case biliChHot:
 		// "" is 热门; every rank board, 全站 (0) too, goes by its number.
-		rank := FilterGroup{Key: "rid", Label: "排行榜", Options: []FilterOption{{Value: "", Label: "热门"}}}
+		rank := FilterGroup{Key: "rid", Label: "Rankings", Options: []FilterOption{{Value: "", Label: "Popular"}}}
 		for _, p := range bili.RankCategories {
-			rank.Options = append(rank.Options, FilterOption{Value: strconv.Itoa(p.ID), Label: p.Name + "排行"})
+			rank.Options = append(rank.Options, FilterOption{Value: strconv.Itoa(p.ID), Label: p.Name + "Rankings"})
 		}
 		out.Filters = []FilterGroup{rank}
 		if rid := q.Filter.Get("rid"); rid != "" {
@@ -145,7 +145,7 @@ func (b *biliMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 			vs, more, err = svc.Popular(ctx, page)
 		}
 	case biliChPGC:
-		out.Filters = []FilterGroup{biliPartitionFilter("type", "类型", bili.PGCCategories)}
+		out.Filters = []FilterGroup{biliPartitionFilter("type", "Type", bili.PGCCategories)}
 		st := max(1, adaptAtoi(q.Filter.Get("type")))
 		ss, smore, serr := svc.PGCIndex(ctx, st, page)
 		if serr != nil {
@@ -173,7 +173,7 @@ func (b *biliMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 	case biliChMine:
 		return b.mine(ctx, svc)
 	default:
-		return FeedPage{}, errNotFound("未知频道：" + q.Channel)
+		return FeedPage{}, errNotFound("Unknown channel: " + q.Channel)
 	}
 	if err != nil {
 		return FeedPage{}, err
@@ -188,14 +188,14 @@ func (b *biliMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 // mine is 我的: history, watch later and the first favorites folder.
 func (b *biliMode) mine(ctx context.Context, svc bili.Service) (FeedPage, error) {
 	if !svc.LoggedIn() {
-		return FeedPage{}, ErrNeedLogin("登录哔哩哔哩后查看我的")
+		return FeedPage{}, ErrNeedLogin("Log in to Bilibili to see Me")
 	}
 	var (
 		wg      sync.WaitGroup
 		hist    bili.HistoryPage
 		later   []bili.Video
 		favs    []bili.Video
-		favName = "收藏"
+		favName = "Favorites"
 		herr    error
 	)
 	wg.Add(3)
@@ -235,9 +235,9 @@ func (b *biliMode) mine(ctx context.Context, svc bili.Service) (FeedPage, error)
 		}
 		hcards = append(hcards, c)
 	}
-	shelves := []Shelf{{ID: "history", Title: "历史记录", Aspect: Aspect16x9, Items: adaptCards(hcards)}}
+	shelves := []Shelf{{ID: "history", Title: "History", Aspect: Aspect16x9, Items: adaptCards(hcards)}}
 	if len(later) > 0 {
-		shelves = append(shelves, Shelf{ID: "later", Title: "稍后再看", Aspect: Aspect16x9, Items: b.videoCards(later)})
+		shelves = append(shelves, Shelf{ID: "later", Title: "Watch Later", Aspect: Aspect16x9, Items: b.videoCards(later)})
 	}
 	if len(favs) > 0 {
 		shelves = append(shelves, Shelf{ID: "fav", Title: favName, Aspect: Aspect16x9, Items: b.videoCards(favs)})
@@ -261,7 +261,7 @@ func (b *biliMode) videoCard(v bili.Video) MediaCard {
 		sub = v.PubDate.Format("2006-01-02")
 	}
 	if v.Stat.View > 0 {
-		sub = strings.TrimPrefix(sub+" · "+adaptCount(v.Stat.View)+"播放", " · ")
+		sub = strings.TrimPrefix(sub+" · "+adaptCount(v.Stat.View)+" views", " · ")
 	}
 	return MediaCard{
 		Source: ModeBili, ID: v.BVID, Title: v.Title, Subtitle: sub,
@@ -294,13 +294,13 @@ func (b *biliMode) liveCard(r bili.LiveRoom) MediaCard {
 	}
 	sub := r.AreaName
 	if r.Online > 0 {
-		sub = strings.TrimPrefix(sub+" · "+adaptCount(r.Online)+"人气", " · ")
+		sub = strings.TrimPrefix(sub+" · "+adaptCount(r.Online)+" popular", " · ")
 	}
 	return MediaCard{
 		Source: ModeBili, ID: biliLiveKey(r.RoomID), Title: r.Title, Subtitle: sub,
 		Author: r.UName, AuthorID: adaptID(r.UID),
 		Cover:       b.e.ImageURL(ModeBili, bili.NormalizeImageURL(cover)),
-		CoverFormat: "auto", Aspect: Aspect16x9, Badge: "直播", IsLive: r.LiveStatus == 1,
+		CoverFormat: "auto", Aspect: Aspect16x9, Badge: "Live", IsLive: r.LiveStatus == 1,
 		Extra: map[string]any{"roomId": r.RoomID},
 	}
 }
@@ -337,7 +337,7 @@ func parseBiliID(id string) (biliTarget, error) {
 			return biliTarget{bvid: bv}, nil
 		}
 	}
-	return biliTarget{}, errBadRequest("无法识别的 B站 id：" + id)
+	return biliTarget{}, errBadRequest("Unrecognized Bilibili id: " + id)
 }
 
 func (b *biliMode) detail(ctx context.Context, bvid string) (bili.VideoDetail, error) {
@@ -383,7 +383,7 @@ func (b *biliMode) pgcEpisodes(s bili.PGCSeason) []Episode {
 	for i, ep := range s.Episodes {
 		title := strings.TrimSpace(ep.Title + " " + ep.LongTitle)
 		if _, err := strconv.Atoi(ep.Title); err == nil {
-			title = strings.TrimSpace("第" + ep.Title + "话 " + ep.LongTitle)
+			title = strings.TrimSpace("Ep " + ep.Title + " " + ep.LongTitle)
 		}
 		eps = append(eps, Episode{
 			Index: i, ID: "ep" + strconv.FormatInt(ep.EPID, 10), Title: title, Ref: ep.EPID,
@@ -436,7 +436,7 @@ func (b *biliMode) Detail(ctx context.Context, q DetailQuery) (Detail, error) {
 		card := b.liveCard(r)
 		return Detail{
 			Card: card, Description: r.ParentAreaName + " · " + r.AreaName,
-			Routes:        []Route{{ID: biliRouteParts, Name: "直播", Episodes: []Episode{{Index: 0, ID: card.ID, Title: r.Title}}}},
+			Routes:        []Route{{ID: biliRouteParts, Name: "Live", Episodes: []Episode{{Index: 0, ID: card.ID, Title: r.Title}}}},
 			ResumeRouteID: biliRouteParts, CanFollow: r.UID > 0,
 		}, nil
 	case t.season > 0 || t.ep > 0:
@@ -447,7 +447,7 @@ func (b *biliMode) Detail(ctx context.Context, q DetailQuery) (Detail, error) {
 		card := b.seasonCard(s)
 		d := Detail{
 			Card: card, Description: s.Evaluate, Area: s.Areas,
-			Routes:        []Route{{ID: biliRouteParts, Name: "正片", Episodes: b.pgcEpisodes(s)}},
+			Routes:        []Route{{ID: biliRouteParts, Name: "Main feature", Episodes: b.pgcEpisodes(s)}},
 			ResumeRouteID: biliRouteParts,
 		}
 		if t.ep > 0 {
@@ -465,7 +465,7 @@ func (b *biliMode) Detail(ctx context.Context, q DetailQuery) (Detail, error) {
 	}
 	d := Detail{
 		Card: b.videoCard(v.Video), Description: v.Desc,
-		Routes:        []Route{{ID: biliRouteParts, Name: "选集", Episodes: biliPartEpisodes(v)}},
+		Routes:        []Route{{ID: biliRouteParts, Name: "Episodes", Episodes: biliPartEpisodes(v)}},
 		ResumeRouteID: biliRouteParts, CanCollect: true, CanFollow: v.Owner.MID > 0,
 	}
 	if v.TName != "" {
@@ -475,7 +475,7 @@ func (b *biliMode) Detail(ctx context.Context, q DetailQuery) (Detail, error) {
 		d.Year = strconv.Itoa(v.PubDate.Year())
 	}
 	if v.Season != nil && len(v.Season.Episodes) > 1 {
-		d.Routes = append(d.Routes, Route{ID: biliRouteSeason, Name: "合集·" + v.Season.Title, Episodes: biliSeasonEpisodes(v.Season)})
+		d.Routes = append(d.Routes, Route{ID: biliRouteSeason, Name: "Collection·" + v.Season.Title, Episodes: biliSeasonEpisodes(v.Season)})
 	}
 	rctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
@@ -516,7 +516,7 @@ func (b *biliMode) Comments(ctx context.Context, id, cursor string) (CommentPage
 		}
 	}
 	if aid <= 0 {
-		return CommentPage{}, ErrUnsupported("这里没有评论")
+		return CommentPage{}, ErrUnsupported("No comments here")
 	}
 	p, err := b.service().Comments(ctx, aid, cursor, 3)
 	if err != nil {
@@ -601,10 +601,10 @@ func (b *biliMode) playVideo(ctx context.Context, scope *PlayScope, bvid string,
 	if err != nil {
 		return PlaySession{}, err
 	}
-	routes := []RouteRef{{ID: biliRouteParts, Name: "选集", Active: true}}
+	routes := []RouteRef{{ID: biliRouteParts, Name: "Episodes", Active: true}}
 	hasSeason := d.Season != nil && len(d.Season.Episodes) > 1
 	if hasSeason {
-		routes = append(routes, RouteRef{ID: biliRouteSeason, Name: "合集"})
+		routes = append(routes, RouteRef{ID: biliRouteSeason, Name: "Collection"})
 	}
 	episodes := biliPartEpisodes(d)
 	part := min(max(req.EpisodeIndex, 0), max(len(d.Pages)-1, 0))
@@ -626,7 +626,7 @@ func (b *biliMode) playVideo(ctx context.Context, scope *PlayScope, bvid string,
 		}
 	}
 	if len(d.Pages) == 0 {
-		return PlaySession{}, ErrUpstream(errors.New("这个视频没有可播放的分P"))
+		return PlaySession{}, ErrUpstream(errors.New("This video has no playable parts"))
 	}
 	pg := d.Pages[part]
 	b.rememberRef(pg.CID, d.AID, pg.CID)
@@ -704,7 +704,7 @@ func (b *biliMode) playPGC(ctx context.Context, scope *PlayScope, t biliTarget, 
 		return PlaySession{}, err
 	}
 	if len(s.Episodes) == 0 {
-		return PlaySession{}, ErrUpstream(errors.New("这部番剧还没有可播放的剧集"))
+		return PlaySession{}, ErrUpstream(errors.New("This anime has no playable episodes yet"))
 	}
 	idx := min(max(req.EpisodeIndex, 0), len(s.Episodes)-1)
 	want := t.ep
@@ -734,7 +734,7 @@ func (b *biliMode) playPGC(ctx context.Context, scope *PlayScope, t biliTarget, 
 		out.DurationSec = int(ep.Duration.Seconds())
 	}
 	out.Episodes, out.CurrentEpisodeIndex = eps, idx
-	out.Routes = []RouteRef{{ID: biliRouteParts, Name: "正片", Active: true}}
+	out.Routes = []RouteRef{{ID: biliRouteParts, Name: "Main feature", Active: true}}
 	out.Danmaku = DanmakuInfo{Supported: true, Mode: "vod", Endpoint: biliDanmakuEndpoint(out.ID, idx)}
 	return out, nil
 }
@@ -785,7 +785,7 @@ func (b *biliMode) openPlayback(ctx context.Context, scope *PlayScope, svc bili.
 	}
 	if streamURL == "" {
 		if lastErr == nil {
-			lastErr = errors.New("未获取到可播放的视频地址")
+			lastErr = errors.New("No playable video URL obtained")
 		}
 		return PlaySession{}, ErrUpstream(lastErr)
 	}
@@ -796,7 +796,7 @@ func (b *biliMode) openPlayback(ctx context.Context, scope *PlayScope, svc bili.
 			label = bili.QualityLabel(q.QN)
 		}
 		if q.NeedVIP {
-			label += " 大会员"
+			label += " Premium"
 		}
 		s.Qualities = append(s.Qualities, Quality{ID: strconv.Itoa(q.QN), Label: label, Active: q.QN == active})
 	}
@@ -849,7 +849,7 @@ func (b *biliMode) subtitles(scope *PlayScope, svc bili.Service, tracks []bili.S
 	if zh != nil && en != nil {
 		zu, eu := zh.URL, en.URL
 		out = append([]Subtitle{{
-			ID: "zh-en", Label: "中英双语", Lang: "zh-Hans", Format: "vtt", Bilingual: true,
+			ID: "zh-en", Label: "Chinese-English bilingual", Lang: "zh-Hans", Format: "vtt", Bilingual: true,
 			URL: scope.Subtitle("vtt", func(ctx context.Context) (string, error) {
 				zc, err := svc.FetchSubtitle(ctx, zu)
 				if err != nil {
@@ -902,10 +902,10 @@ func (b *biliMode) playLive(ctx context.Context, scope *PlayScope, room int64, r
 		return PlaySession{}, err
 	}
 	if pb.LiveStatus != 1 && len(pb.URLs) == 0 {
-		return PlaySession{}, ErrUnsupported("主播还没有开播")
+		return PlaySession{}, ErrUnsupported("The streamer is not live yet")
 	}
 	if len(pb.URLs) == 0 {
-		return PlaySession{}, ErrUpstream(errors.New("未获取到直播流地址"))
+		return PlaySession{}, ErrUpstream(errors.New("No live stream address obtained"))
 	}
 	u, err := scope.Stream(ctx, pb.URLs[0], media.StreamOptions{Headers: pb.MediaHeaders, Client: svc.MediaClient()}, false)
 	if err != nil {
@@ -915,7 +915,7 @@ func (b *biliMode) playLive(ctx context.Context, scope *PlayScope, room int64, r
 		ID: biliLiveKey(room), Title: pb.Title, Author: pb.UName, Subtitle: pb.AreaName,
 		Cover: b.e.ImageURL(ModeBili, pb.Face), IsLive: true, AspectRatio: 16.0 / 9,
 		StreamURL: u, StreamType: adaptStreamType(pb.URLs[0]),
-		Routes: []RouteRef{{ID: biliRouteParts, Name: "直播", Active: true}},
+		Routes: []RouteRef{{ID: biliRouteParts, Name: "Live", Active: true}},
 		Danmaku: DanmakuInfo{Supported: true, Mode: "live",
 			WSEndpoint: "/api/v1/danmaku/ws?" + url.Values{"source": {string(ModeBili)}, "roomId": {strconv.FormatInt(room, 10)}}.Encode()},
 		Actions: PlayActions{LikeCount: pb.Online},
@@ -929,7 +929,7 @@ func (b *biliMode) playLive(ctx context.Context, scope *PlayScope, room int64, r
 func (b *biliMode) LiveDanmaku(ctx context.Context, roomID string, connected func(), send func(DanmakuItem)) error {
 	room, _ := strconv.ParseInt(roomID, 10, 64)
 	if room <= 0 {
-		return errBadRequest("缺少 roomId")
+		return errBadRequest("Missing roomId")
 	}
 	stop, err := b.service().LiveConnect(ctx, room, func(ev bili.LiveEvent) {
 		if (ev.Kind == bili.LiveEventDanmaku || ev.Kind == bili.LiveEventSuperChat) && ev.Text != "" {
@@ -960,14 +960,14 @@ func (b *biliMode) Danmaku(ctx context.Context, id string, ep, seg int) ([]Danma
 	)
 	switch {
 	case t.room > 0:
-		return nil, ErrUnsupported("直播弹幕走 WebSocket")
+		return nil, ErrUnsupported("Live danmaku uses WebSocket")
 	case t.season > 0 || t.ep > 0:
 		s, err := b.season(ctx, t)
 		if err != nil {
 			return nil, err
 		}
 		if ep < 0 || ep >= len(s.Episodes) {
-			return nil, errBadRequest("没有这一集")
+			return nil, errBadRequest("No such episode")
 		}
 		cid, dur = s.Episodes[ep].CID, s.Episodes[ep].Duration
 	default:
@@ -976,7 +976,7 @@ func (b *biliMode) Danmaku(ctx context.Context, id string, ep, seg int) ([]Danma
 			return nil, err
 		}
 		if ep < 0 || ep >= len(d.Pages) {
-			return nil, errBadRequest("没有这一P")
+			return nil, errBadRequest("No such part")
 		}
 		cid, dur = d.Pages[ep].CID, d.Pages[ep].Duration
 	}
@@ -1013,7 +1013,7 @@ func (b *biliMode) Danmaku(ctx context.Context, id string, ep, seg int) ([]Danma
 func (b *biliMode) Interact(ctx context.Context, in Interaction) (PlayActions, error) {
 	svc := b.service()
 	if !svc.LoggedIn() {
-		return PlayActions{}, ErrNeedLogin("登录哔哩哔哩后才能" + biliActionName(in.Action))
+		return PlayActions{}, ErrNeedLogin("Log in to Bilibili to" + biliActionName(in.Action))
 	}
 	t, err := parseBiliID(in.ID)
 	if err != nil {
@@ -1027,7 +1027,7 @@ func (b *biliMode) Interact(ctx context.Context, in Interaction) (PlayActions, e
 			}
 			return PlayActions{CanFollow: true, Followed: in.On}, nil
 		}
-		return PlayActions{}, ErrUnsupported("这里不支持" + biliActionName(in.Action))
+		return PlayActions{}, ErrUnsupported("Not supported here" + biliActionName(in.Action))
 	}
 	d, err := b.detail(ctx, t.bvid)
 	if err != nil {
@@ -1049,7 +1049,7 @@ func (b *biliMode) Interact(ctx context.Context, in Interaction) (PlayActions, e
 	case "follow":
 		err = svc.FollowAuthor(ctx, mid, in.On)
 	default:
-		return PlayActions{}, errBadRequest("未知操作：" + in.Action)
+		return PlayActions{}, errBadRequest("Unknown action: " + in.Action)
 	}
 	if err != nil {
 		return PlayActions{}, err
@@ -1089,15 +1089,15 @@ func (b *biliMode) collect(ctx context.Context, svc bili.Service, aid int64, on 
 func biliActionName(a string) string {
 	switch a {
 	case "like":
-		return "点赞"
+		return "Like"
 	case "coin":
-		return "投币"
+		return "Give coin"
 	case "triple":
-		return "三连"
+		return "Triple"
 	case "collect":
-		return "收藏"
+		return "Favorites"
 	case "follow":
-		return "关注"
+		return "Follow"
 	}
 	return a
 }
@@ -1171,12 +1171,12 @@ func (b *biliMode) QRStart(ctx context.Context) (QRStart, error) {
 	if err != nil {
 		return QRStart{}, err
 	}
-	return QRStart{SessionID: qr.Key, QRURL: qr.URL, ExpiresInSec: 180, Hint: "打开哔哩哔哩 App 扫码登录"}, nil
+	return QRStart{SessionID: qr.Key, QRURL: qr.URL, ExpiresInSec: 180, Hint: "Open the Bilibili app and scan to log in"}, nil
 }
 
 func (b *biliMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 	if id == "" {
-		return QRPoll{}, errBadRequest("缺少 sessionId")
+		return QRPoll{}, errBadRequest("Missing sessionId")
 	}
 	r, err := b.service().QRPoll(ctx, id)
 	if err != nil {
@@ -1184,9 +1184,9 @@ func (b *biliMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 	}
 	switch r.Status {
 	case bili.QRScanned:
-		return QRPoll{Status: QRScanned, Message: adaptFirst(r.Message, "已扫码，请在手机上确认")}, nil
+		return QRPoll{Status: QRScanned, Message: adaptFirst(r.Message, "Scanned. Confirm on your phone")}, nil
 	case bili.QRExpired:
-		return QRPoll{Status: QRExpired, Message: adaptFirst(r.Message, "二维码已过期")}, nil
+		return QRPoll{Status: QRExpired, Message: adaptFirst(r.Message, "QR code expired")}, nil
 	case bili.QRSuccess:
 		b.details.clear()
 		return QRPoll{Status: QRConfirmed, Account: r.Account.Name}, nil
@@ -1208,7 +1208,7 @@ func (b *biliMode) ImportAuth(ctx context.Context, raw []byte) (AuthState, error
 		return AuthState{}, err
 	}
 	if b.cfg.ProfileDir == "" {
-		return AuthState{}, errBadRequest("没有可写的配置目录")
+		return AuthState{}, errBadRequest("No writable config directory")
 	}
 	data, _ := json.MarshalIndent(s, "", "  ")
 	if err := writeFileAtomic(filepath.Join(b.cfg.ProfileDir, "bilibili-session.json"), data); err != nil {
@@ -1221,9 +1221,9 @@ func (b *biliMode) ImportAuth(ctx context.Context, raw []byte) (AuthState, error
 		b.svc = newBiliService(b.cfg)
 		b.mu.Unlock()
 		if err == nil {
-			err = errors.New("Cookie 已失效")
+			err = errors.New("Cookie has expired")
 		}
-		return AuthState{}, ErrNeedLogin("导入的哔哩哔哩登录无效：" + err.Error())
+		return AuthState{}, ErrNeedLogin("The imported Bilibili login is invalid: " + err.Error())
 	}
 	b.mu.Lock()
 	b.svc = svc
@@ -1242,7 +1242,7 @@ func parseBiliSession(raw []byte) (bili.Session, error) {
 	if json.Unmarshal(raw, &header) != nil {
 		var m map[string]any
 		if err := json.Unmarshal(raw, &m); err != nil {
-			return s, errBadRequest("登录数据不是 JSON")
+			return s, errBadRequest("Login data is not JSON")
 		}
 		if c, ok := m["cookie"].(string); ok {
 			header = c
@@ -1268,7 +1268,7 @@ func parseBiliSession(raw []byte) (bili.Session, error) {
 
 func biliSessionOK(s bili.Session) error {
 	if s.SESSDATA == "" || s.BiliJCT == "" {
-		return errBadRequest("缺少 SESSDATA 或 bili_jct")
+		return errBadRequest("Missing SESSDATA or bili_jct")
 	}
 	return nil
 }

@@ -72,47 +72,47 @@ type base struct{}
 
 func (base) Info(context.Context) ModeInfo { return ModeInfo{Ready: true} }
 func (base) Channels(context.Context) ([]ChannelTab, error) {
-	return nil, ErrUnsupported("该模式没有频道")
+	return nil, ErrUnsupported("This mode has no channels")
 }
 func (base) Feed(context.Context, FeedQuery) (FeedPage, error) {
-	return FeedPage{}, ErrUnsupported("该模式没有内容流")
+	return FeedPage{}, ErrUnsupported("This mode has no content feed")
 }
 func (base) Detail(context.Context, DetailQuery) (Detail, error) {
-	return Detail{}, ErrUnsupported("该模式没有详情页")
+	return Detail{}, ErrUnsupported("This mode has no detail page")
 }
 func (base) Comments(context.Context, string, string) (CommentPage, error) {
-	return CommentPage{}, ErrUnsupported("该模式没有评论")
+	return CommentPage{}, ErrUnsupported("This mode has no comments")
 }
 func (base) Search(context.Context, string, string) (SearchSection, error) {
-	return SearchSection{}, ErrUnsupported("该模式不支持搜索")
+	return SearchSection{}, ErrUnsupported("This mode does not support search")
 }
 func (base) Suggest(context.Context, string) ([]string, error) { return nil, nil }
 func (base) Hot(context.Context) ([]string, error)             { return nil, nil }
 func (base) Play(context.Context, *PlayScope, PlayRequest) (PlaySession, error) {
-	return PlaySession{}, ErrUnsupported("该模式暂不能播放")
+	return PlaySession{}, ErrUnsupported("This mode can't play right now")
 }
 func (base) Report(context.Context, ProgressReport) error { return nil }
 func (base) Interact(context.Context, Interaction) (PlayActions, error) {
-	return PlayActions{}, ErrUnsupported("该模式不支持互动")
+	return PlayActions{}, ErrUnsupported("This mode does not support interaction")
 }
 func (base) Danmaku(context.Context, string, int, int) ([]DanmakuItem, error) {
-	return nil, ErrUnsupported("该模式没有弹幕")
+	return nil, ErrUnsupported("This mode has no danmaku")
 }
 func (base) LiveDanmaku(context.Context, string, func(), func(DanmakuItem)) error {
-	return ErrUnsupported("该模式没有直播弹幕")
+	return ErrUnsupported("This mode has no live danmaku")
 }
 func (base) Image(context.Context, string) ([]byte, string, bool, error) {
 	return nil, "", false, nil
 }
 func (base) Auth(context.Context) AuthState { return AuthState{} }
 func (base) QRStart(context.Context) (QRStart, error) {
-	return QRStart{}, ErrUnsupported("该模式不支持扫码登录")
+	return QRStart{}, ErrUnsupported("This mode does not support QR login")
 }
 func (base) QRPoll(context.Context, string) (QRPoll, error) {
-	return QRPoll{}, ErrUnsupported("该模式不支持扫码登录")
+	return QRPoll{}, ErrUnsupported("This mode does not support QR login")
 }
 func (base) ImportAuth(context.Context, []byte) (AuthState, error) {
-	return AuthState{}, ErrUnsupported("该模式不支持导入登录")
+	return AuthState{}, ErrUnsupported("This mode does not support login import")
 }
 func (base) Logout(context.Context) error               { return nil }
 func (base) Recent(context.Context) ([]hub.Item, error) { return nil, nil }
@@ -122,12 +122,12 @@ func (base) Close()                                     {}
 
 // modeMeta is each mode's static card.
 var modeMeta = map[Mode]ModeInfo{
-	ModeTVBox:   {ID: ModeTVBox, Name: "MyTV", Label: "影视", AccentColor: "#0EA5E9"},
-	ModeBili:    {ID: ModeBili, Name: "MyBili", Label: "B站", AccentColor: "#FB7299"},
-	ModeHongguo: {ID: ModeHongguo, Name: "MyHongguo", Label: "红果短剧", AccentColor: "#FF4D4F", IsVertical: true},
-	ModeRenren:  {ID: ModeRenren, Name: "MyRenren", Label: "人人视频", AccentColor: "#00B2FF"},
+	ModeTVBox:   {ID: ModeTVBox, Name: "MyTV", Label: "Film & TV", AccentColor: "#0EA5E9"},
+	ModeBili:    {ID: ModeBili, Name: "MyBili", Label: "Bilibili", AccentColor: "#FB7299"},
+	ModeHongguo: {ID: ModeHongguo, Name: "MyHongguo", Label: "Hongguo Short Dramas", AccentColor: "#FF4D4F", IsVertical: true},
+	ModeRenren:  {ID: ModeRenren, Name: "MyRenren", Label: "Renren Video", AccentColor: "#00B2FF"},
 	ModeYouTube: {ID: ModeYouTube, Name: "MyYouTube", Label: "YouTube", AccentColor: "#FF0033"},
-	ModeDouyin:  {ID: ModeDouyin, Name: "MyDouyin", Label: "抖音", AccentColor: "#FE2C55", IsVertical: true},
+	ModeDouyin:  {ID: ModeDouyin, Name: "MyDouyin", Label: "Douyin", AccentColor: "#FE2C55", IsVertical: true},
 	ModeTikTok:  {ID: ModeTikTok, Name: "MyTikTok", Label: "TikTok", AccentColor: "#25F4EE", IsVertical: true},
 }
 
@@ -167,7 +167,7 @@ func (l *lazyMode) get(e *env) (adapter, error) {
 	}
 	newFn := constructors[l.mode]
 	if newFn == nil {
-		return nil, ErrUnsupported(modeMeta[l.mode].Label + " 尚未接入")
+		return nil, ErrUnsupported(modeMeta[l.mode].Label + " is not connected yet")
 	}
 	a, err := newFn(e)
 	if err != nil {

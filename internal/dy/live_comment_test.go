@@ -15,7 +15,7 @@ func TestSendLiveCommentRequiresExplicitConfirmation(t *testing.T) {
 	}{
 		{`{"status_code":0,"data":{"msg_id_str":"7700000000000000001","content":"你好吗? 👋","user":{"nickname":"小明"}}}`, ""},
 		{`{"status_code":50001,"data":{"prompts":"禁止发言"}}`, "禁止发言"},
-		{`{"status_code":50008}`, "评论超出抖音的字数限制"},
+		{`{"status_code":50008}`, "The comment exceeds Douyin's length limit"},
 		{`{"data":{"status_code":0}}`, "没收到抖音的发送确认"},
 	} {
 		calls := 0

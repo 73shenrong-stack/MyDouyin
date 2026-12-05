@@ -12,11 +12,11 @@ func TestAccountSwitchDropsTheAccountBefore(t *testing.T) {
 	none := func() ([]dy.Video, error) { return nil, nil }
 	a := withRoots(&app{pages: []*page{stub("推荐", 2)}})
 	a.feed.next, a.picks.next = none, none
-	a.follow = stub("关注", 3)
+	a.follow = stub("Follow", 3)
 	a.follow.restart = func() dy.Pager[dy.Video] { return none }
 	a.tabPages = map[int]*page{0: a.picks}
-	mine := stub("作品", 1)
-	a.mine = map[string]*page{"作品": mine}
+	mine := stub("Posts", 1)
+	a.mine = map[string]*page{"Posts": mine}
 	a.pages = []*page{mine, stub("@某人", 1)}
 	a.mineFrom = []*page{a.feed}
 	a.me, a.follows, a.unread, a.signedIn = dy.User{ID: "secA", Name: "大号"}, []dy.User{{ID: "x"}}, 3, true

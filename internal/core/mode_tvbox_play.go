@@ -80,7 +80,7 @@ func (t *tvboxMode) vodDetail(ctx context.Context, site tvbox.Site, vodID string
 		return nil, t.siteErr(site, err)
 	}
 	if len(d.Routes) == 0 {
-		return nil, ErrUnsupported("这部影片没有可播放的剧集")
+		return nil, ErrUnsupported("This title has no playable episodes")
 	}
 	t.mu.Lock()
 	if len(t.details) >= tvboxDetailCache {
@@ -127,7 +127,7 @@ func (t *tvboxMode) find(ctx context.Context, title string) (tvbox.Vod, error) {
 		}
 	})
 	if best.ID == "" {
-		return tvbox.Vod{}, errNotFound("片源里没有找到「" + title + "」")
+		return tvbox.Vod{}, errNotFound("Not found in the sources: \"" + title + "\"")
 	}
 	return best, nil
 }
@@ -149,9 +149,9 @@ func tvboxSplit(s string) []string {
 func tvboxRoutes(routes []tvbox.PlayRoute) []Route {
 	out := make([]Route, 0, len(routes))
 	for i, r := range routes {
-		rt := Route{ID: "route-" + strconv.Itoa(i), Name: tvFirst(r.Flag, fmt.Sprintf("线路 %d", i+1)), Episodes: make([]Episode, 0, len(r.Episodes))}
+		rt := Route{ID: "route-" + strconv.Itoa(i), Name: tvFirst(r.Flag, fmt.Sprintf("Line %d", i+1)), Episodes: make([]Episode, 0, len(r.Episodes))}
 		for j, ep := range r.Episodes {
-			rt.Episodes = append(rt.Episodes, Episode{Index: j, ID: strconv.Itoa(j), Title: tvFirst(ep.Name, fmt.Sprintf("第%d集", j+1)), Extra: map[string]any{}})
+			rt.Episodes = append(rt.Episodes, Episode{Index: j, ID: strconv.Itoa(j), Title: tvFirst(ep.Name, fmt.Sprintf("Ep %d", j+1)), Extra: map[string]any{}})
 		}
 		out = append(out, rt)
 	}
@@ -161,7 +161,7 @@ func tvboxRoutes(routes []tvbox.PlayRoute) []Route {
 func (t *tvboxMode) diskDetail(libID, filePath string) (Detail, error) {
 	lib, ok := t.library(libID)
 	if !ok {
-		return Detail{}, errNotFound("网盘已被移除")
+		return Detail{}, errNotFound("The cloud drive has been removed")
 	}
 	card := t.diskCard(lib, filePath)
 	out := Detail{
@@ -231,7 +231,7 @@ func (t *tvboxMode) Play(ctx context.Context, scope *PlayScope, req PlayRequest)
 		ei = n
 	}
 	if ei < 0 || ei >= len(d.Routes[ri].Episodes) {
-		return PlaySession{}, errBadRequest("这条线路没有第 " + strconv.Itoa(ei+1) + " 集")
+		return PlaySession{}, errBadRequest("This line has no " + strconv.Itoa(ei+1) + " eps")
 	}
 	res, ri, err := t.resolve(ctx, site, d.Routes, ri, ei)
 	if err != nil {
@@ -246,7 +246,7 @@ func (t *tvboxMode) Play(ctx context.Context, scope *PlayScope, req PlayRequest)
 	opts := media.StreamOptions{Headers: res.Headers, Client: t.svc.MediaClient(), FilterAds: t.store.LoadState().AdsFiltered()}
 	u, err := scope.Stream(ctx, src, opts, true)
 	if err != nil {
-		return PlaySession{}, ErrUpstream(fmt.Errorf("视频流打不开：%w", err))
+		return PlaySession{}, ErrUpstream(fmt.Errorf("Video stream can't be opened: %w", err))
 	}
 	v := d.Vod
 	s := PlaySession{
@@ -257,7 +257,7 @@ func (t *tvboxMode) Play(ctx context.Context, scope *PlayScope, req PlayRequest)
 		Actions: PlayActions{CanCollect: true, Collected: t.store.IsFavorite(site.Key, vodID)},
 	}
 	for i, r := range d.Routes {
-		s.Routes = append(s.Routes, RouteRef{ID: "route-" + strconv.Itoa(i), Name: tvFirst(r.Flag, fmt.Sprintf("线路 %d", i+1)), Active: i == ri})
+		s.Routes = append(s.Routes, RouteRef{ID: "route-" + strconv.Itoa(i), Name: tvFirst(r.Flag, fmt.Sprintf("Line %d", i+1)), Active: i == ri})
 	}
 	if seen && hist.EpisodeIdx == ei && (hist.Duration == 0 || hist.Position < hist.Duration-15*time.Second) {
 		s.ResumePositionSec = int(hist.Position.Seconds())
@@ -327,7 +327,7 @@ func tvboxStream(res *tvbox.PlayResult, quality string) (string, []Quality) {
 	}
 	qs := make([]Quality, 0, len(res.Streams))
 	for i, st := range res.Streams {
-		qs = append(qs, Quality{ID: strconv.Itoa(i), Label: tvFirst(st.Label, fmt.Sprintf("画质 %d", i+1)), Active: i == pick})
+		qs = append(qs, Quality{ID: strconv.Itoa(i), Label: tvFirst(st.Label, fmt.Sprintf("Quality %d", i+1)), Active: i == pick})
 	}
 	if pick < len(res.Streams) && res.Streams[pick].URL != "" {
 		return res.Streams[pick].URL, qs
@@ -365,7 +365,7 @@ func (t *tvboxMode) subtitles(scope *PlayScope, res *tvbox.PlayResult) []Subtitl
 			return tvboxVTT(cues), nil
 		}
 		out = append(out, Subtitle{
-			ID: strconv.Itoa(i), Label: tvFirst(track.Name, track.Lang, fmt.Sprintf("字幕 %d", i+1)), Lang: track.Lang,
+			ID: strconv.Itoa(i), Label: tvFirst(track.Name, track.Lang, fmt.Sprintf("Subtitles %d", i+1)), Lang: track.Lang,
 			URL: scope.Subtitle("vtt", fetch), Format: "vtt",
 		})
 	}
@@ -389,7 +389,7 @@ func tvboxVTTTime(d time.Duration) string {
 func (t *tvboxMode) playDisk(ctx context.Context, scope *PlayScope, libID, filePath string) (PlaySession, error) {
 	lib, ok := t.library(libID)
 	if !ok {
-		return PlaySession{}, errNotFound("网盘已被移除")
+		return PlaySession{}, errNotFound("The cloud drive has been removed")
 	}
 	rctx, cancel := context.WithTimeout(ctx, tvboxRequestTimeout)
 	r, err := t.svc.PlayRemote(rctx, lib, filePath)
@@ -401,7 +401,7 @@ func (t *tvboxMode) playDisk(ctx context.Context, scope *PlayScope, libID, fileP
 	opts := media.StreamOptions{Headers: r.Headers, Client: t.svc.MediaClient(), FilterAds: t.store.LoadState().AdsFiltered()}
 	u, err := scope.Stream(ctx, r.URL, opts, true)
 	if err != nil {
-		return PlaySession{}, ErrUpstream(fmt.Errorf("视频流打不开：%w", err))
+		return PlaySession{}, ErrUpstream(fmt.Errorf("Video stream can't be opened: %w", err))
 	}
 	card := t.diskCard(lib, filePath)
 	key := tvboxRemotePrefix + lib.ID
@@ -452,7 +452,7 @@ func (t *tvboxMode) Report(_ context.Context, r ProgressReport) error {
 // Interact keeps favorites (collect) in MyTV's store.
 func (t *tvboxMode) Interact(ctx context.Context, in Interaction) (PlayActions, error) {
 	if in.Action != "collect" {
-		return PlayActions{}, ErrUnsupported("MyTV 只能收藏")
+		return PlayActions{}, ErrUnsupported("MyTV can only favorite")
 	}
 	siteKey, vodID, err := splitTVBoxID(in.ID, "")
 	if err != nil {

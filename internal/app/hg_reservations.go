@@ -65,13 +65,13 @@ func (a *app) hgToggleReservation(s hg.Series, season string) {
 	cloudRes := a.hgCloudReserved(s.ID)
 	if _, ok := h.res.Get(s.ID); ok {
 		if err := h.res.Unreserve(s.ID); err != nil {
-			a.toast = "取消预约失败：" + err.Error()
+			a.toast = "Failed to cancel reservation: " + err.Error()
 			return
 		}
 		if cloudRes {
-			a.toast = "已取消本机上线提醒（红果账号预约请在手机端管理）"
+			a.toast = "Local release reminder cancelled (manage Hongguo account reservations in the phone app)"
 		} else {
-			a.toast = "已取消预约"
+			a.toast = "Reservation cancelled"
 		}
 		return
 	}
@@ -88,19 +88,19 @@ func (a *app) hgToggleReservation(s hg.Series, season string) {
 		ExpectedText:      expected,
 	}, time.Now())
 	if err != nil {
-		a.toast = "预约失败：" + err.Error()
+		a.toast = "Reservation failed: " + err.Error()
 		return
 	}
 	if h.auth.api != nil && h.auth.signedIn && !cloudRes && !strings.HasPrefix(s.ID, "reservation:") {
-		a.toast = "已开启本机上线提醒，正在同步红果账号…"
+		a.toast = "Local release reminder enabled; syncing Hongguo account…"
 		a.hgReserve(s)
 		return
 	}
 	if cloudRes {
-		a.toast = "已开启本机上线提醒"
+		a.toast = "Local release reminder enabled"
 		return
 	}
-	a.toast = "已预约，上线后会提醒你"
+	a.toast = "Reserved. You'll be reminded when it's released"
 }
 
 // hgApplyCloudOnlineReservations reconciles locally tracked reservations
@@ -131,9 +131,9 @@ func (a *app) hgApplyCloudOnlineReservations(h *hgApp, online []hg.CloudReservat
 	}
 	switch {
 	case len(out) == 1:
-		a.toast = "预约新剧已上线：《" + out[0].Title + "》"
+		a.toast = "A reserved drama is now out: \"" + out[0].Title + "\""
 	case len(out) > 1:
-		a.toast = fmt.Sprintf("%d 部预约的剧已上线", len(out))
+		a.toast = fmt.Sprintf("%d reserved dramas are now released", len(out))
 	}
 	for _, e := range out {
 		a.hgNotifyRelease(h.svc, e)
@@ -144,7 +144,7 @@ func (a *app) hgApplyCloudOnlineReservations(h *hgApp, online []hg.CloudReservat
 // status, or that it is reserved.
 func (a *app) hgSeasonLabel(sn hg.Season, idx int) string {
 	if sn.IsUpcoming() && a.hgReserved(sn.SeriesID) {
-		return hgSeasonBaseLabel(sn, idx) + " · 已预约"
+		return hgSeasonBaseLabel(sn, idx) + " · Reserved"
 	}
 	return hgSeasonPillLabel(sn, idx)
 }
@@ -185,7 +185,7 @@ func (a *app) hgCheckReleases(manual bool) {
 	ids := h.res.Upcoming()
 	if len(ids) == 0 {
 		if manual {
-			a.toast = "没有待上线的预约"
+			a.toast = "No upcoming reservations"
 		}
 		return
 	}
@@ -206,7 +206,7 @@ func (a *app) hgApplyReleaseCheck(h *hgApp, got []hg.Series, err error, manual b
 	if err != nil {
 		h.resErr = hg.ClassifyError(err).Message
 		if manual {
-			a.toast = "检查上线失败：" + h.resErr
+			a.toast = "Release check failed: " + h.resErr
 		}
 		return
 	}
@@ -224,11 +224,11 @@ func (a *app) hgApplyReleaseCheck(h *hgApp, got []hg.Series, err error, manual b
 	}
 	switch {
 	case len(out) == 1:
-		a.toast = "预约新剧已上线：《" + out[0].Title + "》"
+		a.toast = "A reserved drama is now out: \"" + out[0].Title + "\""
 	case len(out) > 1:
-		a.toast = fmt.Sprintf("%d 部预约的剧已上线", len(out))
+		a.toast = fmt.Sprintf("%d reserved dramas are now released", len(out))
 	case manual:
-		a.toast = "预约的剧还没上线"
+		a.toast = "The reserved drama is not released yet"
 	}
 	for _, e := range out {
 		a.hgNotifyRelease(h.svc, e)
@@ -237,7 +237,7 @@ func (a *app) hgApplyReleaseCheck(h *hgApp, got []hg.Series, err error, manual b
 
 // hgReleaseText says that e is out, and with how many episodes.
 func hgReleaseText(e hg.ReservationEntry) string {
-	return fmt.Sprintf("《%s》%s已上线，共 %d 集", e.Title, e.SeasonLabel, e.EpisodeCount)
+	return fmt.Sprintf("\"%s\" %s is now released, %d episodes", e.Title, e.SeasonLabel, e.EpisodeCount)
 }
 
 // hgNotifyRelease shows the system's notification that e is out, its cover
@@ -256,7 +256,7 @@ func (a *app) hgNotifyRelease(svc hg.Service, e hg.ReservationEntry) {
 		}
 		n := mygo.NewNotification(mygo.NotificationOptions{
 			ID:    hgReleaseNotice + e.SeriesID,
-			Title: "红果短剧：预约的剧上线了",
+			Title: "Hongguo Short Dramas: a reserved drama is out",
 			Body:  hgReleaseText(e),
 			Image: cover,
 		})
@@ -353,19 +353,19 @@ func (a *app) hgReservationsView(c *ui.Context, h *hgApp, items []hgReservation)
 	}
 	checking := h.resChecking || (cloud && au.resvLoading)
 	ui.Row(c.Key("hg-res-head")).Padding(4, 24+barGutter, 4, 24).Gap(12).AlignItems(ui.Center).Children(func() {
-		summary := fmt.Sprintf("%d 部待上线 · %d 部已上线", upcoming, len(items)-upcoming)
+		summary := fmt.Sprintf("%d upcoming · %d released", upcoming, len(items)-upcoming)
 		switch {
 		case checking:
-			summary += " · 正在检查…"
+			summary += " · Checking…"
 		case h.resErr != "":
-			summary += " · 检查失败：" + h.resErr
+			summary += " · Check failed: " + h.resErr
 		case cloud && au.resvErr != "":
-			summary += " · 账号预约同步失败：" + au.resvErr
+			summary += " · Account reservation sync failed: " + au.resvErr
 		case !h.resCheckedAt.IsZero():
-			summary += " · " + ago(h.resCheckedAt, time.Now()) + "检查过"
+			summary += " · " + ago(h.resCheckedAt, time.Now()) + "Checked "
 		}
 		ui.Text(c, summary).FontSize(12.5).TextColor(pal.muted).SingleLine().Grow(1).Shrink(1).MinWidth(0)
-		check := ui.Button(c.Key("hg-res-check"), onOff(checking, "检查中…", "检查上线"))
+		check := ui.Button(c.Key("hg-res-check"), onOff(checking, "Checking…", "Check releases"))
 		if checking || upcoming == 0 {
 			check.Disabled(true)
 		} else if check.Clicked() {
@@ -378,7 +378,7 @@ func (a *app) hgReservationsView(c *ui.Context, h *hgApp, items []hgReservation)
 	if len(items) == 0 {
 		ui.Column(c.Key("hg-res-empty")).Grow(1).Center().Padding(24).Gap(8).Children(func() {
 			ui.Icon(c, iconBell).Size(36, 36).TextColor(pal.faint)
-			ui.Text(c, "还没有预约，在待上线剧集的详情页点「预约上线提醒」即可加入").FontSize(13.5).TextColor(pal.muted)
+			ui.Text(c, "No reservations yet. Click \"Remind me on release\" on an upcoming drama's detail page to add one").FontSize(13.5).TextColor(pal.muted)
 		})
 		return
 	}
@@ -393,16 +393,16 @@ func (a *app) hgReservationsView(c *ui.Context, h *hgApp, items []hgReservation)
 		s := it.Series
 		title := s.Title
 		if it.SeasonLabel != "" {
-			title = hgFirstNonEmpty(title, "未命名剧集") + " · " + it.SeasonLabel
+			title = hgFirstNonEmpty(title, "Untitled drama") + " · " + it.SeasonLabel
 		}
 		meta := func() {
 			if it.Online {
-				hgTag(c, onOff(s.EpisodeCount > 0, fmt.Sprintf("已上线 · 共%d集", s.EpisodeCount), "已上线"), pal.accent)
+				hgTag(c, onOff(s.EpisodeCount > 0, fmt.Sprintf("Released · %d eps", s.EpisodeCount), "Released"), pal.accent)
 			} else {
-				hgTag(c, "待上线", ui.Hex("#e08b36"))
+				hgTag(c, "Upcoming", ui.Hex("#e08b36"))
 			}
 			if it.Unread {
-				ui.Box(c).Size(8, 8).Radius(4).Background(pal.accent).Label("新上线")
+				ui.Box(c).Size(8, 8).Radius(4).Background(pal.accent).Label("New release")
 			}
 			if !it.Online && it.When != "" {
 				ui.Text(c, it.When).FontSize(12).TextColor(pal.muted).SingleLine()
@@ -411,20 +411,20 @@ func (a *app) hgReservationsView(c *ui.Context, h *hgApp, items []hgReservation)
 		actions := func() {
 			switch {
 			case !it.Playable:
-				ui.Text(c, "待上线").FontSize(12.5).TextColor(pal.faint)
+				ui.Text(c, "Upcoming").FontSize(12.5).TextColor(pal.faint)
 				return
 			case it.Online:
-				if ui.Button(c.Key("res-watch:"+s.ID), "立即观看").Clicked() {
+				if ui.Button(c.Key("res-watch:"+s.ID), "Watch now").Clicked() {
 					a.hgSeenRelease(s.ID)
 					a.hgOpenPlayer(s, nil, 0)
 				}
 			case !it.InLocal:
-				if ui.Button(c.Key("res-local:"+s.ID), "开启本机提醒").Clicked() {
+				if ui.Button(c.Key("res-local:"+s.ID), "Enable local reminder").Clicked() {
 					s.PublishAt, s.StatusText, s.ReleaseStatus = it.publish, it.When, hg.ReleaseUpcoming
 					a.hgToggleReservation(s, it.SeasonLabel)
 				}
 			}
-			if it.InLocal && ui.Button(c.Key("res-drop:"+s.ID), onOff(it.Online, "移除", onOff(it.InCloud, "取消提醒", "取消预约"))).Clicked() {
+			if it.InLocal && ui.Button(c.Key("res-drop:"+s.ID), onOff(it.Online, "Remove", onOff(it.InCloud, "Cancel reminder", "Cancel reservation"))).Clicked() {
 				a.hgToggleReservation(s, "")
 			}
 		}
@@ -438,7 +438,7 @@ func hgExpectedRelease(e hg.ReservationEntry) string {
 	case e.ExpectedText != "":
 		return e.ExpectedText
 	case !e.ExpectedPublishAt.IsZero():
-		return e.ExpectedPublishAt.Local().Format("1月2日上线")
+		return e.ExpectedPublishAt.Local().Format("Released Jan 2")
 	}
-	return "上线时间待定"
+	return "Release date TBD"
 }

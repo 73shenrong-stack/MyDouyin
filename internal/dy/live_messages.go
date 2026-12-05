@@ -173,14 +173,14 @@ func decodeLiveBadge(data []byte) LiveBadge {
 	switch kind {
 	case 1:
 		if level > 0 {
-			label = fmt.Sprintf("荣誉 %d", level)
+			label = fmt.Sprintf("Honor %d", level)
 		}
 	case 7, 51:
 		kind = 7
 		if level > 0 {
 			name := strings.TrimSpace(string(protoField(content, 1).raw))
 			if name == "" || !utf8.ValidString(name) {
-				name = "粉丝团"
+				name = "Fan club"
 			}
 			label = fmt.Sprintf("%s %d", name, level)
 		}

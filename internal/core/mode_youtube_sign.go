@@ -34,7 +34,7 @@ func newYTSigner(e *env, svc yt.Service) *ytSigner {
 }
 
 func errNoYTSigner() *Error {
-	return ErrNeedCompanion("YouTube 播放需要网页签名：请在电脑上打开 MyDouyin 的「客厅伴侣服务」并配对，或使用带 WebView 的电视系统后重试")
+	return ErrNeedCompanion("YouTube playback needs web signing: open MyDouyin's \"Living room companion service\" on the computer and pair it, or use a TV system with a WebView, then retry")
 }
 
 // prepare gives ws's SABR URL with its n solved and a poToken for its video.
@@ -66,7 +66,7 @@ func (s *ytSigner) mintPo(ctx context.Context, videoID string) ([]byte, error) {
 			return r.PoToken, nil
 		}
 		if err == nil {
-			err = errors.New("伴侣没有返回播放凭据")
+			err = errors.New("The companion returned no playback credential")
 		}
 		if !s.e.bridge.Connected() {
 			return nil, err
@@ -89,7 +89,7 @@ func (s *ytSigner) solveN(ctx context.Context, jsURL, origN string) (string, err
 			return r.SolvedN, nil
 		}
 		if err == nil {
-			err = errors.New("伴侣没有解出 n 参数")
+			err = errors.New("The companion did not solve the n parameter")
 		}
 		if !s.e.bridge.Connected() {
 			return "", err
@@ -122,13 +122,13 @@ type ytWebSigner struct {
 }
 
 // errYTPageLost is a script finding the page's functions gone: reloaded.
-var errYTPageLost = errors.New("签名页面已重新载入")
+var errYTPageLost = errors.New("Signing page reloaded")
 
 const ytWebSignTimeout = 45 * time.Second
 
 func (w *ytWebSigner) prepare(ctx context.Context, ws *yt.WatchSession) (string, []byte, error) {
 	if ws.ServerABRURL == "" {
-		return "", nil, errors.New("缺少 SABR 流地址")
+		return "", nil, errors.New("Missing SABR stream address")
 	}
 	ctx, cancel := context.WithTimeout(ctx, ytWebSignTimeout)
 	defer cancel()
@@ -154,18 +154,18 @@ func (w *ytWebSigner) prepare(ctx context.Context, ws *yt.WatchSession) (string,
 		}
 		if needN {
 			if err := w.loadSignerLocked(ctx, jsURL); err != nil {
-				return "", nil, fmt.Errorf("解析播放参数失败：%w", err)
+				return "", nil, fmt.Errorf("Failed to parse playback parameters: %w", err)
 			}
 		}
 		if err := w.attestLocked(ctx); err != nil {
-			return "", nil, fmt.Errorf("生成播放凭据失败：%w", err)
+			return "", nil, fmt.Errorf("Failed to generate playback credential: %w", err)
 		}
 		n, tok, err := w.solveAndMintLocked(ctx, origN, needN, ws.VideoID)
 		switch {
 		case err != nil:
 			lastErr = err
 		case needN && (n == "" || n == origN):
-			lastErr = errors.New("求解 n 参数失败")
+			lastErr = errors.New("Failed to solve the n parameter")
 		default:
 			if needN {
 				q := u.Query()
@@ -224,7 +224,7 @@ catch (e) { return { ok: false, err: String(e && e.message || e) }; }`, &out)
 			return out.N, nil
 		}
 		if err == nil {
-			err = errors.New("求解 n 参数失败")
+			err = errors.New("Failed to solve the n parameter")
 		}
 	}
 	return "", err
@@ -243,7 +243,7 @@ func (w *ytWebSigner) eval(ctx context.Context, js string, out any) error {
 		Missing bool   `json:"missing"`
 	}
 	if err := json.Unmarshal(r.Value, &st); err != nil {
-		return fmt.Errorf("签名页面的回复看不懂：%w", err)
+		return fmt.Errorf("Can't understand the signing page's reply: %w", err)
 	}
 	if st.Missing {
 		return errYTPageLost
@@ -265,7 +265,7 @@ func (w *ytWebSigner) loadSignerLocked(ctx context.Context, jsURL string) error 
 	}
 	code, err := w.fetchJS(ctx, jsURL)
 	if err != nil {
-		return fmt.Errorf("下载播放器脚本失败：%w", err)
+		return fmt.Errorf("Failed to download player script: %w", err)
 	}
 	signer, err := ytFindPlayerSigner(code)
 	if err != nil {
@@ -305,7 +305,7 @@ try {
 	return { ok: false, err: String(e && e.message || e) };
 }`, nil)
 	if err != nil {
-		return fmt.Errorf("编译 base.js 签名器失败：%w", err)
+		return fmt.Errorf("Failed to compile base.js signer: %w", err)
 	}
 	w.loadedJS = jsURL
 	if sts := yt.ExtractSTS(code); sts > 0 {
@@ -331,11 +331,11 @@ func (w *ytWebSigner) attestLocked(ctx context.Context) error {
 	if interp == "" && ch.InterpreterURL != "" {
 		var err error
 		if interp, err = w.fetchJS(ctx, ch.InterpreterURL); err != nil {
-			return fmt.Errorf("下载 BotGuard 脚本失败：%w", err)
+			return fmt.Errorf("Failed to download BotGuard script: %w", err)
 		}
 	}
 	if interp == "" {
-		return errors.New("BotGuard 脚本为空")
+		return errors.New("BotGuard script is empty")
 	}
 	cfg := w.bgCfg
 	if strings.TrimSpace(cfg) == "" {
@@ -370,7 +370,7 @@ try {
 	return { ok: false, err: String(e && e.message || e) };
 }`, &snap)
 	if err != nil {
-		return fmt.Errorf("BotGuard 快照失败：%w", err)
+		return fmt.Errorf("BotGuard snapshot failed: %w", err)
 	}
 	it, ttlSecs, err := w.svc.WaaGenerateIT(ctx, snap.BGResp, snap.UA)
 	if err != nil {
@@ -400,7 +400,7 @@ try {
 	return { ok: false, err: String(e && e.message || e) };
 }`, nil)
 	if err != nil {
-		return fmt.Errorf("WebPO Minter 初始化失败：%w", err)
+		return fmt.Errorf("WebPO Minter failed to initialize: %w", err)
 	}
 	ttl := time.Duration(ttlSecs) * time.Second
 	if ttl > 10*time.Minute {
@@ -432,11 +432,11 @@ try {
 		return "", nil, err
 	}
 	if out.Tok == "" {
-		return "", nil, errors.New("生成播放凭据失败：空的 poToken")
+		return "", nil, errors.New("Failed to generate playback credential: empty poToken")
 	}
 	tok, err := ytDecodeWebSafeB64(out.Tok)
 	if err != nil {
-		return "", nil, fmt.Errorf("解码播放凭据失败：%w", err)
+		return "", nil, fmt.Errorf("Failed to decode playback credential: %w", err)
 	}
 	return out.N, tok, nil
 }
@@ -509,7 +509,7 @@ type ytPlayerSigner struct {
 func ytFindPlayerSigner(code string) (ytPlayerSigner, error) {
 	m := ytReSigner.FindStringSubmatch(code)
 	if m == nil {
-		return ytPlayerSigner{}, errors.New("未在 base.js 中定位到签名函数")
+		return ytPlayerSigner{}, errors.New("Signing function not found in base.js")
 	}
 	s := ytPlayerSigner{name: m[1]}
 	slot := ytReSignerSlot.FindStringSubmatch(m[2])
@@ -519,7 +519,7 @@ func ytFindPlayerSigner(code string) (ytPlayerSigner, error) {
 	call := regexp.MustCompile(`(` + regexp.QuoteMeta(slot[1]) + `=\d+;)[A-Za-z0-9_$]+=` + regexp.QuoteMeta(s.name) + `\(`)
 	c := call.FindStringSubmatch(code)
 	if c == nil {
-		return ytPlayerSigner{}, fmt.Errorf("未在 base.js 中找到签名函数 %s 的密钥 %s", s.name, slot[1])
+		return ytPlayerSigner{}, fmt.Errorf("Key %[2]s for signing function %[1]s not found in base.js", s.name, slot[1])
 	}
 	s.setup = c[1]
 	return s, nil

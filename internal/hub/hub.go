@@ -32,19 +32,19 @@ func Sources() []Source { return append([]Source(nil), allSources...) }
 func (s Source) Label() string {
 	switch s {
 	case Hongguo:
-		return "红果"
+		return "Hongguo"
 	case TikTok:
 		return "TikTok"
 	case Bili:
-		return "B站"
+		return "Bilibili"
 	case YouTube:
 		return "YouTube"
 	case Renren:
-		return "人人视频"
+		return "Renren Video"
 	case TVBox:
-		return "影视"
+		return "Film & TV"
 	}
-	return "抖音"
+	return "Douyin"
 }
 
 // Item is one video or series as the hub shows it, whether found by a search
@@ -102,7 +102,7 @@ type Section struct {
 
 // ErrTimeout is the section error of a source that did not answer before
 // SearchAll's context ended.
-const ErrTimeout = "请求超时"
+const ErrTimeout = "Request timed out"
 
 // SearchAll asks every provider at once for up to perSource items, and hands
 // each source's section to done as it comes, from that search's goroutine,

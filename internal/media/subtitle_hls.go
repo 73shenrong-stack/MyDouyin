@@ -102,7 +102,7 @@ func (h *subtitleHLS) playlist(ctx context.Context, at time.Duration) ([]subtitl
 		}
 		text := string(body)
 		if !strings.HasPrefix(strings.TrimSpace(text), "#EXTM3U") {
-			return nil, false, errors.New("无法读取 HLS 音频播放列表")
+			return nil, false, errors.New("Cannot read the HLS audio playlist")
 		}
 		segments, child, err := parseSubtitlePlaylist(rawURL, text)
 		if err != nil {
@@ -121,7 +121,7 @@ func (h *subtitleHLS) playlist(ctx context.Context, at time.Duration) ([]subtitl
 		}
 		return segments, complete, nil
 	}
-	return nil, false, errors.New("HLS 音频播放列表嵌套过深")
+	return nil, false, errors.New("HLS audio playlist is nested too deeply")
 }
 
 func (h *subtitleHLS) alignLive(segments []subtitleSegment, at time.Duration) {
@@ -189,7 +189,7 @@ func parseSubtitlePlaylist(rawURL, text string) ([]subtitleSegment, string, erro
 			n, _, _ := strings.Cut(value, ",")
 			seconds, err := strconv.ParseFloat(n, 64)
 			if err != nil || math.IsNaN(seconds) || seconds <= 0 || seconds > 180 {
-				return nil, "", errors.New("HLS 音频分段时长无效")
+				return nil, "", errors.New("HLS audio segment duration is invalid")
 			}
 			duration = time.Duration(math.Round(seconds * float64(time.Second)))
 		case "#EXT-X-MAP":
@@ -211,10 +211,10 @@ func parseSubtitlePlaylist(rawURL, text string) ([]subtitleSegment, string, erro
 			case "AES-128":
 				key, iv = resolve(attrs["URI"]), attrs["IV"]
 				if key == "" {
-					return nil, "", errors.New("HLS AES-128 密钥地址无效")
+					return nil, "", errors.New("HLS AES-128 key address is invalid")
 				}
 			default:
-				return nil, "", errors.New("AI 字幕暂不支持此 HLS 音轨的加密方式")
+				return nil, "", errors.New("AI subtitles don't support this HLS audio track's encryption yet")
 			}
 		default:
 			if line == "" || strings.HasPrefix(line, "#") {
@@ -280,7 +280,7 @@ func subtitleByteRange(value string, offset int64) (string, int64, error) {
 		offset, offsetErr = strconv.ParseInt(from, 10, 64)
 	}
 	if sizeErr != nil || offsetErr != nil || size <= 0 || offset < 0 || offset > math.MaxInt64-size {
-		return "", 0, errors.New("HLS 音频分段字节范围无效")
+		return "", 0, errors.New("HLS audio segment byte range is invalid")
 	}
 	return fmt.Sprintf("bytes=%d-%d", offset, offset+size-1), offset + size, nil
 }
@@ -289,13 +289,13 @@ func (h *subtitleHLS) fetch(ctx context.Context, resource subtitleResource, limi
 	root, _ := url.Parse(h.root)
 	u, err := url.Parse(resource.url)
 	if err != nil || u.Scheme != root.Scheme || u.Host != root.Host || !strings.HasPrefix(u.Path, root.Path[:strings.LastIndexByte(root.Path, '/')+1]) {
-		return nil, errors.New("HLS 音频地址未通过播放器代理")
+		return nil, errors.New("HLS audio address did not go through the player proxy")
 	}
 	ctx, cancel := context.WithTimeout(ctx, 24*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, resource.url, nil)
 	if err != nil {
-		return nil, errors.New("HLS 音频地址无效")
+		return nil, errors.New("HLS audio address is invalid")
 	}
 	if resource.byteRange != "" {
 		req.Header.Set("Range", resource.byteRange)
@@ -303,15 +303,15 @@ func (h *subtitleHLS) fetch(ctx context.Context, resource subtitleResource, limi
 	req.Header.Set(subtitleAudioHeader, "1")
 	resp, err := subtitleProxyClient.Do(req)
 	if err != nil {
-		return nil, errors.New("无法读取 HLS 音频，请检查播放网络")
+		return nil, errors.New("Cannot read HLS audio. Check your playback network")
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusPartialContent || resource.byteRange != "" && resp.StatusCode != http.StatusPartialContent {
-		return nil, fmt.Errorf("HLS 音频读取失败（HTTP %d）", resp.StatusCode)
+		return nil, fmt.Errorf("HLS audio read failed (HTTP %d)", resp.StatusCode)
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
 	if err != nil || int64(len(data)) > limit {
-		return nil, errors.New("HLS 音频分段过大或下载中断")
+		return nil, errors.New("HLS audio segment is too large or the download was interrupted")
 	}
 	return data, nil
 }
@@ -398,19 +398,19 @@ func (h *subtitleHLS) decode(ctx context.Context, seg subtitleSegment) (Subtitle
 		if ctx.Err() != nil {
 			return SubtitlePCM{}, ctx.Err()
 		}
-		return SubtitlePCM{}, errors.New("音频解码超时，请尝试切换音轨或画质")
+		return SubtitlePCM{}, errors.New("Audio decoding timed out. Try switching audio track or quality")
 	}
 }
 
 func decodeSubtitleSegment(ctx context.Context, data []byte, ext string, seg subtitleSegment, audioOffset time.Duration) (SubtitlePCM, error) {
 	file, err := os.CreateTemp("", "mydouyin-subtitle-*"+ext)
 	if err != nil {
-		return SubtitlePCM{}, errors.New("无法创建音频解码临时文件")
+		return SubtitlePCM{}, errors.New("Cannot create the audio decoding temp file")
 	}
 	defer os.Remove(file.Name())
 	_, writeErr := file.Write(data)
 	if closeErr := file.Close(); writeErr != nil || closeErr != nil {
-		return SubtitlePCM{}, errors.New("无法写入音频解码临时文件")
+		return SubtitlePCM{}, errors.New("Cannot write the audio decoding temp file")
 	}
 	out := newSubtitlePCM(seg.start, seg.dur)
 	haveAudio := false
@@ -430,7 +430,7 @@ func decodeSubtitleSegment(ctx context.Context, data []byte, ext string, seg sub
 
 func decryptSubtitleSegment(data, key []byte, ivHex string, seq int64) error {
 	if len(key) != aes.BlockSize || len(data) == 0 || len(data)%aes.BlockSize != 0 {
-		return errors.New("HLS 音频分段加密数据无效")
+		return errors.New("HLS audio segment encrypted data is invalid")
 	}
 	var iv [aes.BlockSize]byte
 	if ivHex != "" {
@@ -440,7 +440,7 @@ func decryptSubtitleSegment(data, key []byte, ivHex string, seq int64) error {
 		}
 		decoded, err := hex.DecodeString(text)
 		if err != nil || len(decoded) > len(iv) {
-			return errors.New("HLS 音频分段 IV 无效")
+			return errors.New("HLS audio segment IV is invalid")
 		}
 		copy(iv[len(iv)-len(decoded):], decoded)
 	} else {
@@ -450,7 +450,7 @@ func decryptSubtitleSegment(data, key []byte, ivHex string, seq int64) error {
 	cipher.NewCBCDecrypter(block, iv[:]).CryptBlocks(data, data)
 	pad := data[len(data)-1]
 	if pad == 0 || pad > aes.BlockSize || !bytes.Equal(data[len(data)-int(pad):], bytes.Repeat([]byte{pad}, int(pad))) {
-		return errors.New("HLS 音频分段解密失败")
+		return errors.New("HLS audio segment decryption failed")
 	}
 	return nil
 }

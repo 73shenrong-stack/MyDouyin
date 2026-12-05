@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OverlaySchedulingTest {
-    private fun dm(t: Double, text: String = "弹幕", mode: String = "") = DanmakuItem(timeSec = t, text = text, mode = mode)
+    private fun dm(t: Double, text: String = "Danmaku", mode: String = "") = DanmakuItem(timeSec = t, text = text, mode = mode)
 
     @Test
     fun danmakuAppearAtTheirTimeAndLeaveAfterScrolling() {
@@ -87,9 +87,9 @@ class OverlaySchedulingTest {
         assertEquals(0xFFFFFFFF, DanmakuScheduler.colorOf(""))
 
         val s = DanmakuScheduler(laneCount = 4, fixedMs = 4_000)
-        s.add(listOf(dm(1.0, "顶", "5"), dm(1.0, "底", "4")))
+        s.add(listOf(dm(1.0, "Top", "5"), dm(1.0, "底", "4")))
         val on = s.tick(1_000).associateBy { it.text }
-        assertEquals(0, on.getValue("顶").lane)
+        assertEquals(0, on.getValue("Top").lane)
         assertEquals(3, on.getValue("底").lane)
         assertTrue(s.tick(5_500).isEmpty())
     }
@@ -98,8 +98,8 @@ class OverlaySchedulingTest {
     fun liveDanmakuUseTheWallClock() {
         val s = DanmakuScheduler(laneCount = 4)
         s.tick(100_000)
-        s.pushLive(dm(0.0, "直播"), 100_200)
-        assertEquals(listOf("直播"), s.tick(100_250).map { it.text })
+        s.pushLive(dm(0.0, "Live"), 100_200)
+        assertEquals(listOf("Live"), s.tick(100_250).map { it.text })
     }
 
     @Test

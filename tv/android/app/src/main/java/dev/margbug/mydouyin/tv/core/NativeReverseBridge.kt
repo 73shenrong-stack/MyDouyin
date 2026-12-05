@@ -214,14 +214,14 @@ class NativeReverseBridge(
                     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                         if (!request.isForMainFrame) return
                         pageUrl = null // load it again next time
-                        pageReady?.completeExceptionally(IllegalStateException("页面打不开：${error.description}"))
+                        pageReady?.completeExceptionally(IllegalStateException("Page can't be opened: ${error.description}"))
                     }
                 }
                 webView = v
             }
         } catch (t: Throwable) {
             // Many TV ROMs ship without a WebView provider.
-            throw IllegalStateException("此电视系统没有可用的 WebView：${t.message}")
+            throw IllegalStateException("This TV system has no usable WebView: ${t.message}")
         }
         val key = if (blank) "blank:$url" else url
         if (pageUrl != key) {

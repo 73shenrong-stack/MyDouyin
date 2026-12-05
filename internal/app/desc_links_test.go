@@ -102,7 +102,7 @@ func TestCaptionMentionOpensNamedUser(t *testing.T) {
 }
 
 func TestSignatureMentionDropsLookupAfterBack(t *testing.T) {
-	a := withRoots(&app{pages: []*page{stub("首页", 1), stub("作者", 1)}, posted: make(chan func(), 1)})
+	a := withRoots(&app{pages: []*page{stub("Home", 1), stub("Author", 1)}, posted: make(chan func(), 1)})
 	p := a.cur()
 	lookup := make(chan struct{})
 	a.openAuthorFn = func(_ *page, name, id string) { t.Fatalf("opened stale mention %q %s", name, id) }

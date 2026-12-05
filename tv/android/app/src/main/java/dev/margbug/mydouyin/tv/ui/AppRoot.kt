@@ -68,13 +68,13 @@ fun AppRoot(vm: AppViewModel) {
         CompositionLocalProvider(LocalImageLoader provides vm.imageLoader, LocalCoverUrl provides vm::coverUrl) {
             Box(Modifier.fillMaxSize().background(TvColors.ground)) {
                 when (val core = vm.core) {
-                    CoreUi.Starting -> StatusMessage("正在启动 MyDouyin 内核…", Modifier.align(Alignment.Center))
+                    CoreUi.Starting -> StatusMessage("Starting the MyDouyin core…", Modifier.align(Alignment.Center))
                     is CoreUi.Missing -> CoreProblem(
-                        "这个安装包没有带内核（libmydouyin_core.so）",
-                        "用 scripts/build-android-tv.sh 不带 --skip-core 重新打包后再装。\n${core.reason}",
+                        "This installer doesn't include the core (libmydouyin_core.so)",
+                        "Rebuild with scripts/build-android-tv.sh without --skip-core and reinstall.\n${core.reason}",
                         vm::startCore,
                     )
-                    is CoreUi.Failed -> CoreProblem("内核启动失败", core.message, vm::startCore)
+                    is CoreUi.Failed -> CoreProblem("Core failed to start", core.message, vm::startCore)
                     CoreUi.Ready -> ReadyRoot(vm)
                 }
                 ToastHost(vm.toast, Modifier.align(Alignment.BottomCenter).then(if (isTv) Modifier else Modifier.safeDrawingPadding()))
@@ -93,7 +93,7 @@ private fun CoreProblem(title: String, detail: String, retry: () -> Unit) {
     ) {
         Text(title, style = MaterialTheme.typography.headlineMedium, color = TvColors.text)
         Text(detail, style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 20.dp))
-        PillButton("重试", retry, Modifier.focusRequester(focus))
+        PillButton("Retry", retry, Modifier.focusRequester(focus))
     }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
 }
@@ -189,12 +189,12 @@ private fun ContentPane(vm: AppViewModel) {
         Page.SETTINGS -> SettingsPane(vm)
         Page.COMPANION -> CompanionPane(vm)
         Page.FEED -> when (val ch = vm.channels) {
-            Load.Loading -> StatusMessage("加载中…")
+            Load.Loading -> StatusMessage("Loading…")
             is Load.Failed -> ErrorPane(vm, ch.error) { vm.selectMode(vm.mode) }
             is Load.Ready -> {
                 val tab = vm.currentChannel()
                 if (tab == null) {
-                    StatusMessage(if (ch.value.isEmpty()) "这个模式还没有频道" else "选择一个频道")
+                    StatusMessage(if (ch.value.isEmpty()) "This mode has no channels yet" else "Choose a channel")
                 } else {
                     feedHolder.SaveableStateProvider(vm.feedKey(vm.mode, tab.id)) { ChannelPane(vm, tab) }
                 }
@@ -214,8 +214,8 @@ private fun ModePickerOverlay(vm: AppViewModel) {
             modifier = Modifier.pointerInput(Unit) { detectTapGestures {} },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("切换模式", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
-            Text("模式会记住各自的浏览位置", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
+            Text("Switch mode", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
+            Text("Each mode remembers its own browsing position", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, modifier = Modifier.padding(top = 6.dp, bottom = 24.dp))
             LazyRow(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.focusRestorer(first),
@@ -240,11 +240,11 @@ private fun ModePickerOverlay(vm: AppViewModel) {
                                     Text(info.name, style = MaterialTheme.typography.labelSmall, color = TvColors.textDim)
                                     Text(
                                         when {
-                                            !info.ready -> "未就绪"
-                                            info.needsProxy -> "需要代理"
-                                            info.signedIn -> "已登录"
-                                            info.needsLogin -> "需要登录"
-                                            else -> "免登录"
+                                            !info.ready -> "Not ready"
+                                            info.needsProxy -> "Proxy required"
+                                            info.signedIn -> "Logged in"
+                                            info.needsLogin -> "Login required"
+                                            else -> "No login needed"
                                         },
                                         style = MaterialTheme.typography.labelSmall,
                                         color = if (info.signedIn) TvColors.ok else TvColors.textFaint,
@@ -291,7 +291,7 @@ private fun ModalFrame(title: String, onClose: () -> Unit, content: @Composable 
         ) {
             Text(title, style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
             content()
-            PillButton("关闭", onClose, Modifier.focusRequester(close))
+            PillButton("Close", onClose, Modifier.focusRequester(close))
         }
     }
     if (isTv) LaunchedEffect(Unit) {
@@ -305,22 +305,22 @@ private fun AccountModal(vm: AppViewModel) {
     val mode = vm.accountMode
     ModalFrame(vm.modeInfo(mode).label, vm::closeModal) {
         val account = vm.auth.modes[mode.id]?.account.orEmpty()
-        Text(account.ifBlank { "已登录" }, color = TvColors.text)
-        PillButton("退出登录", { vm.logout(mode) })
+        Text(account.ifBlank { "Logged in" }, color = TvColors.text)
+        PillButton("Log out", { vm.logout(mode) })
     }
 }
 
 @Composable
 private fun PhoneRemoteModal(vm: AppViewModel) {
-    ModalFrame("手机扫码助手", vm::closeModal) {
+    ModalFrame("Phone scan assistant", vm::closeModal) {
         if (vm.remoteWebUrl.isEmpty()) {
-            Text("内核没有开启局域网助手", color = TvColors.textDim)
+            Text("The core has no LAN assistant enabled", color = TvColors.textDim)
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                 QrCode(vm.remoteWebUrl, 200.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("用手机相机扫码（同一 Wi-Fi），无需装 App：", style = MaterialTheme.typography.bodyMedium, color = TvColors.text)
-                    listOf("输入中文搜索词，电视直接出结果", "粘贴 BV 号、YouTube 链接、抖音分享口令直达播放", "粘贴 TVBox 订阅、网盘、直播源、代理地址", "导入各平台登录").forEach {
+                    Text("Scan with your phone camera (same Wi-Fi); no app needed:", style = MaterialTheme.typography.bodyMedium, color = TvColors.text)
+                    listOf("Type Chinese search terms and the TV shows results directly", "Paste a BV id, YouTube link or Douyin share code to play directly", "Paste a TVBox subscription, cloud drive, live source or proxy address", "Import logins for each platform").forEach {
                         Text("· $it", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
                     }
                     Text(vm.remoteWebUrl, style = MaterialTheme.typography.labelSmall, color = TvColors.textFaint)
@@ -334,9 +334,9 @@ private fun PhoneRemoteModal(vm: AppViewModel) {
 private fun LoginModal(vm: AppViewModel) {
     val login = vm.login ?: return
     val isTv = LocalIsTv.current
-    ModalFrame("扫码登录 ${vm.modeInfo(login.mode).label}", vm::closeLogin) {
+    ModalFrame("Scan to log in to ${vm.modeInfo(login.mode).label}", vm::closeLogin) {
         when (val s = login.start) {
-            Load.Loading -> Text("正在获取二维码…", color = TvColors.textDim)
+            Load.Loading -> Text("Getting QR code…", color = TvColors.textDim)
             is Load.Failed -> Text(s.error.message, color = TvColors.danger)
             is Load.Ready -> {
                 val q = s.value
@@ -345,18 +345,18 @@ private fun LoginModal(vm: AppViewModel) {
                     if (code.isNotEmpty() && !login.retry) QrCode(code, 220.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.width(300.dp)) {
                         if (q.userCode.isNotEmpty()) {
-                            Text("设备码", style = MaterialTheme.typography.labelMedium, color = TvColors.textDim)
+                            Text("Device code", style = MaterialTheme.typography.labelMedium, color = TvColors.textDim)
                             Text(q.userCode, style = MaterialTheme.typography.displaySmall, color = LocalAccent.current)
                             if (q.verificationUrl.isNotEmpty()) Text(q.verificationUrl, style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
                         }
-                        Text(q.hint.ifEmpty { "打开对应 App 扫一扫" }, style = MaterialTheme.typography.bodyMedium, color = TvColors.text)
-                        Text(login.message.ifEmpty { "等待扫码…" }, style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
+                        Text(q.hint.ifEmpty { "Open the matching app and scan" }, style = MaterialTheme.typography.bodyMedium, color = TvColors.text)
+                        Text(login.message.ifEmpty { "Waiting for scan…" }, style = MaterialTheme.typography.bodySmall, color = TvColors.textDim)
                     }
                 }
             }
         }
         if (login.retry || login.start is Load.Failed) {
-            PillButton("刷新二维码", { vm.startLogin(login.mode, preferWeb = !isTv) })
+            PillButton("Refresh QR code", { vm.startLogin(login.mode, preferWeb = !isTv) })
         }
     }
 }
@@ -387,18 +387,18 @@ private fun ToastHost(toast: ToastUi?, modifier: Modifier) {
 fun ErrorPane(vm: AppViewModel, error: dev.margbug.mydouyin.tv.core.ErrorDetail, autoFocus: Boolean = false, retry: () -> Unit) {
     if (error.code == NEED_SOURCE) {
         StatusMessage(
-            error.message.ifEmpty { "还没有添加片源" }, Modifier.fillMaxWidth().height(240.dp),
-            "去片源管理", vm::openSources, autoFocus, secondLabel = "用手机添加", onSecond = vm::openPhoneRemote,
+            error.message.ifEmpty { "No sources added yet" }, Modifier.fillMaxWidth().height(240.dp),
+            "Go to source management", vm::openSources, autoFocus, secondLabel = "Add from your phone", onSecond = vm::openPhoneRemote,
         )
         return
     }
     val isTv = LocalIsTv.current
     val webLogin = !isTv && WebLoginSite.forMode(vm.mode) != null
     val (label, action) = when (error.action) {
-        dev.margbug.mydouyin.tv.core.ErrorAction.LOGIN -> (if (webLogin) "网页登录" else "扫码登录") to { vm.startLogin(vm.mode, preferWeb = !isTv) }
-        dev.margbug.mydouyin.tv.core.ErrorAction.PROXY -> "用手机填写代理" to { vm.openPhoneRemote() }
-        dev.margbug.mydouyin.tv.core.ErrorAction.COMPANION -> "连接桌面伴侣" to { vm.showPage(Page.COMPANION) }
-        else -> "重试" to retry
+        dev.margbug.mydouyin.tv.core.ErrorAction.LOGIN -> (if (webLogin) "Web login" else "Scan to log in") to { vm.startLogin(vm.mode, preferWeb = !isTv) }
+        dev.margbug.mydouyin.tv.core.ErrorAction.PROXY -> "Enter the proxy from your phone" to { vm.openPhoneRemote() }
+        dev.margbug.mydouyin.tv.core.ErrorAction.COMPANION -> "Connect desktop companion" to { vm.showPage(Page.COMPANION) }
+        else -> "Retry" to retry
     }
-    StatusMessage(error.message.ifEmpty { "加载失败" }, Modifier.fillMaxWidth().height(240.dp), label, action, autoFocus)
+    StatusMessage(error.message.ifEmpty { "Failed to load" }, Modifier.fillMaxWidth().height(240.dp), label, action, autoFocus)
 }

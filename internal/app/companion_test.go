@@ -34,7 +34,7 @@ func TestCompanionServiceServesAPairedTV(t *testing.T) {
 		t.Fatalf("service not on: %q", a.comp.err)
 	}
 	code, _ := a.comp.srv.NewCode()
-	tv := companion.NewClient(filepath.Join(t.TempDir(), "pair.json"), "tv-1", "客厅电视")
+	tv := companion.NewClient(filepath.Join(t.TempDir(), "pair.json"), "tv-1", "Living room TV")
 	ctx := context.Background()
 	if _, err := tv.Pair(ctx, "127.0.0.1", a.comp.srv.Port(), code); err != nil {
 		t.Fatal(err)

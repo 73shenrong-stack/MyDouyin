@@ -271,7 +271,7 @@ func TestLoginLostKeepsLoginUnlessInvalid(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			a := &app{signedIn: true}
 			a.web.a = a
-			a.applyLoginRecheck("点赞", tc.check)
+			a.applyLoginRecheck("Like", tc.check)
 			if a.signedIn != tc.wantSignedIn {
 				t.Fatalf("signedIn=%v want=%v toast=%q", a.signedIn, tc.wantSignedIn, a.toast)
 			}
@@ -295,7 +295,7 @@ func TestVerifyPanelSaysCaptchaDidNotLoad(t *testing.T) {
 
 	look(true, 0)
 	look(true, captchaLoadTimeout-time.Second)
-	if tt.HasText(captchaHint) || !tt.HasText("请在下方完成登录或身份验证") {
+	if tt.HasText(captchaHint) || !tt.HasText("Finish logging in or verifying below") {
 		t.Fatalf("hint before the captcha had time to load: %q", tt.Texts())
 	}
 	look(true, captchaLoadTimeout)
@@ -315,26 +315,26 @@ func TestVerifyPanelSaysCaptchaDidNotLoad(t *testing.T) {
 func TestLoginPanelSlowFallback(t *testing.T) {
 	a := &app{
 		loginOpen: true,
-		login:     login{status: "二维码载入中…"},
+		login:     login{status: "Loading QR code…"},
 	}
 	a.web.a, a.web.v = a, &mygo.WebView{}
 	tt := ui.NewTester(func(c *ui.Context) { a.loginPanel(c) }, 960, 700)
 	tt.Frame()
-	if tt.HasText("重试") || tt.HasText("网页登录") {
+	if tt.HasText("Retry") || tt.HasText("Web login") {
 		t.Fatalf("slow controls shown before timeout: %q", tt.Texts())
 	}
 
 	a.login.qrSlow = true
-	a.login.status = "二维码加载较慢，可重试或改用网页登录"
+	a.login.status = "QR code is slow to load. Retry or use web login"
 	tt.Frame()
-	if !tt.HasText("重试") || !tt.HasText("网页登录") || !tt.HasText("以后再说") {
+	if !tt.HasText("Retry") || !tt.HasText("Web login") || !tt.HasText("Later") {
 		t.Fatalf("slow login panel missing fallback actions: %q", tt.Texts())
 	}
-	if err := tt.Click("网页登录"); err != nil {
+	if err := tt.Click("Web login"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.login.verify || !tt.HasText("请在下方完成登录或身份验证") {
+	if !a.login.verify || !tt.HasText("Finish logging in or verifying below") {
 		t.Fatalf("clicking 网页登录 did not enter web view: verify=%v texts=%q", a.login.verify, tt.Texts())
 	}
 }
@@ -342,22 +342,22 @@ func TestLoginPanelSlowFallback(t *testing.T) {
 func TestLoginPanelOffersWebLoginOnceQRLoaded(t *testing.T) {
 	a := &app{
 		loginOpen: true,
-		login:     login{qr: logo, status: "打开抖音 App，点左上角的扫一扫"},
+		login:     login{qr: logo, status: "Open the Douyin app and tap Scan at the top left"},
 	}
 	a.web.a, a.web.v = a, &mygo.WebView{}
 	tt := ui.NewTester(func(c *ui.Context) { a.loginPanel(c) }, 960, 700)
 	tt.Frame()
-	if tt.HasText("重试") {
+	if tt.HasText("Retry") {
 		t.Fatalf("retry shown after QR loaded: %q", tt.Texts())
 	}
-	if !tt.HasText("网页登录") || !tt.HasText("以后再说") {
+	if !tt.HasText("Web login") || !tt.HasText("Later") {
 		t.Fatalf("QR login panel missing web fallback action: %q", tt.Texts())
 	}
-	if err := tt.Click("网页登录"); err != nil {
+	if err := tt.Click("Web login"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.login.verify || !tt.HasText("请在下方完成登录或身份验证") {
+	if !a.login.verify || !tt.HasText("Finish logging in or verifying below") {
 		t.Fatalf("clicking 网页登录 with QR did not enter web view: verify=%v texts=%q", a.login.verify, tt.Texts())
 	}
 }

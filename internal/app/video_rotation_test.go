@@ -25,7 +25,7 @@ func TestVideoRotationControls(t *testing.T) {
 		}
 	}
 	wantAngle(0)
-	if err := tt.Click("旋转画面"); err != nil {
+	if err := tt.Click("Rotate picture"); err != nil {
 		t.Fatal(err)
 	}
 	wantAngle(90)
@@ -54,10 +54,10 @@ func TestVideoRotationControls(t *testing.T) {
 	if !a.theater {
 		t.Fatal("theater shortcut did not open theater")
 	}
-	if err := tt.RightClick("旋转画面"); err != nil {
+	if err := tt.RightClick("Rotate picture"); err != nil {
 		t.Fatal(err)
 	}
-	if err := tt.ChooseMenuItem("保持角度"); err != nil {
+	if err := tt.ChooseMenuItem("Keep angle"); err != nil {
 		t.Fatal(err)
 	}
 	a.lastNav = time.Time{}

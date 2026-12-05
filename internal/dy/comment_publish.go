@@ -34,11 +34,11 @@ type PublishCommentReq struct {
 // so a slow or ambiguous response cannot double-post a comment.
 func (c *Client) PublishComment(req PublishCommentReq) (Comment, error) {
 	if req.VideoID == "" {
-		return Comment{}, errors.New("缺少视频 ID")
+		return Comment{}, errors.New("Missing video ID")
 	}
 	text := strings.TrimSpace(req.Text)
 	if text == "" && (req.Image == nil || req.Image.URI == "") {
-		return Comment{}, errors.New("请输入评论内容或添加图片")
+		return Comment{}, errors.New("Enter comment text or add an image")
 	}
 	writeGate.lock(true)
 	defer writeGate.unlock()
@@ -162,10 +162,10 @@ return await new Promise((resolve, reject) => {
 		return Comment{}, ErrVerify
 	}
 	if resp.HTTP != 200 {
-		return Comment{}, fmt.Errorf("评论发送失败（HTTP %d）", resp.HTTP)
+		return Comment{}, fmt.Errorf("Comment failed to send (HTTP %d)", resp.HTTP)
 	}
 	if strings.TrimSpace(resp.Text) == "" {
-		return Comment{}, errors.New("抖音返回空响应，请稍后刷新评论区确认")
+		return Comment{}, errors.New("Douyin returned an empty response. Refresh the comments later to confirm")
 	}
 	var parsed struct {
 		Code    *int     `json:"status_code"`
@@ -173,7 +173,7 @@ return await new Promise((resolve, reject) => {
 		Comment *comment `json:"comment"`
 	}
 	if err := json.Unmarshal([]byte(resp.Text), &parsed); err != nil {
-		return Comment{}, fmt.Errorf("评论返回数据解析失败：%w", err)
+		return Comment{}, fmt.Errorf("Failed to parse the comment response: %w", err)
 	}
 	if parsed.Code != nil && *parsed.Code == 8 {
 		return Comment{}, ErrNeedLogin
@@ -186,7 +186,7 @@ return await new Promise((resolve, reject) => {
 		if parsed.Code != nil {
 			code = *parsed.Code
 		}
-		return Comment{}, fmt.Errorf("抖音未接受评论（code %d）", code)
+		return Comment{}, fmt.Errorf("Douyin did not accept the comment (code %d)", code)
 	}
 	c.syncCookies()
 	if parsed.Comment != nil {

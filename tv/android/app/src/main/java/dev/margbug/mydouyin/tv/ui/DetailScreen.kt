@@ -69,7 +69,7 @@ fun DetailScreen(vm: AppViewModel, blocked: Boolean) {
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 if (!isTv) item("back") {
-                    PillButton("返回", { vm.onKey(KeyInput(RemoteKey.BACK, KeyPhase.DOWN)) }, leading = "‹")
+                    PillButton("Back", { vm.onKey(KeyInput(RemoteKey.BACK, KeyPhase.DOWN)) }, leading = "‹")
                 }
                 item("head") {
                     Column(Modifier.width(560.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -85,12 +85,12 @@ fun DetailScreen(vm: AppViewModel, blocked: Boolean) {
                             Text(det.description, style = MaterialTheme.typography.bodyMedium, color = TvColors.text, maxLines = 4, overflow = TextOverflow.Ellipsis)
                         }
                         if (det != null && det.actors.isNotEmpty()) {
-                            Text("主演：" + det.actors.take(6).joinToString(" / "), style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, maxLines = 1)
+                            Text("Starring: " + det.actors.take(6).joinToString(" / "), style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, maxLines = 1)
                         }
                     }
                 }
                 when (val load = ui.load) {
-                    Load.Loading -> item("loading") { StatusMessage("加载详情…") }
+                    Load.Loading -> item("loading") { StatusMessage("Loading details…") }
                     is Load.Failed -> item("error") { ErrorPane(vm, load.error, autoFocus = true) { vm.openDetail(ui.card) } }
                     is Load.Ready -> detailBody(vm, ui, load.value, play)
                 }
@@ -114,21 +114,21 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailBody(vm: AppVie
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier) {
             val canResume = det.resumePositionSec > 0 && resumeEp != null
             PillButton(
-                if (canResume) "继续播放 ${resumeEp.title.ifEmpty { "第${resumeEp.index + 1}集" }} ${formatTime(det.resumePositionSec.toLong())}" else "播放",
+                if (canResume) "Resume ${resumeEp.title.ifEmpty { "Ep ${resumeEp.index + 1}" }} ${formatTime(det.resumePositionSec.toLong())}" else "Play",
                 { vm.playFromDetail(resumeEp?.index ?: episodes.firstOrNull()?.index ?: 0, resume = canResume) },
                 Modifier.focusRequester(play),
                 selected = true,
                 leading = "▶",
             )
-            if (canResume) PillButton("从头播放", { vm.playFromDetail(episodes.firstOrNull()?.index ?: 0, resume = false) })
-            if (det.canCollect) PillButton(if (det.collected) "已收藏" else "收藏", { vm.toggleDetailAction(InteractAction.COLLECT) }, selected = det.collected, leading = if (det.collected) "★" else "☆")
-            if (det.canFollow) PillButton(if (det.followed) "已追" else "追剧", { vm.toggleDetailAction(InteractAction.FOLLOW) }, selected = det.followed)
+            if (canResume) PillButton("Play from start", { vm.playFromDetail(episodes.firstOrNull()?.index ?: 0, resume = false) })
+            if (det.canCollect) PillButton(if (det.collected) "Saved" else "Favorites", { vm.toggleDetailAction(InteractAction.COLLECT) }, selected = det.collected, leading = if (det.collected) "★" else "☆")
+            if (det.canFollow) PillButton(if (det.followed) "Following" else "Follows", { vm.toggleDetailAction(InteractAction.FOLLOW) }, selected = det.followed)
         }
     }
     if (det.routes.size > 1) {
         item("routes") {
             Column {
-                SectionTitle("线路")
+                SectionTitle("Lines")
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(4.dp), modifier = Modifier.focusRestorer()) {
                     items(det.routes, key = { it.id }) { r ->
                         PillButton("${r.name.ifEmpty { r.id }} (${r.episodes.size})", { vm.selectRoute(r.id) }, selected = r.id == route?.id)
@@ -141,7 +141,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailBody(vm: AppVie
         val groups = (episodes.size + EPISODES_PER_GROUP - 1) / EPISODES_PER_GROUP
         item("episodes") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionTitle("选集 · 共 ${episodes.size} 集")
+                SectionTitle("Episodes · ${episodes.size} total")
                 if (groups > 1) {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(4.dp), modifier = Modifier.focusRestorer()) {
                         items((0 until groups).toList()) { g ->
@@ -155,7 +155,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailBody(vm: AppVie
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(4.dp), modifier = Modifier.focusRestorer()) {
                     itemsIndexed(shown, key = { _, e -> e.index }) { _, ep ->
                         PillButton(
-                            ep.title.ifEmpty { "第${ep.index + 1}集" },
+                            ep.title.ifEmpty { "Ep ${ep.index + 1}" },
                             { vm.playFromDetail(ep.index, resume = ep.index == det.resumeEpisodeIndex && det.resumePositionSec > 0) },
                             selected = ep.index == det.resumeEpisodeIndex && det.resumePositionSec > 0,
                         )
@@ -167,7 +167,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.detailBody(vm: AppVie
     if (det.related.isNotEmpty()) {
         item("related") {
             Column {
-                SectionTitle("相关推荐")
+                SectionTitle("Related")
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(vertical = 10.dp, horizontal = 6.dp), modifier = Modifier.focusRestorer()) {
                     items(det.related, key = { "${it.source.id}:${it.id}" }) { c ->
                         MediaCardView(c, if (c.aspect == Aspect.LANDSCAPE) Aspect.LANDSCAPE else Aspect.POSTER, onClick = { vm.openDetail(c) })

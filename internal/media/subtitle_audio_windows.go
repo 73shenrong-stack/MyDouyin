@@ -15,7 +15,7 @@ func decodeSubtitlePCM(ctx context.Context, source string, at time.Duration, emi
 		return err
 	}
 	if err := ensureMF(); err != nil {
-		return errors.New("系统 Media Foundation 不可用，请检查 Windows 媒体功能是否已安装")
+		return errors.New("System Media Foundation is unavailable. Check whether the Windows media features are installed")
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -23,7 +23,7 @@ func decodeSubtitlePCM(ctx context.Context, source string, at time.Duration, emi
 	if hr == 0 || hr == 1 {
 		defer procCoUninitialize.Call()
 	} else if uint32(hr) != 0x80010106 { // RPC_E_CHANGED_MODE: COM is already initialized
-		return errors.New("无法初始化 Windows 音频解码，重启播放器后可重试")
+		return errors.New("Cannot initialize Windows audio decoding. Restart the player and retry")
 	}
 	reader, err := createSourceReaderOnThread(source, false)
 	if err != nil {

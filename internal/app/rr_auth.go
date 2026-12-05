@@ -114,7 +114,7 @@ func (a *app) rrStartQR() {
 	r.qrMark = ""
 	r.qrBmp = nil
 	r.qrStatus = rr.QRWaiting
-	r.qrMsg = "正在生成登录二维码…"
+	r.qrMsg = "Generating login QR code…"
 	svc := r.svc
 	overrideInterval := r.qrPollInterval
 
@@ -143,7 +143,7 @@ func (a *app) rrStartQR() {
 			r.qrMark = qr.Mark
 			r.qrBmp = bmp
 			r.qrStatus = rr.QRWaiting
-			r.qrMsg = "等待使用人人视频安卓版扫码确认…"
+			r.qrMsg = "Waiting for confirmation from the Renren Video Android app…"
 		})
 		if err != nil {
 			return
@@ -169,7 +169,7 @@ func (a *app) rrStartQR() {
 			}
 			if perr != nil {
 				if errors.Is(perr, rr.ErrQRExpired) {
-					res = rr.QRPollResult{Status: rr.QRExpired, Message: "二维码已过期，请点击刷新"}
+					res = rr.QRPollResult{Status: rr.QRExpired, Message: "QR code expired. Click to refresh"}
 				} else {
 					continue
 				}
@@ -277,7 +277,7 @@ func (a *app) rrSendSMS(rid string) {
 	}
 	mobile := rrCleanMobile(r.mobileDraft)
 	if !rrValidMobile(mobile) {
-		r.smsErr = "请输入正确的 11 位中国大陆手机号"
+		r.smsErr = "Enter a valid 11-digit mainland China phone number"
 		r.smsInfo = ""
 		return
 	}
@@ -285,9 +285,9 @@ func (a *app) rrSendSMS(rid string) {
 	r.smsSending = true
 	r.smsErr = ""
 	if rid != "" {
-		r.smsInfo = "滑块校验通过，正在发送验证码…"
+		r.smsInfo = "Slider passed. Sending code…"
 	} else {
-		r.smsInfo = "正在发送短信验证码…"
+		r.smsInfo = "Sending SMS code…"
 	}
 	svc := r.svc
 
@@ -304,15 +304,15 @@ func (a *app) rrSendSMS(rid string) {
 			case err == nil:
 				a.rrCloseCaptcha()
 				r.smsErr = ""
-				r.smsInfo = "验证码已发送，请查收短信"
+				r.smsInfo = "Code sent. Check your SMS"
 				a.rrStartSMSCountdown(rrSMSCountdownSeconds)
-				a.toast = "短信验证码已发送"
+				a.toast = "SMS code sent"
 			case errors.Is(err, rr.ErrCaptchaRequired):
 				r.smsErr = ""
-				r.smsInfo = "请完成下方安全滑块验证，验证通过后自动发送短信"
+				r.smsInfo = "Finish the security slider below; the SMS is sent automatically once passed"
 				a.rrOpenCaptcha()
 			case errors.Is(err, rr.ErrCaptchaInvalid):
-				r.smsErr = "安全校验未通过，请重新滑动验证"
+				r.smsErr = "Security check failed. Please slide to verify again"
 				r.smsInfo = ""
 				a.rrOpenCaptcha()
 			default:
@@ -330,12 +330,12 @@ func (a *app) rrSubmitSMSLogin() {
 	}
 	mobile := rrCleanMobile(r.mobileDraft)
 	if !rrValidMobile(mobile) {
-		r.smsErr = "请输入正确的 11 位中国大陆手机号"
+		r.smsErr = "Enter a valid 11-digit mainland China phone number"
 		return
 	}
 	code := rrCleanSMSCode(r.smsCodeDraft)
 	if len(code) < 4 || len(code) > 8 {
-		r.smsErr = "请输入短信验证码"
+		r.smsErr = "Enter the SMS code"
 		return
 	}
 	r.mobileDraft = mobile
@@ -423,7 +423,7 @@ func rrShumeiHTML(dark bool) string {
 </head>
 <body>
 <div id="wrap">
-  <div id="hint">正在加载安全滑块…</div>
+  <div id="hint">Loading security slider…</div>
   <div id="shumeis"></div>
 </div>
 <script>
@@ -446,7 +446,7 @@ func rrShumeiHTML(dark bool) string {
   }
   function mount() {
     if (typeof window.initSMCaptcha !== "function") {
-      report({ err: "安全校验组件加载失败，可改用应用内网页登录" });
+      report({ err: "Security check component failed to load. You can use in-app web login instead" });
       return;
     }
     try {
@@ -459,7 +459,7 @@ func rrShumeiHTML(dark bool) string {
         captchaUuid: makeUUID()
       }, function (instance) {
         if (!instance) {
-          report({ err: "安全校验初始化失败，请点击刷新重试" });
+          report({ err: "Security check failed to initialize. Click refresh to retry" });
           return;
         }
         if (typeof instance.onReady === "function") {
@@ -477,13 +477,13 @@ func rrShumeiHTML(dark bool) string {
         }
         if (typeof instance.onError === "function") {
           instance.onError(function (err) {
-            var msg = (err && (err.message || err.msg)) ? String(err.message || err.msg) : "安全校验加载失败";
+            var msg = (err && (err.message || err.msg)) ? String(err.message || err.msg) : "Security check failed to load";
             report({ err: msg });
           });
         }
       });
     } catch (e) {
-      report({ err: (e && e.message) ? String(e.message) : "安全校验初始化异常" });
+      report({ err: (e && e.message) ? String(e.message) : "Security check initialization error" });
     }
   }
   var s = document.createElement("script");
@@ -491,7 +491,7 @@ func rrShumeiHTML(dark bool) string {
   s.async = true;
   s.onload = mount;
   s.onerror = function () {
-    report({ err: "无法加载安全校验组件，请检查网络或改用应用内网页登录" });
+    report({ err: "Cannot load the security check component. Check your network or use in-app web login" });
   };
   document.head.appendChild(s);
 })();
@@ -534,7 +534,7 @@ func (a *app) rrOpenCaptcha() {
 		Page: rrWebViewPageOptions(),
 	})
 	if err != nil {
-		r.captchaErr = "无法打开安全校验滑块：" + err.Error()
+		r.captchaErr = "Cannot open the security slider: " + err.Error()
 		return
 	}
 	v.Page().SetAudioMuted(true)
@@ -666,7 +666,7 @@ func (a *app) rrOpenWebLogin() {
 	a.rrCloseCaptcha()
 	a.rrCloseWebLogin()
 	r.loginMode = rrLoginWeb
-	r.webLoginStatus = "请在下方页面完成登录，成功后自动保存"
+	r.webLoginStatus = "Finish logging in on the page below; it saves automatically on success"
 	r.webLoginErr = ""
 	if a.win == nil {
 		return
@@ -676,7 +676,7 @@ func (a *app) rrOpenWebLogin() {
 		Page: rrWebViewPageOptions(),
 	})
 	if err != nil {
-		r.webLoginErr = "无法打开应用内登录页：" + err.Error()
+		r.webLoginErr = "Cannot open the in-app login page: " + err.Error()
 		return
 	}
 	v.Page().SetAudioMuted(true)
@@ -756,7 +756,7 @@ return "clean";`)
 				}
 				r.webLoginSaving = true
 				r.webLoginErr = ""
-				r.webLoginStatus = "已检测到登录，正在同步账号…"
+				r.webLoginStatus = "Login detected. Syncing account…"
 			})
 
 			sctx, scancel := context.WithTimeout(ctx, rrRequestTimeout)
@@ -777,7 +777,7 @@ return "clean";`)
 					}
 					r.webLoginSaving = false
 					r.webLoginErr = errMsg
-					r.webLoginStatus = "同步失败，请重新在下方登录"
+					r.webLoginStatus = "Sync failed. Please log in again below"
 				})
 				continue
 			}
@@ -804,8 +804,8 @@ func (a *app) rrOnLoginSuccess(acc rr.Account) {
 	r.signedIn = true
 	r.account = acc
 	a.rrCloseLogin()
-	name := rrFirstNonEmpty(acc.Nickname, "已就绪")
-	a.toast = "已登录人人视频：" + name
+	name := rrFirstNonEmpty(acc.Nickname, "Ready")
+	a.toast = "Logged in to Renren Video: " + name
 	r.resetMine()
 	if len(r.stack) == 0 && r.root == rrRootMine {
 		a.rrEnsureMineLoaded()
@@ -836,7 +836,7 @@ func (a *app) rrLogout() {
 			r.account = rr.Account{}
 			r.accountOpen = false
 			r.resetMine()
-			a.toast = "已退出人人视频账号"
+			a.toast = "Logged out of Renren Video account"
 		})
 	}()
 }
@@ -865,17 +865,17 @@ func (a *app) rrLoginDialog(c *ui.Context) {
 			w, h := c.Size()
 			panel.Width(min(880, w-48)).Height(min(640, h-48)).Radius(16).Clip().
 				Background(pal.popover).Border(1, pal.popoverBd).
-				Shadow(0, 20, 48, -12, pal.cardShadow).Label("登录人人视频")
+				Shadow(0, 20, 48, -12, pal.cardShadow).Label("Log in to Renren Video")
 			dlgTheme := *c.Theme()
 			dlgTheme.Background = pal.popover
 			ui.Themed(c, &dlgTheme).Fill().Background(ui.Transparent).Children(func() {
 				ui.Row(c.Key("rr-weblogin-bar")).FillWidth().Height(52).PaddingX(16).Gap(10).AlignItems(ui.Center).Children(func() {
 					backBtn := ui.ButtonBase(c.Key("rr-weblogin-back")).Height(30).PaddingX(10).Radius(8).
-						Center().Gap(4).FocusRing(false).Label("返回手机号登录")
+						Center().Gap(4).FocusRing(false).Label("Back to phone login")
 					backBtn.Background(onOff(backBtn.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder)
 					backBtn.Children(func() {
 						ui.Icon(c, iconBack).Size(13, 13).TextColor(pal.text)
-						ui.Text(c, "返回").FontSize(12).FontWeight(500).TextColor(pal.text).SingleLine()
+						ui.Text(c, "Back").FontSize(12).FontWeight(500).TextColor(pal.text).SingleLine()
 					})
 					if backBtn.Clicked() {
 						a.rrCloseWebLogin()
@@ -888,15 +888,15 @@ func (a *app) rrLoginDialog(c *ui.Context) {
 						status = r.webLoginErr
 						statusColor = pal.accent
 					} else if status == "" {
-						status = "请在下方页面完成登录，成功后自动保存"
+						status = "Finish logging in on the page below; it saves automatically on success"
 					}
 					ui.Text(c, status).FontSize(13).FontWeight(600).TextColor(statusColor).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 
-					if r.webLogin != nil && ui.Button(c.Key("rr-weblogin-reload"), "刷新").Disabled(r.webLoginSaving).Clicked() {
+					if r.webLogin != nil && ui.Button(c.Key("rr-weblogin-reload"), "Refresh").Disabled(r.webLoginSaving).Clicked() {
 						r.webLoginErr = ""
 						r.webLogin.Page().Reload()
 					}
-					if iconButton(c.Key("rr-weblogin-close"), iconClose, 16, pal.muted, "关闭").Clicked() {
+					if iconButton(c.Key("rr-weblogin-close"), iconClose, 16, pal.muted, "Close").Clicked() {
 						open = false
 					}
 				})
@@ -905,7 +905,7 @@ func (a *app) rrLoginDialog(c *ui.Context) {
 					ui.WebView(c.Key("rr-web-login-view"), r.webLogin).Grow(1)
 				} else {
 					ui.Column(c).Grow(1).Center().Padding(24).Gap(8).Children(func() {
-						msg := rrFirstNonEmpty(r.webLoginErr, "正在准备应用内登录页…")
+						msg := rrFirstNonEmpty(r.webLoginErr, "Preparing the in-app login page…")
 						ui.Text(c, msg).FontSize(13).TextColor(pal.muted).TextAlign(ui.Center)
 					})
 				}
@@ -915,7 +915,7 @@ func (a *app) rrLoginDialog(c *ui.Context) {
 
 		panel.Width(404).Padding(22, 24).Gap(14).Radius(18).
 			AlignItems(ui.Center).Background(pal.popover).Border(1, pal.popoverBd).
-			Shadow(0, 20, 48, -12, pal.cardShadow).Label("登录人人视频")
+			Shadow(0, 20, 48, -12, pal.cardShadow).Label("Log in to Renren Video")
 		dlgTheme := *c.Theme()
 		dlgTheme.Background = pal.popover
 		ui.Themed(c, &dlgTheme).FillWidth().AlignItems(ui.Center).Gap(14).Background(ui.Transparent).Children(func() {
@@ -925,9 +925,9 @@ func (a *app) rrLoginDialog(c *ui.Context) {
 					if bmp := a.brandLogo(); bmp != nil {
 						ui.Image(c, bmp).Size(22, 22).Radius(6).Fit(ui.Cover)
 					}
-					ui.Text(c, "登录人人视频").FontSize(15.5).FontWeight(700).TextColor(pal.strong)
+					ui.Text(c, "Log in to Renren Video").FontSize(15.5).FontWeight(700).TextColor(pal.strong)
 				})
-				if iconButton(c.Key("rr-login-close"), iconClose, 16, pal.muted, "关闭").Clicked() {
+				if iconButton(c.Key("rr-login-close"), iconClose, 16, pal.muted, "Close").Clicked() {
 					open = false
 				}
 			})
@@ -949,12 +949,12 @@ func (a *app) rrLoginDialog(c *ui.Context) {
 					})
 					return btn.Clicked()
 				}
-				if seg("rr-tab-sms", "手机号登录", r.loginMode == rrLoginSMS) && r.loginMode != rrLoginSMS {
+				if seg("rr-tab-sms", "Phone login", r.loginMode == rrLoginSMS) && r.loginMode != rrLoginSMS {
 					a.rrStopQR()
 					r.loginMode = rrLoginSMS
 					r.smsErr = ""
 				}
-				if seg("rr-tab-qr", "安卓扫码登录", r.loginMode == rrLoginQR) && r.loginMode != rrLoginQR {
+				if seg("rr-tab-qr", "Android QR login", r.loginMode == rrLoginQR) && r.loginMode != rrLoginQR {
 					a.rrCloseCaptcha()
 					r.loginMode = rrLoginQR
 					if (r.qrBmp == nil && !r.qrLoading) || r.qrStatus == rr.QRExpired {
@@ -976,7 +976,7 @@ func (a *app) rrLoginDialog(c *ui.Context) {
 }
 
 func (a *app) rrLoginSMSBody(c *ui.Context, r *rrApp) {
-	ui.Text(c, "登录后解锁高清画质、同步云端观看历史与我的收藏").
+	ui.Text(c, "Log in to unlock HD quality, sync cloud watch history and favorites").
 		FontSize(12).TextColor(pal.muted).TextAlign(ui.Center)
 
 	ui.Column(c.Key("rr-sms-form")).FillWidth().Gap(10).Children(func() {
@@ -987,7 +987,7 @@ func (a *app) rrLoginSMSBody(c *ui.Context, r *rrApp) {
 				ui.Text(c, "+86").FontSize(13).FontWeight(600).TextColor(pal.text)
 			})
 			in := ui.TextInput(c.Key("rr-sms-mobile"), &r.mobileDraft).Bind(&r.mobileBox).
-				Grow(1).Height(38).Placeholder("请输入 11 位手机号").Label("手机号")
+				Grow(1).Height(38).Placeholder("Enter an 11-digit phone number").Label("Phone number")
 			if in.Submitted() {
 				if strings.TrimSpace(r.smsCodeDraft) != "" {
 					a.rrSubmitSMSLogin()
@@ -1000,15 +1000,15 @@ func (a *app) rrLoginSMSBody(c *ui.Context, r *rrApp) {
 		// Code row + send button
 		ui.Row(c.Key("rr-sms-code-row")).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
 			in := ui.TextInput(c.Key("rr-sms-code"), &r.smsCodeDraft).Bind(&r.smsCodeBox).
-				Grow(1).Height(38).Placeholder("请输入短信验证码").Label("短信验证码")
+				Grow(1).Height(38).Placeholder("Enter the SMS code").Label("SMS code")
 			if in.Submitted() {
 				a.rrSubmitSMSLogin()
 			}
-			sendLabel := "获取验证码"
+			sendLabel := "Get code"
 			if r.smsSending {
-				sendLabel = "发送中…"
+				sendLabel = "Sending…"
 			} else if r.smsCountdown > 0 {
-				sendLabel = fmt.Sprintf("%ds 后重试", r.smsCountdown)
+				sendLabel = fmt.Sprintf("Retry in %ds", r.smsCountdown)
 			}
 			sendDisabled := r.smsSending || r.smsCountdown > 0 || r.smsLoggingIn
 			sendBtn := ui.ButtonBase(c.Key("rr-sms-send")).Width(112).Height(38).Radius(8).
@@ -1029,12 +1029,12 @@ func (a *app) rrLoginSMSBody(c *ui.Context, r *rrApp) {
 			ui.Column(c.Key("rr-captcha-box")).FillWidth().Padding(10).Gap(8).Radius(12).
 				AlignItems(ui.Center).Background(pal.hover).Border(1, pal.hairline).Children(func() {
 				ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
-					ui.Text(c, "安全滑块验证").FontSize(12).FontWeight(600).TextColor(pal.text).Grow(1)
+					ui.Text(c, "Security slider verification").FontSize(12).FontWeight(600).TextColor(pal.text).Grow(1)
 					reloadBtn := ui.ButtonBase(c.Key("rr-captcha-reload")).Height(24).PaddingX(8).Radius(6).
-						Center().FocusRing(false).Label("刷新滑块")
+						Center().FocusRing(false).Label("Refresh slider")
 					reloadBtn.Background(onOff(reloadBtn.Hovered(), pal.press, ui.Transparent))
 					reloadBtn.Children(func() {
-						ui.Text(c, "刷新滑块").FontSize(11.5).FontWeight(500).TextColor(pal.accent)
+						ui.Text(c, "Refresh slider").FontSize(11.5).FontWeight(500).TextColor(pal.accent)
 					})
 					if reloadBtn.Clicked() {
 						a.rrOpenCaptcha()
@@ -1044,14 +1044,14 @@ func (a *app) rrLoginSMSBody(c *ui.Context, r *rrApp) {
 				case r.captchaErr != "":
 					ui.Column(c).FillWidth().Padding(14, 8).Gap(8).AlignItems(ui.Center).Children(func() {
 						ui.Text(c, r.captchaErr).FontSize(12).TextColor(pal.accent).TextAlign(ui.Center).MaxLines(3)
-						if ui.Button(c.Key("rr-captcha-retry"), "重新加载滑块").Clicked() {
+						if ui.Button(c.Key("rr-captcha-retry"), "Reload slider").Clicked() {
 							a.rrOpenCaptcha()
 						}
 					})
 				case r.captchaWeb != nil:
 					ui.WebView(c.Key("rr-captcha-web"), r.captchaWeb).Size(328, 248).Radius(8)
 				default:
-					ui.Text(c, "请完成安全滑块验证…").FontSize(12).TextColor(pal.muted).TextAlign(ui.Center)
+					ui.Text(c, "Please complete the security slider…").FontSize(12).TextColor(pal.muted).TextAlign(ui.Center)
 				}
 			})
 		}
@@ -1062,7 +1062,7 @@ func (a *app) rrLoginSMSBody(c *ui.Context, r *rrApp) {
 			ui.Text(c, r.smsInfo).FontSize(12).TextColor(pal.muted).MaxLines(2)
 		}
 
-		submitLabel := onOff(r.smsLoggingIn, "登录中…", "登录")
+		submitLabel := onOff(r.smsLoggingIn, "Logging in…", "Log in")
 		submitBtn := ui.ButtonBase(c.Key("rr-sms-submit")).FillWidth().Height(40).Radius(10).
 			Center().FocusRing(false).Disabled(r.smsLoggingIn).Label(submitLabel)
 		submitBtn.Background(onOff(submitBtn.Hovered() && !r.smsLoggingIn, pal.accent.Alpha(0.88), pal.accent))
@@ -1075,13 +1075,13 @@ func (a *app) rrLoginSMSBody(c *ui.Context, r *rrApp) {
 	})
 
 	ui.Row(c.Key("rr-web-fallback-row")).Gap(4).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "收不到短信或滑块异常？").FontSize(11.5).TextColor(pal.faint)
-		link := ui.ButtonBase(c.Key("rr-open-weblogin")).Padding(2, 4).Radius(6).FocusRing(false).Label("应用内网页登录")
+		ui.Text(c, "Not receiving SMS or slider acting up?").FontSize(11.5).TextColor(pal.faint)
+		link := ui.ButtonBase(c.Key("rr-open-weblogin")).Padding(2, 4).Radius(6).FocusRing(false).Label("In-app web login")
 		if link.Hovered() {
 			link.Background(pal.hover)
 		}
 		link.Children(func() {
-			ui.Text(c, "应用内网页登录").FontSize(11.5).FontWeight(600).TextColor(pal.accent)
+			ui.Text(c, "In-app web login").FontSize(11.5).FontWeight(600).TextColor(pal.accent)
 		})
 		if link.Clicked() {
 			a.rrOpenWebLogin()
@@ -1090,9 +1090,9 @@ func (a *app) rrLoginSMSBody(c *ui.Context, r *rrApp) {
 }
 
 func (a *app) rrLoginQRBody(c *ui.Context, r *rrApp, open *bool) {
-	ui.Text(c, "使用人人视频安卓版在「我的」页扫码登录").
+	ui.Text(c, "Scan with the Renren Video Android app on the \"Me\" page to log in").
 		FontSize(13).FontWeight(600).TextColor(pal.text).TextAlign(ui.Center)
-	ui.Text(c, "登录后可解锁更高清晰度、同步云端观看历史与我的收藏").
+	ui.Text(c, "Log in to unlock higher quality, sync cloud watch history and favorites").
 		FontSize(11.5).TextColor(pal.muted).TextAlign(ui.Center)
 
 	// Crisp white QR frame with quiet zone
@@ -1100,11 +1100,11 @@ func (a *app) rrLoginQRBody(c *ui.Context, r *rrApp, open *bool) {
 		Background(white).Border(1, pal.hairline).Center().Children(func() {
 		switch {
 		case r.qrLoading:
-			ui.Text(c, "正在生成二维码…").FontSize(12.5).TextColor(ui.Hex("#555a66"))
+			ui.Text(c, "Generating QR code…").FontSize(12.5).TextColor(ui.Hex("#555a66"))
 		case r.qrErr != "":
 			ui.Column(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, r.qrErr).FontSize(12).TextColor(pal.accent).TextAlign(ui.Center).MaxLines(3)
-				if ui.Button(c.Key("rr-qr-retry"), "重新获取").Clicked() {
+				if ui.Button(c.Key("rr-qr-retry"), "Get again").Clicked() {
 					a.rrStartQR()
 				}
 			})
@@ -1113,14 +1113,14 @@ func (a *app) rrLoginQRBody(c *ui.Context, r *rrApp, open *bool) {
 			if r.qrStatus == rr.QRExpired {
 				ui.Column(c.Key("rr-qr-expired")).Absolute().Top(0).Left(0).Right(0).Bottom(0).
 					Background(ui.RGBA(0, 0, 0, 0.74)).Center().Gap(10).Children(func() {
-					ui.Text(c, "二维码已过期").FontSize(13).FontWeight(600).TextColor(white)
-					if ui.Button(c.Key("rr-qr-refresh"), "点击刷新").Clicked() {
+					ui.Text(c, "QR code expired").FontSize(13).FontWeight(600).TextColor(white)
+					if ui.Button(c.Key("rr-qr-refresh"), "Click to refresh").Clicked() {
 						a.rrStartQR()
 					}
 				})
 			}
 		default:
-			ui.Text(c, "二维码准备中…").FontSize(12.5).TextColor(ui.Hex("#555a66"))
+			ui.Text(c, "QR code preparing…").FontSize(12.5).TextColor(ui.Hex("#555a66"))
 		}
 	})
 
@@ -1135,15 +1135,15 @@ func (a *app) rrLoginQRBody(c *ui.Context, r *rrApp, open *bool) {
 	}
 
 	ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-		if ui.Button(c.Key("rr-qr-reload"), "刷新二维码").Disabled(r.qrLoading).Clicked() {
+		if ui.Button(c.Key("rr-qr-reload"), "Refresh QR code").Disabled(r.qrLoading).Clicked() {
 			a.rrStartQR()
 		}
-		if ui.Button(c.Key("rr-qr-cancel"), "取消").Clicked() {
+		if ui.Button(c.Key("rr-qr-cancel"), "Cancel").Clicked() {
 			*open = false
 		}
 	})
 
-	ui.Text(c, "iOS 或未安装安卓端？可切换上方「手机号登录」").
+	ui.Text(c, "On iOS or without the Android app? Switch to \"Phone login\" above").
 		FontSize(11).TextColor(pal.faint).TextAlign(ui.Center)
 }
 
@@ -1159,14 +1159,14 @@ func (a *app) rrAccountDialog(c *ui.Context) {
 		back.Background(ui.RGBA(0, 0, 0, 0.45))
 		panel.Width(332).Padding(20, 22).Gap(14).Radius(16).
 			AlignItems(ui.Stretch).Background(pal.popover).Border(1, pal.popoverBd).
-			Shadow(0, 18, 44, -10, pal.cardShadow).Label("人人视频账号")
+			Shadow(0, 18, 44, -10, pal.cardShadow).Label("Renren Video account")
 		dlgTheme := *c.Theme()
 		dlgTheme.Background = pal.popover
 		ui.Themed(c, &dlgTheme).FillWidth().AlignItems(ui.Stretch).Gap(14).Background(ui.Transparent).Children(func() {
 			ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 				a.rrAvatar(c, r, acc.Avatar, acc.Nickname, 48)
 				ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).Children(func() {
-					ui.Text(c, rrFirstNonEmpty(acc.Nickname, "人人视频用户")).FontSize(15.5).FontWeight(700).TextColor(pal.strong).SingleLine()
+					ui.Text(c, rrFirstNonEmpty(acc.Nickname, "Renren Video user")).FontSize(15.5).FontWeight(700).TextColor(pal.strong).SingleLine()
 					ui.Row(c).Wrap().Gap(6).AlignItems(ui.Center).Children(func() {
 						if acc.Level > 0 {
 							ui.Row(c).Height(18).PaddingX(6).Radius(4).AlignItems(ui.Center).Background(pal.hover).Children(func() {
@@ -1174,21 +1174,21 @@ func (a *app) rrAccountDialog(c *ui.Context) {
 							})
 						}
 						if acc.IsVIP {
-							vipTxt := "VIP 会员"
+							vipTxt := "VIP member"
 							if !acc.VIPEndAt.IsZero() {
-								vipTxt = "VIP · 至 " + acc.VIPEndAt.Format("2006-01-02")
+								vipTxt = "VIP · until " + acc.VIPEndAt.Format("2006-01-02")
 							}
 							ui.Row(c).Height(18).PaddingX(6).Radius(4).AlignItems(ui.Center).Background(pal.accent.Alpha(0.16)).Children(func() {
 								ui.Text(c, vipTxt).FontSize(10.5).FontWeight(600).TextColor(pal.accent).SingleLine()
 							})
 						} else {
 							ui.Row(c).Height(18).PaddingX(6).Radius(4).AlignItems(ui.Center).Background(pal.hover).Children(func() {
-								ui.Text(c, "普通用户").FontSize(10.5).FontWeight(500).TextColor(pal.muted).SingleLine()
+								ui.Text(c, "Regular user").FontSize(10.5).FontWeight(500).TextColor(pal.muted).SingleLine()
 							})
 						}
 					})
 				})
-				if iconButton(c.Key("rr-acc-close"), iconClose, 16, pal.muted, "关闭").Clicked() {
+				if iconButton(c.Key("rr-acc-close"), iconClose, 16, pal.muted, "Close").Clicked() {
 					r.accountOpen = false
 				}
 			})
@@ -1218,18 +1218,18 @@ func (a *app) rrAccountDialog(c *ui.Context) {
 					})
 					return b.Clicked()
 				}
-				if quickBtn("rr-acc-hist", iconHistory, "观看历史") {
+				if quickBtn("rr-acc-hist", iconHistory, "Watch History") {
 					r.accountOpen = false
 					a.rrOpenMineTab(0)
 				}
-				if quickBtn("rr-acc-fav", iconHeart, "我的收藏") {
+				if quickBtn("rr-acc-fav", iconHeart, "My favorites") {
 					r.accountOpen = false
 					a.rrOpenMineTab(1)
 				}
 			})
 
 			ui.Row(c).Gap(10).Justify(ui.End).AlignItems(ui.Center).Children(func() {
-				if ui.Button(c.Key("rr-acc-logout"), onOff(r.logoutBusy, "退出中…", "退出登录")).Disabled(r.logoutBusy).Clicked() {
+				if ui.Button(c.Key("rr-acc-logout"), onOff(r.logoutBusy, "Logging out…", "Log out")).Disabled(r.logoutBusy).Clicked() {
 					a.rrLogout()
 				}
 			})

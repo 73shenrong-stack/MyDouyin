@@ -81,7 +81,7 @@ func (a *app) readGuestLiveRoom(ctx context.Context, chat *liveRoomView) {
 			}})
 		}
 		if err != nil {
-			chat.status = "直播消息暂不可用"
+			chat.status = "Live messages are unavailable right now"
 			return
 		}
 		page = chat.view.Page()
@@ -117,7 +117,7 @@ func (a *app) readGuestLiveRoom(ctx context.Context, chat *liveRoomView) {
 
 // Open the signed-in room page only while a write or a gift lookup needs it.
 func (a *app) liveWritePage(ctx context.Context, chat *liveRoomView, gifts bool) (func(context.Context, string) (any, error), func(), error) {
-	unavailable := errors.New("直播间暂时无法载入，请稍后再试")
+	unavailable := errors.New("The live room can't be loaded right now. Please try again later")
 	rules, err := livePageRules()
 	if err != nil {
 		return nil, nil, unavailable

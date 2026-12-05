@@ -306,10 +306,10 @@ func (a *app) hgLogout() {
 		}()
 	}
 	if err != nil {
-		a.toast = "红果账号退出时没能删除登录文件：" + err.Error()
+		a.toast = "Could not delete the login file when logging out of the Hongguo account: " + err.Error()
 		return
 	}
-	a.toast = "已退出红果账号"
+	a.toast = "Logged out of Hongguo account"
 }
 
 // hgMergedProgress is where a series resumes: the newer of this device's
@@ -493,7 +493,7 @@ func hgMergedReservations(h *hgApp) []hgReservation {
 			if !it.InLocal {
 				it.When = hgFirstNonEmpty(r.PublishText, it.When)
 				if it.When == "" && !r.PublishAt.IsZero() {
-					it.When = r.PublishAt.Local().Format("1月2日上线")
+					it.When = r.PublishAt.Local().Format("Released Jan 2")
 				}
 			}
 		}
@@ -617,7 +617,7 @@ func (a *app) hgSyncFavorite(series hg.Series, add bool) {
 				return
 			}
 			if err != nil {
-				a.toast = "红果账号追剧没同步上：" + err.Error()
+				a.toast = "Hongguo account follows failed to sync: " + err.Error()
 				if !add {
 					au.favs = before
 					au.trackRev++
@@ -658,13 +658,13 @@ func (a *app) hgReserve(series hg.Series) {
 			delete(au.reserveBusy, series.ID)
 			switch {
 			case err != nil:
-				a.toast = "预约失败：" + err.Error()
+				a.toast = "Reservation failed: " + err.Error()
 			case listErr != nil:
-				a.toast = "红果已接受预约请求，尚未在账号列表确认"
+				a.toast = "Hongguo accepted the reservation request but it is not yet confirmed in the account list"
 			default:
 				au.resvUpcoming, au.resvLoaded = upcoming, true
 				au.resRev++
-				a.toast = onOff(hgCloudReservedIn(au, series.ID), "已预约「"+series.Title+"」", "红果已接受预约请求，尚未在账号列表确认")
+				a.toast = onOff(hgCloudReservedIn(au, series.ID), "Reserved \""+series.Title+"\"", "Hongguo accepted the reservation request but it is not yet confirmed in the account list")
 			}
 		})
 	}()
@@ -691,7 +691,7 @@ func (a *app) hgStartQR() {
 	au.qrGen++
 	gen := au.qrGen
 	au.qrLoading, au.qrErr, au.qrBmp, au.qrStatus = true, "", nil, hg.QRWaiting
-	au.qrMsg = "正在生成登录二维码…"
+	au.qrMsg = "Generating login QR code…"
 	interval := hgQRPollInterval
 	live := func() bool { return ctx.Err() == nil && a.hg == h && au.qrGen == gen && au.loginOpen }
 	go func() {
@@ -708,7 +708,7 @@ func (a *app) hgStartQR() {
 		}
 		bmp := decodeQRBitmap(qr.ImageBytes, err)
 		if err == nil && bmp == nil {
-			err = errors.New("二维码图片无法显示，请刷新")
+			err = errors.New("QR code image can't be displayed. Please refresh")
 		}
 		a.post(func() {
 			if !live() {
@@ -719,7 +719,7 @@ func (a *app) hgStartQR() {
 				au.qrErr, au.qrMsg = err.Error(), ""
 				return
 			}
-			au.qrID, au.qrBmp, au.qrMsg = qr.AttemptID, bmp, "请使用红果短剧 App 扫码登录"
+			au.qrID, au.qrBmp, au.qrMsg = qr.AttemptID, bmp, "Please scan to log in with the Hongguo Short Dramas app"
 		})
 		if err != nil {
 			return
@@ -753,7 +753,7 @@ func (a *app) hgStartQR() {
 				completed = true
 				a.post(func() {
 					if live() {
-						au.qrStatus, au.qrMsg = hg.QRConfirmed, "正在校验账号数据…"
+						au.qrStatus, au.qrMsg = hg.QRConfirmed, "Verifying account data…"
 					}
 				})
 				cctx, ccancel := context.WithTimeout(ctx, hgRequestTimeout)
@@ -787,24 +787,24 @@ func decodeQRBitmap(img []byte, err error) *ui.Bitmap {
 func (a *app) hgApplyQRPoll(res hg.QRPollResult, perr error, refreshed *ui.Bitmap, acc hg.Account, cerr error) {
 	au := &a.hg.auth
 	if perr != nil {
-		au.qrStatus, au.qrMsg = hg.QRExpired, "二维码已失效，请刷新二维码"
+		au.qrStatus, au.qrMsg = hg.QRExpired, "QR code expired. Please refresh the QR code"
 		return
 	}
 	au.qrStatus = res.Status
 	switch res.Status {
 	case hg.QRWaiting:
-		au.qrMsg = "请使用红果短剧 App 扫码登录"
+		au.qrMsg = "Please scan to log in with the Hongguo Short Dramas app"
 	case hg.QRScanned:
-		au.qrMsg = "已扫码，请在手机确认"
+		au.qrMsg = "Scanned. Please confirm on your phone"
 	case hg.QRRefreshed:
 		if refreshed != nil {
 			au.qrBmp = refreshed
 		}
-		au.qrStatus, au.qrMsg = hg.QRWaiting, "二维码已更新，请重新扫码"
+		au.qrStatus, au.qrMsg = hg.QRWaiting, "QR code updated. Please scan again"
 	case hg.QRExpired:
-		au.qrMsg = "二维码已过期"
+		au.qrMsg = "QR code expired"
 	case hg.QRCancelled:
-		au.qrStatus, au.qrMsg = hg.QRExpired, "已在手机上取消，请刷新二维码"
+		au.qrStatus, au.qrMsg = hg.QRExpired, "Cancelled on the phone. Please refresh the QR code"
 	case hg.QRConfirmed:
 		if cerr != nil {
 			au.qrStatus, au.qrMsg, au.qrErr = hg.QRExpired, "", cerr.Error()
@@ -819,14 +819,14 @@ func (a *app) hgOnLoginSuccess(acc hg.Account) {
 	api := h.auth.api
 	a.hgCloseLogin()
 	h.auth = hgAuth{api: api, checked: true, gen: h.auth.gen + 1, signedIn: true, account: acc, webDone: h.auth.webDone}
-	a.toast = "已登录红果账号：" + hgFirstNonEmpty(acc.Name, "红果用户")
+	a.toast = "Logged in to Hongguo account: " + hgFirstNonEmpty(acc.Name, "Hongguo user")
 	a.hgRefreshCloud()
 }
 
 func (a *app) hgOpenLogin() {
 	h := a.ensureHG()
 	if a.hgAccount() == nil {
-		a.toast = "红果账号不可用：" + hgFirstNonEmpty(h.err, "没有可写的配置目录")
+		a.toast = "Hongguo account unavailable: " + hgFirstNonEmpty(h.err, "No writable config directory")
 		return
 	}
 	a.hgCloseLogin()
@@ -894,7 +894,7 @@ func (a *app) hgOpenWebLogin() {
 	h := a.hg
 	au := &h.auth
 	a.hgCloseWebLogin()
-	au.webPhase, au.webStatus = hgWebPreparing, "正在准备官网登录页…"
+	au.webPhase, au.webStatus = hgWebPreparing, "Preparing the official login page…"
 	var p *mygo.Page
 	if a.win != nil {
 		v, err := a.win.NewWebView(mygo.WebViewOptions{
@@ -903,7 +903,7 @@ func (a *app) hgOpenWebLogin() {
 			BackgroundColor: onOff(pal.dark, "#1b1c23", "#ffffff"),
 		})
 		if err != nil {
-			au.webPhase, au.webStatus, au.webErr = hgWebFailed, "官网登录页打开失败", err.Error()
+			au.webPhase, au.webStatus, au.webErr = hgWebFailed, "Official login page failed to open", err.Error()
 			return
 		}
 		au.webView = v
@@ -939,7 +939,7 @@ func (a *app) hgOpenWebLogin() {
 			desc := e.Description
 			post(func() {
 				if au.webPhase == hgWebWaiting {
-					au.webPhase, au.webStatus, au.webErr = hgWebFailed, "官网登录页加载失败", desc
+					au.webPhase, au.webStatus, au.webErr = hgWebFailed, "Official login page failed to load", desc
 				}
 			})
 		})
@@ -957,13 +957,13 @@ func (a *app) hgOpenWebLogin() {
 		}
 		if err := clearCookies(); err != nil {
 			post(func() {
-				au.webPhase, au.webStatus, au.webErr = hgWebFailed, "无法清理官网登录状态，请刷新重试", err.Error()
+				au.webPhase, au.webStatus, au.webErr = hgWebFailed, "Cannot clear the official login state. Refresh and try again", err.Error()
 			})
 			return
 		}
 		ready := make(chan struct{})
 		post(func() {
-			au.webPhase, au.webStatus = hgWebWaiting, "请在官网页面完成登录"
+			au.webPhase, au.webStatus = hgWebWaiting, "Please finish logging in on the official page"
 			if p != nil {
 				_ = p.LoadURL(hgWebLoginURL)
 			}
@@ -995,7 +995,7 @@ func (a *app) hgOpenWebLogin() {
 			if cookies == nil || fp == lastFailedFP {
 				continue
 			}
-			post(func() { au.webPhase, au.webStatus, au.webErr = hgWebVerifying, "正在校验账号数据…", "" })
+			post(func() { au.webPhase, au.webStatus, au.webErr = hgWebVerifying, "Verifying account data…", "" })
 			verifyCtx, stop := context.WithTimeout(ctx, hgRequestTimeout)
 			acc, err := api.CompleteCookieLogin(verifyCtx, cookies)
 			stop()
@@ -1008,7 +1008,7 @@ func (a *app) hgOpenWebLogin() {
 			}
 			lastFailedFP = fp
 			post(func() {
-				au.webPhase, au.webStatus, au.webErr = hgWebFailed, "账号校验失败，请重新登录", err.Error()
+				au.webPhase, au.webStatus, au.webErr = hgWebFailed, "Account verification failed. Please log in again", err.Error()
 			})
 			if clearCookies() == nil && p != nil {
 				post(func() { _ = p.LoadURL(hgWebLoginURL) })

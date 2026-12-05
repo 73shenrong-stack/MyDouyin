@@ -92,11 +92,11 @@ func TestAISubSettingsPresetPersistAndTestConnection(t *testing.T) {
 	a.loadSettings(file)
 
 	tt := newTester(a)
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("AI 字幕"); err != nil {
+	if err := tt.Click("AI subtitles"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -116,30 +116,30 @@ func TestAISubSettingsPresetPersistAndTestConnection(t *testing.T) {
 	a.aiSub.cfg.APIKey = "sk-test-key"
 	tt.Scroll(650, 300, 0, 420)
 	tt.Frame()
-	if err := tt.Click("AI 字幕双语显示开关"); err != nil {
+	if err := tt.Click("AI subtitles bilingual toggle"); err != nil {
 		t.Fatal(err)
 	}
-	if err := tt.Click("无字幕时自动开启 AI 字幕"); err != nil {
+	if err := tt.Click("Auto-enable AI subtitles when there are none"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 
 	// Switch to custom LLM translation and verify conditional LLM fields appear.
-	if err := tt.Click("字幕翻译方式"); err != nil {
+	if err := tt.Click("Subtitle translation method"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("自定义 AI 翻译"); err != nil {
+	if err := tt.Click("Custom AI translation"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !tt.HasText("自定义 AI 翻译接口（OpenAI 兼容 Chat Completions）") {
+	if !tt.HasText("Custom AI translation endpoint (OpenAI-compatible Chat Completions)") {
 		t.Fatalf("LLM translation card did not appear: %q", tt.Texts())
 	}
 	a.aiSub.cfg.LLMBaseURL = "https://api.openai.com/v1"
 	a.aiSub.cfg.LLMModel = "gpt-4o-mini"
 
-	if err := tt.Click("测试连接"); err != nil {
+	if err := tt.Click("Test connection"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "test connection finished", func() bool {
@@ -188,7 +188,7 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("AI 实时字幕（未配置）"); err != nil {
+	if err := tt.Click("AI live subtitles (not configured)"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -209,7 +209,7 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("AI 实时字幕"); err != nil {
+	if err := tt.Click("AI live subtitles"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -236,7 +236,7 @@ func TestAISubPlayerMenuRedirectAndBilingualOverlay(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("关闭字幕"); err != nil {
+	if err := tt.Click("Turn off subtitles"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

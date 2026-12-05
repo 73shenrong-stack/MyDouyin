@@ -31,21 +31,21 @@ const (
 func (r hgRootKind) title() string {
 	switch r {
 	case hgRootOrbit:
-		return "引力场"
+		return "Gravity Field"
 	case hgRootDiscover:
-		return "发现"
+		return "Discover"
 	case hgRootRank:
-		return "榜单"
+		return "Charts"
 	case hgRootFilter:
-		return "分类"
+		return "Categories"
 	case hgRootNew:
-		return "上新"
+		return "New"
 	case hgRootTrack:
-		return "追剧"
+		return "Follows"
 	case hgRootFeed:
-		return "刷剧"
+		return "Browse dramas"
 	default:
-		return "引力场"
+		return "Gravity Field"
 	}
 }
 
@@ -66,11 +66,11 @@ var (
 		label string
 		value hg.SearchFilter
 	}{
-		{label: "全部", value: hg.SearchAll},
-		{label: "真人剧", value: hg.SearchShortPlay},
-		{label: "漫剧", value: hg.SearchComic},
-		{label: "AI剧", value: hg.SearchAIComic},
-		{label: "影视剧", value: hg.SearchFilm},
+		{label: "All", value: hg.SearchAll},
+		{label: "Live-action", value: hg.SearchShortPlay},
+		{label: "Comic", value: hg.SearchComic},
+		{label: "AI dramas", value: hg.SearchAIComic},
+		{label: "Film & TV", value: hg.SearchFilm},
 	}
 )
 
@@ -786,7 +786,7 @@ func (a *app) hgSearch(query string) {
 		p.search.cancel()
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	p.title = "搜索：" + q
+	p.title = "Search: " + q
 	p.search = &hgSearchState{
 		query:   q,
 		results: map[hg.SearchFilter]*hgSeriesList{hg.SearchAll: newHGSeriesList()},
@@ -1165,7 +1165,7 @@ func (a *app) hgOpenDetail(seed hg.Series) {
 	a.hgSeenRelease(seed.ID)
 	title := seed.Title
 	if title == "" {
-		title = "剧集详情"
+		title = "Drama details"
 	}
 	p := &hgPage{
 		kind:     hgPageDetail,
@@ -1225,7 +1225,7 @@ func (a *app) hgSwitchSeason(p *hgPage, s hg.Season) {
 	for i := range p.seasons {
 		p.seasons[i].Current = p.seasons[i].SeriesID == s.SeriesID
 	}
-	p.title = hgFirstNonEmpty(s.Title, "剧集详情")
+	p.title = hgFirstNonEmpty(s.Title, "Drama details")
 	p.episodes = nil
 	p.epLoaded = false
 	p.recommends = nil
@@ -1536,11 +1536,11 @@ func (a *app) hgSetFavorite(series hg.Series, on bool) {
 	if h.hist.IsFavorited(series.ID) != on {
 		h.trackRev++
 		if _, err := h.hist.ToggleFavorite(series); err != nil {
-			a.toast = "追剧操作失败：" + err.Error()
+			a.toast = "Follow action failed: " + err.Error()
 			return
 		}
 	}
-	a.toast = onOff(on, "已加入追剧", "已取消追剧")
+	a.toast = onOff(on, "Added to follows", "Removed from follows")
 	a.hgSyncFavorite(series, on)
 }
 
@@ -1551,10 +1551,10 @@ func (a *app) hgRemoveHistory(seriesID string) {
 	}
 	h.trackRev++
 	if err := h.hist.RemoveHistory(seriesID); err != nil {
-		a.toast = "删除观看记录失败：" + err.Error()
+		a.toast = "Failed to delete watch record: " + err.Error()
 		return
 	}
-	a.toast = "已删除观看记录"
+	a.toast = "Watch record deleted"
 }
 
 func (a *app) hgOpenPerson(userID, name, avatarURL string) {
@@ -1567,7 +1567,7 @@ func (a *app) hgOpenPerson(userID, name, avatarURL string) {
 	if userID == "" && name != "" {
 		userID = h.actorIDs[name]
 	}
-	title := hgFirstNonEmpty(name, "演员主页")
+	title := hgFirstNonEmpty(name, "Actor profile")
 	p := &hgPage{
 		kind:   hgPagePerson,
 		title:  title,

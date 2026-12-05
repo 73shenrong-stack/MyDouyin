@@ -152,7 +152,7 @@ func TestDanmakuFilterSettings(t *testing.T) {
 	}
 	tt := newTester(a)
 	tt.Frame()
-	for _, label := range []string{"弹幕设置", "管理屏蔽词"} {
+	for _, label := range []string{"Danmaku settings", "Manage blocked words"} {
 		if err := tt.Click(label); err != nil {
 			t.Fatal(err)
 		}
@@ -161,28 +161,28 @@ func TestDanmakuFilterSettings(t *testing.T) {
 	if !a.settingsOpen || a.settingsPage != settingsDanmaku || a.dmSettingsOpen {
 		t.Fatalf("settings open %v on %v, popover open %v", a.settingsOpen, a.settingsPage, a.dmSettingsOpen)
 	}
-	for _, word := range []string{"剧透", "广告"} {
-		if err := tt.Click("添加屏蔽词"); err != nil {
+	for _, word := range []string{"剧透", "Ads"} {
+		if err := tt.Click("Add blocked word"); err != nil {
 			t.Fatal(err)
 		}
 		tt.Type(word)
 		tt.Key(0, ui.KeyEnter)
 		tt.Frame()
 	}
-	if !slices.Equal(a.dmBlock, []string{"剧透", "广告"}) || a.dmBlockText != "" {
+	if !slices.Equal(a.dmBlock, []string{"剧透", "Ads"}) || a.dmBlockText != "" {
 		t.Fatalf("blocked %q, box %q", a.dmBlock, a.dmBlockText)
 	}
 	if err := tt.Click("移除屏蔽词 广告"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("合并重复弹幕开关"); err != nil {
+	if err := tt.Click("Merge duplicate danmaku toggle"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	flushTestSettings(t, a)
 	b, _ := os.ReadFile(file)
-	if !strings.Contains(string(b), `"danmakuMerge": false`) || !strings.Contains(string(b), `"剧透"`) || strings.Contains(string(b), `"广告"`) {
+	if !strings.Contains(string(b), `"danmakuMerge": false`) || !strings.Contains(string(b), `"剧透"`) || strings.Contains(string(b), `"Ads"`) {
 		t.Fatalf("written: %s", b)
 	}
 	next := &app{}

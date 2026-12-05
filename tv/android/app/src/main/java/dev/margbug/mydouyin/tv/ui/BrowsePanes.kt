@@ -67,9 +67,9 @@ fun ChannelPane(vm: AppViewModel, tab: ChannelTab) {
 @Composable
 private fun FeedPane(vm: AppViewModel, tab: ChannelTab) {
     val key = vm.feedKey(vm.mode, tab.id)
-    val state = vm.feeds[key] ?: return StatusMessage("加载中…")
+    val state = vm.feeds[key] ?: return StatusMessage("Loading…")
     when (val load = state.load) {
-        Load.Loading -> StatusMessage("加载中…")
+        Load.Loading -> StatusMessage("Loading…")
         is Load.Failed -> ErrorPane(vm, load.error) { vm.reloadFeed() }
         is Load.Ready -> {
             val page = load.value
@@ -103,7 +103,7 @@ private fun HeroHeader(card: MediaCard?) {
         if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
         if (card.progressSec > 0) {
             Text(
-                "看到 ${formatTime(card.progressSec.toLong())}" + if (card.totalEpisodes > 0) " · 第 ${card.episode.coerceAtLeast(1)}/${card.totalEpisodes} 集" else "",
+                "Watched to ${formatTime(card.progressSec.toLong())}" + if (card.totalEpisodes > 0) " · Ep ${card.episode.coerceAtLeast(1)}/${card.totalEpisodes}" else "",
                 style = MaterialTheme.typography.labelMedium,
                 color = TvColors.text,
                 modifier = Modifier.padding(top = 8.dp),
@@ -120,9 +120,9 @@ private fun ShelvesFeed(vm: AppViewModel, key: String, page: FeedPage) {
     val horizontal = !vm.mode.vertical
     val continueRow = vm.history.valueOrNull?.filter { it.source == vm.mode && it.progressSec > 0 }.orEmpty()
     val shelves = buildList {
-        if (horizontal && continueRow.isNotEmpty()) add(Shelf("continue", "继续观看", Aspect.LANDSCAPE, continueRow.take(20)))
+        if (horizontal && continueRow.isNotEmpty()) add(Shelf("continue", "Continue watching", Aspect.LANDSCAPE, continueRow.take(20)))
         addAll(page.shelves.filter { it.items.isNotEmpty() })
-        if (page.items.isNotEmpty()) add(Shelf("all", "全部", page.items.first().aspect, page.items))
+        if (page.items.isNotEmpty()) add(Shelf("all", "All", page.items.first().aspect, page.items))
     }
     Column(Modifier.fillMaxSize()) {
         if (isTv && horizontal) HeroHeader(vm.hero ?: page.hero ?: shelves.firstOrNull()?.items?.firstOrNull())
@@ -195,7 +195,7 @@ private fun GridFeed(vm: AppViewModel, key: String, tab: ChannelTab, page: FeedP
             }
         }
         if (items.isEmpty()) {
-            StatusMessage("这里还没有内容")
+            StatusMessage("No content here yet")
             return@Column
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {

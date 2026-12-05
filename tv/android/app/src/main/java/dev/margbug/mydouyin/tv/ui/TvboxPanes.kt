@@ -50,16 +50,16 @@ fun SourcesPane(vm: AppViewModel) {
     val isTv = LocalIsTv.current
     Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("片源管理", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
+            Text("Source management", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
             Spacer(Modifier.width(16.dp))
             if (isTv) {
-                KeyHint("OK", "启用")
+                KeyHint("OK", "Enable")
                 Spacer(Modifier.width(12.dp))
-                KeyHint("长按 OK", "删除")
-            } else Text("长按删除", style = MaterialTheme.typography.labelSmall, color = TvColors.textDim)
+                KeyHint("Long-press OK", "Delete")
+            } else Text("Long-press to delete", style = MaterialTheme.typography.labelSmall, color = TvColors.textDim)
         }
         when (val s = vm.sources) {
-            Load.Loading -> StatusMessage("加载中…")
+            Load.Loading -> StatusMessage("Loading…")
             is Load.Failed -> ErrorPane(vm, s.error, retry = vm::refreshSources)
             is Load.Ready -> LazyColumn(Modifier.fillMaxSize().focusRestorer(), verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(top = 16.dp, bottom = 120.dp)) {
                 item {
@@ -67,25 +67,25 @@ fun SourcesPane(vm: AppViewModel) {
                         modifier = if (isTv) Modifier else Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        PillButton("用手机添加订阅 / 网盘 / 直播", vm::openPhoneRemote, selected = true, leading = "📱")
-                        PillButton("从电脑同步", { vm.showPage(Page.COMPANION) })
+                        PillButton("Add subscriptions / cloud drives / live from your phone", vm::openPhoneRemote, selected = true, leading = "📱")
+                        PillButton("Sync from computer", { vm.showPage(Page.COMPANION) })
                     }
                 }
-                item { SourceRow("订阅", "sub", s.value.subscriptions, s.value.activeSubId, vm) { vm.activateSource(it.id) } }
-                item { SourceRow("网盘", "disk", s.value.disks, "", vm) { vm.openDisk(it.id, it.name) } }
-                item { SourceRow("直播源", "live", s.value.lives, "", vm) { vm.channels.valueOrNull?.firstOrNull { it.kind == ChannelKind.LIVE }?.let(vm::selectChannel) } }
+                item { SourceRow("Subscriptions", "sub", s.value.subscriptions, s.value.activeSubId, vm) { vm.activateSource(it.id) } }
+                item { SourceRow("Cloud drive", "disk", s.value.disks, "", vm) { vm.openDisk(it.id, it.name) } }
+                item { SourceRow("Live sources", "live", s.value.lives, "", vm) { vm.channels.valueOrNull?.firstOrNull { it.kind == ChannelKind.LIVE }?.let(vm::selectChannel) } }
                 if (s.value.skippedType3.isNotEmpty()) item {
                     val names = s.value.skippedType3
                     Text(
-                        "已跳过 ${names.size} 个安卓源（type-3）：${names.take(6).joinToString("、")}${if (names.size > 6) " 等" else ""}。" +
-                            "电视单机不跑这类源，配对开着 MyTV 引擎的桌面伴侣后可用。",
+                        "Skipped ${names.size} Android sources (type-3): ${names.take(6).joinToString(", ")}${if (names.size > 6) " etc." else ""}. " +
+                            "The TV doesn't run this kind of source on its own. Available after pairing with a desktop companion running the MyTV engine.",
                         style = MaterialTheme.typography.bodySmall,
                         color = TvColors.textDim,
                     )
                 }
                 item {
                     Text(
-                        if (s.value.tmdbKey.isEmpty()) "TMDB Key 未设置：海报与评分来自片源本身" else "TMDB 已启用",
+                        if (s.value.tmdbKey.isEmpty()) "TMDB Key not set: posters and ratings come from the source itself" else "TMDB enabled",
                         style = MaterialTheme.typography.bodySmall,
                         color = TvColors.textDim,
                     )
@@ -100,7 +100,7 @@ private fun SourceRow(title: String, kind: String, list: List<SourceEntry>, acti
     Column {
         SectionTitle("$title · ${list.size}")
         if (list.isEmpty()) {
-            Text("还没有$title", style = MaterialTheme.typography.bodySmall, color = TvColors.textFaint)
+            Text("No $title yet", style = MaterialTheme.typography.bodySmall, color = TvColors.textFaint)
             return@Column
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(6.dp), modifier = Modifier.focusRestorer()) {
@@ -130,10 +130,10 @@ fun DiskPane(vm: AppViewModel) {
     if (d == null) {
         val disks = vm.sources.valueOrNull?.disks.orEmpty()
         Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
-            Text("网盘", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
+            Text("Cloud drive", style = MaterialTheme.typography.headlineSmall, color = TvColors.text)
             when {
-                vm.sources is Load.Loading -> StatusMessage("加载中…")
-                disks.isEmpty() -> StatusMessage("还没有网盘。用手机扫码助手添加 OpenList / WebDAV。", actionLabel = "打开手机扫码助手", onAction = vm::openPhoneRemote)
+                vm.sources is Load.Loading -> StatusMessage("Loading…")
+                disks.isEmpty() -> StatusMessage("No cloud drives yet. Use the phone scan assistant to add OpenList / WebDAV.", actionLabel = "Open the phone scan assistant", onAction = vm::openPhoneRemote)
                 else -> LazyColumn(Modifier.focusRestorer(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(top = 16.dp)) {
                     items(disks, key = { it.id }) { disk ->
                         ListRow("🗄", disk.name.ifEmpty { disk.id }, disk.url) { vm.openDisk(disk.id, disk.name) }
@@ -145,13 +145,13 @@ fun DiskPane(vm: AppViewModel) {
     }
     Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
         Text("${d.sourceName} ${d.path.last()}", style = MaterialTheme.typography.titleLarge, color = TvColors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        val upLabel = if (d.path.size > 1) "上一级" else "网盘列表"
-        if (LocalIsTv.current) KeyHint("返回", upLabel) else PillButton(upLabel, { vm.diskUp() }, leading = "‹")
+        val upLabel = if (d.path.size > 1) "Up" else "Cloud drive list"
+        if (LocalIsTv.current) KeyHint("Back", upLabel) else PillButton(upLabel, { vm.diskUp() }, leading = "‹")
         when (val e = d.entries) {
-            Load.Loading -> StatusMessage("加载中…")
+            Load.Loading -> StatusMessage("Loading…")
             is Load.Failed -> ErrorPane(vm, e.error) { vm.openDisk(d.sourceId, d.sourceName) }
             is Load.Ready -> if (e.value.isEmpty()) {
-                StatusMessage("空文件夹")
+                StatusMessage("Empty folder")
             } else {
                 CompositionLocalProvider(LocalBringIntoViewSpec provides PivotSpec(0.4f)) {
                     LazyColumn(Modifier.fillMaxSize().focusRestorer(), verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(top = 12.dp, bottom = 120.dp, end = 120.dp)) {
@@ -194,12 +194,12 @@ private fun formatSize(bytes: Long): String = when {
 @Composable
 fun LivePane(vm: AppViewModel) {
     when (val g = vm.liveGroups) {
-        Load.Loading -> StatusMessage("加载直播频道…")
+        Load.Loading -> StatusMessage("Loading live channels…")
         is Load.Failed -> ErrorPane(vm, g.error, retry = vm::refreshLiveGroups)
         is Load.Ready -> {
             val groups = g.value
             if (groups.isEmpty()) {
-                StatusMessage("还没有直播源。用手机扫码助手粘贴 M3U 地址。", actionLabel = "打开手机扫码助手", onAction = vm::openPhoneRemote)
+                StatusMessage("No live sources yet. Use the phone scan assistant to paste an M3U address.", actionLabel = "Open the phone scan assistant", onAction = vm::openPhoneRemote)
                 return
             }
             var selected by rememberSaveable { mutableIntStateOf(0) }

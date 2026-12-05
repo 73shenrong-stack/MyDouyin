@@ -48,10 +48,10 @@ type MovyResult struct {
 
 // ErrMovyNoMedia is returned by FetchMovy4K when the Movy upstream does not
 // know the TMDB id at all (its /seed lookup answers 404).
-var ErrMovyNoMedia = errors.New("tvbox: 4K 海外源没有这部影片")
+var ErrMovyNoMedia = errors.New("tvbox: the 4K overseas source does not have this title")
 
 // ErrEveryfilmNotFound means every.film has no confident match for the title.
-var ErrEveryfilmNotFound = errors.New("tvbox: every.film 没有匹配的影片")
+var ErrEveryfilmNotFound = errors.New("tvbox: every.film has no matching title")
 
 // everyfilmBase is the every.film origin; tests point it at httptest servers.
 var everyfilmBase = "https://every.film"
@@ -148,7 +148,7 @@ func (c *Client) everyfilmResolve(ctx context.Context, title, year string, isTV 
 	headers := map[string]string{"Accept": "application/json"}
 	data, _, err := c.do(ctx, http.MethodGet, everyfilmBase+"/api/v1/search", url.Values{"q": {title}}, headers, DefaultUserAgent, maxAPIBytes)
 	if err != nil {
-		return nil, fmt.Errorf("every.film 搜索失败: %w", err)
+		return nil, fmt.Errorf("every.film search failed: %w", err)
 	}
 	var sr struct {
 		Results struct {
@@ -156,7 +156,7 @@ func (c *Client) everyfilmResolve(ctx context.Context, title, year string, isTV 
 		} `json:"results"`
 	}
 	if err := json.Unmarshal(data, &sr); err != nil {
-		return nil, fmt.Errorf("every.film 搜索结果无法解析: %w", err)
+		return nil, fmt.Errorf("every.film search results can't be parsed: %w", err)
 	}
 	best := pickEveryfilmHit(sr.Results.Media, title, year, isTV)
 	if best == nil {
@@ -164,11 +164,11 @@ func (c *Client) everyfilmResolve(ctx context.Context, title, year string, isTV 
 	}
 	data, _, err = c.do(ctx, http.MethodGet, everyfilmBase+"/api/v1/media/"+url.PathEscape(best.ID), nil, headers, DefaultUserAgent, maxAPIBytes)
 	if err != nil {
-		return nil, fmt.Errorf("every.film 详情失败: %w", err)
+		return nil, fmt.Errorf("every.film details failed: %w", err)
 	}
 	var md everyfilmMedia
 	if err := json.Unmarshal(data, &md); err != nil {
-		return nil, fmt.Errorf("every.film 详情无法解析: %w", err)
+		return nil, fmt.Errorf("every.film details can't be parsed: %w", err)
 	}
 	return everyfilmMetaOf(best, &md, title), nil
 }
@@ -532,7 +532,7 @@ func (c *Client) movySeedFetch(ctx context.Context, base, key string, mediaID in
 		TTLMs int64  `json:"ttlMs"`
 	}
 	if err := json.Unmarshal(data, &sr); err != nil || sr.Seed == "" {
-		return "", errors.New("tvbox: 4K 上游 seed 响应无法解析")
+		return "", errors.New("tvbox: the 4K upstream seed response can't be parsed")
 	}
 	ttl := time.Duration(sr.TTLMs) * time.Millisecond
 	if ttl <= 0 {
@@ -591,11 +591,11 @@ func (c *Client) movyNodeFetch(ctx context.Context, node string, in movyInput) (
 		}
 		plain, err := mvm1Decrypt(strings.TrimSpace(string(data)), seed, uint32(in.tmdbID))
 		if err != nil {
-			return nil, &movyNodeError{node: node, text: "解密失败"}
+			return nil, &movyNodeError{node: node, text: "Decryption failed"}
 		}
 		var raw movyRawResult
 		if err := json.Unmarshal(plain, &raw); err != nil {
-			return nil, &movyNodeError{node: node, text: "响应无法解析"}
+			return nil, &movyNodeError{node: node, text: "Response can't be parsed"}
 		}
 		return &raw, nil
 	}
@@ -611,20 +611,20 @@ func movyClassify(node string, err error, seed bool) error {
 		ne.status = se.Code
 		switch se.Code {
 		case http.StatusNotFound:
-			ne.text = "没有这部影片"
+			ne.text = "Title not found"
 		case http.StatusUnauthorized:
-			ne.text = "鉴权失败"
+			ne.text = "Authentication failed"
 		case http.StatusTooManyRequests:
-			ne.text = "上游限流"
+			ne.text = "Upstream rate limited"
 		default:
 			ne.text = fmt.Sprintf("HTTP %d", se.Code)
 		}
 		return ne
 	}
 	if isTimeoutErr(err) {
-		ne.text = "请求超时"
+		ne.text = "Request timed out"
 	} else {
-		ne.text = "连接失败"
+		ne.text = "Connection failed"
 	}
 	return ne
 }
@@ -816,7 +816,7 @@ func (c *Client) movyWave(ctx context.Context, nodes []string, in movyInput) mov
 					} else if err != nil {
 						slots[idx].err = &movyNodeError{node: nodes[idx], text: err.Error()}
 					} else {
-						slots[idx].err = &movyNodeError{node: nodes[idx], status: http.StatusNotFound, text: "没有这部影片"}
+						slots[idx].err = &movyNodeError{node: nodes[idx], status: http.StatusNotFound, text: "Title not found"}
 					}
 				}
 				cond.Broadcast()
@@ -887,7 +887,7 @@ scan:
 // keys everything on it.
 func (c *Client) FetchMovy4K(ctx context.Context, tmdbID int, imdbID, title, year string, isTV bool, provider string, season, episode int) (*MovyResult, error) {
 	if tmdbID <= 0 {
-		return nil, errors.New("tvbox: 没有 TMDB ID，无法匹配 4K 海外源")
+		return nil, errors.New("tvbox: no TMDB ID, can't match a 4K overseas source")
 	}
 	mediaType := "movie"
 	if isTV {
@@ -918,7 +918,7 @@ func (c *Client) FetchMovy4K(ctx context.Context, tmdbID int, imdbID, title, yea
 				if err != nil {
 					ne = &movyNodeError{node: node, text: err.Error()}
 				} else {
-					ne = &movyNodeError{node: node, status: http.StatusNotFound, text: "没有这部影片"}
+					ne = &movyNodeError{node: node, status: http.StatusNotFound, text: "Title not found"}
 				}
 			}
 			out.errs = []*movyNodeError{ne}
@@ -951,7 +951,7 @@ func (c *Client) FetchMovy4K(ctx context.Context, tmdbID int, imdbID, title, yea
 		Subs:     movySubtitles(out.raw),
 	}
 	if len(res.Streams) == 0 {
-		return nil, fmt.Errorf("tvbox: 4K 海外源 %s 没有可用播放地址", win)
+		return nil, fmt.Errorf("tvbox: 4K overseas source %s has no usable playback address", win)
 	}
 
 	movyResults.Lock()
@@ -980,7 +980,7 @@ func (c *Client) FetchMovy4K(ctx context.Context, tmdbID int, imdbID, title, yea
 // limit or outage first, then the first node's reason.
 func movyWaveError(errs []*movyNodeError) error {
 	if len(errs) == 0 {
-		return errors.New("tvbox: 4K 海外源连接失败")
+		return errors.New("tvbox: 4K overseas source connection failed")
 	}
 	all404, any429, anyTimeout := true, false, false
 	for _, e := range errs {
@@ -996,16 +996,16 @@ func movyWaveError(errs []*movyNodeError) error {
 	}
 	switch {
 	case any429:
-		return errors.New("tvbox: 4K 海外源上游限流，请稍后再试")
+		return errors.New("tvbox: the 4K overseas source upstream is rate limited. Please try again later")
 	case all404:
 		if len(errs) == 1 {
-			return fmt.Errorf("tvbox: 4K 海外源 %s 没有这部影片", movyProviderName(errs[0].node))
+			return fmt.Errorf("tvbox: 4K overseas source %s does not have this title", movyProviderName(errs[0].node))
 		}
-		return fmt.Errorf("tvbox: 4K 海外源各节点都没有这部影片（最后尝试 %s）", movyProviderName(errs[len(errs)-1].node))
+		return fmt.Errorf("tvbox: no node of the 4K overseas source has this title (last tried %s)", movyProviderName(errs[len(errs)-1].node))
 	case anyTimeout:
-		return fmt.Errorf("tvbox: 4K 海外源连接失败（%s）", errs[0].text)
+		return fmt.Errorf("tvbox: 4K overseas source connection failed (%s)", errs[0].text)
 	default:
-		return fmt.Errorf("tvbox: 4K 海外源获取失败（%s）", errs[0].Error())
+		return fmt.Errorf("tvbox: 4K overseas source fetch failed (%s)", errs[0].Error())
 	}
 }
 
@@ -1021,7 +1021,7 @@ func movyProviderName(node string) string {
 func movyNodeKey(provider string) string {
 	p := strings.ToLower(strings.TrimSpace(provider))
 	switch p {
-	case "", "auto", "自动":
+	case "", "auto", "Auto":
 		return ""
 	}
 	for _, node := range movyNodes {
@@ -1053,13 +1053,13 @@ func (c *Client) TestTMDBKey(ctx context.Context, key string) (string, error) {
 	var kind string
 	switch {
 	case key == "":
-		return "", errors.New("请先填写 TMDB 凭证")
+		return "", errors.New("Enter your TMDB credential first")
 	case strings.HasPrefix(key, "eyJ") && strings.Count(key, ".") == 2:
 		kind = "v4 Read Access Token"
 	case tmdbV3KeyRe.MatchString(key):
 		kind = "v3 API Key"
 	default:
-		return "", errors.New("无法识别的 TMDB 凭证：应为 32 位 v3 API Key 或以 eyJ 开头的 v4 Read Access Token")
+		return "", errors.New("Unrecognized TMDB credential: it should be a 32-character v3 API Key or a v4 Read Access Token starting with eyJ")
 	}
 	var out struct {
 		Images json.RawMessage `json:"images"`
@@ -1067,12 +1067,12 @@ func (c *Client) TestTMDBKey(ctx context.Context, key string) (string, error) {
 	if err := c.tmdbGet(ctx, key, "/configuration", url.Values{}, &out); err != nil {
 		var se *statusError
 		if errors.As(err, &se) && se.Code == http.StatusUnauthorized {
-			return "", fmt.Errorf("TMDB 拒绝了这个 %s（HTTP 401），请检查是否复制完整或已失效", kind)
+			return "", fmt.Errorf("TMDB rejected this %s (HTTP 401). Check that it was copied completely or hasn't expired", kind)
 		}
-		return "", fmt.Errorf("TMDB 连接失败: %w", err)
+		return "", fmt.Errorf("TMDB connection failed: %w", err)
 	}
 	if len(out.Images) == 0 {
-		return "", errors.New("TMDB 返回内容异常，未包含 configuration 信息")
+		return "", errors.New("TMDB returned an unexpected response without configuration info")
 	}
 	return kind, nil
 }

@@ -73,7 +73,7 @@ return { http: r.status, text };`
 		return commentUploadAuth{}, err
 	}
 	if resp.HTTP != 200 {
-		return commentUploadAuth{}, fmt.Errorf("获取传图凭证失败（HTTP %d）", resp.HTTP)
+		return commentUploadAuth{}, fmt.Errorf("Failed to get the upload credential (HTTP %d)", resp.HTTP)
 	}
 	var d struct {
 		Code         *int            `json:"status_code"`
@@ -85,7 +85,7 @@ return { http: r.status, text };`
 		CurrentTime  float64         `json:"current_time"`
 	}
 	if err := json.Unmarshal([]byte(resp.Text), &d); err != nil {
-		return commentUploadAuth{}, fmt.Errorf("传图凭证解析失败：%w", err)
+		return commentUploadAuth{}, fmt.Errorf("Failed to parse upload credential: %w", err)
 	}
 	if d.Code != nil && *d.Code == 8 {
 		return commentUploadAuth{}, ErrNeedLogin
@@ -95,7 +95,7 @@ return { http: r.status, text };`
 		if d.Msg != "" {
 			return commentUploadAuth{}, errors.New(d.Msg)
 		}
-		return commentUploadAuth{}, errors.New("抖音未返回图片上传凭证")
+		return commentUploadAuth{}, errors.New("Douyin did not return an image upload credential")
 	}
 	auth := commentUploadAuth{
 		AccessKey:    d.AccessKey,
@@ -117,10 +117,10 @@ return { http: r.status, text };`
 // using AWS4-HMAC-SHA256 without sending Douyin session cookies from Go.
 func (c *Client) UploadCommentImage(data []byte, fileName, userID string, measured CommentImage) (CommentImage, error) {
 	if len(data) == 0 {
-		return CommentImage{}, errors.New("图片内容为空")
+		return CommentImage{}, errors.New("Image is empty")
 	}
 	if len(data) > MaxCommentImageBytes {
-		return CommentImage{}, errors.New("图片超过 10MB，抖音不支持上传")
+		return CommentImage{}, errors.New("Image is over 10MB; Douyin doesn't support uploading it")
 	}
 	if fileName == "" {
 		fileName = "comment.jpg"
@@ -142,7 +142,7 @@ func uploadToImageX(httpClient *http.Client, gateway string, auth commentUploadA
 	if err != nil {
 		return CommentImage{}, err
 	}
-	applyBody, err := doImageXReq(httpClient, applyReq, "申请")
+	applyBody, err := doImageXReq(httpClient, applyReq, "apply")
 	if err != nil {
 		return CommentImage{}, err
 	}
@@ -159,7 +159,7 @@ func uploadToImageX(httpClient *http.Client, gateway string, auth commentUploadA
 	if err != nil {
 		return CommentImage{}, err
 	}
-	upBody, err := doImageXReq(httpClient, upReq, "传图")
+	upBody, err := doImageXReq(httpClient, upReq, "upload")
 	if err != nil {
 		return CommentImage{}, err
 	}
@@ -171,7 +171,7 @@ func uploadToImageX(httpClient *http.Client, gateway string, auth commentUploadA
 	if err != nil {
 		return CommentImage{}, err
 	}
-	commitBody, err := doImageXReq(httpClient, commitReq, "提交")
+	commitBody, err := doImageXReq(httpClient, commitReq, "commit")
 	if err != nil {
 		return CommentImage{}, err
 	}
@@ -184,22 +184,22 @@ func doImageXReq(httpClient *http.Client, req *http.Request, step string) ([]byt
 	req.Header.Set("User-Agent", ua)
 	resp, err := httpClient.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("图片上传失败（%s）：%w", step, err)
+		return nil, fmt.Errorf("Image upload failed (%s): %w", step, err)
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
 	if err != nil {
-		return nil, fmt.Errorf("图片上传失败（%s）：%w", step, err)
+		return nil, fmt.Errorf("Image upload failed (%s): %w", step, err)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		if step == "传图" {
+		if step == "upload" {
 			if err := checkUploadImage(body); err != nil {
 				return nil, err
 			}
 		} else if err := checkImageXMetadataError(body, step); err != nil {
 			return nil, err
 		}
-		return nil, fmt.Errorf("图片上传失败（%s HTTP %d）", step, resp.StatusCode)
+		return nil, fmt.Errorf("Image upload failed (%s HTTP %d)", step, resp.StatusCode)
 	}
 	return body, nil
 }
@@ -296,13 +296,13 @@ func checkImageXMetadataError(data []byte, step string) error {
 		code = fmt.Sprint(e.CodeN)
 	}
 	if e.Message != "" {
-		return fmt.Errorf("图片上传失败（%s %s：%s）", step, code, e.Message)
+		return fmt.Errorf("Image upload failed (%s %s: %s)", step, code, e.Message)
 	}
-	return fmt.Errorf("图片上传失败（%s %s）", step, code)
+	return fmt.Errorf("Image upload failed (%s %s)", step, code)
 }
 
 func parseApplyImageUpload(data []byte) (imagexUploadAddress, error) {
-	if err := checkImageXMetadataError(data, "申请"); err != nil {
+	if err := checkImageXMetadataError(data, "apply"); err != nil {
 		return imagexUploadAddress{}, err
 	}
 	var root struct {
@@ -319,11 +319,11 @@ func parseApplyImageUpload(data []byte) (imagexUploadAddress, error) {
 		} `json:"Result"`
 	}
 	if err := json.Unmarshal(data, &root); err != nil {
-		return imagexUploadAddress{}, errors.New("图片上传失败（申请返回的数据无法解析）")
+		return imagexUploadAddress{}, errors.New("Image upload failed (the request response can't be parsed)")
 	}
 	a := root.Result.UploadAddress
 	if len(a.UploadHosts) == 0 || a.UploadHosts[0] == "" || len(a.StoreInfos) == 0 || a.StoreInfos[0].StoreURI == "" || a.StoreInfos[0].Auth == "" || a.SessionKey == "" {
-		return imagexUploadAddress{}, errors.New("图片上传失败（申请未返回完整上传地址）")
+		return imagexUploadAddress{}, errors.New("Image upload failed (the request returned no complete upload address)")
 	}
 	return imagexUploadAddress{
 		Host:         a.UploadHosts[0],
@@ -340,19 +340,19 @@ func checkUploadImage(data []byte) error {
 		Message string `json:"message"`
 	}
 	if err := json.Unmarshal(data, &root); err != nil {
-		return errors.New("图片上传失败（传图返回的数据无法解析）")
+		return errors.New("Image upload failed (the upload response can't be parsed)")
 	}
 	if root.Code != 2000 {
 		if root.Message != "" {
-			return fmt.Errorf("图片上传失败（传图 %d：%s）", root.Code, root.Message)
+			return fmt.Errorf("Image upload failed (upload %d: %s)", root.Code, root.Message)
 		}
-		return fmt.Errorf("图片上传失败（传图 %d）", root.Code)
+		return fmt.Errorf("Image upload failed (upload %d)", root.Code)
 	}
 	return nil
 }
 
 func parseCommitImageUpload(data []byte, fallback CommentImage) (CommentImage, error) {
-	if err := checkImageXMetadataError(data, "提交"); err != nil {
+	if err := checkImageXMetadataError(data, "commit"); err != nil {
 		return CommentImage{}, err
 	}
 	var root struct {
@@ -369,10 +369,10 @@ func parseCommitImageUpload(data []byte, fallback CommentImage) (CommentImage, e
 		} `json:"Result"`
 	}
 	if err := json.Unmarshal(data, &root); err != nil {
-		return CommentImage{}, errors.New("图片上传失败（提交返回的数据无法解析）")
+		return CommentImage{}, errors.New("Image upload failed (the commit response can't be parsed)")
 	}
 	if len(root.Result.Results) == 0 {
-		return CommentImage{}, errors.New("图片上传失败（提交未返回图片 URI）")
+		return CommentImage{}, errors.New("Image upload failed (commit returned no image URI)")
 	}
 	out := CommentImage{
 		URI:    root.Result.Results[0].URI,
@@ -396,7 +396,7 @@ func parseCommitImageUpload(data []byte, fallback CommentImage) (CommentImage, e
 		}
 	}
 	if out.URI == "" {
-		return CommentImage{}, errors.New("图片上传失败（提交未返回图片 URI）")
+		return CommentImage{}, errors.New("Image upload failed (commit returned no image URI)")
 	}
 	return out, nil
 }

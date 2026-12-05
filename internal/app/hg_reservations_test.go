@@ -37,11 +37,11 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
 	a.hgOpenDetail(hg.Series{ID: "2002", Title: "逆袭千金", ReleaseStatus: hg.ReleaseUpcoming, StatusText: "预计12月3日上线", PublishAt: publish})
 	tt.Frame()
 	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
-	if tt.HasText("暂未上线") && !tt.HasText("预约上线提醒") {
+	if tt.HasText("暂未上线") && !tt.HasText("Remind me on release") {
 		t.Fatalf("detail still offers only 暂未上线: %q", tt.Texts())
 	}
 
-	if err := tt.Click("预约上线提醒"); err != nil {
+	if err := tt.Click("Remind me on release"); err != nil {
 		t.Fatalf("%v; texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
@@ -49,7 +49,7 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
 	if !ok || e.SeasonLabel != "第2季" || e.ExpectedText != "预计12月3日上线" || !e.ExpectedPublishAt.Equal(publish) || e.Title != "逆袭千金" {
 		t.Fatalf("reservation = %+v, %v", e, ok)
 	}
-	if !tt.HasText("第2季 · 已预约") || !tt.HasText("已预约，上线后会提醒你") {
+	if !tt.HasText("第2季 · 已预约") || !tt.HasText("Reserved. You'll be reminded when it's released") {
 		t.Fatalf("after reserving: %q", tt.Texts())
 	}
 	a.hgPop()
@@ -59,11 +59,11 @@ func TestHGReserveUpcomingSeason(t *testing.T) {
 	a.hgOpenDetail(hg.Series{ID: "2002", Title: "逆袭千金", ReleaseStatus: hg.ReleaseUpcoming})
 	tt.Frame()
 
-	if err := tt.Click("已预约"); err != nil {
+	if err := tt.Click("Reserved"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if _, ok := a.hg.res.Get("2002"); ok || !tt.HasText("预约上线提醒") {
+	if _, ok := a.hg.res.Get("2002"); ok || !tt.HasText("Remind me on release") {
 		t.Fatalf("unreserve left %v; texts %q", ok, tt.Texts())
 	}
 }
@@ -108,7 +108,7 @@ func TestHGReleaseCheck(t *testing.T) {
 		t.Fatalf("no dot on 追剧: %q", tt.Texts())
 	}
 	check()
-	if !tt.HasText("预约的剧还没上线") {
+	if !tt.HasText("The reserved drama is not released yet") {
 		t.Fatalf("second check: %q, want nothing new", tt.Texts())
 	}
 	mu.Lock()
@@ -123,12 +123,12 @@ func TestHGReleaseCheck(t *testing.T) {
 		t.Fatalf("%v; texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
-	for _, s := range []string{"1 部待上线 · 1 部已上线", "已上线 · 共12集", "立即观看", "待上线", "预计12月8日上线", "取消预约", "检查上线"} {
+	for _, s := range []string{"1 部待上线 · 1 部已上线", "已上线 · 共12集", "Watch now", "待上线", "预计12月8日上线", "Cancel reservation", "Check releases"} {
 		if !tt.HasText(s) {
 			t.Fatalf("我的预约 lacks %q: %q", s, tt.Texts())
 		}
 	}
-	if err := tt.Click("立即观看"); err != nil {
+	if err := tt.Click("Watch now"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -226,7 +226,7 @@ func TestHGReserveSyncsCloudAndCloudOnlineNotifiesOnce(t *testing.T) {
 	a.hgOpenDetail(hg.Series{ID: "6002", Title: "新季测试", ReleaseStatus: hg.ReleaseUpcoming})
 	tt.Frame()
 	waitUntil(t, a, tt, "seasons loaded", func() bool { return tt.HasText("第2季 · 待上线") })
-	if err := tt.Click("预约上线提醒"); err != nil {
+	if err := tt.Click("Remind me on release"); err != nil {
 		t.Fatalf("%v; texts=%q", err, tt.Texts())
 	}
 	waitUntil(t, a, tt, "cloud reserve synced", func() bool {

@@ -60,7 +60,7 @@ func (a *app) refreshFollowLive() {
 func (a *app) openAccountLive(v dy.Video) {
 	live := *v.Live // opening updates the slot's room, not its preview
 	v.Live = &live
-	a.open(&page{title: v.Author + "的直播", done: true, list: []*slot{{v: v}}})
+	a.open(&page{title: v.Author + "'s live stream", done: true, list: []*slot{{v: v}}})
 }
 
 func (a *app) syncLiveRoom(p *page) {
@@ -81,7 +81,7 @@ func (a *app) syncLiveRoom(p *page) {
 	}
 	p.list[p.idx].clearDanmaku()
 	ctx, cancel := context.WithCancel(context.Background())
-	chat := &liveRoomView{room: room, cancel: cancel, started: time.Now(), signedIn: a.signedIn, status: "正在连接直播消息…"}
+	chat := &liveRoomView{room: room, cancel: cancel, started: time.Now(), signedIn: a.signedIn, status: "Connecting to live messages…"}
 	a.liveChat = chat
 	if chat.signedIn {
 		chat.send = func(text string) (dy.LiveMessage, error) {
@@ -141,7 +141,7 @@ func (a *app) closeLiveRoom() {
 }
 
 func (a *app) readLiveRoom(ctx context.Context, chat *liveRoomView, poll func(context.Context) ([]dy.LiveMessage, time.Duration, error)) {
-	previous := "正在连接直播消息…"
+	previous := "Connecting to live messages…"
 	for {
 		call, cancel := context.WithTimeout(ctx, 8*time.Second)
 		messages, wait, err := poll(call)
@@ -152,9 +152,9 @@ func (a *app) readLiveRoom(ctx context.Context, chat *liveRoomView, poll func(co
 		now := time.Now()
 		status := ""
 		if err != nil {
-			status = "正在连接直播消息…"
+			status = "Connecting to live messages…"
 			if now.Sub(chat.started) > 10*time.Second {
-				status = "正在等待直播消息恢复…"
+				status = "Waiting for live messages to resume…"
 			}
 			if wait <= 0 {
 				wait = 3 * time.Second
@@ -247,7 +247,7 @@ func (a *app) liveLotteryBadge(c *ui.Context, lottery dy.LiveLottery) {
 	c.After(min(time.Second, left))
 	ui.Column(c.Key("live-lottery")).Absolute().Top(44).Right(16).MaxWidth(200).Padding(6, 10).Gap(3).
 		Radius(8).Background(ui.RGBA(0, 0, 0, 0.72)).PassThrough().Children(func() {
-		ui.Text(c, "福袋 · "+clock(left.Round(time.Second))).FontSize(12).FontWeight(700).TextColor(white)
+		ui.Text(c, "Lucky bag · "+clock(left.Round(time.Second))).FontSize(12).FontWeight(700).TextColor(white)
 		if lottery.Prize != "" {
 			ui.Text(c, lottery.Prize).FontSize(11).TextColor(white).SingleLine()
 		}
@@ -257,23 +257,23 @@ func (a *app) liveLotteryBadge(c *ui.Context, lottery dy.LiveLottery) {
 func (a *app) liveMessagePanel(c *ui.Context, chat *liveRoomView) {
 	ui.Column(c.Key("live-messages:" + chat.room.WebRID)).Width(316).Radius(12).Clip().Background(pal.raised).Children(func() {
 		ui.Row(c).Padding(12, 14).Gap(6).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "直播互动").FontSize(14).FontWeight(700).Grow(1)
+			ui.Text(c, "Live interaction").FontSize(14).FontWeight(700).Grow(1)
 			if !chat.signedIn {
-				ui.Text(c, "登录后可发言和看礼物").FontSize(11).TextColor(pal.muted)
+				ui.Text(c, "Log in to chat and see gifts").FontSize(11).TextColor(pal.muted)
 			}
-			if ui.Link(c.Key("gift"), "送礼", "").FontSize(12).TextColor(commentLinkColor).Clicked() {
+			if ui.Link(c.Key("gift"), "Send gift", "").FontSize(12).TextColor(commentLinkColor).Clicked() {
 				if chat.signedIn {
 					a.openLiveGifts(chat)
 				} else {
 					a.openLogin()
 				}
 			}
-			if iconButton(c.Key("close"), iconClose, 15, pal.muted, "关闭直播互动").Clicked() {
+			if iconButton(c.Key("close"), iconClose, 15, pal.muted, "Close live interaction").Clicked() {
 				chat.hidden = true
 			}
 		})
 		if chat.status != "" || len(chat.messages) == 0 {
-			ui.Text(c, onOff(chat.status != "", chat.status, "等待直播消息…")).Padding(4, 14, 8, 14).FontSize(12).TextColor(pal.muted)
+			ui.Text(c, onOff(chat.status != "", chat.status, "Waiting for live messages…")).Padding(4, 14, 8, 14).FontSize(12).TextColor(pal.muted)
 		}
 		if chat.scroll.Y >= chat.scroll.MaxY-3 {
 			chat.scroll.Y = math.MaxFloat32
@@ -291,11 +291,11 @@ func (a *app) liveMessagePanel(c *ui.Context, chat *liveRoomView) {
 }
 
 func (a *app) liveMessageLine(c *ui.Context, msg dy.LiveMessage) {
-	name := onOff(msg.User != "", msg.User, "观众")
-	text := name + "：" + msg.Text
+	name := onOff(msg.User != "", msg.User, "Viewer")
+	text := name + ": " + msg.Text
 	color := pal.text
 	if msg.GiftCount > 0 {
-		text = fmt.Sprintf("%s 送出 %s ×%d", name, msg.Text, msg.GiftCount)
+		text = fmt.Sprintf("%s sent %s ×%d", name, msg.Text, msg.GiftCount)
 		color = commentLinkColor
 	}
 	spans, pics := a.emojiSpans(text, 13, 0)
@@ -328,16 +328,16 @@ func (a *app) liveMessageLine(c *ui.Context, msg dy.LiveMessage) {
 func (a *app) liveCommentInput(c *ui.Context, chat *liveRoomView) {
 	ui.Column(c.Key("compose")).Padding(8, 14, 12, 14).Gap(6).Children(func() {
 		if !chat.signedIn {
-			if ui.Button(c.Key("login"), "登录后发评论").Clicked() {
+			if ui.Button(c.Key("login"), "Log in to comment").Clicked() {
 				a.openLogin()
 			}
 			return
 		}
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 			in := ui.TextInputBase(c.Key("input"), &chat.draft).Bind(&chat.input).Grow(1).Shrink(1).MinWidth(0).
-				Height(32).PaddingX(9).Radius(7).Background(pal.hover).FontSize(13).Placeholder("说点什么…").Label("直播评论内容")
+				Height(32).PaddingX(9).Radius(7).Background(pal.hover).FontSize(13).Placeholder("Say something…").Label("Live comment text")
 			n := utf8.RuneCountInString(strings.TrimSpace(chat.draft))
-			button := ui.Button(c.Key("send"), onOff(chat.sending, "发送中…", "发送")).Label("发送直播评论").
+			button := ui.Button(c.Key("send"), onOff(chat.sending, "Sending…", "Send")).Label("Send live comment").
 				Disabled(chat.send == nil || chat.sending || n == 0 || n > dy.LiveCommentLimit)
 			if in.Changed() {
 				chat.sendError = ""
@@ -347,7 +347,7 @@ func (a *app) liveCommentInput(c *ui.Context, chat *liveRoomView) {
 			}
 		})
 		if n := utf8.RuneCountInString(strings.TrimSpace(chat.draft)); n > dy.LiveCommentLimit {
-			ui.Text(c, fmt.Sprintf("最多 %d 个字，已输入 %d 个", dy.LiveCommentLimit, n)).FontSize(11).TextColor(commentLinkColor)
+			ui.Text(c, fmt.Sprintf("At most %d characters; %d entered", dy.LiveCommentLimit, n)).FontSize(11).TextColor(commentLinkColor)
 		} else if chat.sendError != "" {
 			ui.Text(c, chat.sendError).FontSize(11).TextColor(commentLinkColor)
 		}

@@ -270,7 +270,7 @@ func (s *Server) routes() http.Handler {
 	return mux
 }
 
-var errUnpaired = errors.New("设备未配对或配对已失效")
+var errUnpaired = errors.New("Device is not paired or pairing has expired")
 
 func (s *Server) pair(w http.ResponseWriter, r *http.Request) {
 	var req PairRequest
@@ -289,7 +289,7 @@ func (s *Server) pair(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		s.mu.Unlock()
-		http.Error(w, "配对码不对或已过期", http.StatusForbidden)
+		http.Error(w, "Pairing code is wrong or has expired", http.StatusForbidden)
 		return
 	}
 	s.code = "" // spent
@@ -341,7 +341,7 @@ func (s *Server) verify(r *http.Request) (Device, []byte, error) {
 	}
 	key, _ := hex.DecodeString(d.Key)
 	if skew := time.Since(a.at); skew > signSkew || skew < -signSkew {
-		return Device{}, nil, errors.New("请求时间与电脑相差太大，请校准电视时间")
+		return Device{}, nil, errors.New("Request time differs too much from the computer. Please correct the TV's time")
 	}
 	want := requestMAC(key, r.Method, r.URL.RequestURI(), a.ts, a.nonce, body)
 	if !hmac.Equal([]byte(want), []byte(a.mac)) {
@@ -354,7 +354,7 @@ func (s *Server) verify(r *http.Request) (Device, []byte, error) {
 		}
 	}
 	if _, seen := s.nonces[a.nonce]; seen {
-		return Device{}, nil, errors.New("重复的请求")
+		return Device{}, nil, errors.New("Duplicate request")
 	}
 	s.nonces[a.nonce] = now
 	return d, body, nil
@@ -395,7 +395,7 @@ func (s *Server) authed(fn func(r *http.Request, d Device, body []byte) (any, er
 
 func (s *Server) export(r *http.Request, _ Device, _ []byte) (any, error) {
 	if s.h.Export == nil {
-		return nil, errors.New("电脑端不提供配置导出")
+		return nil, errors.New("The desktop does not provide config export")
 	}
 	parts := strings.Split(r.URL.Query().Get("parts"), ",")
 	if r.URL.Query().Get("parts") == "" {
@@ -406,7 +406,7 @@ func (s *Server) export(r *http.Request, _ Device, _ []byte) (any, error) {
 
 func (s *Server) historySync(_ *http.Request, _ Device, body []byte) (any, error) {
 	if s.h.History == nil {
-		return nil, errors.New("电脑端不提供历史同步")
+		return nil, errors.New("The desktop does not provide history sync")
 	}
 	var in HistorySync
 	if err := json.Unmarshal(body, &in); err != nil {
@@ -419,7 +419,7 @@ func (s *Server) historySync(_ *http.Request, _ Device, body []byte) (any, error
 
 func (s *Server) ytPrepare(r *http.Request, _ Device, body []byte) (any, error) {
 	if s.h.YTPrepare == nil {
-		return nil, errors.New("电脑端不提供 YouTube 签名")
+		return nil, errors.New("The desktop does not provide YouTube signing")
 	}
 	var req YTPrepareRequest
 	if err := json.Unmarshal(body, &req); err != nil {
@@ -430,14 +430,14 @@ func (s *Server) ytPrepare(r *http.Request, _ Device, body []byte) (any, error) 
 
 func (s *Server) webEval(r *http.Request, _ Device, body []byte) (any, error) {
 	if s.h.WebEval == nil {
-		return nil, errors.New("电脑端不提供网页签名")
+		return nil, errors.New("The desktop does not provide web signing")
 	}
 	var req WebEvalRequest
 	if err := json.Unmarshal(body, &req); err != nil {
 		return nil, err
 	}
 	if req.Platform != "douyin" && req.Platform != "tiktok" {
-		return nil, fmt.Errorf("未知平台 %q", req.Platform)
+		return nil, fmt.Errorf("Unknown platform %q", req.Platform)
 	}
 	return s.h.WebEval(r.Context(), req)
 }
@@ -508,7 +508,7 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 // path is its credential.
 func (s *Server) engine(w http.ResponseWriter, r *http.Request) {
 	if s.h.EngineURL == nil {
-		http.Error(w, "电脑端没有安卓源引擎", http.StatusNotFound)
+		http.Error(w, "The desktop has no Android source engine", http.StatusNotFound)
 		return
 	}
 	got := r.PathValue("key")

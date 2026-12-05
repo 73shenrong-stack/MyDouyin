@@ -48,7 +48,7 @@ type dyMode struct {
 func newDYMode(e *env) (adapter, error) {
 	c, err := dy.New() // cookies under os.UserConfigDir()/Douyin, the TV's data dir
 	if err != nil {
-		return nil, ErrUpstream(fmt.Errorf("抖音初始化失败：%w", err))
+		return nil, ErrUpstream(fmt.Errorf("Douyin failed to initialize: %w", err))
 	}
 	c.SetWeb(e.Web("douyin"))
 	return &dyMode{e: e, c: c, pages: newCursorPages[dy.Video](), notes: newCursorPages[dy.Comment](), videos: newVideoCache()}, nil
@@ -96,18 +96,18 @@ func dyErr(err error) error {
 	case err == nil || errors.As(err, &ce):
 		return err
 	case errors.Is(err, dy.ErrNeedLogin):
-		return ErrNeedLogin("抖音说没登录：请重新导入 Cookie，或用电脑端「客厅伴侣」同步登录")
+		return ErrNeedLogin("Douyin says you're not logged in: re-import cookies, or sync the login with the desktop \"Living room companion\"")
 	case errors.Is(err, dy.ErrVerify):
-		return ErrNeedCompanion("抖音要求先完成验证：请在配对的电脑上打开 MyDouyin 刷一下抖音，过了验证再试")
+		return ErrNeedCompanion("Douyin requires verification first: open MyDouyin on the paired computer, browse Douyin once, pass the verification, then retry")
 	}
 	return err
 }
 
 var dyChannels = []ChannelTab{
 	{ID: "recommend", Title: "推荐", Kind: "short_feed"},
-	{ID: "follow", Title: "关注", Kind: "grid"},
-	{ID: "live", Title: "直播", Kind: "live"},
-	{ID: "history", Title: "历史", Kind: "grid"},
+	{ID: "follow", Title: "Follow", Kind: "grid"},
+	{ID: "live", Title: "Live", Kind: "live"},
+	{ID: "history", Title: "History", Kind: "grid"},
 }
 
 func (m *dyMode) Channels(context.Context) ([]ChannelTab, error) { return dyChannels, nil }
@@ -119,7 +119,7 @@ func (m *dyMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 		start = func() dy.Pager[dy.Video] { return m.c.Feed }
 	case "follow", "history":
 		if !m.signedIn() {
-			return FeedPage{}, ErrNeedLogin("登录抖音后查看" + map[string]string{"follow": "关注", "history": "观看历史"}[q.Channel])
+			return FeedPage{}, ErrNeedLogin("Log in to Douyin to view " + map[string]string{"follow": "Follow", "history": "Watch History"}[q.Channel])
 		}
 		start = m.c.FollowFeed
 		if q.Channel == "history" {
@@ -128,7 +128,7 @@ func (m *dyMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 	case "live":
 		start = m.c.LiveRooms
 	default:
-		return FeedPage{}, errNotFound("抖音没有这个频道：" + q.Channel)
+		return FeedPage{}, errNotFound("Douyin has no such channel: " + q.Channel)
 	}
 	vs, next, err := m.pages.page(ctx, q.Channel, q.Cursor, start)
 	if err != nil {
@@ -168,7 +168,7 @@ func (m *dyMode) video(ctx context.Context, id string) (dy.Video, error) {
 	if rid, ok := strings.CutPrefix(id, "live:"); ok {
 		v, err := m.c.LiveRoom(ctx, rid)
 		if errors.Is(err, dy.ErrLiveEnded) {
-			return dy.Video{}, errNotFound("主播已下播")
+			return dy.Video{}, errNotFound("The streamer has gone offline")
 		}
 		return v, err
 	}
@@ -268,7 +268,7 @@ func (m *dyMode) LiveDanmaku(ctx context.Context, roomID string, connected func(
 	v, err := m.c.LiveRoom(ctx, roomID)
 	if err != nil {
 		if errors.Is(err, dy.ErrLiveEnded) {
-			return errNotFound("主播已下播")
+			return errNotFound("The streamer has gone offline")
 		}
 		return dyErr(err)
 	}
@@ -300,7 +300,7 @@ func (m *dyMode) LiveDanmaku(ctx context.Context, roomID string, connected func(
 
 func (m *dyMode) Interact(_ context.Context, in Interaction) (PlayActions, error) {
 	if !m.signedIn() {
-		return PlayActions{}, ErrNeedLogin("登录抖音后才能点赞、收藏、关注")
+		return PlayActions{}, ErrNeedLogin("Log in to Douyin to like, favorite and follow")
 	}
 	v, _ := m.videos.get(in.ID)
 	var err error
@@ -323,7 +323,7 @@ func (m *dyMode) Interact(_ context.Context, in Interaction) (PlayActions, error
 			v.AuthorFollow = st
 		}
 	default:
-		return PlayActions{}, ErrUnsupported("抖音没有这个操作：" + in.Action)
+		return PlayActions{}, ErrUnsupported("Douyin has no such action: " + in.Action)
 	}
 	if err != nil {
 		return PlayActions{}, dyErr(err)
@@ -355,18 +355,18 @@ func (m *dyMode) Auth(context.Context) AuthState {
 
 func (m *dyMode) QRStart(context.Context) (QRStart, error) {
 	if m.e.bridge == nil || !m.e.bridge.Connected() {
-		return QRStart{}, ErrUnsupported("抖音扫码需要电视 WebView，请稍后重试，或通过手机助手导入 Cookie")
+		return QRStart{}, ErrUnsupported("Douyin QR login needs the TV WebView. Try again later, or import cookies via the phone assistant")
 	}
 	const lifetime = 180
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.qrSession = randHex(12)
 	m.qrExpires = time.Now().Add(lifetime * time.Second)
-	return QRStart{SessionID: m.qrSession, ExpiresInSec: lifetime, Hint: "打开抖音 App，点左上角的扫一扫"}, nil
+	return QRStart{SessionID: m.qrSession, ExpiresInSec: lifetime, Hint: "Open the Douyin app and tap Scan at the top left"}, nil
 }
 
 func (m *dyMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
-	expired := QRPoll{Status: QRExpired, Message: "二维码已过期，请刷新"}
+	expired := QRPoll{Status: QRExpired, Message: "QR code expired. Please refresh"}
 	m.mu.Lock()
 	active := id != "" && id == m.qrSession && time.Now().Before(m.qrExpires)
 	m.mu.Unlock()
@@ -379,7 +379,7 @@ func (m *dyMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 	page := "https://creator.douyin.com/?tv_login=" + id
 	r, err := bridgeEval(ctx, m.e.bridge, page, dy.LoginStateJS, false)
 	if err != nil {
-		return QRPoll{Status: QRFailed, Message: "抖音登录页打不开：" + err.Error()}, nil
+		return QRPoll{Status: QRFailed, Message: "Douyin login page can't be opened: " + err.Error()}, nil
 	}
 	var st struct {
 		Src                      string
@@ -389,7 +389,7 @@ func (m *dyMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 		return QRPoll{}, err
 	}
 	if st.Verify {
-		return QRPoll{Status: QRFailed, Message: "抖音要求额外验证。请在手机或电脑完成验证后重试，或通过手机助手导入登录态。"}, nil
+		return QRPoll{Status: QRFailed, Message: "Douyin requires extra verification. Finish verification on your phone or computer and retry, or import the login state via the phone assistant."}, nil
 	}
 	if st.Src == "" && slices.ContainsFunc(r.Cookies, func(c webCookie) bool { return c.Name == "sessionid" && c.Value != "" }) {
 		confirmed, err := bridgeEval(ctx, m.e.bridge, dy.LoginURL, dy.LoginCheckJS, false)
@@ -399,7 +399,7 @@ func (m *dyMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 				cs = append(cs, dy.Cookie{Name: c.Name, Value: c.Value, Domain: c.Domain, Path: c.Path})
 			}
 			if !dy.LoggedIn(cs) {
-				return QRPoll{Status: QRWaiting, Message: "正在同步抖音主站登录态…"}, nil
+				return QRPoll{Status: QRWaiting, Message: "Syncing the Douyin main-site login state…"}, nil
 			}
 			m.mu.Lock()
 			defer m.mu.Unlock()
@@ -407,20 +407,20 @@ func (m *dyMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 				return expired, nil
 			}
 			if err := m.c.SaveCookies(cs); err != nil {
-				return QRPoll{Status: QRFailed, Message: "无法保存抖音登录态：" + err.Error()}, nil
+				return QRPoll{Status: QRFailed, Message: "Cannot save the Douyin login state: " + err.Error()}, nil
 			}
 			m.qrSession, m.account = "", ""
-			return QRPoll{Status: QRConfirmed, Message: "抖音登录成功"}, nil
+			return QRPoll{Status: QRConfirmed, Message: "Douyin login successful"}, nil
 		}
 	}
 	if st.Scanned {
-		return QRPoll{Status: QRScanned, Message: "已扫码，请在手机上确认登录"}, nil
+		return QRPoll{Status: QRScanned, Message: "Scanned. Confirm the login on your phone"}, nil
 	}
 	if st.Expired {
-		return QRPoll{Status: QRWaiting, Message: "二维码已过期，正在刷新"}, nil
+		return QRPoll{Status: QRWaiting, Message: "QR code expired; refreshing"}, nil
 	}
 	if st.Src == "" {
-		return QRPoll{Status: QRWaiting, Message: "正在获取抖音二维码…"}, nil
+		return QRPoll{Status: QRWaiting, Message: "Getting the Douyin QR code…"}, nil
 	}
 	return QRPoll{Status: QRWaiting, QRURL: st.Src}, nil
 }
@@ -432,14 +432,14 @@ func (m *dyMode) ImportAuth(_ context.Context, raw []byte) (AuthState, error) {
 	if json.Unmarshal(raw, &cs) != nil || len(cs) == 0 {
 		var err error
 		if cs, err = tiktok.ParseImportedCookies(string(raw)); err != nil {
-			return AuthState{}, errBadRequest("Cookie 格式不对：" + err.Error())
+			return AuthState{}, errBadRequest("Cookie format is wrong: " + err.Error())
 		}
 	}
 	if !dy.LoggedIn(cs) {
-		return AuthState{}, errBadRequest("这份 Cookie 里没有 sessionid，不是登录后的抖音 Cookie")
+		return AuthState{}, errBadRequest("This cookie has no sessionid, so it is not a logged-in Douyin cookie")
 	}
 	if ok, err := m.c.CheckLogin(cs); err == nil && !ok {
-		return AuthState{}, ErrNeedLogin("这份抖音 Cookie 已失效，请重新登录后再导出")
+		return AuthState{}, ErrNeedLogin("This Douyin cookie has expired. Log in again before exporting")
 	}
 	if err := m.c.SaveCookies(cs); err != nil {
 		return AuthState{}, err
@@ -516,7 +516,7 @@ func (p *cursorPages[T]) page(ctx context.Context, key, cursor string, start fun
 		delete(p.m, cursor)
 		p.mu.Unlock()
 		if slot == nil {
-			return nil, "", &Error{Status: http.StatusGone, Code: "cursor_expired", Message: "列表已过期，请刷新", Action: ActionRetry}
+			return nil, "", &Error{Status: http.StatusGone, Code: "cursor_expired", Message: "List has expired. Please refresh", Action: ActionRetry}
 		}
 	}
 	type answer struct {
@@ -637,7 +637,7 @@ func shortCard(e *env, mode Mode, v dy.Video) MediaCard {
 		c.Aspect = Aspect16x9
 	}
 	if v.Live != nil {
-		c.IsLive, c.Badge, c.Subtitle = true, "直播", joinNonEmpty(" ", v.Live.Viewers, "在看")
+		c.IsLive, c.Badge, c.Subtitle = true, "Live", joinNonEmpty(" ", v.Live.Viewers, "Watching")
 		if v.Live.Viewers == "" {
 			c.Subtitle = ""
 		}
@@ -710,7 +710,7 @@ func streamType(u string) string {
 // pick otherwise).
 func playVOD(ctx context.Context, scope *PlayScope, s *PlaySession, v dy.Video, quality string, opts media.StreamOptions) error {
 	u := v.PlayURL
-	s.Qualities = append(s.Qualities, Quality{ID: "", Label: "智能", Active: true})
+	s.Qualities = append(s.Qualities, Quality{ID: "", Label: "Smart", Active: true})
 	for _, q := range v.Qualities {
 		active := quality != "" && q.Name == quality && q.URL != ""
 		if active {
@@ -720,7 +720,7 @@ func playVOD(ctx context.Context, scope *PlayScope, s *PlaySession, v dy.Video, 
 		s.Qualities = append(s.Qualities, Quality{ID: q.Name, Label: q.Name, Active: active})
 	}
 	if u == "" {
-		return ErrUnsupported("这个作品没有可播放的视频")
+		return ErrUnsupported("This post has no playable video")
 	}
 	opts.Loudness = v.Loudness
 	lu, err := scope.Stream(ctx, u, opts, true)
@@ -769,7 +769,7 @@ func playLive(ctx context.Context, scope *PlayScope, s *PlaySession, v dy.Video,
 		add(st.FLV, st.BackupFLV)
 	}
 	if len(cands) == 0 {
-		return ErrUnsupported("这个直播间没有可播放的流")
+		return ErrUnsupported("This live room has no playable stream")
 	}
 	var err error
 	for _, u := range cands[:min(len(cands), 4)] {

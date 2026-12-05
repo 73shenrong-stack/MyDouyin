@@ -256,10 +256,10 @@ func (c *Client) LivePlayURL(ctx context.Context, roomID int64, qn int) (LivePla
 		rid = roomID
 	}
 	if payload.LiveStatus != 1 {
-		return LivePlayback{RoomID: rid, LiveStatus: payload.LiveStatus}, errors.New("主播暂未开播")
+		return LivePlayback{RoomID: rid, LiveStatus: payload.LiveStatus}, errors.New("The streamer is not live yet")
 	}
 	if payload.PlayURLInfo == nil {
-		return LivePlayback{RoomID: rid, LiveStatus: payload.LiveStatus}, errors.New("未获取到直播流地址")
+		return LivePlayback{RoomID: rid, LiveStatus: payload.LiveStatus}, errors.New("No live stream address obtained")
 	}
 
 	qnLabels := map[int]string{}
@@ -304,7 +304,7 @@ func (c *Client) LivePlayURL(ctx context.Context, roomID int64, qn int) (LivePla
 		}
 	}
 	if best == nil || len(best.urls) == 0 {
-		return LivePlayback{RoomID: rid, LiveStatus: payload.LiveStatus}, errors.New("未获取到兼容的 HLS 直播流")
+		return LivePlayback{RoomID: rid, LiveStatus: payload.LiveStatus}, errors.New("No compatible HLS live stream obtained")
 	}
 
 	labelFor := func(q int) string {
@@ -313,15 +313,15 @@ func (c *Client) LivePlayURL(ctx context.Context, roomID int64, qn int) (LivePla
 		}
 		switch q {
 		case 10000:
-			return "原画"
+			return "Original"
 		case 400:
-			return "蓝光"
+			return "Blu-ray"
 		case 250:
-			return "超清"
+			return "UHD"
 		case 150:
-			return "高清"
+			return "HD"
 		case 80:
-			return "流畅"
+			return "Smooth"
 		default:
 			return itoa(q)
 		}
@@ -427,7 +427,7 @@ func (c *Client) SendLiveDanmaku(ctx context.Context, roomID int64, msg string) 
 	}
 	msg = strings.TrimSpace(msg)
 	if roomID <= 0 || msg == "" {
-		return errors.New("bili: 弹幕内容不能为空")
+		return errors.New("bili: danmaku content cannot be empty")
 	}
 	csrf := c.csrfToken()
 	cookie := c.cookieHeader(ctx)

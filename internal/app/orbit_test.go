@@ -51,7 +51,7 @@ func TestOrbitLayoutNoOverlap(t *testing.T) {
 
 func TestOrbitHomeInteractions(t *testing.T) {
 	t.Parallel()
-	picks := &page{title: "精选", grid: true, done: true}
+	picks := &page{title: "Featured", grid: true, done: true}
 	for i := range 8 {
 		picks.list = append(picks.list, &slot{
 			v: dy.Video{
@@ -64,7 +64,7 @@ func TestOrbitHomeInteractions(t *testing.T) {
 			loading: true,
 		})
 	}
-	home := &page{title: "引力场", grid: true}
+	home := &page{title: "Gravity Field", grid: true}
 	a := &app{
 		home:  home,
 		picks: picks,
@@ -79,14 +79,14 @@ func TestOrbitHomeInteractions(t *testing.T) {
 	}
 
 	// Hide surrounding cards -> pure search mode
-	if err := tt.Click("收起周围画面"); err != nil {
+	if err := tt.Click("Collapse surrounding visuals"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !a.orbit.hidden || tt.HasText("测试视频 0 号作品") {
 		t.Fatal("expected surrounding cards hidden")
 	}
-	if err := tt.Click("显示周围画面"); err != nil {
+	if err := tt.Click("Show surrounding visuals"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -98,7 +98,7 @@ func TestOrbitHomeInteractions(t *testing.T) {
 	if tt.HasText("热搜第一") {
 		t.Fatal("hot search should stay hidden by default")
 	}
-	if err := tt.Click("热搜潜望"); err != nil {
+	if err := tt.Click("Trending periscope"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -115,14 +115,14 @@ func TestOrbitHomeInteractions(t *testing.T) {
 	if a.orbitIsDark() {
 		t.Fatal("expected light default in headless test")
 	}
-	if err := tt.Click("切换深色主题"); err != nil {
+	if err := tt.Click("Switch to dark theme"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !a.orbitIsDark() {
 		t.Fatal("expected dark mode after toggle")
 	}
-	if err := tt.Click("切换浅色主题"); err != nil {
+	if err := tt.Click("Switch to light theme"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -151,14 +151,14 @@ func TestOrbitHomeInteractions(t *testing.T) {
 func TestOrbitPlayFetchesThroughSource(t *testing.T) {
 	t.Parallel()
 	calls := 0
-	src := &page{title: "关注", grid: true, next: func() ([]dy.Video, error) {
+	src := &page{title: "Follow", grid: true, next: func() ([]dy.Video, error) {
 		calls++
 		return []dy.Video{{ID: fmt.Sprint("new", calls)}}, nil
 	}}
 	for i := range 3 {
 		src.list = append(src.list, &slot{v: dy.Video{ID: fmt.Sprint("v", i)}, loading: true})
 	}
-	home := &page{title: "引力场", grid: true}
+	home := &page{title: "Gravity Field", grid: true}
 	a := &app{home: home, follow: src, signedIn: true, pages: []*page{home}, posted: make(chan func(), 64)}
 	a.orbit.source = orbitFollow
 	a.playFromOrbit(src, 2) // the end near: the next page is asked for
@@ -253,7 +253,7 @@ func TestCycleOrbitWaitsForFreshBatchInsteadOfWrapping(t *testing.T) {
 	gate := make(chan struct{})
 	seq := 0
 	orbitPage := &page{
-		title: "精选",
+		title: "Featured",
 		grid:  true,
 		next: func() ([]dy.Video, error) {
 			<-gate
@@ -268,7 +268,7 @@ func TestCycleOrbitWaitsForFreshBatchInsteadOfWrapping(t *testing.T) {
 	for i := range orbitRing {
 		orbitPage.list = append(orbitPage.list, &slot{v: dy.Video{ID: fmt.Sprintf("init%d", i)}})
 	}
-	home := &page{title: "引力场", grid: true}
+	home := &page{title: "Gravity Field", grid: true}
 	a := &app{
 		home:       home,
 		orbitPicks: orbitPage,
@@ -299,7 +299,7 @@ func TestCycleOrbitWaitsForFreshBatchInsteadOfWrapping(t *testing.T) {
 }
 
 func newOrbitScrollTestApp(n int) (*app, *ui.Tester) {
-	picks := &page{title: "精选", grid: true, done: true}
+	picks := &page{title: "Featured", grid: true, done: true}
 	for i := range n {
 		picks.list = append(picks.list, &slot{
 			v: dy.Video{
@@ -310,7 +310,7 @@ func newOrbitScrollTestApp(n int) (*app, *ui.Tester) {
 			loading: true,
 		})
 	}
-	home := &page{title: "引力场", grid: true}
+	home := &page{title: "Gravity Field", grid: true}
 	a := &app{
 		home:  home,
 		picks: picks,
@@ -436,7 +436,7 @@ func TestOrbitScrollIgnoredWhenHiddenOrOverSidePanel(t *testing.T) {
 	for i := range 20 {
 		items = append(items, dy.Notice{
 			User:   dy.User{ID: fmt.Sprintf("u%d", i), Name: fmt.Sprintf("通知用户%d", i)},
-			Action: "赞了你的作品",
+			Action: "liked your post",
 			Text:   fmt.Sprintf("通知内容 %d", i),
 			Time:   time.Now().Add(-time.Duration(i+1) * time.Minute),
 		})
@@ -469,7 +469,7 @@ func TestTikTokAccountCard(t *testing.T) {
 	feed := &page{title: "For You", done: true}
 	a := withRoots(&app{pages: []*page{feed}, signedIn: true, me: dy.User{ID: "MS4w_me", Name: "Me", Handle: "ikun", Following: 5}})
 	a.mode, a.ttFeed = modeTikTok, feed
-	a.mine = map[string]*page{"作品": {title: "作品"}, "喜欢": {title: "喜欢"}, "收藏": {title: "收藏"}}
+	a.mine = map[string]*page{"Posts": {title: "Posts"}, "Likes": {title: "Likes"}, "Favorites": {title: "Favorites"}}
 	tt := newTester(a)
 	pic, ok := tt.Find("Me")
 	if !ok {
@@ -480,7 +480,7 @@ func TestTikTokAccountCard(t *testing.T) {
 	if !tt.HasText("@ikun") || tt.HasText("抖音号 ikun") {
 		t.Fatalf("the card should name the account by its @handle: %q", tt.Texts())
 	}
-	if !tt.HasText("我的收藏") || !tt.HasText("我的作品") || tt.HasText("观看历史") || tt.HasText("稍后再看") {
+	if !tt.HasText("My favorites") || !tt.HasText("My posts") || tt.HasText("Watch History") || tt.HasText("Watch Later") {
 		t.Fatalf("the card should list only TikTok's lists: %q", tt.Texts())
 	}
 }
@@ -528,7 +528,7 @@ func TestRelationsDialog(t *testing.T) {
 	feed := &page{title: "For You", done: true}
 	a := withRoots(&app{pages: []*page{feed}, signedIn: true, posted: make(chan func(), 64), me: dy.User{ID: "MS4w_me", Name: "Me", Handle: "ikun", Following: 1, Followers: 16}})
 	a.tt, a.mode, a.ttFeed = c, modeTikTok, feed
-	a.mine = map[string]*page{"作品": {title: "作品", grid: true, done: true}, "喜欢": {title: "喜欢"}, "收藏": {title: "收藏"}}
+	a.mine = map[string]*page{"Posts": {title: "Posts", grid: true, done: true}, "Likes": {title: "Likes"}, "Favorites": {title: "Favorites"}}
 	var opened string
 	a.openAuthorFn = func(_ *page, name, id string) { opened = name + "|" + id }
 	var sent []string
@@ -575,10 +575,10 @@ func TestRelationsDialog(t *testing.T) {
 		(<-a.posted)()
 	}
 	tt.Frame()
-	if following.Load() != 1 || tt.HasText("载入中…") {
+	if following.Load() != 1 || tt.HasText("Loading…") {
 		t.Fatalf("关注 fetched %d times: its end should be known without asking again", following.Load())
 	}
-	if err := tt.Click("取消关注"); err != nil {
+	if err := tt.Click("Unfollow"); err != nil {
 		t.Fatal(err)
 	}
 	pump(func() bool { return !a.followBusy["MS4w_dave"] }) // set by the press, cleared once sent
@@ -596,8 +596,8 @@ func TestRelationsDialog(t *testing.T) {
 	}
 
 	// 我的's own header opens it too.
-	a.pages = []*page{a.mine["作品"]}
-	a.mineTab = "作品"
+	a.pages = []*page{a.mine["Posts"]}
+	a.mineTab = "Posts"
 	tt.Move(10, 700)
 	tt.Frame()
 	if err := tt.Click("查看关注"); err != nil {
@@ -624,10 +624,10 @@ func TestDouyinFollowersFromCard(t *testing.T) {
 		}
 	})
 	feed := &page{title: "推荐", done: true}
-	a := withRoots(&app{c: c, pages: []*page{feed}, signedIn: true, posted: make(chan func(), 64), me: dy.User{ID: "MS4w_me", Name: "我", Followers: 1}})
-	a.mine = map[string]*page{"作品": {title: "作品"}}
+	a := withRoots(&app{c: c, pages: []*page{feed}, signedIn: true, posted: make(chan func(), 64), me: dy.User{ID: "MS4w_me", Name: "Me", Followers: 1}})
+	a.mine = map[string]*page{"Posts": {title: "Posts"}}
 	tt := newTester(a)
-	pic, _ := tt.Find("我")
+	pic, _ := tt.Find("Me")
 	tt.Move(pic.X+pic.W/2, pic.Y+pic.H/2)
 	tt.Frame()
 	if err := tt.Click("查看粉丝"); err != nil {

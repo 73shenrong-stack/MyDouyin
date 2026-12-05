@@ -68,7 +68,7 @@ func asError(err error) *Error {
 		return e
 	}
 	if errors.Is(err, context.DeadlineExceeded) {
-		return &Error{Status: http.StatusGatewayTimeout, Code: "timeout", Message: "请求超时", Action: ActionRetry}
+		return &Error{Status: http.StatusGatewayTimeout, Code: "timeout", Message: "Request timed out", Action: ActionRetry}
 	}
 	return ErrUpstream(err)
 }

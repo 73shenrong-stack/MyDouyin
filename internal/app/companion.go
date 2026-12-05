@@ -45,7 +45,7 @@ func (a *app) setCompanion(on bool) {
 	name, _ := os.Hostname()
 	srv := companion.NewServer(companion.ServerConfig{StateDir: dir, Name: name}, a.companionHandlers())
 	if err := srv.Start(); err != nil {
-		a.comp.err = "客厅伴侣服务没能启动：" + err.Error()
+		a.comp.err = "Living room companion service failed to start: " + err.Error()
 		return
 	}
 	a.comp.srv, a.comp.err = srv, ""
@@ -118,7 +118,7 @@ func (a *app) companionYT(ctx context.Context, req companion.YTPrepareRequest) (
 		}
 	})
 	if svc == nil {
-		return companion.YTPrepareResult{}, errors.New("电脑上的 YouTube 没有就绪")
+		return companion.YTPrepareResult{}, errors.New("YouTube on this computer is not ready")
 	}
 	switch {
 	case req.ServerABRURL != "":
@@ -131,7 +131,7 @@ func (a *app) companionYT(ctx context.Context, req companion.YTPrepareRequest) (
 		tok, err := a.ytWeb.MintPoToken(ctx, svc, req.VideoID)
 		return companion.YTPrepareResult{PoToken: tok}, err
 	}
-	return companion.YTPrepareResult{}, errors.New("缺少要签名的视频")
+	return companion.YTPrepareResult{}, errors.New("Missing video to sign")
 }
 
 // companionWebEval runs a TV's script on this machine's Douyin or TikTok
@@ -167,7 +167,7 @@ func (a *app) companionWebEval(ctx context.Context, req companion.WebEvalRequest
 		}
 		out.Value = []byte("null")
 	default:
-		return out, fmt.Errorf("未知操作 %q", req.Op)
+		return out, fmt.Errorf("Unknown action %q", req.Op)
 	}
 	return out, nil
 }
@@ -178,14 +178,14 @@ func (a *app) companionEngine(ctx context.Context) (string, error) {
 	a.call(func() { t = a.ensureTV() })
 	cs := t.companion()
 	if cs == nil {
-		return "", errors.New("电脑上没有安卓源引擎")
+		return "", errors.New("The Android source engine is not on this computer")
 	}
 	st, err := cs.StartCompanion(ctx)
 	if err != nil {
 		return "", err
 	}
 	if st.BaseURL == "" {
-		return "", errors.New("电脑上的安卓源引擎没有运行")
+		return "", errors.New("The Android source engine on this computer is not running")
 	}
 	return st.BaseURL, nil
 }
@@ -194,7 +194,7 @@ func (a *app) companionEngine(ctx context.Context) (string, error) {
 // the player records it on the hub's timeline.
 func (a *app) tvSendToLivingRoom(tp *tvPlayer, send func(companion.Handoff) int) {
 	if send == nil {
-		a.toast = "先在设置里打开「客厅伴侣服务」"
+		a.toast = "First turn on \"Living room companion service\" in Settings"
 		return
 	}
 	pos := tp.currentPos()
@@ -211,10 +211,10 @@ func (a *app) tvSendToLivingRoom(tp *tvPlayer, send func(companion.Handoff) int)
 	}
 	h := companion.Handoff{Item: it, PositionSec: int(pos.Seconds()), Episode: max(0, tp.epIdx)}
 	if send(h) == 0 {
-		a.toast = "没有在线的客厅电视"
+		a.toast = "No living room TV online"
 		return
 	}
-	a.toast = "已发送到客厅电视，从 " + fmtClock(pos) + " 继续"
+	a.toast = "Sent to the living room TV, from " + fmtClock(pos) + " continue"
 }
 
 func fmtClock(d time.Duration) string {
@@ -227,9 +227,9 @@ func fmtClock(d time.Duration) string {
 
 // companionRows are the settings' rows of 客厅伴侣服务.
 func (a *app) companionRows(c *ui.Context, row func(label, note string, control func())) {
-	row("客厅伴侣服务", "让同一局域网的 MyDouyin 电视版同步这台电脑的订阅、登录和观看记录，并代算 YouTube、抖音、TikTok 签名", func() {
+	row("Living room companion service", "Lets the MyDouyin TV edition on the same local network sync this computer's subscriptions, logins and watch records, and compute YouTube, Douyin and TikTok signatures for it", func() {
 		on := a.comp.on
-		if ui.Switch(c.Key("companion"), &on).Label("客厅伴侣服务开关").Changed() {
+		if ui.Switch(c.Key("companion"), &on).Label("Living room companion service toggle").Changed() {
 			a.setCompanion(on)
 		}
 	})
@@ -240,26 +240,26 @@ func (a *app) companionRows(c *ui.Context, row func(label, note string, control 
 	if srv == nil {
 		return
 	}
-	note := "在电视侧边栏的「桌面伴侣」里输入，5 分钟内有效"
+	note := "Enter it in the TV sidebar under \"Desktop companion\"; valid for 5 minutes"
 	code := a.comp.code
 	if code == "" || time.Now().After(a.comp.codeExp) {
-		code, note = "——", "点「生成」得到配对码"
+		code, note = "——", "Click \"Generate\" to get a pairing code"
 	}
-	row("配对码 "+code, note, func() {
-		if ui.Button(c.Key("companion-code"), "生成").Clicked() {
+	row("Pairing code "+code, note, func() {
+		if ui.Button(c.Key("companion-code"), "Generate").Clicked() {
 			a.comp.code, a.comp.codeExp = srv.NewCode()
 		}
 	})
 	devs := srv.Devices()
-	label := fmt.Sprintf("已配对 %d 台电视，在线 %d 台", len(devs), srv.Online())
-	row(label, fmt.Sprintf("端口 %d", srv.Port()), nil)
+	label := fmt.Sprintf("%d TV(s) paired, %d online", len(devs), srv.Online())
+	row(label, fmt.Sprintf("Port %d", srv.Port()), nil)
 	for _, d := range devs {
-		row(d.Name, "配对于 "+d.PairedAt.Format("2006-01-02 15:04"), func() {
-			if ui.Button(c.Key("companion-forget:"+d.ID), "解除配对").Clicked() {
+		row(d.Name, "Paired on "+d.PairedAt.Format("2006-01-02 15:04"), func() {
+			if ui.Button(c.Key("companion-forget:"+d.ID), "Unpair").Clicked() {
 				if err := srv.Forget(d.ID); err != nil {
-					a.toast = "解除配对失败：" + err.Error()
+					a.toast = "Unpairing failed: " + err.Error()
 				} else {
-					a.toast = "已解除「" + d.Name + "」的配对"
+					a.toast = "Unpaired \"" + d.Name + "\" pairing"
 				}
 			}
 		})

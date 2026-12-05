@@ -27,10 +27,10 @@ type hgOrbitSourceSpec struct {
 }
 
 var hgOrbitSources = []hgOrbitSourceSpec{
-	{id: hgOrbitDual, label: "双星"},
-	{id: hgOrbitLive, label: "真人剧"},
-	{id: hgOrbitComic, label: "漫剧"},
-	{id: hgOrbitTrack, label: "追剧"},
+	{id: hgOrbitDual, label: "Binary Star"},
+	{id: hgOrbitLive, label: "Live-action"},
+	{id: hgOrbitComic, label: "Comic"},
+	{id: hgOrbitTrack, label: "Follows"},
 }
 
 const (
@@ -122,9 +122,9 @@ func (h *hgApp) trackOrbitCards() []hgOrbitCard {
 		prog := ""
 		switch {
 		case e.EpisodeIndex > 0:
-			prog = fmt.Sprintf("看到第 %d 集", e.EpisodeIndex)
+			prog = fmt.Sprintf("Watched to ep %d", e.EpisodeIndex)
 		case isFav:
-			prog = "已追剧"
+			prog = "Following"
 		}
 		out = append(out, hgOrbitCard{
 			series: hg.Series{
@@ -353,8 +353,8 @@ func (h *hgApp) currentOrbitCards() [hgOrbitRing]*hgOrbitCard {
 	}
 	switch h.orbit.source {
 	case hgOrbitDual:
-		fillFromList(0, hgOrbitWing, h.discoverList("真人剧").items, h.orbit.offset, "真人剧", hgLiveBadgeColor)
-		fillFromList(hgOrbitWing, hgOrbitWing, h.discoverList("漫剧").items, h.orbit.offset, "漫剧", hgComicBadgeColor)
+		fillFromList(0, hgOrbitWing, h.discoverList("真人剧").items, h.orbit.offset, "Live-action", hgLiveBadgeColor)
+		fillFromList(hgOrbitWing, hgOrbitWing, h.discoverList("漫剧").items, h.orbit.offset, "Comic", hgComicBadgeColor)
 	case hgOrbitLive:
 		fillFromList(0, hgOrbitRing, h.discoverList("真人剧").items, h.orbit.offset, "", ui.Color{})
 	case hgOrbitComic:
@@ -478,7 +478,7 @@ func (a *app) hgOrbitCenterHub(c *ui.Context, h *hgApp, w, hWin float32) {
 		field.Children(func() {
 			ui.Icon(c, iconSearch).Size(16, 16).TextColor(onOff(focused, pal.text, pal.muted))
 			in := ui.TextInputBase(c.Key("hg-orbit-search"), &a.query).Bind(&h.searchBox).Grow(1).
-				Placeholder("搜索短剧、漫剧、演员…").FontSize(15).Label("搜索")
+				Placeholder("Search short dramas, comic dramas, actors…").FontSize(15).Label("Search")
 			if in.Submitted() {
 				h.orbit.hotOpen = false
 				a.hgSearch(a.query)
@@ -486,14 +486,14 @@ func (a *app) hgOrbitCenterHub(c *ui.Context, h *hgApp, w, hWin float32) {
 				a.hgSuggest()
 			}
 			if a.query != "" {
-				if iconButton(c.Key("hg-orbit-clear"), iconClose, 13, pal.muted, "清空搜索").Clicked() {
+				if iconButton(c.Key("hg-orbit-clear"), iconClose, 13, pal.muted, "Clear search").Clicked() {
 					a.query = ""
 					h.sugs, h.sugFor = nil, ""
 				}
 				return
 			}
 			if hasCards && !h.orbit.hidden {
-				btn := refreshIconButton(c.Key("hg-orbit-cycle"), 14, onOff(h.orbit.pendingAdvance, pal.accent, pal.faint), "换一批")
+				btn := refreshIconButton(c.Key("hg-orbit-cycle"), 14, onOff(h.orbit.pendingAdvance, pal.accent, pal.faint), "Shuffle")
 				if h.orbit.pendingAdvance {
 					btn.Opacity(0.6)
 				} else if btn.Clicked() {
@@ -501,12 +501,12 @@ func (a *app) hgOrbitCenterHub(c *ui.Context, h *hgApp, w, hWin float32) {
 				}
 			}
 			eyeIcon := onOff(h.orbit.hidden, iconEye, iconEyeOff)
-			eyeLabel := onOff(h.orbit.hidden, "显示周围海报", "收起周围海报")
+			eyeLabel := onOff(h.orbit.hidden, "Show surrounding posters", "Collapse surrounding posters")
 			if iconButton(c.Key("hg-orbit-hide"), eyeIcon, 15, onOff(h.orbit.hidden, pal.text, pal.faint), eyeLabel).Clicked() {
 				h.orbit.hidden = !h.orbit.hidden
 			}
 			if len(h.hot.Guesses) > 0 || len(h.hot.Boards) > 0 {
-				if iconButton(c.Key("hg-orbit-hot-btn"), iconTrend, 15, onOff(h.orbit.hotOpen, pal.text, pal.faint), "短剧热搜").Clicked() {
+				if iconButton(c.Key("hg-orbit-hot-btn"), iconTrend, 15, onOff(h.orbit.hotOpen, pal.text, pal.faint), "Short drama trending").Clicked() {
 					h.orbit.hotOpen = !h.orbit.hotOpen
 				}
 			}
@@ -542,9 +542,9 @@ func (a *app) hgOrbitCenterHub(c *ui.Context, h *hgApp, w, hWin float32) {
 
 		if h.orbit.source == hgOrbitTrack && !hasCards {
 			b := ui.ButtonBase(c.Key("hg-orbit-track-empty")).Margin(12, 0, 0, 0).Height(30).PaddingX(14).Radius(15).
-				Center().Background(pal.pillBg).Border(1, pal.pillBorder).FocusRing(false).Label("去双星引力场看看")
+				Center().Background(pal.pillBg).Border(1, pal.pillBorder).FocusRing(false).Label("Visit the Binary Star Gravity Field")
 			b.Children(func() {
-				ui.Text(c, "暂无追剧记录 · 切回双星").FontSize(12).FontWeight(500).TextColor(pal.muted)
+				ui.Text(c, "No follow records · Switch back to Binary Star").FontSize(12).FontWeight(500).TextColor(pal.muted)
 			})
 			if b.Clicked() {
 				a.hgSetOrbitSource(hgOrbitDual)
@@ -652,14 +652,14 @@ func (a *app) hgOrbitPopover(c *ui.Context, h *hgApp, hw float32, q string, focu
 		Background(pal.popover).Border(1, pal.popoverBd).
 		Shadow(0, 20, 48, -8, pal.searchShadow).Children(func() {
 		ui.Row(c).Padding(0, 8, 2, 8).AlignItems(ui.Center).Children(func() {
-			title := "红果热搜"
+			title := "Hongguo trending"
 			if board != nil && board.Name != "" {
 				title = board.Name
 			}
 			ui.Text(c, title).FontSize(11).FontWeight(600).TextColor(pal.faint).Grow(1)
-			closeBtn := ui.ButtonBase(c.Key("hg-hot-close")).FocusRing(false).Label("收起热搜")
+			closeBtn := ui.ButtonBase(c.Key("hg-hot-close")).FocusRing(false).Label("Collapse trending")
 			closeBtn.Children(func() {
-				ui.Text(c, "收起").FontSize(11).TextColor(onOff(closeBtn.Hovered(), pal.text, pal.muted))
+				ui.Text(c, "Collapse").FontSize(11).TextColor(onOff(closeBtn.Hovered(), pal.text, pal.muted))
 			})
 			if closeBtn.Clicked() {
 				h.orbit.hotOpen = false
@@ -735,7 +735,7 @@ func (a *app) hgOrbitCards(c *ui.Context, h *hgApp, w, hWin float32) {
 	if h.orbit.source == hgOrbitDual {
 		wingLabel := func(key, text string, tint ui.Color, x, y float32, target hgOrbitSource) {
 			b := ui.ButtonBase(c.Key(key)).Absolute().Left(x).Top(max(58, y)).Height(25).PaddingX(11).Radius(13).
-				Row().Gap(6).AlignItems(ui.Center).FocusRing(false).ZIndex(18).Label("只看" + text)
+				Row().Gap(6).AlignItems(ui.Center).FocusRing(false).ZIndex(18).Label("Only " + text)
 			bd := tint.Alpha(onOff(b.Hovered(), float32(0.55), 0.24))
 			b.Background(onOff(b.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, bd)
 			b.Children(func() {
@@ -747,10 +747,10 @@ func (a *app) hgOrbitCards(c *ui.Context, h *hgApp, w, hWin float32) {
 			}
 		}
 		if cards[0] != nil {
-			wingLabel("hg-wing-live", "真人剧", hgLiveBadgeColor, rects[0].x, rects[0].y-34, hgOrbitLive)
+			wingLabel("hg-wing-live", "Live-action", hgLiveBadgeColor, rects[0].x, rects[0].y-34, hgOrbitLive)
 		}
 		if cards[hgOrbitWing] != nil {
-			wingLabel("hg-wing-comic", "漫剧", hgComicBadgeColor, rects[5].x, rects[5].y-34, hgOrbitComic)
+			wingLabel("hg-wing-comic", "Comic", hgComicBadgeColor, rects[5].x, rects[5].y-34, hgOrbitComic)
 		}
 	}
 
@@ -806,7 +806,7 @@ func (a *app) hgOrbitCards(c *ui.Context, h *hgApp, w, hWin float32) {
 				Padding(onOff(small, float32(42), 52), onOff(small, float32(11), 13), onOff(small, float32(10), 12), onOff(small, float32(11), 13)).Gap(3).
 				Gradient(ui.RGBA(6, 8, 14, 0), ui.RGBA(6, 8, 14, 0.92), 180).
 				Children(func() {
-					ui.Text(c, hgFirstNonEmpty(s.Title, "未命名剧集")).FontSize(onOff(small, float32(12.5), 14)).FontWeight(700).
+					ui.Text(c, hgFirstNonEmpty(s.Title, "Untitled drama")).FontSize(onOff(small, float32(12.5), 14)).FontWeight(700).
 						TextColor(ui.RGBA(255, 255, 255, 0.96)).SingleLine()
 					meta := hgOrbitMeta(s)
 					if meta != "" || card.wingTag != "" {

@@ -131,7 +131,7 @@ func (f *fakeBili) Search(context.Context, string, int) ([]bili.Video, bool, err
 	return []bili.Video{{BVID: fakeBV, Title: "搜到的"}}, false, nil
 }
 func (f *fakeBili) SearchPGC(context.Context, string, int) ([]bili.PGCSeason, bool, error) {
-	return []bili.PGCSeason{{SeasonID: 33, Title: "番剧"}}, false, nil
+	return []bili.PGCSeason{{SeasonID: 33, Title: "Anime"}}, false, nil
 }
 
 func TestBiliFeedDetailPlayDanmakuSearch(t *testing.T) {
@@ -176,7 +176,7 @@ func TestBiliFeedDetailPlayDanmakuSearch(t *testing.T) {
 	}
 
 	var sr searchPage
-	call(t, c, "GET", "/api/v1/search?mode=bili&q="+url.QueryEscape("测试"), nil, &sr)
+	call(t, c, "GET", "/api/v1/search?mode=bili&q="+url.QueryEscape("Test"), nil, &sr)
 	if len(sr.Sections) != 1 || len(sr.Sections[0].Items) != 2 || sr.Sections[0].Items[0].ID != "ss33" {
 		t.Fatalf("search = %+v", sr.Sections)
 	}
@@ -215,7 +215,7 @@ func (f *fakeRR) ResolvePlay(_ context.Context, _, sid, _ string, retryAli bool)
 		u = f.cdn + "/ok/rr-" + sid + ".mp4"
 	}
 	return rr.Playback{EpisodeSID: sid, Quality: "HD", URL: u, Duration: 2400 * time.Second, OpeningLength: 90 * time.Second,
-		Qualities: []rr.QualityOption{{Code: "HD", Label: "高清", CanPlay: true}}}, nil
+		Qualities: []rr.QualityOption{{Code: "HD", Label: "HD", CanPlay: true}}}, nil
 }
 func (f *fakeRR) Danmaku(context.Context, string, bool) ([]rr.Danmaku, error) {
 	return []rr.Danmaku{{At: 5 * time.Second, Text: " 好看 ", Color: 0x00FF00}, {At: 900 * time.Second, Text: "后面"}}, nil
@@ -415,7 +415,7 @@ func TestHongguoTrackShowsSignedInTabsAndAccountItems(t *testing.T) {
 		return page
 	}
 	favorites := get("")
-	wantTabs := []FilterOption{{Value: "favorites", Label: "我的追剧"}, {Value: "recent", Label: "最近观看"}, {Value: "reservations", Label: "我的预约"}}
+	wantTabs := []FilterOption{{Value: "favorites", Label: "My follows"}, {Value: "recent", Label: "Recently watched"}, {Value: "reservations", Label: "My reservations"}}
 	if len(favorites.Filters) != 1 || !slices.Equal(favorites.Filters[0].Options, wantTabs) {
 		t.Fatalf("track tabs = %+v", favorites.Filters)
 	}
@@ -425,7 +425,7 @@ func TestHongguoTrackShowsSignedInTabsAndAccountItems(t *testing.T) {
 	if items := get("recent").Items; len(items) != 2 || items[0].ID != "s1" || items[0].Episode != 2 || items[0].ProgressSec != 42 || items[1].ID != "s3" {
 		t.Fatalf("recent = %+v", items)
 	}
-	if items := get("reservations").Items; len(items) != 2 || items[0].Badge != "已上线" || items[1].Subtitle != "12月8日上线" || items[1].Extra["reservationOnly"] != true {
+	if items := get("reservations").Items; len(items) != 2 || items[0].Badge != "Released" || items[1].Subtitle != "12月8日上线" || items[1].Extra["reservationOnly"] != true {
 		t.Fatalf("reservations = %+v", items)
 	}
 

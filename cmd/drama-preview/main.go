@@ -20,7 +20,7 @@ var fixtures embed.FS
 type catalog struct{ base string }
 
 func (c catalog) Series() drama.Series {
-	return drama.Series{ID: "test-patterns", Title: "短剧预览 · 影像测试场", Episodes: []drama.Episode{{ID: "motion", Title: "第 1 集 · 动态图形", URL: c.base + "/1.mp4"}, {ID: "bars", Title: "第 2 集 · 彩条", URL: c.base + "/2.mp4"}}}
+	return drama.Series{ID: "test-patterns", Title: "Short Drama Preview · Video Test Pattern", Episodes: []drama.Episode{{ID: "motion", Title: "Ep 1 · Motion Graphics", URL: c.base + "/1.mp4"}, {ID: "bars", Title: "Ep 2 · Color Bars", URL: c.base + "/2.mp4"}}}
 }
 func main() {
 	d, e := os.UserConfigDir()
@@ -43,7 +43,7 @@ func main() {
 		if e != nil {
 			log.Fatal(e)
 		}
-		w := mygo.NewWindow(mygo.WindowOptions{Title: "MyDouyin · 短剧预览", Width: 800, Height: 600, Content: ui.View(a.View)})
+		w := mygo.NewWindow(mygo.WindowOptions{Title: "MyDouyin · Short Drama Preview", Width: 800, Height: 600, Content: ui.View(a.View)})
 		w.OnClosed(a.Close)
 	})
 	if e := mygo.App.Run(); e != nil {

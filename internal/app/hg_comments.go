@@ -152,7 +152,7 @@ func (a *app) hgLoadCommentFeed(f *hgCommentFeed, reset bool) {
 			if err != nil {
 				f.err = hg.ClassifyError(err).Message
 				if f.err == "" {
-					f.err = "评论加载失败，请重试"
+					f.err = "Failed to load comments. Please retry"
 				}
 				return
 			}
@@ -249,7 +249,7 @@ func (a *app) hgLoadCommentReplies(f *hgCommentFeed, commentID string, reset boo
 			if err != nil {
 				th.err = hg.ClassifyError(err).Message
 				if th.err == "" {
-					th.err = "回复加载失败"
+					th.err = "Failed to load replies"
 				}
 				return
 			}
@@ -327,13 +327,13 @@ func flattenHGCommentRows(f *hgCommentFeed) []hgCommentRow {
 func (a *app) hgCommentsDrawerBody(c *ui.Context, h *hgApp, hp *hgPlayer) {
 	a.hgEnsureActiveComments(hp)
 
-	epLabel := "本集评论"
+	epLabel := "Episode comments"
 	if hp.epComments != nil && hp.epComments.total > 0 {
-		epLabel = fmt.Sprintf("本集评论 %s", count(int(hp.epComments.total)))
+		epLabel = fmt.Sprintf("Episode comments %s", count(int(hp.epComments.total)))
 	}
-	srLabel := "剧评"
+	srLabel := "Reviews"
 	if hp.seriesComments != nil && hp.seriesComments.total > 0 {
-		srLabel = fmt.Sprintf("剧评 %s", count(int(hp.seriesComments.total)))
+		srLabel = fmt.Sprintf("Reviews %s", count(int(hp.seriesComments.total)))
 	}
 
 	ui.Row(c.Key("hg-cm-subtabs")).Padding(10, 14, 6, 14).Gap(8).AlignItems(ui.Center).Children(func() {
@@ -348,10 +348,10 @@ func (a *app) hgCommentsDrawerBody(c *ui.Context, h *hgApp, hp *hgPlayer) {
 	})
 
 	feed := hp.epComments
-	emptyText := "本集暂无评论"
+	emptyText := "No comments on this episode"
 	if hp.commentTab == hgCommentTabSeries {
 		feed = hp.seriesComments
-		emptyText = "暂无剧评"
+		emptyText = "No drama reviews"
 	}
 	if feed == nil {
 		ui.Column(c.Key("hg-cm-nil")).Grow(1).Center().Padding(20).Children(func() {
@@ -363,10 +363,10 @@ func (a *app) hgCommentsDrawerBody(c *ui.Context, h *hgApp, hp *hgPlayer) {
 	if feed.isSeries() && feed.score != "" {
 		ui.Row(c.Key("hg-cm-scorebar")).Padding(2, 14, 8, 14).Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Row(c).Height(22).PaddingX(8).Radius(11).AlignItems(ui.Center).Background(pal.accent.Alpha(0.14)).Children(func() {
-				ui.Text(c, feed.score+" 分").FontSize(11.5).FontWeight(700).TextColor(pal.accent).SingleLine()
+				ui.Text(c, feed.score+" pts").FontSize(11.5).FontWeight(700).TextColor(pal.accent).SingleLine()
 			})
 			if feed.scoreCount > 0 {
-				ui.Text(c, fmt.Sprintf("%s 人评分", count(int(feed.scoreCount)))).FontSize(11.5).TextColor(pal.faint).SingleLine()
+				ui.Text(c, fmt.Sprintf("%s ratings", count(int(feed.scoreCount)))).FontSize(11.5).TextColor(pal.faint).SingleLine()
 			}
 		})
 	}
@@ -409,22 +409,22 @@ func (a *app) hgCommentsDrawerBody(c *ui.Context, h *hgApp, hp *hgPlayer) {
 			ui.Row(c.Key("hg-cm-foot")).Padding(12, 14, 18, 14).Justify(ui.Center).Children(func() {
 				switch {
 				case feed.loading:
-					ui.Text(c, "正在加载评论…").FontSize(12).TextColor(pal.faint)
+					ui.Text(c, "Loading comments…").FontSize(12).TextColor(pal.faint)
 				case feed.err != "":
 					ui.Column(c).Gap(6).AlignItems(ui.Center).Children(func() {
 						ui.Text(c, feed.err).FontSize(12).TextColor(pal.faint)
-						if ui.Button(c.Key("hg-cm-retry"), "重试").Clicked() {
+						if ui.Button(c.Key("hg-cm-retry"), "Retry").Clicked() {
 							a.hgLoadCommentFeed(feed, len(feed.items) == 0)
 						}
 					})
 				case feed.hasMore:
-					if ui.Button(c.Key("hg-cm-more"), "加载更多评论").Clicked() {
+					if ui.Button(c.Key("hg-cm-more"), "Load more comments").Clicked() {
 						a.hgLoadCommentFeed(feed, false)
 					}
 				case len(feed.items) == 0:
 					ui.Text(c, emptyText).FontSize(12.5).TextColor(pal.faint)
 				default:
-					ui.Text(c, "已经到底了").FontSize(11.5).TextColor(pal.faint)
+					ui.Text(c, "You've reached the end").FontSize(11.5).TextColor(pal.faint)
 				}
 			})
 		}
@@ -434,14 +434,14 @@ func (a *app) hgCommentsDrawerBody(c *ui.Context, h *hgApp, hp *hgPlayer) {
 func (a *app) hgCommentContent(c *ui.Context, cm hg.Comment, size float32, isReply bool) {
 	nameSize := size - 2
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-		who := hgFirstNonEmpty(cm.Author, "红果用户")
+		who := hgFirstNonEmpty(cm.Author, "Hongguo user")
 		if isReply && cm.ReplyTo != "" {
 			who += " ▸ " + cm.ReplyTo
 		}
 		ui.Text(c, who).FontSize(nameSize).FontWeight(600).TextColor(pal.muted).SingleLine().Shrink(1).MinWidth(0)
 		if cm.Score != "" {
 			ui.Row(c).Height(18).PaddingX(6).Radius(9).AlignItems(ui.Center).Background(pal.accent.Alpha(0.14)).Children(func() {
-				ui.Text(c, cm.Score+"分").FontSize(11).FontWeight(700).TextColor(pal.accent).SingleLine()
+				ui.Text(c, cm.Score+"min").FontSize(11).FontWeight(700).TextColor(pal.accent).SingleLine()
 			})
 		}
 	})
@@ -491,26 +491,26 @@ func (a *app) hgReplyActions(c *ui.Context, f *hgCommentFeed, cm hg.Comment) {
 			if th != nil && th.total > total {
 				total = th.total
 			}
-			label := "展开回复"
+			label := "Expand replies"
 			if total > 0 {
-				label = fmt.Sprintf("展开 %s 条回复", count(int(total)))
+				label = fmt.Sprintf("Expand %s replies", count(int(total)))
 			}
 			if link("exp:"+cm.ID, label) {
 				a.hgToggleCommentReplies(f, cm)
 			}
 		case th.loading:
-			ui.Text(c, "载入回复中…").FontSize(11.5).TextColor(pal.faint)
+			ui.Text(c, "Loading replies…").FontSize(11.5).TextColor(pal.faint)
 		default:
 			if th.err != "" {
-				if link("rretry:"+cm.ID, "重试") {
+				if link("rretry:"+cm.ID, "Retry") {
 					a.hgLoadCommentReplies(f, cm.ID, len(th.items) == 0)
 				}
 			} else if th.hasMore {
-				if link("rmore:"+cm.ID, "展开更多回复") {
+				if link("rmore:"+cm.ID, "Expand more replies") {
 					a.hgLoadCommentReplies(f, cm.ID, false)
 				}
 			}
-			if link("rclose:"+cm.ID, "收起") {
+			if link("rclose:"+cm.ID, "Collapse") {
 				th.open = false
 			}
 		}
@@ -525,18 +525,18 @@ func (a *app) hgDetailReviewsSection(c *ui.Context, h *hgApp, p *hgPage) {
 	f := p.reviews
 	ui.Column(c.Key("hg-detail-reviews:" + p.seriesID)).Gap(12).Children(func() {
 		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "剧评").FontSize(15).FontWeight(700).TextColor(pal.strong)
+			ui.Text(c, "Reviews").FontSize(15).FontWeight(700).TextColor(pal.strong)
 			if f.score != "" {
 				ui.Row(c).Height(22).PaddingX(8).Radius(11).AlignItems(ui.Center).Background(pal.accent.Alpha(0.14)).Children(func() {
-					ui.Text(c, f.score+" 分").FontSize(11.5).FontWeight(700).TextColor(pal.accent).SingleLine()
+					ui.Text(c, f.score+" pts").FontSize(11.5).FontWeight(700).TextColor(pal.accent).SingleLine()
 				})
 			}
 			var meta []string
 			if f.scoreCount > 0 {
-				meta = append(meta, fmt.Sprintf("%s 人评分", count(int(f.scoreCount))))
+				meta = append(meta, fmt.Sprintf("%s ratings", count(int(f.scoreCount))))
 			}
 			if f.total > 0 {
-				meta = append(meta, fmt.Sprintf("%s 条剧评", count(int(f.total))))
+				meta = append(meta, fmt.Sprintf("%s drama reviews", count(int(f.total))))
 			}
 			if len(meta) > 0 {
 				ui.Text(c, strings.Join(meta, " · ")).FontSize(12).TextColor(pal.muted).SingleLine()
@@ -546,18 +546,18 @@ func (a *app) hgDetailReviewsSection(c *ui.Context, h *hgApp, p *hgPage) {
 		if f.err != "" && len(f.items) == 0 {
 			ui.Row(c).Gap(10).AlignItems(ui.Center).Padding(12).Radius(12).Background(pal.raised).Border(1, pal.hairline).Children(func() {
 				ui.Text(c, f.err).FontSize(12.5).TextColor(pal.muted).Grow(1)
-				if ui.Button(c.Key("hg-rev-retry"), "重试").Clicked() {
+				if ui.Button(c.Key("hg-rev-retry"), "Retry").Clicked() {
 					a.hgLoadCommentFeed(f, true)
 				}
 			})
 			return
 		}
 		if f.loading && len(f.items) == 0 {
-			ui.Text(c, "正在加载剧评…").FontSize(12.5).TextColor(pal.faint)
+			ui.Text(c, "Loading reviews…").FontSize(12.5).TextColor(pal.faint)
 			return
 		}
 		if len(f.items) == 0 {
-			ui.Text(c, "暂无剧评").FontSize(12.5).TextColor(pal.faint)
+			ui.Text(c, "No drama reviews").FontSize(12.5).TextColor(pal.faint)
 			return
 		}
 
@@ -594,10 +594,10 @@ func (a *app) hgDetailReviewsSection(c *ui.Context, h *hgApp, p *hgPage) {
 		})
 
 		if f.loading {
-			ui.Text(c, "正在加载更多剧评…").FontSize(12).TextColor(pal.faint)
+			ui.Text(c, "Loading more reviews…").FontSize(12).TextColor(pal.faint)
 		} else if f.hasMore {
 			ui.Row(c).Children(func() {
-				if ui.Button(c.Key("hg-rev-more"), "查看更多剧评").Clicked() {
+				if ui.Button(c.Key("hg-rev-more"), "View more reviews").Clicked() {
 					a.hgLoadCommentFeed(f, false)
 				}
 			})

@@ -51,30 +51,30 @@ func ReadLiveGifts(ctx context.Context, eval roomEval, room Live) ([]LiveGift, e
 		return nil, err
 	}
 	if len(result.Gifts) == 0 {
-		return nil, errors.New("抖音暂未提供可送礼物")
+		return nil, errors.New("Douyin doesn't offer sendable gifts right now")
 	}
 	return result.Gifts, nil
 }
 
 // ErrLiveGiftUnconfirmed means the request may have reached Douyin without a receipt.
-var ErrLiveGiftUnconfirmed = errors.New("未收到送礼确认，请核对礼物记录或钻石余额")
+var ErrLiveGiftUnconfirmed = errors.New("No gift confirmation received. Check the gift record or diamond balance")
 
 // SendLiveGift submits one gift with the price just confirmed by the viewer.
 func SendLiveGift(ctx context.Context, eval roomEval, room Live, gift LiveGift) error {
 	for _, id := range []string{room.RoomID, room.OwnerID} {
 		if n, err := strconv.ParseUint(id, 10, 64); err != nil || n == 0 {
-			return errors.New("主播或直播间信息不完整")
+			return errors.New("Streamer or live room info is incomplete")
 		}
 	}
 	if gift.ID <= 0 || gift.Price <= 0 || gift.Name == "" {
-		return errors.New("请选择礼物")
+		return errors.New("Please choose a gift")
 	}
 	result, err := evalLiveGifts(ctx, eval, room, gift, `
 const current = gifts.find(g => g.id === confirmed.ID);
 if (!current || current.price !== confirmed.Price || current.name !== confirmed.Name) {
-  return JSON.stringify({error: '礼物或价格已变化，请刷新后重新选择'});
+  return JSON.stringify({error: 'The gift or price has changed. Refresh and choose again'});
 }
-if (typeof window.bdms !== 'object') return JSON.stringify({error: '直播间还没准备好，请稍后再试'});
+if (typeof window.bdms !== 'object') return JSON.stringify({error: 'The live room is not ready yet. Please try again later'});
 const url = new URL('/webcast/gift/send/', location.origin);
 const source = window.__INVISIBLE_QUERY__ ?? {};
 url.search = new URLSearchParams({aid: '6383', app_name: 'douyin_web', live_id: '1', device_platform: 'web',
@@ -109,9 +109,9 @@ return await new Promise(resolve => {
 	case 0:
 		return nil
 	case 40001:
-		return errors.New("钻石余额不足")
+		return errors.New("Insufficient diamond balance")
 	default:
-		return fmt.Errorf("抖音未接受送礼（%d）", *reply.Code)
+		return fmt.Errorf("Douyin did not accept the gift (%d)", *reply.Code)
 	}
 }
 
@@ -121,7 +121,7 @@ func evalLiveGifts(ctx context.Context, eval roomEval, room Live, gift LiveGift,
 	defer cancel()
 	value, err := eval(ctx, "const [webRID, roomID, ownerID, confirmed] = "+string(args)+`;
 if (location.origin !== 'https://live.douyin.com' || location.pathname !== '/' + webRID ||
-    document.readyState !== 'complete') return JSON.stringify({error: '直播间还没准备好，请稍后再试'});
+    document.readyState !== 'complete') return JSON.stringify({error: 'The live room is not ready yet. Please try again later'});
 `+liveGiftCatalog+action)
 	encoded, _ := value.(string)
 	var result liveGiftReply
@@ -129,7 +129,7 @@ if (location.origin !== 'https://live.douyin.com' || location.pathname !== '/' +
 		if gift.ID != 0 {
 			return result, ErrLiveGiftUnconfirmed
 		}
-		return result, errors.New("礼物列表暂时无法读取")
+		return result, errors.New("The gift list can't be read right now")
 	}
 	if result.Error != "" {
 		return result, errors.New(result.Error)

@@ -34,7 +34,7 @@ const (
 var ErrVerify = errors.New("tiktok: verification required")
 
 // ErrNeedLogin signals that TikTok refused an action because the user is logged out.
-var ErrNeedLogin = errors.New("TikTok 需要先登录账号")
+var ErrNeedLogin = errors.New("TikTok requires logging in to an account first")
 
 type login struct {
 	cookie      string
@@ -382,7 +382,7 @@ func classifyNonJSONReply(text, finalURL string, hasSDK bool) error {
 		return ErrVerify
 	}
 	if strings.Contains(strings.ToLower(finalURL), "/hk/about") {
-		return errors.New("当前代理节点位于香港（TikTok 已停止香港服务），请切换至日本、新加坡、台湾或美国等海外节点后重试")
+		return errors.New("The current proxy node is in Hong Kong (TikTok has ended service there). Switch to a node in Japan, Singapore, Taiwan or the US and retry")
 	}
 	title := extractHTMLTitle(trimmed)
 	extra := ""
@@ -393,9 +393,9 @@ func classifyNonJSONReply(text, finalURL string, hasSDK bool) error {
 		extra += " sdk=none"
 	}
 	if title != "" {
-		return fmt.Errorf("TikTok 返回网页而非数据（%s%s），请确认海外代理可用或在设置中登录 TikTok", title, extra)
+		return fmt.Errorf("TikTok returned a web page instead of data (%s%s). Make sure the overseas proxy works or log in to TikTok in Settings", title, extra)
 	}
-	return fmt.Errorf("TikTok 返回网页而非数据（%s），请确认海外代理可用或在设置中登录 TikTok", strings.TrimSpace(extra))
+	return fmt.Errorf("TikTok returned a web page instead of data (%s). Make sure the overseas proxy works or log in to TikTok in Settings", strings.TrimSpace(extra))
 }
 
 // csrfToken is the tt-csrf-token header TikTok's web app puts on every write:
@@ -695,7 +695,7 @@ func (c *Client) callDirect(method, fullURL, body string) ([]byte, error) {
 
 // ErrNoSuchAPI is TikTok's answer to a path it has no API at: status 0 and
 // "url doesn't match", which reads as success unless checked for.
-var ErrNoSuchAPI = errors.New("TikTok 网页版已经没有这个接口了（url doesn't match）")
+var ErrNoSuchAPI = errors.New("The TikTok web version no longer has this API (url doesn't match)")
 
 func checkTikTokStatus(b []byte) error {
 	var st struct {
@@ -723,7 +723,7 @@ func checkTikTokStatus(b []byte) error {
 	// "request ghosted": TikTok took the write and dropped it, answering as
 	// if it went through.
 	if code == 0 && strings.EqualFold(firstNonEmpty(st.StatusMsg, st.StatusMsg2), "request ghosted") {
-		return errors.New("TikTok 没有接受这次操作，可能把这台设备当成了机器人（request ghosted）")
+		return errors.New("TikTok did not accept this action; it may have flagged this device as a bot (request ghosted)")
 	}
 	if code == 8 || code == 2483 || code == 2154 || code == 10004 {
 		return ErrNeedLogin
@@ -842,7 +842,7 @@ func (c *Client) fetchItemList(path, extra string) ([]dy.Video, error) {
 		if len(snippet) > 180 {
 			snippet = snippet[:180] + "..."
 		}
-		return nil, fmt.Errorf("TikTok 接口返回空列表（%s，items=%d）：%s", path, len(r.ItemList), snippet)
+		return nil, fmt.Errorf("TikTok API returned an empty list (%s, items=%d): %s", path, len(r.ItemList), snippet)
 	}
 	return vs, nil
 }
@@ -1385,7 +1385,7 @@ func (c *Client) SetFollowed(uid, secUID string, on bool) (int, error) {
 	}
 	if json.Unmarshal(b, &r) == nil && r.FollowStatus != nil {
 		if on && *r.FollowStatus == 0 {
-			return 0, errors.New("TikTok 没有关注上（follow_status 0）")
+			return 0, errors.New("TikTok did not follow (follow_status 0)")
 		}
 		return *r.FollowStatus, nil
 	}

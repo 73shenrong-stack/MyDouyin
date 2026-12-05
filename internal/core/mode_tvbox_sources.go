@@ -108,7 +108,7 @@ type liveGroup struct {
 func (t *tvboxMode) allLiveGroups(ctx context.Context) ([]liveGroup, error) {
 	srcs := t.liveSources(ctx)
 	if len(srcs) == 0 {
-		return nil, ErrUnsupported("还没有直播源：在「片源」里添加 M3U/TXT 直播列表，或一个带直播的订阅")
+		return nil, ErrUnsupported("No live source yet: add an M3U/TXT live list under \"Sources\", or a subscription that includes live")
 	}
 	loaded := make([][]tvbox.LiveGroup, len(srcs))
 	errs := make([]error, len(srcs))
@@ -156,7 +156,7 @@ func (t *tvboxMode) liveFeed(ctx context.Context, group string) (FeedPage, error
 	if err != nil {
 		return FeedPage{}, err
 	}
-	fg := FilterGroup{Key: "group", Label: "分组"}
+	fg := FilterGroup{Key: "group", Label: "Group"}
 	pick := 0
 	for i, g := range groups {
 		fg.Options = append(fg.Options, FilterOption{Value: g.name, Label: g.name})
@@ -189,7 +189,7 @@ func (t *tvboxMode) liveChannel(ctx context.Context, siteKey, name string) (live
 			}
 		}
 	}
-	return liveGroup{}, tvbox.LiveChannel{}, errNotFound("直播源里已没有这个频道")
+	return liveGroup{}, tvbox.LiveChannel{}, errNotFound("This channel is no longer in the live source")
 }
 
 func (t *tvboxMode) liveDetail(ctx context.Context, siteKey, name string) (Detail, error) {
@@ -199,7 +199,7 @@ func (t *tvboxMode) liveDetail(ctx context.Context, siteKey, name string) (Detai
 	}
 	out := Detail{Card: t.liveCard(g, ch), Tags: []string{}, Actors: []string{}, Related: []MediaCard{}}
 	for i := range ch.URLs {
-		out.Routes = append(out.Routes, Route{ID: "line-" + strconv.Itoa(i), Name: fmt.Sprintf("线路 %d", i+1),
+		out.Routes = append(out.Routes, Route{ID: "line-" + strconv.Itoa(i), Name: fmt.Sprintf("Line %d", i+1),
 			Episodes: []Episode{{Index: 0, ID: "0", Title: ch.Name, Extra: map[string]any{}}}})
 	}
 	if len(out.Routes) > 0 {
@@ -216,7 +216,7 @@ func (t *tvboxMode) playLive(ctx context.Context, scope *PlayScope, req PlayRequ
 		return PlaySession{}, err
 	}
 	if len(ch.URLs) == 0 {
-		return PlaySession{}, ErrUnsupported("这个频道没有可用线路")
+		return PlaySession{}, ErrUnsupported("This channel has no usable line")
 	}
 	start := 0
 	if n, err := strconv.Atoi(strings.TrimPrefix(req.RouteID, "line-")); err == nil && n >= 0 && n < len(ch.URLs) {
@@ -232,7 +232,7 @@ func (t *tvboxMode) playLive(ctx context.Context, scope *PlayScope, req PlayRequ
 		}
 	}
 	if err != nil {
-		return PlaySession{}, ErrUpstream(fmt.Errorf("直播线路都打不开：%w", err))
+		return PlaySession{}, ErrUpstream(fmt.Errorf("No live line can be opened: %w", err))
 	}
 	card := t.liveCard(g, ch)
 	s := PlaySession{
@@ -241,7 +241,7 @@ func (t *tvboxMode) playLive(ctx context.Context, scope *PlayScope, req PlayRequ
 		Episodes: []Episode{}, Subtitles: []Subtitle{}, Danmaku: DanmakuInfo{Mode: "live"},
 	}
 	for i := range ch.URLs {
-		s.Routes = append(s.Routes, RouteRef{ID: "line-" + strconv.Itoa(i), Name: fmt.Sprintf("线路 %d", i+1), Active: i == line})
+		s.Routes = append(s.Routes, RouteRef{ID: "line-" + strconv.Itoa(i), Name: fmt.Sprintf("Line %d", i+1), Active: i == line})
 	}
 	return s, nil
 }
@@ -351,7 +351,7 @@ func (t *tvboxMode) AddSource(ctx context.Context, in TVSourceInput) (TVSourceAd
 		t.mu.Unlock()
 		return TVSourceAdded{ID: "tmdb", Kind: "tmdb", Name: "TMDB"}, nil
 	}
-	return TVSourceAdded{}, errBadRequest("kind 只能是 sub、disk、live 或 tmdb")
+	return TVSourceAdded{}, errBadRequest("kind must be sub, disk, live or tmdb")
 }
 
 func (t *tvboxMode) addSubscription(ctx context.Context, in TVSourceInput) (TVSourceAdded, error) {
@@ -363,7 +363,7 @@ func (t *tvboxMode) addSubscription(ctx context.Context, in TVSourceInput) (TVSo
 	}
 	if err != nil {
 		if os.IsNotExist(err) && !strings.Contains(in.URL, "://") {
-			return TVSourceAdded{}, errBadRequest("这不是订阅地址：订阅地址一般以 http:// 或 https:// 开头")
+			return TVSourceAdded{}, errBadRequest("This isn't a subscription address; they usually start with http:// or https://")
 		}
 		return TVSourceAdded{}, tvboxErr(err)
 	}
@@ -382,7 +382,7 @@ func (t *tvboxMode) addSubscription(ctx context.Context, in TVSourceInput) (TVSo
 func (t *tvboxMode) addDisk(ctx context.Context, in TVSourceInput) (TVSourceAdded, error) {
 	u, ok := validHTTPURL(in.URL)
 	if !ok {
-		return TVSourceAdded{}, errBadRequest("服务器地址需要以 http:// 或 https:// 开头")
+		return TVSourceAdded{}, errBadRequest("Server address must start with http:// or https://")
 	}
 	kind := tvbox.RemoteOpenList
 	if strings.EqualFold(in.Type, "webdav") {
@@ -399,7 +399,7 @@ func (t *tvboxMode) addDisk(ctx context.Context, in TVSourceInput) (TVSourceAdde
 	_, err := t.svc.BrowseRemote(lctx, lib, "")
 	cancel()
 	if err != nil {
-		return TVSourceAdded{}, tvboxErr(fmt.Errorf("连不上这个网盘：%w", err))
+		return TVSourceAdded{}, tvboxErr(fmt.Errorf("Cannot connect to this cloud drive: %w", err))
 	}
 	lib, _, err = t.store.AddLibrary(lib)
 	if err != nil {
@@ -411,9 +411,9 @@ func (t *tvboxMode) addDisk(ctx context.Context, in TVSourceInput) (TVSourceAdde
 func (t *tvboxMode) addLive(ctx context.Context, in TVSourceInput) (TVSourceAdded, error) {
 	u, ok := validHTTPURL(in.URL)
 	if !ok {
-		return TVSourceAdded{}, errBadRequest("直播列表地址需要以 http:// 或 https:// 开头")
+		return TVSourceAdded{}, errBadRequest("The live list address must start with http:// or https://")
 	}
-	l := tvboxLive{ID: tvboxLiveKey(u), Name: tvFirst(in.Name, "直播"), URL: u}
+	l := tvboxLive{ID: tvboxLiveKey(u), Name: tvFirst(in.Name, "Live"), URL: u}
 	if _, err := t.loadLive(ctx, tvbox.LiveSource{Name: l.Name, URL: l.URL}); err != nil {
 		return TVSourceAdded{}, err
 	}
@@ -473,7 +473,7 @@ func (t *tvboxMode) RemoveSource(_ context.Context, id, kind string) error {
 		_, err := t.store.SetTMDBKey("")
 		return err
 	}
-	return errNotFound("没有这个片源")
+	return errNotFound("No such source")
 }
 
 // ActivateSource makes subscription id the one in use.
@@ -491,7 +491,7 @@ func (t *tvboxMode) ActivateSource(_ context.Context, id string) error {
 		}
 		return nil
 	}
-	return errNotFound("没有这个订阅")
+	return errNotFound("No such subscription")
 }
 
 type tvboxDiskEntry struct {
@@ -512,7 +512,7 @@ type tvboxDiskEntry struct {
 func (t *tvboxMode) DiskList(ctx context.Context, sourceID, dir string) (any, error) {
 	lib, ok := t.library(sourceID)
 	if !ok {
-		return nil, errNotFound("没有这个网盘")
+		return nil, errNotFound("No such cloud drive")
 	}
 	ctx, cancel := context.WithTimeout(ctx, tvboxRequestTimeout)
 	defer cancel()
@@ -573,7 +573,7 @@ func (t *tvboxMode) SetExternalEngine(engineURL string) error {
 	if strings.TrimSpace(engineURL) != "" {
 		var ok bool
 		if u, ok = validHTTPURL(engineURL); !ok {
-			return errBadRequest("引擎地址需要以 http:// 或 https:// 开头")
+			return errBadRequest("The engine address must start with http:// or https://")
 		}
 	}
 	if _, err := t.store.SetCompanionConfig("", "", u); err != nil {

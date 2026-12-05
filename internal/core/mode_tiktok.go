@@ -34,7 +34,7 @@ type ttMode struct {
 func newTTMode(e *env) (adapter, error) {
 	c, err := tiktok.New() // cookies under os.UserConfigDir()/TikTok
 	if err != nil {
-		return nil, ErrUpstream(fmt.Errorf("TikTok 初始化失败：%w", err))
+		return nil, ErrUpstream(fmt.Errorf("TikTok failed to initialize: %w", err))
 	}
 	c.SetWeb(e.Web("tiktok"))
 	if p := strings.TrimSpace(e.settings.Get().ProxyURL); p != "" {
@@ -88,17 +88,17 @@ func (m *ttMode) err(err error) error {
 	case err == nil || errors.As(err, &ce):
 		return err
 	case errors.Is(err, tiktok.ErrNeedLogin):
-		return ErrNeedLogin("TikTok 需要登录：请导入 Cookie，或用电脑端「客厅伴侣」同步登录")
+		return ErrNeedLogin("TikTok login required: import cookies, or sync the login with the desktop \"Living room companion\"")
 	case errors.Is(err, tiktok.ErrVerify):
-		return ErrNeedCompanion("TikTok 要求人机验证：请在配对的电脑上打开 MyDouyin 刷一下 TikTok，过了验证再试")
+		return ErrNeedCompanion("TikTok requires human verification: open MyDouyin on the paired computer, browse TikTok once, pass the verification, then retry")
 	}
 	return overseasErr(m.e, "TikTok", err)
 }
 
 var ttChannels = []ChannelTab{
 	{ID: "foryou", Title: "For You", Kind: "short_feed"},
-	{ID: "following", Title: "关注", Kind: "grid"},
-	{ID: "live", Title: "直播", Kind: "live"},
+	{ID: "following", Title: "Follow", Kind: "grid"},
+	{ID: "live", Title: "Live", Kind: "live"},
 }
 
 func (m *ttMode) Channels(context.Context) ([]ChannelTab, error) { return ttChannels, nil }
@@ -111,13 +111,13 @@ func (m *ttMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 		start = func() dy.Pager[dy.Video] { return m.c.Feed }
 	case "following":
 		if !m.c.HasSession() {
-			return FeedPage{}, ErrNeedLogin("登录 TikTok 后查看关注")
+			return FeedPage{}, ErrNeedLogin("Log in to TikTok to see Following")
 		}
 		start = m.c.FollowFeed
 	case "live":
 		start = m.c.LiveRooms
 	default:
-		return FeedPage{}, errNotFound("TikTok 没有这个频道：" + q.Channel)
+		return FeedPage{}, errNotFound("TikTok has no such channel: " + q.Channel)
 	}
 	vs, next, err := m.pages.page(ctx, q.Channel, q.Cursor, start)
 	if err != nil {
@@ -213,7 +213,7 @@ func (m *ttMode) subtitles(scope *PlayScope, v dy.Video) []Subtitle {
 	best := tiktok.PickSubtitleTrack(v.Subtitles, "zh-Hans")
 	if tr := v.Subtitles[best]; !isChineseLang(tr.Lang) {
 		out = append(out, Subtitle{
-			ID: "zh-bilingual", Label: "中英双语", Lang: "zh-Hans", Format: "vtt", Bilingual: true,
+			ID: "zh-bilingual", Label: "Chinese-English bilingual", Lang: "zh-Hans", Format: "vtt", Bilingual: true,
 			URL: scope.Subtitle("vtt", func(context.Context) (string, error) {
 				cs, err := fetch(tr)
 				if err != nil {
@@ -261,7 +261,7 @@ func ttVTT(cues, translated []tiktok.SubtitleCue) string {
 
 func (m *ttMode) Interact(_ context.Context, in Interaction) (PlayActions, error) {
 	if !m.c.HasSession() {
-		return PlayActions{}, ErrNeedLogin("登录 TikTok 后才能点赞、收藏、关注")
+		return PlayActions{}, ErrNeedLogin("Log in to TikTok to like, favorite and follow")
 	}
 	v, _ := m.videos.get(in.ID)
 	sec := firstNonEmptyString(in.AuthorID, v.AuthorID)
@@ -281,7 +281,7 @@ func (m *ttMode) Interact(_ context.Context, in Interaction) (PlayActions, error
 			v.AuthorFollow = st
 		}
 	default:
-		return PlayActions{}, ErrUnsupported("TikTok 没有这个操作：" + in.Action)
+		return PlayActions{}, ErrUnsupported("TikTok has no such action: " + in.Action)
 	}
 	if err != nil {
 		return PlayActions{}, m.err(err)
@@ -300,7 +300,7 @@ func (m *ttMode) Auth(context.Context) AuthState {
 }
 
 func (m *ttMode) QRStart(context.Context) (QRStart, error) {
-	return QRStart{}, ErrUnsupported("TikTok 登录要在网页里完成，电视上做不到：请在电脑版 MyDouyin 登录后用「客厅伴侣」同步，或在手机遥控页导入 Cookie")
+	return QRStart{}, ErrUnsupported("TikTok login must be done in a web page and can't be done on the TV: log in with the desktop MyDouyin and sync via \"Living room companion\", or import the cookie on the phone remote page")
 }
 
 // ImportAuth takes TikTok's cookies as a browser exports them (JSON array,
@@ -311,7 +311,7 @@ func (m *ttMode) ImportAuth(_ context.Context, raw []byte) (AuthState, error) {
 		return AuthState{}, errBadRequest(err.Error())
 	}
 	if !tiktok.LoggedIn(cs) {
-		return AuthState{}, errBadRequest("这份 Cookie 里没有 sessionid，不是登录后的 TikTok Cookie")
+		return AuthState{}, errBadRequest("This cookie has no sessionid, so it is not a logged-in TikTok cookie")
 	}
 	if err := m.c.SaveCookies(cs); err != nil {
 		return AuthState{}, err

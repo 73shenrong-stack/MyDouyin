@@ -64,7 +64,7 @@ const (
 // Channels are 精选, the site's own categories (read once), 片库, 榜单 and
 // 追剧.
 func (r *renrenMode) Channels(ctx context.Context) ([]ChannelTab, error) {
-	out := []ChannelTab{{ID: rrChHome, Title: "精选", Kind: "shelves"}}
+	out := []ChannelTab{{ID: rrChHome, Title: "Featured", Kind: "shelves"}}
 	for _, c := range r.loadCategories(ctx) {
 		if c.Position == "" || c.Position == "CHANNEL_INDEX" {
 			continue
@@ -72,9 +72,9 @@ func (r *renrenMode) Channels(ctx context.Context) ([]ChannelTab, error) {
 		out = append(out, ChannelTab{ID: rrChCat + c.Position, Title: c.Name, Kind: "shelves"})
 	}
 	return append(out,
-		ChannelTab{ID: rrChFilter, Title: "片库", Kind: "grid"},
-		ChannelTab{ID: rrChRank, Title: "榜单", Kind: "grid"},
-		ChannelTab{ID: rrChMine, Title: "追剧", Kind: "mine"},
+		ChannelTab{ID: rrChFilter, Title: "Library", Kind: "grid"},
+		ChannelTab{ID: rrChRank, Title: "Charts", Kind: "grid"},
+		ChannelTab{ID: rrChMine, Title: "Follows", Kind: "mine"},
 	), nil
 }
 
@@ -110,7 +110,7 @@ func (r *renrenMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 	case q.Channel == rrChMine:
 		return r.mine(ctx)
 	}
-	return FeedPage{}, errNotFound("未知频道：" + q.Channel)
+	return FeedPage{}, errNotFound("Unknown channel: " + q.Channel)
 }
 
 // home pages a channel's shelves ("p:N"), then its 猜你喜欢 flow
@@ -119,7 +119,7 @@ func (r *renrenMode) home(ctx context.Context, position, cursor string) (FeedPag
 	if rest, ok := strings.CutPrefix(cursor, "f:"); ok {
 		parts := strings.SplitN(rest, ":", 3)
 		if len(parts) != 3 {
-			return FeedPage{}, errBadRequest("cursor 无效")
+			return FeedPage{}, errBadRequest("Invalid cursor")
 		}
 		flow := rr.InfoFlow{ComponentID: parts[1], Playlet: parts[2] == "1"}
 		fp, err := r.svc.RecommendFlow(ctx, flow, adaptAtoi(parts[0]))
@@ -218,7 +218,7 @@ func (r *renrenMode) rank(ctx context.Context, q FeedQuery) (FeedPage, error) {
 	if err != nil {
 		return FeedPage{}, err
 	}
-	g := FilterGroup{Key: "board", Label: "榜单"}
+	g := FilterGroup{Key: "board", Label: "Charts"}
 	for _, c := range cs {
 		for _, b := range c.Boards {
 			g.Options = append(g.Options, FilterOption{Value: strconv.FormatInt(b.ID, 10), Label: b.Name})
@@ -246,7 +246,7 @@ func (r *renrenMode) rank(ctx context.Context, q FeedQuery) (FeedPage, error) {
 // mine is 追剧: the account's favorites and its watch history.
 func (r *renrenMode) mine(ctx context.Context) (FeedPage, error) {
 	if !r.svc.LoggedIn() {
-		return FeedPage{}, ErrNeedLogin("登录人人视频后查看追剧")
+		return FeedPage{}, ErrNeedLogin("Log in to Renren Video to see follows")
 	}
 	var (
 		wg   sync.WaitGroup
@@ -271,7 +271,7 @@ func (r *renrenMode) mine(ctx context.Context) (FeedPage, error) {
 		c.Episode, c.Ref = it.EpisodeNo, rrRef(it.EpisodeSID)
 		c.ProgressSec, c.DurationSec = int(it.Position.Seconds()), int(it.Duration.Seconds())
 		if it.EpisodeNo > 0 {
-			c.Subtitle = fmt.Sprintf("看到第%d集", it.EpisodeNo)
+			c.Subtitle = fmt.Sprintf("Watched to ep %d", it.EpisodeNo)
 		}
 		if !it.UpdatedAt.IsZero() {
 			at := it.UpdatedAt.UTC()
@@ -280,8 +280,8 @@ func (r *renrenMode) mine(ctx context.Context) (FeedPage, error) {
 		hcards = append(hcards, c)
 	}
 	return FeedPage{Shelves: []Shelf{
-		{ID: "favorites", Title: "我的追剧", Aspect: Aspect2x3, Items: r.cards(favs.Items)},
-		{ID: "history", Title: "观看历史", Aspect: Aspect2x3, Items: adaptCards(hcards)},
+		{ID: "favorites", Title: "My follows", Aspect: Aspect2x3, Items: r.cards(favs.Items)},
+		{ID: "history", Title: "Watch History", Aspect: Aspect2x3, Items: adaptCards(hcards)},
 	}}, nil
 }
 
@@ -321,7 +321,7 @@ func (r *renrenMode) card(d rr.Drama) MediaCard {
 
 func (r *renrenMode) drama(ctx context.Context, id, quality string) (rr.DramaDetail, error) {
 	if id == "" {
-		return rr.DramaDetail{}, errBadRequest("缺少 id")
+		return rr.DramaDetail{}, errBadRequest("Missing id")
 	}
 	key := id + "|" + quality
 	if d, ok := r.details.get(key); ok {
@@ -339,11 +339,11 @@ func (r *renrenMode) drama(ctx context.Context, id, quality string) (rr.DramaDet
 func rrError(err error) error {
 	switch {
 	case errors.Is(err, rr.ErrNeedLogin):
-		return ErrNeedLogin("需要登录人人视频")
+		return ErrNeedLogin("Renren Video login required")
 	case errors.Is(err, rr.ErrVIPRequired):
-		return ErrNeedLogin("需要人人视频 VIP 会员")
+		return ErrNeedLogin("Renren Video VIP membership required")
 	case errors.Is(err, rr.ErrPlayRestricted):
-		return ErrUnsupported("该片源在网页端受限，暂不支持播放")
+		return ErrUnsupported("This source is restricted on the web; playback is not supported")
 	}
 	return err
 }
@@ -353,7 +353,7 @@ func rrEpisodes(d rr.DramaDetail) []Episode {
 	for i, ep := range d.Episodes {
 		title := adaptFirst(ep.Title, ep.Text)
 		if title == "" {
-			title = fmt.Sprintf("第%d集", max(ep.EpisodeNo, i+1))
+			title = fmt.Sprintf("Ep %d", max(ep.EpisodeNo, i+1))
 		}
 		eps = append(eps, Episode{Index: i, ID: ep.SID, Title: title, Ref: rrRef(ep.SID), Extra: map[string]any{"feeMode": ep.FeeMode}})
 	}
@@ -373,7 +373,7 @@ func (r *renrenMode) Detail(ctx context.Context, q DetailQuery) (Detail, error) 
 	out := Detail{
 		Card: r.card(d.Drama), Description: adaptFirst(d.Intro, d.Drama.Brief), Tags: d.Drama.Tags,
 		Year: d.Drama.Year, Area: d.Drama.Area, Actors: rrSplitNames(d.Drama.Actors),
-		Routes:        []Route{{ID: rrRoute, Name: "选集", Episodes: rrEpisodes(d)}},
+		Routes:        []Route{{ID: rrRoute, Name: "Episodes", Episodes: rrEpisodes(d)}},
 		ResumeRouteID: rrRoute, CanCollect: true, Collected: d.Favorite,
 	}
 	for _, s := range d.Seasons {
@@ -460,24 +460,24 @@ func (r *renrenMode) Play(ctx context.Context, scope *PlayScope, req PlayRequest
 	s := PlaySession{
 		ID: req.ID, Title: title, Author: d.Drama.Director, AspectRatio: 16.0 / 9,
 		Cover:  r.e.ImageURL(ModeRenren, rr.NormalizeImageURL(d.Drama.CoverURL, false)),
-		Routes: []RouteRef{{ID: rrRoute, Name: "选集", Active: true}}, Episodes: rrEpisodes(d),
+		Routes: []RouteRef{{ID: rrRoute, Name: "Episodes", Active: true}}, Episodes: rrEpisodes(d),
 		Actions: PlayActions{CanCollect: true, Collected: d.Favorite, Liked: d.Liked, LikeCount: int64(d.LikeCount), CommentCount: int64(d.DiscussionCount)},
 	}
 	// A drama the web may not play shows its trailer, as the desktop does.
 	if d.AuthorityRestricted > 1 {
 		if len(d.Trailers) == 0 || d.Trailers[0].URL == "" {
-			return PlaySession{}, ErrUnsupported("该片源在网页端受限，暂无可播放预告片")
+			return PlaySession{}, ErrUnsupported("This source is restricted on the web; no playable trailer")
 		}
 		tr := d.Trailers[0]
 		u, err := scope.Stream(ctx, tr.URL, media.StreamOptions{Headers: rrHeaders(r.svc.MediaHeaders(), nil), Client: r.svc.MediaClient()}, true)
 		if err != nil {
 			return PlaySession{}, err
 		}
-		s.Subtitle, s.StreamURL, s.StreamType, s.DurationSec = "预告·"+tr.Title, u, adaptStreamType(tr.URL), int(tr.Duration.Seconds())
+		s.Subtitle, s.StreamURL, s.StreamType, s.DurationSec = "Trailer·"+tr.Title, u, adaptStreamType(tr.URL), int(tr.Duration.Seconds())
 		return s, nil
 	}
 	if len(d.Episodes) == 0 {
-		return PlaySession{}, ErrUpstream(errors.New("未获取到剧集"))
+		return PlaySession{}, ErrUpstream(errors.New("No episodes obtained"))
 	}
 	idx := min(max(req.EpisodeIndex, 0), len(d.Episodes)-1)
 	if req.EpisodeID != "" {
@@ -494,7 +494,7 @@ func (r *renrenMode) Play(ctx context.Context, scope *PlayScope, req PlayRequest
 		return PlaySession{}, rrError(err)
 	}
 	if pb.PlayRestricted > 1 {
-		return PlaySession{}, ErrUnsupported("该集在网页端受限，暂不支持播放")
+		return PlaySession{}, ErrUnsupported("This episode is restricted on the web; playback is not supported")
 	}
 	// The desktop retries a CDN that fails to open through Alibaba Cloud's;
 	// the proxy opens nothing until the player asks, so ask the CDN here.
@@ -504,7 +504,7 @@ func (r *renrenMode) Play(ctx context.Context, scope *PlayScope, req PlayRequest
 		}
 	}
 	if pb.URL == "" {
-		return PlaySession{}, ErrUpstream(errors.New("未返回可播放的视频地址"))
+		return PlaySession{}, ErrUpstream(errors.New("No playable video URL was returned"))
 	}
 	u, err := scope.Stream(ctx, pb.URL, media.StreamOptions{Headers: rrHeaders(r.svc.MediaHeaders(), pb.Headers), Client: r.svc.MediaClient()}, true)
 	if err != nil {
@@ -607,7 +607,7 @@ func (r *renrenMode) Danmaku(ctx context.Context, id string, ep, seg int) ([]Dan
 		return nil, err
 	}
 	if ep < 0 || ep >= len(d.Episodes) {
-		return nil, errBadRequest("没有这一集")
+		return nil, errBadRequest("No such episode")
 	}
 	sid := d.Episodes[ep].SID
 	all, ok := r.danmaku.get(sid)
@@ -649,10 +649,10 @@ func (r *renrenMode) Danmaku(ctx context.Context, id string, ep, seg int) ([]Dan
 // Interact is 追剧 (collect), the one write the site's web API has.
 func (r *renrenMode) Interact(ctx context.Context, in Interaction) (PlayActions, error) {
 	if in.Action != "collect" {
-		return PlayActions{}, ErrUnsupported("人人视频只支持追剧收藏")
+		return PlayActions{}, ErrUnsupported("Renren Video only supports follow favorites")
 	}
 	if !r.svc.LoggedIn() {
-		return PlayActions{}, ErrNeedLogin("登录人人视频后才能追剧")
+		return PlayActions{}, ErrNeedLogin("Log in to Renren Video to follow dramas")
 	}
 	if err := r.svc.SetFavorite(ctx, in.ID, in.On); err != nil {
 		return PlayActions{}, rrError(err)
@@ -717,16 +717,16 @@ func (r *renrenMode) QRStart(ctx context.Context) (QRStart, error) {
 	if err != nil {
 		return QRStart{}, err
 	}
-	return QRStart{SessionID: qr.Mark, QRURL: qr.Content, ExpiresInSec: 120, Hint: "打开人人视频 App 扫码登录"}, nil
+	return QRStart{SessionID: qr.Mark, QRURL: qr.Content, ExpiresInSec: 120, Hint: "Open the Renren Video app and scan to log in"}, nil
 }
 
 func (r *renrenMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 	if id == "" {
-		return QRPoll{}, errBadRequest("缺少 sessionId")
+		return QRPoll{}, errBadRequest("Missing sessionId")
 	}
 	res, err := r.svc.QRPoll(ctx, id)
 	if errors.Is(err, rr.ErrQRExpired) {
-		return QRPoll{Status: QRExpired, Message: "二维码已过期"}, nil
+		return QRPoll{Status: QRExpired, Message: "QR code expired"}, nil
 	}
 	if err != nil {
 		return QRPoll{}, err
@@ -736,7 +736,7 @@ func (r *renrenMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 		r.details.clear()
 		return QRPoll{Status: QRConfirmed, Account: res.Account.Nickname}, nil
 	case rr.QRExpired:
-		return QRPoll{Status: QRExpired, Message: adaptFirst(res.Message, "二维码已过期")}, nil
+		return QRPoll{Status: QRExpired, Message: adaptFirst(res.Message, "QR code expired")}, nil
 	}
 	return QRPoll{Status: QRWaiting, Message: res.Message}, nil
 }
@@ -750,12 +750,12 @@ func (r *renrenMode) ImportAuth(ctx context.Context, raw []byte) (AuthState, err
 			Token string `json:"token"`
 		}
 		if err := json.Unmarshal(raw, &m); err != nil {
-			return AuthState{}, errBadRequest("登录数据不是 JSON")
+			return AuthState{}, errBadRequest("Login data is not JSON")
 		}
 		tok = m.Token
 	}
 	if tok = strings.TrimSpace(tok); tok == "" {
-		return AuthState{}, errBadRequest("缺少 token")
+		return AuthState{}, errBadRequest("Missing token")
 	}
 	if _, err := r.svc.SaveToken(ctx, tok); err != nil {
 		return AuthState{}, rrError(err)

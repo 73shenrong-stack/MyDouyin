@@ -38,10 +38,10 @@ object CoreRuntime {
 
     fun parse(raw: String): CoreStart {
         val endpoint = runCatching { CoreJson.decodeFromString(CoreEndpoint.serializer(), raw) }
-            .getOrElse { return CoreStart.Failed("startCore 返回了无法解析的结果") }
+            .getOrElse { return CoreStart.Failed("startCore returned a result that can't be parsed") }
         return when {
             endpoint.error.isNotEmpty() -> CoreStart.Failed(endpoint.error)
-            endpoint.apiBaseUrl.isEmpty() || endpoint.token.isEmpty() -> CoreStart.Failed("startCore 没有返回 apiBaseUrl/token")
+            endpoint.apiBaseUrl.isEmpty() || endpoint.token.isEmpty() -> CoreStart.Failed("startCore did not return apiBaseUrl/token")
             else -> CoreStart.Ready(endpoint)
         }
     }

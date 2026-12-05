@@ -299,7 +299,7 @@ func (c *Core) mode(m Mode) (adapter, error) {
 func (c *Core) modeLocked(m Mode) (adapter, error) {
 	l := c.modes[m]
 	if l == nil {
-		return nil, errNotFound("未知模式：" + string(m))
+		return nil, errNotFound("Unknown mode: " + string(m))
 	}
 	return l.get(c.env)
 }

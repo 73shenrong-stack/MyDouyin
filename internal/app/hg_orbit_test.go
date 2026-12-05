@@ -87,7 +87,7 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 			return hg.HotSearch{
 				Guesses: []string{"逆袭短剧"},
 				Boards: []hg.HotBoard{{
-					Name:  "短剧热搜榜",
+					Name:  "Short drama trending chart",
 					Items: []hg.HotItem{{Word: "热搜第一短剧", Score: "2000万"}},
 				}},
 			}, nil
@@ -137,11 +137,11 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 	}
 
 	// Switch back to 双星, open hot search popover, then close with Escape.
-	if err := tt.Click("双星"); err != nil {
+	if err := tt.Click("Binary Star"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("短剧热搜"); err != nil {
+	if err := tt.Click("Short drama trending"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -155,14 +155,14 @@ func TestHGOrbitDualWingSplitCycleSwitchAndDetailReturn(t *testing.T) {
 	}
 
 	// Hide/show surrounding posters.
-	if err := tt.Click("收起周围海报"); err != nil {
+	if err := tt.Click("Collapse surrounding posters"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !a.hg.orbit.hidden || tt.HasText("真人剧0号") {
 		t.Fatal("expected posters hidden")
 	}
-	if err := tt.Click("显示周围海报"); err != nil {
+	if err := tt.Click("Show surrounding posters"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

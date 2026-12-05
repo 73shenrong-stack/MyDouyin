@@ -31,10 +31,10 @@ type orbitSourceSpec struct {
 }
 
 var orbitSources = []orbitSourceSpec{
-	{id: orbitPicks, label: "精选"},
-	{id: orbitFollow, label: "关注", needSignIn: true},
-	{id: orbitLater, label: "稍后", needSignIn: true},
-	{id: orbitHistory, label: "历史", needSignIn: true},
+	{id: orbitPicks, label: "Featured"},
+	{id: orbitFollow, label: "Follow", needSignIn: true},
+	{id: orbitLater, label: "Later", needSignIn: true},
+	{id: orbitHistory, label: "History", needSignIn: true},
 }
 
 // orbitState holds all UI state for the Orbital Home (引力场).
@@ -93,12 +93,12 @@ func (a *app) orbitSourcePage(src orbitSource) *page {
 		return nil
 	case orbitLater:
 		if a.mine != nil {
-			return a.mine["稍后再看"]
+			return a.mine["Watch Later"]
 		}
 		return nil
 	case orbitHistory:
 		if a.mine != nil {
-			return a.mine["观看历史"]
+			return a.mine["Watch History"]
 		}
 		return nil
 	default:
@@ -130,7 +130,7 @@ func (a *app) orbitPicksPage(c *dy.Client) *page {
 			return a.picksHasID(id)
 		})
 	}
-	return &page{title: "精选", grid: true, next: next(), restart: next}
+	return &page{title: "Featured", grid: true, next: next(), restart: next}
 }
 
 func (a *app) picksHasID(id string) bool {
@@ -486,7 +486,7 @@ func (a *app) chrome(c *ui.Context, p *page) {
 
 func (a *app) pinButton(c *ui.Context) ui.Element {
 	pinned := a.alwaysOnTop
-	label := onOff(pinned, "取消置顶", "窗口置顶")
+	label := onOff(pinned, "Unpin", "Pin window on top")
 	icon := onOff(pinned, iconPinFilled, iconPin)
 	color := onOff(pinned, pal.accent, pal.muted)
 	b := ui.ButtonBase(c.Key("pin")).Size(32, 32).Center().Radius(999).
@@ -505,7 +505,7 @@ func (a *app) pinButton(c *ui.Context) ui.Element {
 			}
 		}
 	})
-	return b.Children(func() { pressedIcon(c, b, icon, 16) }).Tooltip(label + " (" + pinKeyName + ")，右键调透明度")
+	return b.Children(func() { pressedIcon(c, b, icon, 16) }).Tooltip(label + " (" + pinKeyName + "), right-click to adjust opacity")
 }
 
 // accountCardW is the card's width, and accountCardPad its own padding: the
@@ -597,34 +597,34 @@ func (a *app) accountCardBody(c *ui.Context) {
 	}
 	var ids []string
 	if h := a.me.Handle; h != "" {
-		ids = append(ids, onOff(a.isTikTok(), "@"+h, "抖音号 "+h))
+		ids = append(ids, onOff(a.isTikTok(), "@"+h, "Douyin ID "+h))
 	}
 	if a.me.Place != "" {
-		ids = append(ids, "IP属地 "+a.me.Place)
+		ids = append(ids, "IP location "+a.me.Place)
 	}
 	if len(ids) > 0 {
 		ui.Text(c, strings.Join(ids, "   ")).FontSize(10.5).TextColor(pal.faint).SingleLine()
 	}
 
 	// 我的喜欢, in its first covers, as Douyin's card has it.
-	if p := a.mine["喜欢"]; p != nil {
+	if p := a.mine["Likes"]; p != nil {
 		a.accountLikeBlock(c, p)
 	}
-	a.accountRow(c, "收藏", "我的收藏", iconStar, count(a.me.Saves))
-	a.accountRow(c, "观看历史", "观看历史", iconHistory, "30天内")
-	a.accountRow(c, "稍后再看", "稍后再看", iconLater, "")
-	a.accountRow(c, "作品", "我的作品", iconGrid, count(a.me.Works))
+	a.accountRow(c, "Favorites", "My favorites", iconStar, count(a.me.Saves))
+	a.accountRow(c, "Watch History", "Watch History", iconHistory, "Within 30 days")
+	a.accountRow(c, "Watch Later", "Watch Later", iconLater, "")
+	a.accountRow(c, "Posts", "My posts", iconGrid, count(a.me.Works))
 	a.accountSwitcher(c)
 
 	ui.Box(c).Height(1).Background(pal.hairline).Margin(2, 0, 2, 0)
 	lb := ui.ButtonBase(c.Key("acc:out")).Row().Height(32).PaddingX(8).Gap(8).Radius(8).
-		AlignItems(ui.Center).FocusRing(false).Label("退出登录").Cursor(ui.CursorPointer)
+		AlignItems(ui.Center).FocusRing(false).Label("Log out").Cursor(ui.CursorPointer)
 	if lb.Hovered() {
 		lb.Background(pal.hover)
 	}
 	lb.Children(func() {
 		ui.Icon(c, iconLogout).Size(15, 15).TextColor(pal.faint)
-		ui.Text(c, "退出登录").FontSize(13).TextColor(pal.muted).Grow(1)
+		ui.Text(c, "Log out").FontSize(13).TextColor(pal.muted).Grow(1)
 	})
 	if lb.Clicked() {
 		a.closeAccountCard()
@@ -640,7 +640,7 @@ const (
 	relFollowers
 )
 
-var relationNames = [...]string{relFollowing: "关注", relFollowers: "粉丝"}
+var relationNames = [...]string{relFollowing: "Follow", relFollowers: "Followers"}
 
 // relationList is one tab's accounts, a page at a time as it scrolls to its end.
 type relationList struct {
@@ -691,7 +691,7 @@ func (a *app) moreRelations(l *relationList) {
 			l.loading = false
 			switch {
 			case err != nil:
-				l.err = "没载入：" + err.Error()
+				l.err = "Failed to load: " + err.Error()
 			case len(us) == 0:
 				l.done = true
 			default:
@@ -714,12 +714,12 @@ func (a *app) relationsDialog(c *ui.Context) {
 	}
 	ui.DialogBase(c.Key("relations"), &d.open, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.45))
-		panel.Width(400).Height(560).Padding(14, 0, 0, 0).Gap(4).Radius(14).Background(pal.raised).Label("关注和粉丝")
+		panel.Width(400).Height(560).Padding(14, 0, 0, 0).Gap(4).Radius(14).Background(pal.raised).Label("Following and followers")
 		ui.Row(c).Height(40).PaddingX(22).Gap(26).AlignItems(ui.Center).Children(func() {
 			for tab, name := range relationNames {
 				tab := relationTab(tab)
 				on := tab == d.tab
-				b := ui.ButtonBase(c.Key("rel-tab:" + name)).Column().Gap(5).AlignItems(ui.Center).FocusRing(false).Label(name + "列表")
+				b := ui.ButtonBase(c.Key("rel-tab:" + name)).Column().Gap(5).AlignItems(ui.Center).FocusRing(false).Label(name + "List")
 				b.Children(func() {
 					color := onOff(on || b.Hovered(), pal.strong, pal.muted)
 					ui.Text(c, name).FontSize(15).FontWeight(onOff(on, 700, 500)).TextColor(color).SingleLine()
@@ -733,7 +733,7 @@ func (a *app) relationsDialog(c *ui.Context) {
 				}
 			}
 			ui.Box(c).Grow(1)
-			if iconButton(c.Key("close"), iconClose, 16, pal.muted, "关闭关注和粉丝").Clicked() {
+			if iconButton(c.Key("close"), iconClose, 16, pal.muted, "Close following and followers").Clicked() {
 				d.open = false
 			}
 		})
@@ -784,16 +784,16 @@ func (a *app) relationsFoot(c *ui.Context, l *relationList) {
 	ui.Row(c.Key("foot")).Padding(12, 16, 16, 16).Justify(ui.Center).Children(func() {
 		switch {
 		case l.loading:
-			ui.Text(c, "载入中…").FontSize(12).TextColor(pal.faint)
+			ui.Text(c, "Loading…").FontSize(12).TextColor(pal.faint)
 		case l.err != "":
 			ui.Column(c).Gap(6).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, l.err).FontSize(12).TextColor(pal.faint)
-				if ui.Button(c.Key("retry"), "重试").Clicked() {
+				if ui.Button(c.Key("retry"), "Retry").Clicked() {
 					a.moreRelations(l)
 				}
 			})
 		case l.done && len(l.users) == 0:
-			ui.Text(c, "还没有人").FontSize(12).TextColor(pal.faint)
+			ui.Text(c, "No one yet").FontSize(12).TextColor(pal.faint)
 		}
 	})
 }
@@ -803,7 +803,7 @@ func (a *app) relationsFoot(c *ui.Context, l *relationList) {
 // page that has nothing yet, nothing in flight and no error: a failed fetch
 // would otherwise be retried every frame the card is open.
 func (a *app) warmLikes() {
-	p := a.mine["喜欢"]
+	p := a.mine["Likes"]
 	if p == nil || p.next == nil || len(p.list) > 0 || p.fetching || p.done || p.msg != "" {
 		return
 	}
@@ -816,14 +816,14 @@ func (a *app) warmLikes() {
 // has been entered.
 func (a *app) accountLikeBlock(c *ui.Context, p *page) {
 	b := ui.ButtonBase(c.Key("acc:喜欢")).Column().Gap(8).Padding(8).Radius(10).
-		AlignItems(ui.Stretch).FocusRing(false).Label("我的喜欢").Cursor(ui.CursorPointer)
+		AlignItems(ui.Stretch).FocusRing(false).Label("My likes").Cursor(ui.CursorPointer)
 	if b.Hovered() {
 		b.Background(pal.hover)
 	}
 	b.Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Icon(c, iconHeartFill).Size(15, 15).TextColor(pal.accent)
-			ui.Text(c, "我的喜欢").FontSize(13).FontWeight(600).TextColor(pal.text).Grow(1)
+			ui.Text(c, "My likes").FontSize(13).FontWeight(600).TextColor(pal.text).Grow(1)
 			ui.Icon(c, iconNext).Size(13, 13).TextColor(pal.faint)
 		})
 		if len(p.list) == 0 {
@@ -846,7 +846,7 @@ func (a *app) accountLikeBlock(c *ui.Context, p *page) {
 	})
 	if b.Clicked() {
 		a.closeAccountCard()
-		a.showMine("喜欢")
+		a.showMine("Likes")
 	}
 }
 
@@ -895,7 +895,7 @@ func (a *app) topRight(c *ui.Context) {
 	row.Children(func() {
 		a.updatePill(c)
 		themeIcon := onOff(pal.dark, iconSun, iconMoon)
-		themeLabel := onOff(pal.dark, "切换浅色主题", "切换深色主题")
+		themeLabel := onOff(pal.dark, "Switch to light theme", "Switch to dark theme")
 		if iconButton(c.Key("theme"), themeIcon, 16, pal.muted, themeLabel).Clicked() {
 			a.toggleOrbitTheme()
 		}
@@ -904,7 +904,7 @@ func (a *app) topRight(c *ui.Context) {
 		}
 		if a.isShortVideo() {
 			if !a.isTikTok() {
-				if iconButton(c.Key("dm"), iconChat, 16, onOff(a.dms != nil, pal.strong, pal.muted), onOff(a.dms != nil, "收起私信", "私信")).Clicked() {
+				if iconButton(c.Key("dm"), iconChat, 16, onOff(a.dms != nil, pal.strong, pal.muted), onOff(a.dms != nil, "Collapse messages", "Messages")).Clicked() {
 					if a.dms != nil {
 						a.dms = nil
 					} else {
@@ -912,7 +912,7 @@ func (a *app) topRight(c *ui.Context) {
 					}
 				}
 				ui.Box(c.Key("bell-wrap")).Children(func() {
-					if iconButton(c.Key("bell"), iconBell, 16, onOff(a.notes != nil, pal.strong, pal.muted), onOff(a.notes != nil, "收起通知", "通知")).Clicked() {
+					if iconButton(c.Key("bell"), iconBell, 16, onOff(a.notes != nil, pal.strong, pal.muted), onOff(a.notes != nil, "Collapse notifications", "Notifications")).Clicked() {
 						if a.notes != nil {
 							a.notes = nil
 						} else {
@@ -934,7 +934,7 @@ func (a *app) topRight(c *ui.Context) {
 				mine := a.mine[a.mineTab]
 				on := a.isMine(a.pages[0])
 				b := ui.ButtonBase(c.Key("account")).Height(32).Padding(0, 11, 0, 5).Gap(7).Radius(16).
-					AlignItems(ui.Center).FocusRing(false).Label(onOff(mine != nil, "我的", a.me.Name)) // 我的 once it can open
+					AlignItems(ui.Center).FocusRing(false).Label(onOff(mine != nil, "Me", a.me.Name)) // 我的 once it can open
 				b.Background(onOff(on || b.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, onOff(on, pal.tabActiveBd, pal.pillBorder)).Children(func() {
 					a.avatar(c, pal, a.me.Avatar, a.me.Name, 22)
 					ui.Text(c, a.me.Name).FontSize(12.5).FontWeight(onOff(on, 600, 500)).TextColor(pal.text).SingleLine().MaxWidth(nameW)
@@ -949,10 +949,10 @@ func (a *app) topRight(c *ui.Context) {
 				}
 			case a.c != nil || a.isTikTok():
 				b := ui.ButtonBase(c.Key("login")).Height(32).PaddingX(12).Gap(6).Radius(16).
-					AlignItems(ui.Center).FocusRing(false).Label("登录")
+					AlignItems(ui.Center).FocusRing(false).Label("Log in")
 				b.Background(onOff(b.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder).Children(func() {
 					ui.Icon(c, iconUser).Size(14, 14).TextColor(pal.text)
-					ui.Text(c, "登录").FontSize(12.5).FontWeight(500).TextColor(pal.text)
+					ui.Text(c, "Log in").FontSize(12.5).FontWeight(500).TextColor(pal.text)
 				})
 				if b.Clicked() {
 					a.openActiveLogin()
@@ -964,22 +964,22 @@ func (a *app) topRight(c *ui.Context) {
 			b := a.bili
 			if b.signedIn {
 				btn := ui.ButtonBase(c.Key("bili-account")).Height(32).Padding(0, 11, 0, 5).Gap(7).Radius(16).
-					AlignItems(ui.Center).FocusRing(false).Label(biliFirstNonEmpty(b.account.Name, "B站账号"))
+					AlignItems(ui.Center).FocusRing(false).Label(biliFirstNonEmpty(b.account.Name, "Bilibili account"))
 				on := b.accountOpen
 				btn.Background(onOff(on || btn.Hovered(), pal.pillHoverBg, pal.pillBg)).
 					Border(1, onOff(on || b.account.IsVIP(), pal.accent.Alpha(0.5), pal.pillBorder)).Children(func() {
 					a.biliAvatar(c, b, b.account.Avatar, b.account.Name, 22)
-					ui.Text(c, biliFirstNonEmpty(b.account.Name, "已登录")).FontSize(12.5).FontWeight(onOff(on, 600, 500)).TextColor(pal.text).SingleLine().MaxWidth(nameW)
+					ui.Text(c, biliFirstNonEmpty(b.account.Name, "Logged in")).FontSize(12.5).FontWeight(onOff(on, 600, 500)).TextColor(pal.text).SingleLine().MaxWidth(nameW)
 				})
 				if btn.Clicked() {
 					b.accountOpen = !b.accountOpen
 				}
 			} else if b.svc != nil {
 				btn := ui.ButtonBase(c.Key("bili-login")).Height(32).PaddingX(12).Gap(6).Radius(16).
-					AlignItems(ui.Center).FocusRing(false).Label("登录")
+					AlignItems(ui.Center).FocusRing(false).Label("Log in")
 				btn.Background(onOff(btn.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder).Children(func() {
 					ui.Icon(c, iconUser).Size(14, 14).TextColor(pal.text)
-					ui.Text(c, "登录").FontSize(12.5).FontWeight(500).TextColor(pal.text)
+					ui.Text(c, "Log in").FontSize(12.5).FontWeight(500).TextColor(pal.text)
 				})
 				if btn.Clicked() {
 					a.biliOpenLogin()
@@ -989,22 +989,22 @@ func (a *app) topRight(c *ui.Context) {
 			y := a.yt
 			if y.signedIn {
 				btn := ui.ButtonBase(c.Key("yt-account")).Height(32).Padding(0, 11, 0, 5).Gap(7).Radius(16).
-					AlignItems(ui.Center).FocusRing(false).Label(ytFirstNonEmpty(y.account.Name, "YouTube 账号"))
+					AlignItems(ui.Center).FocusRing(false).Label(ytFirstNonEmpty(y.account.Name, "YouTube account"))
 				on := y.accountOpen
 				btn.Background(onOff(on || btn.Hovered(), pal.pillHoverBg, pal.pillBg)).
 					Border(1, onOff(on, pal.accent.Alpha(0.5), pal.pillBorder)).Children(func() {
 					a.ytAvatar(c, y, y.account.Avatar, y.account.Name, 22)
-					ui.Text(c, ytFirstNonEmpty(y.account.Name, "已登录")).FontSize(12.5).FontWeight(onOff(on, 600, 500)).TextColor(pal.text).SingleLine().MaxWidth(nameW)
+					ui.Text(c, ytFirstNonEmpty(y.account.Name, "Logged in")).FontSize(12.5).FontWeight(onOff(on, 600, 500)).TextColor(pal.text).SingleLine().MaxWidth(nameW)
 				})
 				if btn.Clicked() {
 					y.accountOpen = !y.accountOpen
 				}
 			} else if y.svc != nil {
 				btn := ui.ButtonBase(c.Key("yt-login")).Height(32).PaddingX(12).Gap(6).Radius(16).
-					AlignItems(ui.Center).FocusRing(false).Label("登录")
+					AlignItems(ui.Center).FocusRing(false).Label("Log in")
 				btn.Background(onOff(btn.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder).Children(func() {
 					ui.Icon(c, iconUser).Size(14, 14).TextColor(pal.text)
-					ui.Text(c, "登录").FontSize(12.5).FontWeight(500).TextColor(pal.text)
+					ui.Text(c, "Log in").FontSize(12.5).FontWeight(500).TextColor(pal.text)
 				})
 				if btn.Clicked() {
 					a.ytOpenLogin()
@@ -1014,22 +1014,22 @@ func (a *app) topRight(c *ui.Context) {
 			r := a.rr
 			if r.signedIn {
 				btn := ui.ButtonBase(c.Key("rr-account")).Height(32).Padding(0, 11, 0, 5).Gap(7).Radius(16).
-					AlignItems(ui.Center).FocusRing(false).Label(rrFirstNonEmpty(r.account.Nickname, "人人视频账号"))
+					AlignItems(ui.Center).FocusRing(false).Label(rrFirstNonEmpty(r.account.Nickname, "Renren Video account"))
 				on := r.accountOpen
 				btn.Background(onOff(on || btn.Hovered(), pal.pillHoverBg, pal.pillBg)).
 					Border(1, onOff(on || r.account.IsVIP, pal.accent.Alpha(0.5), pal.pillBorder)).Children(func() {
 					a.rrAvatar(c, r, r.account.Avatar, r.account.Nickname, 22)
-					ui.Text(c, rrFirstNonEmpty(r.account.Nickname, "已登录")).FontSize(12.5).FontWeight(onOff(on, 600, 500)).TextColor(pal.text).SingleLine().MaxWidth(nameW)
+					ui.Text(c, rrFirstNonEmpty(r.account.Nickname, "Logged in")).FontSize(12.5).FontWeight(onOff(on, 600, 500)).TextColor(pal.text).SingleLine().MaxWidth(nameW)
 				})
 				if btn.Clicked() {
 					r.accountOpen = !r.accountOpen
 				}
 			} else if r.svc != nil {
 				btn := ui.ButtonBase(c.Key("rr-login")).Height(32).PaddingX(12).Gap(6).Radius(16).
-					AlignItems(ui.Center).FocusRing(false).Label("登录")
+					AlignItems(ui.Center).FocusRing(false).Label("Log in")
 				btn.Background(onOff(btn.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder).Children(func() {
 					ui.Icon(c, iconUser).Size(14, 14).TextColor(pal.text)
-					ui.Text(c, "登录").FontSize(12.5).FontWeight(500).TextColor(pal.text)
+					ui.Text(c, "Log in").FontSize(12.5).FontWeight(500).TextColor(pal.text)
 				})
 				if btn.Clicked() {
 					a.rrOpenLogin()
@@ -1038,19 +1038,19 @@ func (a *app) topRight(c *ui.Context) {
 		} else if a.mode == modeTVBox && a.tv != nil {
 			t := a.tv
 			btn := ui.ButtonBase(c.Key("tv-subs")).Height(32).PaddingX(12).Gap(6).Radius(16).
-				AlignItems(ui.Center).FocusRing(false).Label("片源")
+				AlignItems(ui.Center).FocusRing(false).Label("Sources")
 			on := t.subDialogOpen
 			btn.Background(onOff(on || btn.Hovered(), pal.pillHoverBg, pal.pillBg)).
 				Border(1, onOff(on, pal.accent.Alpha(0.5), pal.pillBorder)).Children(func() {
 				ui.Icon(c, iconLayers).Size(14, 14).TextColor(onOff(on, pal.accent, pal.text))
-				ui.Text(c, "片源").FontSize(12.5).FontWeight(500).TextColor(pal.text).SingleLine()
+				ui.Text(c, "Sources").FontSize(12.5).FontWeight(500).TextColor(pal.text).SingleLine()
 			})
 			if btn.Clicked() {
 				a.tvOpenSubDialog()
 			}
 		}
 		ui.Box(c.Key("settings-wrap")).Children(func() {
-			if iconButton(c.Key("settings"), iconSettings, 16, onOff(a.settingsOpen, pal.strong, pal.muted), "设置").Clicked() {
+			if iconButton(c.Key("settings"), iconSettings, 16, onOff(a.settingsOpen, pal.strong, pal.muted), "Settings").Clicked() {
 				a.settingsOpen = true
 			}
 			if a.upd.found != nil && a.upd.dismissed && !a.upd.busy {
@@ -1146,15 +1146,15 @@ func (a *app) dock(c *ui.Context, h float32) {
 			items = append(items, dockItem{key: "tt-feed", icon: iconSpark, label: "For You", page: a.ttFeed})
 		}
 		if a.ttFollow != nil {
-			items = append(items, dockItem{key: "tt-follow", icon: iconFollow, label: "关注", page: a.ttFollow})
+			items = append(items, dockItem{key: "tt-follow", icon: iconFollow, label: "Follow", page: a.ttFollow})
 		}
 		if a.ttLive != nil {
-			items = append(items, dockItem{key: "tt-live", icon: iconLive, label: "直播", page: a.ttLive})
+			items = append(items, dockItem{key: "tt-live", icon: iconLive, label: "Live", page: a.ttLive})
 		}
 	} else {
-		items = []dockItem{{key: "home", icon: iconOrbit, label: "引力场", page: a.home}}
+		items = []dockItem{{key: "home", icon: iconOrbit, label: "Gravity Field", page: a.home}}
 		if a.picks != nil {
-			items = append(items, dockItem{key: "picks", icon: iconCompass, label: "精选", page: a.picks})
+			items = append(items, dockItem{key: "picks", icon: iconCompass, label: "Featured", page: a.picks})
 		}
 		if a.feed != nil {
 			items = append(items, dockItem{key: "feed", icon: iconSpark, label: "推荐", page: a.feed})
@@ -1163,19 +1163,19 @@ func (a *app) dock(c *ui.Context, h float32) {
 			items = append(items, dockItem{key: "div0", div: true})
 		}
 		if a.follow != nil {
-			items = append(items, dockItem{key: "follow", icon: iconFollow, label: "关注", page: a.follow})
+			items = append(items, dockItem{key: "follow", icon: iconFollow, label: "Follow", page: a.follow})
 		}
 		if a.friends != nil {
-			items = append(items, dockItem{key: "friends", icon: iconFriends, label: "朋友", page: a.friends})
+			items = append(items, dockItem{key: "friends", icon: iconFriends, label: "Friends", page: a.friends})
 		}
 		if a.live != nil || a.drama != nil {
 			items = append(items, dockItem{key: "div1", div: true})
 		}
 		if a.live != nil {
-			items = append(items, dockItem{key: "live", icon: iconLive, label: "直播", page: a.live})
+			items = append(items, dockItem{key: "live", icon: iconLive, label: "Live", page: a.live})
 		}
 		if a.drama != nil {
-			items = append(items, dockItem{key: "drama", icon: iconDrama, label: "短剧", page: a.drama})
+			items = append(items, dockItem{key: "drama", icon: iconDrama, label: "Short dramas", page: a.drama})
 		}
 	}
 
@@ -1190,7 +1190,7 @@ func (a *app) dock(c *ui.Context, h float32) {
 	root := a.pages[0]
 	dock, look := a.dockFrame(c, "dock", h, rows, divs)
 	dock.Children(func() {
-		if dockRow(c, "dock:hist", iconHistory, "历史", a.hubUI.open, pal.strong, look, "") {
+		if dockRow(c, "dock:hist", iconHistory, "History", a.hubUI.open, pal.strong, look, "") {
 			a.openHubHistory()
 		}
 		ui.Box(c.Key("div-hist")).Height(1).Margin(2, 10).Background(pal.hairline)
@@ -1231,7 +1231,7 @@ func (a *app) orbitCenterHub(c *ui.Context, w, h float32) {
 		field.Children(func() {
 			ui.Icon(c, iconSearch).Size(16, 16).TextColor(onOff(focused, pal.text, pal.muted))
 			in := ui.TextInputBase(c.Key("orbit-search"), &a.query).Bind(&a.searchBox).Grow(1).
-				Placeholder("搜索…").FontSize(15).Label("搜索")
+				Placeholder("Search…").FontSize(15).Label("Search")
 			if in.Submitted() {
 				a.orbit.hotOpen = false
 				a.search(a.query)
@@ -1239,13 +1239,13 @@ func (a *app) orbitCenterHub(c *ui.Context, w, h float32) {
 				a.suggest()
 			}
 			if a.query != "" {
-				if iconButton(c.Key("orbit-clear"), iconClose, 13, pal.muted, "清空搜索").Clicked() {
+				if iconButton(c.Key("orbit-clear"), iconClose, 13, pal.muted, "Clear search").Clicked() {
 					a.query = ""
 				}
 				return
 			}
 			if srcPage != nil && len(srcPage.list) > 0 && !a.orbit.hidden {
-				btn := refreshIconButton(c.Key("orbit-cycle"), 14, onOff(a.orbit.pendingAdvance, pal.accent, pal.faint), "换一批")
+				btn := refreshIconButton(c.Key("orbit-cycle"), 14, onOff(a.orbit.pendingAdvance, pal.accent, pal.faint), "Shuffle")
 				if a.orbit.pendingAdvance {
 					btn.Opacity(0.6)
 				} else if btn.Clicked() {
@@ -1253,12 +1253,12 @@ func (a *app) orbitCenterHub(c *ui.Context, w, h float32) {
 				}
 			}
 			eyeIcon := onOff(a.orbit.hidden, iconEye, iconEyeOff)
-			eyeLabel := onOff(a.orbit.hidden, "显示周围画面", "收起周围画面")
+			eyeLabel := onOff(a.orbit.hidden, "Show surrounding visuals", "Collapse surrounding visuals")
 			if iconButton(c.Key("orbit-hide"), eyeIcon, 15, onOff(a.orbit.hidden, pal.text, pal.faint), eyeLabel).Clicked() {
 				a.orbit.hidden = !a.orbit.hidden
 			}
 			if len(a.hot) > 0 {
-				if iconButton(c.Key("orbit-hot-btn"), iconTrend, 15, onOff(a.orbit.hotOpen, pal.text, pal.faint), "热搜潜望").Clicked() {
+				if iconButton(c.Key("orbit-hot-btn"), iconTrend, 15, onOff(a.orbit.hotOpen, pal.text, pal.faint), "Trending periscope").Clicked() {
 					a.orbit.hotOpen = !a.orbit.hotOpen
 				}
 			}
@@ -1289,9 +1289,9 @@ func (a *app) orbitCenterHub(c *ui.Context, w, h float32) {
 		if srcPage == nil && spec.needSignIn && a.c != nil {
 			b := ui.ButtonBase(c.Key("orbit-signin-cta")).Margin(12, 0, 0, 0).Height(30).PaddingX(14).Radius(15).
 				Center().Background(pal.pillBg).Border(1, pal.pillBorder).
-				FocusRing(false).Label("扫码登录查看")
+				FocusRing(false).Label("Scan to log in and view")
 			b.Children(func() {
-				ui.Text(c, "登录查看"+spec.label).FontSize(12).FontWeight(500).TextColor(pal.text)
+				ui.Text(c, "Log in to view"+spec.label).FontSize(12).FontWeight(500).TextColor(pal.text)
 			})
 			if b.Clicked() {
 				a.openLogin()
@@ -1323,7 +1323,7 @@ func (a *app) orbitPopover(c *ui.Context, hw float32, q string, focused bool) {
 	}
 
 	ui.Column(c.Key("orbit-popover")).Width(min(hw, 400)).Margin(12, 0, 0, 0).Padding(8, 6).Radius(14).
-		Background(pal.popover).Border(1, pal.popoverBd).Label("搜索建议").
+		Background(pal.popover).Border(1, pal.popoverBd).Label("Search suggestions").
 		Shadow(0, 20, 48, -8, pal.searchShadow).Children(func() {
 		if showHub && q == "" {
 			a.hubRecentRows(c, func(w string) {
@@ -1334,10 +1334,10 @@ func (a *app) orbitPopover(c *ui.Context, hw float32, q string, focused bool) {
 		}
 		if isHot {
 			ui.Row(c).Padding(2, 10, 6, 10).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, "抖音热搜").FontSize(11).FontWeight(600).TextColor(pal.faint).Grow(1)
-				closeBtn := ui.ButtonBase(c.Key("hot-close")).FocusRing(false).Label("收起热搜")
+				ui.Text(c, "Douyin trending").FontSize(11).FontWeight(600).TextColor(pal.faint).Grow(1)
+				closeBtn := ui.ButtonBase(c.Key("hot-close")).FocusRing(false).Label("Collapse trending")
 				closeBtn.Children(func() {
-					ui.Text(c, "收起").FontSize(11).TextColor(onOff(closeBtn.Hovered(), pal.text, pal.muted))
+					ui.Text(c, "Collapse").FontSize(11).TextColor(onOff(closeBtn.Hovered(), pal.text, pal.muted))
 				})
 				if closeBtn.Clicked() {
 					a.orbit.hotOpen = false

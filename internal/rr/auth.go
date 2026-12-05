@@ -213,7 +213,7 @@ func (c *Client) QRPoll(ctx context.Context, mark string) (QRPollResult, error) 
 	return QRPollResult{
 		Status:  QRSuccess,
 		Account: acc,
-		Message: "登录成功",
+		Message: "Login successful",
 	}, nil
 }
 
@@ -287,7 +287,7 @@ func isValidSMSCode(s string) bool {
 func (c *Client) SendSMSCode(ctx context.Context, mobile, rid string) error {
 	mobile = strings.TrimSpace(mobile)
 	if !isValidMainlandMobile(mobile) {
-		return errors.New("请输入正确的 11 位手机号")
+		return errors.New("Enter a valid 11-digit phone number")
 	}
 	body := map[string]any{"mobile": mobile}
 	if r := strings.TrimSpace(rid); r != "" {
@@ -320,10 +320,10 @@ func (c *Client) LoginWithSMS(ctx context.Context, mobile, code string) (Account
 	mobile = strings.TrimSpace(mobile)
 	code = strings.TrimSpace(code)
 	if !isValidMainlandMobile(mobile) {
-		return Account{}, errors.New("请输入正确的 11 位手机号")
+		return Account{}, errors.New("Enter a valid 11-digit phone number")
 	}
 	if !isValidSMSCode(code) {
-		return Account{}, errors.New("请输入 4-6 位短信验证码")
+		return Account{}, errors.New("Enter a 4-6 digit SMS code")
 	}
 	body := map[string]any{
 		"mobile":  mobile,
@@ -338,7 +338,7 @@ func (c *Client) LoginWithSMS(ctx context.Context, mobile, code string) (Account
 		return Account{}, fmt.Errorf("rr: parse sms login: %w", err)
 	}
 	if tok == "" {
-		return Account{}, errors.New("登录未返回有效凭证，请重试")
+		return Account{}, errors.New("Login returned no valid credentials. Please retry")
 	}
 	if acc.Mobile == "" {
 		acc.Mobile = mobile

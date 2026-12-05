@@ -17,11 +17,11 @@ const LiveCommentLimit = 50
 // page, whose scripts sign the same-origin request. It never retries a write.
 func SendLiveComment(ctx context.Context, eval func(context.Context, string) (any, error), room Live, text string) (LiveMessage, error) {
 	if _, err := strconv.ParseUint(room.RoomID, 10, 64); err != nil || room.RoomID == "0" {
-		return LiveMessage{}, errors.New("直播间信息还没准备好")
+		return LiveMessage{}, errors.New("Live room info is not ready yet")
 	}
 	text = strings.TrimSpace(text)
 	if text == "" || utf8.RuneCountInString(text) > LiveCommentLimit {
-		return LiveMessage{}, fmt.Errorf("请输入 1 到 %d 个字", LiveCommentLimit)
+		return LiveMessage{}, fmt.Errorf("Enter 1 to %d characters", LiveCommentLimit)
 	}
 	args, _ := json.Marshal([]string{room.WebRID, room.RoomID, text})
 	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
@@ -29,7 +29,7 @@ func SendLiveComment(ctx context.Context, eval func(context.Context, string) (an
 	value, err := eval(ctx, "const [webRID, roomID, text] = "+string(args)+`;
 if (location.origin !== 'https://live.douyin.com' || location.pathname !== '/' + webRID ||
     document.readyState !== 'complete' || typeof window.bdms !== 'object') {
-  return JSON.stringify({error: '直播间还没准备好，请稍后再试'});
+  return JSON.stringify({error: 'The live room is not ready yet. Please try again later'});
 }
 const url = new URL('/webcast/room/chat/', location.origin);
 url.search = new URLSearchParams({
@@ -49,7 +49,7 @@ return await new Promise(resolve => {
   req.onerror = req.ontimeout = req.onabort = () => resolve('{}');
   req.send();
 });`)
-	const uncertain = "没收到抖音的发送确认，请先查看互动栏再重试"
+	const uncertain = "No send confirmation from Douyin. Check the interaction panel before retrying"
 	encoded, _ := value.(string)
 	var result struct {
 		HTTP  int
@@ -84,11 +84,11 @@ return await new Promise(resolve => {
 		}
 		switch *reply.Code {
 		case 50001:
-			return LiveMessage{}, errors.New("你在这个直播间被禁言了")
+			return LiveMessage{}, errors.New("You've been muted in this live room")
 		case 50008:
-			return LiveMessage{}, errors.New("评论超出抖音的字数限制")
+			return LiveMessage{}, errors.New("The comment exceeds Douyin's length limit")
 		default:
-			return LiveMessage{}, fmt.Errorf("抖音未接受评论（%d）", *reply.Code)
+			return LiveMessage{}, fmt.Errorf("Douyin did not accept the comment (%d)", *reply.Code)
 		}
 	}
 	id, _ := strconv.ParseUint(reply.Data.ID, 10, 64)

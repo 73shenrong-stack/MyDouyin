@@ -69,11 +69,11 @@ func (st *settingsStore) Patch(patch []byte) (old, cur Settings, err error) {
 	old = st.s
 	next := st.s
 	if err := json.Unmarshal(patch, &next); err != nil {
-		return old, old, errBadRequest("设置格式不对：" + err.Error())
+		return old, old, errBadRequest("Bad settings format: " + err.Error())
 	}
 	if next.DefaultMode != "" {
 		if _, ok := parseMode(string(next.DefaultMode)); !ok {
-			return old, old, errBadRequest("未知模式：" + string(next.DefaultMode))
+			return old, old, errBadRequest("Unknown mode: " + string(next.DefaultMode))
 		}
 	}
 	if err := st.write(next); err != nil {

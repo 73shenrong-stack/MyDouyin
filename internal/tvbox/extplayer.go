@@ -22,7 +22,7 @@ func DetectExternalPlayers(custom string) []ExternalPlayer {
 	if custom = strings.TrimSpace(custom); custom != "" {
 		if _, err := os.Stat(custom); err == nil {
 			base := filepath.Base(custom)
-			out = append(out, ExternalPlayer{ID: CustomPlayerID, Name: strings.TrimSuffix(base, filepath.Ext(base)) + "（自选）", Path: custom})
+			out = append(out, ExternalPlayer{ID: CustomPlayerID, Name: strings.TrimSuffix(base, filepath.Ext(base)) + " (custom)", Path: custom})
 		}
 	}
 	add := func(id, name string, candidates ...string) {
@@ -228,11 +228,11 @@ func SuggestExternalPlayerHint(streamURL, format, goos string) string {
 		// MKV and FLV play, remuxed by the media proxy; an MKV that cannot
 		// says so as it opens (media.ErrNeedsExternalPlayer).
 		if n := has("avi", "rmvb", "wmv"); n != "" {
-			return fmt.Sprintf("这个视频是 %s 格式，macOS 系统播放器（AVFoundation）无法直接播放，建议用 IINA / mpv / Infuse 等外部播放器打开。", strings.ToUpper(n))
+			return fmt.Sprintf("This video is in %s format, which the macOS system player (AVFoundation) can't play directly. Try opening it with an external player such as IINA / mpv / Infuse.", strings.ToUpper(n))
 		}
 	case "windows":
 		if n := has("rmvb"); n != "" {
-			return fmt.Sprintf("这个视频是 %s 格式，Windows 系统解码（Media Foundation）不支持，建议用 PotPlayer / mpv 等外部播放器打开。", strings.ToUpper(n))
+			return fmt.Sprintf("This video is in %s format, which Windows system decoding (Media Foundation) doesn't support. Try opening it with an external player such as PotPlayer / mpv.", strings.ToUpper(n))
 		}
 	}
 	return ""

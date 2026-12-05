@@ -209,7 +209,7 @@ func TestClearInactiveAlbumPhotosOnLeave(t *testing.T) {
 	}
 
 	// Leaving a player page for a grid page clears a.photos.
-	grid := &page{title: "搜索", grid: true, done: true}
+	grid := &page{title: "Search", grid: true, done: true}
 	a.pages = append(a.pages, grid)
 	a.sync()
 	if len(a.photos.m) != 0 || a.photos.bytes != 0 {
@@ -247,7 +247,7 @@ func TestDouyinOrbitPaginationAfterSwitchToTikTok(t *testing.T) {
 	t.Parallel()
 	returned := dy.Video{ID: "new", Cover: "https://dy.test/new.png"}
 	release := make(chan struct{})
-	p := stub("精选", 2*orbitRing-1)
+	p := stub("Featured", 2*orbitRing-1)
 	p.done = false
 	p.next = func() ([]dy.Video, error) {
 		<-release

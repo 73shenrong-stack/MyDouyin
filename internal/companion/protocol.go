@@ -1,5 +1,5 @@
 // Package companion is the LAN link between the desktop MyDouyin (the
-// companion server, "客厅伴侣服务") and the Android TV core (its client):
+// companion server, "Living room companion service") and the Android TV core (its client):
 // discovery, pairing by a 6-digit code, config and session export, watch
 // history sync, offloaded YouTube signing and Douyin/TikTok page scripts,
 // the desktop's TVBox T3 engine, and handoff of what plays to the TV.

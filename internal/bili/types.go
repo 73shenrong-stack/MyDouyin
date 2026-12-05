@@ -111,48 +111,48 @@ type Partition struct {
 // HomePartitions lists the Bilibili original web homepage partition tabs.
 var HomePartitions = []Partition{
 	{ID: 0, Name: "推荐"},
-	{ID: 1005, Name: "动画"},
-	{ID: 1008, Name: "游戏"},
-	{ID: 1010, Name: "知识"},
-	{ID: 1012, Name: "科技数码"},
-	{ID: 1020, Name: "美食"},
-	{ID: 1003, Name: "音乐"},
-	{ID: 1007, Name: "鬼畜"},
-	{ID: 1001, Name: "影视"},
-	{ID: 1002, Name: "娱乐"},
-	{ID: 1004, Name: "舞蹈"},
-	{ID: 1009, Name: "资讯"},
-	{ID: 1018, Name: "体育运动"},
-	{ID: 1013, Name: "汽车"},
-	{ID: 1014, Name: "时尚美妆"},
-	{ID: 1024, Name: "动物"},
+	{ID: 1005, Name: "Animation"},
+	{ID: 1008, Name: "Games"},
+	{ID: 1010, Name: "Knowledge"},
+	{ID: 1012, Name: "Tech & Gadgets"},
+	{ID: 1020, Name: "Food"},
+	{ID: 1003, Name: "Music"},
+	{ID: 1007, Name: "Otomad"},
+	{ID: 1001, Name: "Film & TV"},
+	{ID: 1002, Name: "Entertainment"},
+	{ID: 1004, Name: "Dance"},
+	{ID: 1009, Name: "News"},
+	{ID: 1018, Name: "Sports"},
+	{ID: 1013, Name: "Cars"},
+	{ID: 1014, Name: "Fashion & Beauty"},
+	{ID: 1024, Name: "Animals"},
 	{ID: 1029, Name: "vlog"},
-	{ID: 1011, Name: "人工智能"},
-	{ID: 1006, Name: "绘画"},
-	{ID: 1021, Name: "小剧场"},
-	{ID: 1019, Name: "手工"},
-	{ID: 1022, Name: "旅游出行"},
-	{ID: 1031, Name: "生活经验"},
+	{ID: 1011, Name: "AI"},
+	{ID: 1006, Name: "Drawing"},
+	{ID: 1021, Name: "Skits"},
+	{ID: 1019, Name: "Crafts"},
+	{ID: 1022, Name: "Travel"},
+	{ID: 1031, Name: "Life Hacks"},
 }
 
 // RankCategories lists Bilibili /x/web-interface/ranking/v2 partition boards.
 var RankCategories = []Partition{
-	{ID: 0, Name: "全站"},
-	{ID: 1, Name: "动画"},
-	{ID: 4, Name: "游戏"},
-	{ID: 36, Name: "知识"},
-	{ID: 188, Name: "科技"},
-	{ID: 211, Name: "美食"},
-	{ID: 3, Name: "音乐"},
-	{ID: 129, Name: "舞蹈"},
-	{ID: 160, Name: "生活"},
-	{ID: 119, Name: "鬼畜"},
-	{ID: 181, Name: "影视"},
-	{ID: 5, Name: "娱乐"},
-	{ID: 234, Name: "运动"},
-	{ID: 223, Name: "汽车"},
-	{ID: 217, Name: "动物圈"},
-	{ID: 155, Name: "时尚"},
+	{ID: 0, Name: "All"},
+	{ID: 1, Name: "Animation"},
+	{ID: 4, Name: "Games"},
+	{ID: 36, Name: "Knowledge"},
+	{ID: 188, Name: "Tech"},
+	{ID: 211, Name: "Food"},
+	{ID: 3, Name: "Music"},
+	{ID: 129, Name: "Dance"},
+	{ID: 160, Name: "Life"},
+	{ID: 119, Name: "Otomad"},
+	{ID: 181, Name: "Film & TV"},
+	{ID: 5, Name: "Entertainment"},
+	{ID: 234, Name: "Sports"},
+	{ID: 223, Name: "Cars"},
+	{ID: 217, Name: "Animal Circle"},
+	{ID: 155, Name: "Fashion"},
 }
 
 // Account holds the signed-in Bilibili user profile.
@@ -231,7 +231,7 @@ type Video struct {
 	Cover      string
 	Duration   time.Duration
 	PubDate    time.Time
-	PubText    string // optional human time fallback (e.g. "2小时前") when PubDate is zero
+	PubText    string // optional human time fallback (e.g. "2 hr ago") when PubDate is zero
 	Owner      Author
 	Stat       Stat
 	Desc       string
@@ -574,12 +574,12 @@ type LiveEvent struct {
 
 // PGCCategories lists the Bilibili PGC index tabs (番剧/国创/纪录片/电影/电视剧).
 var PGCCategories = []Partition{
-	{ID: 1, Name: "番剧"},
-	{ID: 4, Name: "国创"},
-	{ID: 3, Name: "纪录片"},
-	{ID: 2, Name: "电影"},
-	{ID: 5, Name: "电视剧"},
-	{ID: 7, Name: "综艺"},
+	{ID: 1, Name: "Anime"},
+	{ID: 4, Name: "Domestic Animation"},
+	{ID: 3, Name: "Documentary"},
+	{ID: 2, Name: "Movies"},
+	{ID: 5, Name: "TV series"},
+	{ID: 7, Name: "Variety"},
 }
 
 // PGCEpisode is one episode inside a Bilibili Bangumi / Movie / Documentary season.
@@ -756,7 +756,7 @@ func QualityLabel(qn int) string {
 	case 127:
 		return "8K"
 	case 126:
-		return "杜比视界"
+		return "Dolby Vision"
 	case 125:
 		return "HDR"
 	case 120:
@@ -777,6 +777,6 @@ func QualityLabel(qn int) string {
 		if qn > 0 {
 			return itoa(qn)
 		}
-		return "自动"
+		return "Auto"
 	}
 }

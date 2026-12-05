@@ -27,7 +27,7 @@ type Page struct {
 func NewPage(c Catalog, path string) (*Page, error) {
 	s := c.Series()
 	if len(s.Episodes) == 0 {
-		return nil, errors.New("剧集为空")
+		return nil, errors.New("No episodes")
 	}
 	p, e := Load(path)
 	if e != nil {
@@ -46,7 +46,7 @@ func NewPage(c Catalog, path string) (*Page, error) {
 }
 func (a *Page) persist() {
 	if e := a.p.Save(a.path); e != nil {
-		a.status = "保存进度失败：" + e.Error()
+		a.status = "Failed to save progress: " + e.Error()
 		log.Print(a.status)
 	}
 }
@@ -100,7 +100,7 @@ func (a *Page) tick() {
 		if a.index+1 < len(a.s.Episodes) {
 			a.open(a.index + 1)
 		} else {
-			a.status = "全剧播放完毕"
+			a.status = "Series finished"
 			a.persist()
 		}
 		return
@@ -134,7 +134,7 @@ func (a *Page) View(c *ui.Context) {
 	a.tick()
 	ui.Column(c).Fill().Padding(20).Gap(12).Children(func() {
 		ui.Text(c, a.s.Title).FontSize(23).FontWeight(700)
-		ui.Text(c, fmt.Sprintf("共 %d 集 · 正在查看：%s", len(a.s.Episodes), a.s.Episodes[a.index].Title))
+		ui.Text(c, fmt.Sprintf("%d episodes · viewing: %s", len(a.s.Episodes), a.s.Episodes[a.index].Title))
 		if a.player != nil && a.player.Player() != nil {
 			ui.Video(c, a.player.Player()).Grow(1).Fit(ui.Contain)
 		} else if a.bitmap != nil {
@@ -149,9 +149,9 @@ func (a *Page) View(c *ui.Context) {
 					a.open(i)
 				}
 			}
-			label := "暂停"
+			label := "Pause"
 			if a.paused {
-				label = "继续"
+				label = "Resume"
 			}
 			if ui.Button(c.Key("pause"), label).Disabled(a.player == nil).Clicked() {
 				a.paused = !a.paused
@@ -163,7 +163,7 @@ func (a *Page) View(c *ui.Context) {
 				}
 			}
 			if a.player != nil {
-				ui.Text(c, fmt.Sprintf("%d 秒", int(a.player.Position().Seconds())))
+				ui.Text(c, fmt.Sprintf("%d s", int(a.player.Position().Seconds())))
 			}
 		})
 	})

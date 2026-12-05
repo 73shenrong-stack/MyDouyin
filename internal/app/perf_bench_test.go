@@ -30,7 +30,7 @@ func makePerfComments(n, repliesPer int) *sheet {
 	sh := &sheet{
 		total:   n * 10,
 		done:    true,
-		v:       dy.Video{ID: "v1", Author: "作者", Comments: n * 10},
+		v:       dy.Video{ID: "v1", Author: "Author", Comments: n * 10},
 		threads: map[string]*thread{},
 	}
 	now := time.Now().Add(-30 * time.Minute)
@@ -101,7 +101,7 @@ func BenchmarkViewFrames(b *testing.B) {
 
 	b.Run("StagePlain", func(b *testing.B) {
 		p := stub("推荐", 1)
-		p.list[0].v = dy.Video{ID: "v1", Author: "作者", Desc: "测试视频", Duration: time.Minute, Likes: 100, Comments: 200}
+		p.list[0].v = dy.Video{ID: "v1", Author: "Author", Desc: "测试视频", Duration: time.Minute, Likes: 100, Comments: 200}
 		a := withRoots(&app{pages: []*page{p}, dmOff: true})
 		setupImages(a)
 		tt := newTester(a)
@@ -117,7 +117,7 @@ func BenchmarkViewFrames(b *testing.B) {
 	benchDanmaku := func(b *testing.B, comments int, rebuild bool) {
 		p := stub("推荐", 1)
 		s := p.list[0]
-		s.v = dy.Video{ID: "v1", Author: "作者", Desc: "测试视频", Duration: time.Minute, Likes: 100, Comments: comments * 10}
+		s.v = dy.Video{ID: "v1", Author: "Author", Desc: "测试视频", Duration: time.Minute, Likes: 100, Comments: comments * 10}
 		s.vp = &fakeHGVideoPlayer{playing: !rebuild, dur: s.v.Duration}
 		s.danmaku = makePerfDanmaku(40)
 		s.resume = 4500 * time.Millisecond
@@ -176,7 +176,7 @@ func BenchmarkViewFrames(b *testing.B) {
 
 	b.Run("StageComments200", func(b *testing.B) {
 		p := stub("推荐", 1)
-		p.list[0].v = dy.Video{ID: "v1", Author: "作者", Desc: "测试视频", Duration: time.Minute, Likes: 100, Comments: 2000}
+		p.list[0].v = dy.Video{ID: "v1", Author: "Author", Desc: "测试视频", Duration: time.Minute, Likes: 100, Comments: 2000}
 		sh := makePerfComments(200, 10)
 		p.list[0].comments = sh
 		a := withRoots(&app{pages: []*page{p}, sheet: sh, dmOff: true})
@@ -192,7 +192,7 @@ func BenchmarkViewFrames(b *testing.B) {
 	})
 
 	b.Run("Grid120", func(b *testing.B) {
-		p := &page{title: "精选", grid: true, done: true}
+		p := &page{title: "Featured", grid: true, done: true}
 		for i := range 120 {
 			p.list = append(p.list, &slot{v: dy.Video{
 				ID:       fmt.Sprintf("g%d", i),
@@ -221,7 +221,7 @@ func TestImageRetentionInGridAndComments(t *testing.T) {
 	coverJPEG := makeJPEG(1280, 720)
 	avatarJPEG := makeJPEG(100, 100)
 	done := make(chan func(), 4096)
-	p := &page{title: "精选", grid: true, done: true}
+	p := &page{title: "Featured", grid: true, done: true}
 	for i := range 120 {
 		p.list = append(p.list, &slot{v: dy.Video{
 			ID:       fmt.Sprintf("g%d", i),

@@ -10,7 +10,7 @@ import (
 
 func TestLiveGiftRequiresNativeConfirmation(t *testing.T) {
 	t.Parallel()
-	p := stub("直播", 1)
+	p := stub("Live", 1)
 	p.list[0].v.Author = "主播甲"
 	room := &dy.Live{WebRID: "123"}
 	p.list[0].v.Live = room
@@ -38,23 +38,23 @@ func TestLiveGiftRequiresNativeConfirmation(t *testing.T) {
 			t.Fatal("gift operation did not complete")
 		}
 	}
-	click("送礼")
+	click("Send gift")
 	update()
 	click("小心心 · 1 钻")
 	if len(tt.OpenedURLs()) != 0 || len(sent) != 0 || !tt.HasText("送礼给 主播甲") || !tt.HasText("扣除 1 钻") {
 		t.Fatalf("gift selection must only display confirmation: %v", tt.Texts())
 	}
-	click("取消")
+	click("Cancel")
 	click("小心心 · 1 钻")
-	click("确认送出")
+	click("Confirm send")
 	a.confirmLiveGift(chat)
 	update()
-	if len(sent) != 1 || <-sent != gift || !tt.HasText("未收到送礼确认") || tt.HasText("确认送出") {
+	if len(sent) != 1 || <-sent != gift || !tt.HasText("未收到送礼确认") || tt.HasText("Confirm send") {
 		t.Fatalf("uncertain purchase must stay blocked: %v", tt.Texts())
 	}
 	tt.Key(0, ui.KeyEscape)
-	click("送礼")
-	if !tt.HasText("未收到送礼确认") || tt.HasText("确认送出") {
+	click("Send gift")
+	if !tt.HasText("未收到送礼确认") || tt.HasText("Confirm send") {
 		t.Fatal("reopening the dialog removed the unconfirmed purchase warning")
 	}
 }

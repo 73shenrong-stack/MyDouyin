@@ -255,7 +255,7 @@ fun MediaCardView(
             Cover(coverUrl, Modifier.fillMaxSize())
             if (card.badge.isNotEmpty() || card.isLive) {
                 Text(
-                    if (card.isLive) "● 直播" else card.badge,
+                    if (card.isLive) "● Live" else card.badge,
                     style = MaterialTheme.typography.labelSmall,
                     color = Color.White,
                     modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)

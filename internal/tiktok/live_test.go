@@ -32,7 +32,7 @@ func TestParseTikTokLiveFLVOnly(t *testing.T) {
 	if len(v.Live.Streams) != 2 || len(v.Qualities) != 2 {
 		t.Fatalf("streams %+v, want origin and sd without ao", v.Live.Streams)
 	}
-	if st := v.Live.Streams[0]; st.Name != "原画" || st.FLV != "https://pull-flv.example.com/s_or4.flv" || st.URL != "" {
+	if st := v.Live.Streams[0]; st.Name != "Original" || st.FLV != "https://pull-flv.example.com/s_or4.flv" || st.URL != "" {
 		t.Fatalf("first stream %+v", st)
 	}
 	if v.Qualities[0].URL != v.Live.Streams[0].FLV {

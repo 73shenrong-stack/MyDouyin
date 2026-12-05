@@ -23,7 +23,7 @@ type bridge struct {
 	seq     atomic.Int64
 }
 
-var errNoBridge = errors.New("电视端原生能力未连接")
+var errNoBridge = errors.New("TV native capability is not connected")
 
 // Connected tells whether the app's bridge is up.
 func (b *bridge) Connected() bool {

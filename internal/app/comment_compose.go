@@ -224,9 +224,9 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 	if !a.signedIn {
 		wrap.Children(func() {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				hint := onOff(a.isTikTok(), "登录后发表评论和表情", "登录后发表评论、表情和图片")
+				hint := onOff(a.isTikTok(), "Log in to post comments and emoji", "Log in to post comments, emoji and images")
 				ui.Text(c, hint).FontSize(12).TextColor(pal.muted).Grow(1)
-				if ui.Button(c.Key("comment-login"), "去登录").Clicked() {
+				if ui.Button(c.Key("comment-login"), "Log in").Clicked() {
 					a.openActiveLogin()
 				}
 			})
@@ -247,8 +247,8 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 	wrap.Children(func() {
 		if d.reply != nil {
 			ui.Row(c.Key("reply-bar")).Gap(6).Padding(4, 8).Radius(7).Background(pal.hover).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, "回复 @"+d.reply.author).FontSize(11.5).TextColor(pal.muted).SingleLine().Grow(1).Shrink(1).MinWidth(0)
-				if iconButton(c.Key("cancel-reply"), iconClose, 13, pal.muted, "取消回复").Clicked() {
+				ui.Text(c, "Reply @"+d.reply.author).FontSize(11.5).TextColor(pal.muted).SingleLine().Grow(1).Shrink(1).MinWidth(0)
+				if iconButton(c.Key("cancel-reply"), iconClose, 13, pal.muted, "Cancel reply").Clicked() {
 					d.reply = nil
 				}
 			})
@@ -265,16 +265,16 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 					ui.Text(c, img.fileName).FontSize(12).TextColor(pal.text).SingleLine()
 					ui.Text(c, fmt.Sprintf("%d × %d · %.1f KB", img.width, img.height, float64(len(img.data))/1024)).FontSize(11).TextColor(pal.faint).SingleLine()
 				})
-				if !d.sending && iconButton(c.Key("remove-image"), iconClose, 14, pal.muted, "移除待发图片").Clicked() {
+				if !d.sending && iconButton(c.Key("remove-image"), iconClose, 14, pal.muted, "Remove pending image").Clicked() {
 					d.image = nil
 					d.err = ""
 				}
 			})
 		}
 
-		placeholder := "善语结善缘，恶言伤人心"
+		placeholder := "Kind words build friendships; harsh words hurt"
 		if d.reply != nil {
-			placeholder = "回复 @" + d.reply.author
+			placeholder = "Reply @" + d.reply.author
 		}
 		text := strings.TrimSpace(d.buf.String())
 		charCount := utf8.RuneCountInString(text)
@@ -285,7 +285,7 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 			in := ui.TextInputBufferBase(c.Key("comment-input"), &d.buf).Bind(&d.input).
 				Grow(1).Shrink(1).MinWidth(0).Height(28).
 				FontSize(13).TextColor(pal.text).Placeholder(placeholder).PlaceholderColor(pal.faint).
-				Label("评论内容").
+				Label("Comment text").
 				OnPaste(func(pasted string) bool {
 					if !allowImage || pasted != "" || d.sending {
 						return false
@@ -317,7 +317,7 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 				a.sendComment(sh)
 			}
 
-			emojiBtn = ui.ButtonBase(c.Key("emoji-btn")).Size(28, 28).Radius(7).Center().FocusRing(false).Label("选择表情")
+			emojiBtn = ui.ButtonBase(c.Key("emoji-btn")).Size(28, 28).Radius(7).Center().FocusRing(false).Label("Choose emoji")
 			emojiColor := onOff(d.emojiOpen, pal.accent, onOff(emojiBtn.Hovered(), pal.text, pal.muted))
 			if d.emojiOpen || emojiBtn.Hovered() {
 				emojiBtn.Background(pal.bg.Alpha(0.5))
@@ -333,7 +333,7 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 			}
 
 			if allowImage {
-				imgBtn := ui.ButtonBase(c.Key("image-btn")).Size(28, 28).Radius(7).Center().FocusRing(false).Label("添加图片").Disabled(d.sending || d.picking)
+				imgBtn := ui.ButtonBase(c.Key("image-btn")).Size(28, 28).Radius(7).Center().FocusRing(false).Label("Add image").Disabled(d.sending || d.picking)
 				imgColor := onOff(d.image != nil, pal.accent, onOff(imgBtn.Hovered(), pal.text, pal.muted))
 				if d.image != nil || imgBtn.Hovered() {
 					imgBtn.Background(pal.bg.Alpha(0.5))
@@ -348,12 +348,12 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 			}
 
 			sendBtn := ui.ButtonBase(c.Key("send-btn")).Height(28).PaddingX(11).Radius(7).Center().FocusRing(false).
-				Label("发送评论").Disabled(!canSend)
+				Label("Send comment").Disabled(!canSend)
 			sendBtn.Background(onOff(canSend, pal.accent, pal.bg.Alpha(0.5)))
 			sendBtn.Children(func() {
-				label := "发送"
+				label := "Send"
 				if d.sending {
-					label = "发送中…"
+					label = "Sending…"
 				}
 				ui.Text(c, label).FontSize(12.5).FontWeight(600).TextColor(onOff(canSend, white, pal.faint))
 			})
@@ -364,7 +364,7 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 
 		if d.emojiOpen {
 			ui.PopoverBase(c.Key("comment-emoji-popover"), emojiBtn, &d.emojiOpen, func(panel ui.Element) {
-				popLabel := onOff(a.isTikTok(), "常用表情", "抖音表情")
+				popLabel := onOff(a.isTikTok(), "Frequently used emoji", "Douyin emoji")
 				panel.AttachTo(wrap, ui.AnchorTop, ui.AnchorBottom).Margin(8, 0, 8, 0).
 					Width(336).Height(224).Padding(10).Radius(12).
 					Background(pal.raised).Border(1, pal.hover).Shadow(0, 8, 24, 0, ui.RGBA(0, 0, 0, 0.16)).Label(popLabel)
@@ -396,9 +396,9 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 				list := a.orderedEmojis()
 				if len(list) == 0 {
 					ui.Box(c).Fill().Center().Children(func() {
-						msg := "正在加载表情…"
+						msg := "Loading emoji…"
 						if !a.emojiLoading && a.c != nil {
-							msg = "暂时加载不到表情"
+							msg = "Emoji can't be loaded right now"
 						}
 						ui.Text(c, msg).FontSize(12).TextColor(pal.muted)
 					})
@@ -434,7 +434,7 @@ func (a *app) commentComposer(c *ui.Context, sh *sheet) {
 		}
 
 		if charCount > commentMaxChars {
-			ui.Text(c, fmt.Sprintf("评论最多 %d 字，当前 %d 字", commentMaxChars, charCount)).FontSize(11).TextColor(commentLinkColor)
+			ui.Text(c, fmt.Sprintf("Comments can be at most %d characters; currently %d", commentMaxChars, charCount)).FontSize(11).TextColor(commentLinkColor)
 		} else if d.err != "" {
 			ui.Text(c, d.err).FontSize(11).TextColor(commentLinkColor)
 		}
@@ -450,9 +450,9 @@ func (a *app) pickCommentImage(sh *sheet) {
 	go func() {
 		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
 			Parent: win,
-			Title:  "选择评论图片",
+			Title:  "Choose comment image",
 			Filters: []mygo.FileFilter{{
-				Name:       "图片",
+				Name:       "Image",
 				Extensions: []string{"png", "jpg", "jpeg", "webp", "gif"},
 				MIMETypes:  []string{"image/*"},
 			}},
@@ -520,14 +520,14 @@ func (a *app) attachCommentImageBytes(sh *sheet, raw []byte, name string, pasted
 // preview bitmap.
 func prepareCommentImage(raw []byte, fileName string, pasted bool) (*draftImage, error) {
 	if len(raw) == 0 {
-		return nil, errors.New("图片内容为空")
+		return nil, errors.New("Image is empty")
 	}
 	cfg, format, err := image.DecodeConfig(bytes.NewReader(raw))
 	if err != nil {
-		return nil, errors.New("不支持的图片格式，请选择 JPG、PNG、WebP 或 GIF")
+		return nil, errors.New("Unsupported image format. Choose JPG, PNG, WebP or GIF")
 	}
 	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > commentMaxImgEdge || cfg.Height > commentMaxImgEdge {
-		return nil, fmt.Errorf("图片尺寸超出限制（%d×%d）", cfg.Width, cfg.Height)
+		return nil, fmt.Errorf("Image dimensions exceed the limit (%d×%d)", cfg.Width, cfg.Height)
 	}
 	if fileName == "" {
 		fileName = "comment.jpg"
@@ -548,7 +548,7 @@ func prepareCommentImage(raw []byte, fileName string, pasted bool) (*draftImage,
 
 	src, _, err := image.Decode(bytes.NewReader(raw))
 	if err != nil {
-		return nil, errors.New("图片解码失败")
+		return nil, errors.New("Failed to decode image")
 	}
 	type attempt struct {
 		edge    int
@@ -586,7 +586,7 @@ func prepareCommentImage(raw []byte, fileName string, pasted bool) (*draftImage,
 			}, nil
 		}
 	}
-	return nil, errors.New("图片超过 10MB，压缩后仍超出抖音限制")
+	return nil, errors.New("Image is over 10MB and still exceeds Douyin's limit after compression")
 }
 
 func (a *app) sendComment(sh *sheet) {
@@ -609,7 +609,7 @@ func (a *app) sendComment(sh *sheet) {
 		return
 	}
 	if utf8.RuneCountInString(text) > commentMaxChars {
-		sh.draft.err = fmt.Sprintf("评论最多 %d 字", commentMaxChars)
+		sh.draft.err = fmt.Sprintf("Comments can be at most %d characters", commentMaxChars)
 		return
 	}
 
@@ -637,7 +637,7 @@ func (a *app) sendComment(sh *sheet) {
 			if upload == nil {
 				a.post(func() {
 					sh.draft.sending = false
-					sh.draft.err = "当前无法上传图片"
+					sh.draft.err = "Cannot upload images right now"
 				})
 				return
 			}
@@ -685,19 +685,19 @@ func (a *app) sendComment(sh *sheet) {
 					a.openTikTokLogin()
 					sh.draft.err = err.Error()
 				case errors.Is(err, tiktok.ErrVerify):
-					sh.draft.err = "TikTok 需要完成验证，验证后请再点发送"
+					sh.draft.err = "TikTok needs verification. Click Send again after verifying"
 					a.verifyTikTok(videoID, func() {
-						sh.draft.err = "验证已完成，请再点发送"
+						sh.draft.err = "Verification done. Click Send again"
 					})
 				case errors.Is(err, dy.ErrNeedLogin):
 					a.signedIn = false
 					a.openLogin()
 					sh.draft.err = err.Error()
 				case errors.Is(err, dy.ErrVerify):
-					sh.draft.err = "需要完成验证，验证后请再点发送"
+					sh.draft.err = "Verification needed. Click Send again after verifying"
 					a.verify("/aweme/v1/web/comment/list/?device_platform=webapp&aid=6383&channel=channel_pc_web&aweme_id="+videoID+
 						"&cursor=0&count=20&item_type=0&insert_ids=&whale_cut_token=&cut_version=1&rcFT=", func() {
-						sh.draft.err = "验证已完成，请再点发送"
+						sh.draft.err = "Verification done. Click Send again"
 					})
 				default:
 					sh.draft.err = err.Error()
@@ -756,7 +756,7 @@ func (a *app) sendComment(sh *sheet) {
 					}
 				}
 			}
-			a.toast = "评论已发送"
+			a.toast = "Comment sent"
 		})
 	}()
 }

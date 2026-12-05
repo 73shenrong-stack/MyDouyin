@@ -261,7 +261,7 @@ func (s *stubYTService) PollDeviceLogin(ctx context.Context, deviceCode string) 
 	s.hasSession = true
 	s.account = acc
 	s.mu.Unlock()
-	return yt.DeviceAuthPollResult{Status: yt.DeviceAuthSuccess, Message: "登录成功", Account: acc}, nil
+	return yt.DeviceAuthPollResult{Status: yt.DeviceAuthSuccess, Message: "Login successful", Account: acc}, nil
 }
 
 func (s *stubYTService) Logout() error {
@@ -673,7 +673,7 @@ func TestYTProxyPropagationAndDeviceOAuthLogin(t *testing.T) {
 			case <-allowSuccess:
 				return yt.DeviceAuthPollResult{
 					Status:  yt.DeviceAuthSuccess,
-					Message: "登录成功",
+					Message: "Login successful",
 					Account: yt.Account{Name: "YouTube Tester", Handle: "@yttester"},
 				}, nil
 			default:
@@ -726,7 +726,7 @@ func TestYTProxyPropagationAndDeviceOAuthLogin(t *testing.T) {
 	waitYTPost(t, a, tt, func() bool {
 		return a.yt.loginOpen && a.yt.authUserCode == "ABC-DEF-GHI" && a.yt.authQRBmp != nil
 	})
-	if err := tt.Click("一键前往浏览器登录"); err != nil {
+	if err := tt.Click("Log in via browser in one click"); err != nil {
 		t.Fatalf("click 一键前往浏览器登录: %v", err)
 	}
 	waitYTPost(t, a, tt, func() bool {
@@ -954,7 +954,7 @@ func TestYTWatchBelowStageScrollAndStageHeight(t *testing.T) {
 	if a.yt.player.descOpen {
 		t.Fatal("expected description collapsed initially")
 	}
-	if err := tt.Click("简介"); err != nil {
+	if err := tt.Click("Description"); err != nil {
 		t.Fatalf("click 简介: %v", err)
 	}
 	tt.Frame()
@@ -963,7 +963,7 @@ func TestYTWatchBelowStageScrollAndStageHeight(t *testing.T) {
 		t.Fatal("expected description expanded after clicking 简介")
 	}
 
-	subRect, ok := tt.Find("简介")
+	subRect, ok := tt.Find("Description")
 	if !ok {
 		t.Fatalf("expected the description under the stage, texts=%q", tt.Texts())
 	}
@@ -994,7 +994,7 @@ func TestYTWatchBelowStageScrollAndStageHeight(t *testing.T) {
 	// Scroll back to top and collapse by clicking the description again.
 	a.yt.player.belowScroll.Y = 0
 	tt.Frame()
-	if err := tt.Click("简介"); err != nil {
+	if err := tt.Click("Description"); err != nil {
 		t.Fatalf("click 简介: %v", err)
 	}
 	tt.Frame()
@@ -1042,7 +1042,7 @@ func TestYTProgressBarClickSeeks(t *testing.T) {
 	a.ytOpenVideo(yt.Video{ID: "M7lc1UVf-VE"})
 	waitYTPost(t, a, tt, func() bool { return a.yt.player.pl.vp != nil })
 
-	if err := tt.Click("进度"); err != nil {
+	if err := tt.Click("Progress"); err != nil {
 		t.Fatal(err)
 	}
 	if len(fp.seeks) != 1 || (fp.seeks[0]-500*time.Second).Abs() > 5*time.Second {
@@ -1117,7 +1117,7 @@ func TestYTSignInRefusalOffersVerify(t *testing.T) {
 			a.ytOpenVideo(yt.Video{ID: "M7lc1UVf-VE"})
 			waitYTPost(t, a, tt, func() bool { return a.yt.player.errMsg != "" })
 			tt.Frame()
-			if got := tt.HasText("登录验证"); got != tc.verify {
+			if got := tt.HasText("Login verification"); got != tc.verify {
 				t.Fatalf("登录验证 shown = %v, want %v; texts %q", got, tc.verify, tt.Texts())
 			}
 		})
@@ -1160,13 +1160,13 @@ func TestYTSeekShowsSpinnerUntilVideoPlaysOn(t *testing.T) {
 	a.switchMode(modeYouTube)
 	a.ytOpenVideo(yt.Video{ID: "M7lc1UVf-VE"})
 	waitYTPost(t, a, tt, func() bool { return a.yt.player.pl.vp != nil })
-	spinner := func() bool { _, ok := tt.Find("正在缓冲"); return ok }
+	spinner := func() bool { _, ok := tt.Find("Buffering"); return ok }
 
 	tt.Advance(time.Second)
 	if spinner() {
 		t.Fatal("a video waiting for its first picture shows the spinner")
 	}
-	if err := tt.Click("进度"); err != nil {
+	if err := tt.Click("Progress"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Advance(100 * time.Millisecond)
@@ -1493,7 +1493,7 @@ func TestYTDownloadOptionsAndResumeFromList(t *testing.T) {
 	const videoID = "dQw4w9WgXcQ"
 	stub := a.yt.svc.(*stubYTService)
 	ws, _ := stub.Watch(t.Context(), videoID)
-	ws.Detail.Video = yt.Video{ID: videoID, Title: "下载测试", Cover: "https://example.test/cover", Author: "频道"}
+	ws.Detail.Video = yt.Video{ID: videoID, Title: "下载测试", Cover: "https://example.test/cover", Author: "Channels"}
 	ws.Subtitles = []yt.SubtitleTrack{{Name: "中文", Lang: "zh", BaseURL: "https://example.test/subtitle"}}
 	svc := downloadYTService{stub, ws}
 	a.yt.svc = svc
@@ -1517,16 +1517,16 @@ func TestYTDownloadOptionsAndResumeFromList(t *testing.T) {
 		}
 		tt.Frame()
 	}
-	click(tt, "下载")
-	click(tt, "画质")
+	click(tt, "Download")
+	click(tt, "Quality")
 	click(tt, "720p")
-	click(tt, "同时下载封面")
-	click(tt, "字幕")
+	click(tt, "Also download the cover")
+	click(tt, "Subtitles")
 	click(tt, "1. 中文")
-	click(tt, "开始下载")
+	click(tt, "Start download")
 	waitYTPost(t, a, tt, func() bool { return tt.HasText("下载中 50%") })
-	click(tt, "暂停")
-	waitYTPost(t, a, tt, func() bool { return tt.HasText("待续传") })
+	click(tt, "Pause")
+	waitYTPost(t, a, tt, func() bool { return tt.HasText("Waiting to resume") })
 
 	a2, tt2, _ := ytPlayerHarness(t, path, nil, nil)
 	a2.yt.svc = svc
@@ -1537,9 +1537,9 @@ func TestYTDownloadOptionsAndResumeFromList(t *testing.T) {
 		return os.Rename(dst+".part", dst)
 	}
 	tt2.Frame()
-	click(tt2, "下载列表")
-	click(tt2, "继续下载")
-	waitYTPost(t, a2, tt2, func() bool { return tt2.HasText("已完成") })
+	click(tt2, "Download list")
+	click(tt2, "Resume download")
+	waitYTPost(t, a2, tt2, func() bool { return tt2.HasText("Completed") })
 	if _, err := os.Stat(filepath.Join(dir, "YouTube-频道-"+videoID+"-720p.jpg")); err != nil {
 		t.Fatal(err)
 	}
@@ -1601,14 +1601,14 @@ func TestYTDefaultTheaterOpensWithoutSidePanel(t *testing.T) {
 	if !a.theater {
 		t.Fatal("默认剧场模式 should open the video in 剧场")
 	}
-	if _, ok := tt.Find("收起侧栏"); ok {
+	if _, ok := tt.Find("Collapse sidebar"); ok {
 		t.Fatal("剧场 should open with the side panel shut")
 	}
-	if err := tt.Click("展开栏"); err != nil {
+	if err := tt.Click("Expand panel"); err != nil {
 		t.Fatalf("剧场 needs a way to the side panel: %v (texts %q)", err, tt.Texts())
 	}
 	tt.Frame()
-	if _, ok := tt.Find("收起侧栏"); !ok {
+	if _, ok := tt.Find("Collapse sidebar"); !ok {
 		t.Fatal("展开栏 should open the side panel")
 	}
 
@@ -1617,7 +1617,7 @@ func TestYTDefaultTheaterOpensWithoutSidePanel(t *testing.T) {
 	if a.theater || !a.ytTheater {
 		t.Fatalf("Escape leaves 剧场 but keeps the default: theater %v, default %v", a.theater, a.ytTheater)
 	}
-	if _, ok := tt.Find("收起侧栏"); !ok {
+	if _, ok := tt.Find("Collapse sidebar"); !ok {
 		t.Fatal("out of 剧场 the side panel comes back for a wide window")
 	}
 

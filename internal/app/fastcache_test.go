@@ -20,7 +20,7 @@ import (
 func TestOrbitFastCacheSavesUnseenRingAndRestoresInstantly(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	orbitPage := &page{title: "精选", grid: true}
+	orbitPage := &page{title: "Featured", grid: true}
 	for i := range 16 {
 		orbitPage.list = append(orbitPage.list, &slot{
 			v: dy.Video{ID: fmt.Sprintf("v%d", i), Desc: fmt.Sprintf("视频 %d", i)},
@@ -46,7 +46,7 @@ func TestOrbitFastCacheSavesUnseenRingAndRestoresInstantly(t *testing.T) {
 	// Next launch loads the unseen second ring (v8..v15) immediately.
 	next := &app{
 		cacheDir:   dir,
-		orbitPicks: &page{title: "精选", grid: true},
+		orbitPicks: &page{title: "Featured", grid: true},
 		orbit:      orbitState{source: orbitPicks},
 	}
 	next.loadOrbitCache()

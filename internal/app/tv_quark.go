@@ -20,11 +20,11 @@ type tvPanProvider struct {
 }
 
 var tvPanProviders = []tvPanProvider{
-	{id: "quark", name: "夸克网盘", loginURL: "https://pan.quark.cn/", domain: "quark.cn", required: []string{"__pus", "__puus"}},
-	{id: "baidu", name: "百度网盘", loginURL: "https://pan.baidu.com/", domain: "baidu.com", required: []string{"BDUSS"}},
-	{id: "uc", name: "UC网盘", loginURL: "https://drive.uc.cn/", domain: "uc.cn", required: []string{"__pus", "__puus"}},
-	{id: "pan115", name: "115网盘", loginURL: "https://115.com/", domain: "115.com", required: []string{"UID", "CID", "SEID"}},
-	{id: "config", name: "全部网盘配置", loginURL: "http://127.0.0.1:9978/proxy?do=pan&action=config"},
+	{id: "quark", name: "Quark Drive", loginURL: "https://pan.quark.cn/", domain: "quark.cn", required: []string{"__pus", "__puus"}},
+	{id: "baidu", name: "Baidu Drive", loginURL: "https://pan.baidu.com/", domain: "baidu.com", required: []string{"BDUSS"}},
+	{id: "uc", name: "UC Drive", loginURL: "https://drive.uc.cn/", domain: "uc.cn", required: []string{"__pus", "__puus"}},
+	{id: "pan115", name: "115 Drive", loginURL: "https://115.com/", domain: "115.com", required: []string{"UID", "CID", "SEID"}},
+	{id: "config", name: "All cloud-drive configs", loginURL: "http://127.0.0.1:9978/proxy?do=pan&action=config"},
 }
 
 func tvPanProviderByID(id string) tvPanProvider {
@@ -65,7 +65,7 @@ func tvDetectPanProvider(msg string) string {
 // fresh login (clearing existing cookies first) rather than reusing the same one.
 func tvNeedsPanRelogin(msg string) bool {
 	lower := strings.ToLower(msg)
-	for _, kw := range []string{"空间不足", "容量不足", "容量已满", "空间已满", "已失效", "过期", "expired", "重新登录"} {
+	for _, kw := range []string{"Insufficient space", "Insufficient capacity", "Capacity full", "Space full", "Expired", "Expired", "expired", "Log in again"} {
 		if strings.Contains(lower, kw) {
 			return true
 		}
@@ -133,7 +133,7 @@ func (a *app) tvResetAndOpenPanLogin(providerID string) {
 			t.state = st
 		}
 	}
-	a.toast = "正在清理旧的 " + p.name + " 登录态…"
+	a.toast = "Clearing old " + p.name + " login state…"
 	go func() {
 		if cs, err := siteCookies(p.domain); err == nil {
 			for _, ck := range cs {
@@ -150,7 +150,7 @@ func (a *app) tvResetAndOpenPanLogin(providerID string) {
 				return
 			}
 			a.tvOpenPanLogin(p.id)
-			a.toast = "已清除旧登录态，请登录新的 " + p.name + " 账号"
+			a.toast = "Old login state cleared. Log in to the new " + p.name + " account"
 		})
 	}()
 }
@@ -161,11 +161,11 @@ func (a *app) tvResetAndOpenPanLogin(providerID string) {
 func (a *app) tvOpenPanLogin(providerID string) {
 	t := a.ensureTV()
 	if a.win == nil {
-		a.toast = "当前窗口不支持内置网页登录"
+		a.toast = "This window doesn't support the built-in web login"
 		return
 	}
 	if t.quarkAuth() == nil {
-		a.toast = "当前客户端不支持自动写入网盘 Cookie"
+		a.toast = "This client doesn't support writing cloud-drive cookies automatically"
 		return
 	}
 	p := tvPanProviderByID(providerID)
@@ -181,7 +181,7 @@ func (a *app) tvOpenPanLogin(providerID string) {
 		})
 		if err != nil {
 			t.panLoginOpen = false
-			a.toast = "打开内置登录页失败：" + err.Error()
+			a.toast = "Failed to open the built-in login page: " + err.Error()
 			return
 		}
 		t.panWV = wv
@@ -263,11 +263,11 @@ func (a *app) tvSyncCurrentPanCookies() {
 	}
 	cs, err := siteCookies(p.domain)
 	if err != nil {
-		t.panErr = "读取 Cookie 失败：" + err.Error()
+		t.panErr = "Failed to read cookie: " + err.Error()
 		return
 	}
 	if !hasAllCookies(cs, p.required) {
-		t.panErr = "尚未检测到 " + p.name + " 登录态，请先在下方网页完成登录"
+		t.panErr = "Not yet detected " + p.name + " login state. Finish logging in on the web page below first"
 		return
 	}
 	a.tvPushPanCookie(p, formatMygoCookies(cs))
@@ -303,7 +303,7 @@ func (a *app) tvPushPanCookie(p tvPanProvider, cookie string) {
 				return
 			}
 			a.tvClosePanLogin()
-			a.toast = p.name + " Cookie 已统一同步到所有 T3 源，正在重试播放"
+			a.toast = p.name + " cookie was synced to all T3 sources; retrying playback"
 			if t.player != nil && t.player.errMsg != "" {
 				a.tvRetry(t.player)
 			}
@@ -360,27 +360,27 @@ func (a *app) tvPanLoginOverlay(c *ui.Context, t *tvApp) {
 			if t.panErr != "" {
 				ui.Text(c, t.panErr).FontSize(12).TextColor(pal.accent).SingleLine()
 			} else if cur.domain == "" {
-				ui.Text(c, "支持移动/迅雷/123/天翼及网盘排序").FontSize(12).TextColor(pal.muted).SingleLine()
+				ui.Text(c, "Supports China Mobile/Xunlei/123/Tianyi and drive sorting").FontSize(12).TextColor(pal.muted).SingleLine()
 			} else {
-				ui.Text(c, "登录成功后自动写入 Cookie").FontSize(12).TextColor(pal.muted).SingleLine()
+				ui.Text(c, "Cookie is written automatically after a successful login").FontSize(12).TextColor(pal.muted).SingleLine()
 			}
 			if cur.domain != "" {
-				if a.rrPill(c, "tv-pan-relogin", "切换账号", false) && !t.panSaving {
+				if a.rrPill(c, "tv-pan-relogin", "Switch account", false) && !t.panSaving {
 					a.tvResetAndOpenPanLogin(cur.id)
 				}
-				syncLabel := "同步 Cookie"
+				syncLabel := "Sync cookie"
 				if t.panSaving {
-					syncLabel = "写入中…"
+					syncLabel = "Writing…"
 				}
 				if tvPrimaryButton(c, "tv-pan-sync", syncLabel, 30) && !t.panSaving {
 					a.tvSyncCurrentPanCookies()
 				}
 			} else {
-				if tvPrimaryButton(c, "tv-pan-done", "完成并重试", 30) {
+				if tvPrimaryButton(c, "tv-pan-done", "Done, retry", 30) {
 					a.tvSyncCurrentPanCookies()
 				}
 			}
-			if a.rrPill(c, "tv-pan-close", "关闭", false) {
+			if a.rrPill(c, "tv-pan-close", "Close", false) {
 				a.tvClosePanLogin()
 			}
 		})

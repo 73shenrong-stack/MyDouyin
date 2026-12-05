@@ -17,7 +17,7 @@ import (
 var subSizes = []struct {
 	label string
 	scale float32
-}{{"小", 0.8}, {"标准", 1}, {"大", 1.25}, {"特大", 1.5}}
+}{{"Small", 0.8}, {"Standard", 1}, {"Large", 1.25}, {"Extra large", 1.5}}
 
 func (a *app) subtitleScale() float32 {
 	for _, s := range subSizes {
@@ -37,11 +37,11 @@ func (a *app) subtitleFont(h float32) float32 {
 // subtitleSizeRow picks 字幕大小 at the foot of a subtitle menu.
 func (a *app) subtitleSizeRow(c *ui.Context, key string) {
 	ui.Box(c).FillWidth().Height(1).Margin(3, 0, 3, 0).Background(ui.RGBA(255, 255, 255, 0.12))
-	ui.Row(c.Key(key)).Gap(3).Justify(ui.Center).Role(ui.RoleRadioGroup).Label("字幕大小").Children(func() {
+	ui.Row(c.Key(key)).Gap(3).Justify(ui.Center).Role(ui.RoleRadioGroup).Label("Subtitle size").Children(func() {
 		cur := a.subtitleScale()
 		for _, s := range subSizes {
 			on := s.scale == cur
-			b := ui.ButtonBase(c.Key(key + ":" + s.label)).Role(ui.RoleRadio).Checked(on).Label("字幕大小：" + s.label).
+			b := ui.ButtonBase(c.Key(key + ":" + s.label)).Role(ui.RoleRadio).Checked(on).Label("Subtitle size: " + s.label).
 				Height(26).PaddingX(8).Radius(6).Center().FocusRing(false)
 			if on || b.Hovered() || b.FocusVisible() {
 				b.Background(vid.press)
@@ -217,7 +217,7 @@ func (a *app) toggleDescTranslation(s *slot) {
 		}
 	}
 	if fn == nil {
-		a.toast = "翻译服务暂不可用"
+		a.toast = "Translation service is unavailable right now"
 		return
 	}
 	s.descTranslating = true
@@ -227,7 +227,7 @@ func (a *app) toggleDescTranslation(s *slot) {
 		a.post(func() {
 			s.descTranslating = false
 			if err != nil {
-				a.toast = "翻译失败：" + err.Error()
+				a.toast = "Translation failed: " + err.Error()
 				return
 			}
 			s.descTrans = translated
@@ -259,7 +259,7 @@ func (a *app) toggleCommentTranslation(sh *sheet, cm dy.Comment) {
 		fn = a.tt.TranslateText
 	}
 	if fn == nil {
-		a.toast = "翻译服务暂不可用"
+		a.toast = "Translation service is unavailable right now"
 		return
 	}
 	if sh.trans == nil {
@@ -273,7 +273,7 @@ func (a *app) toggleCommentTranslation(sh *sheet, cm dy.Comment) {
 		a.post(func() {
 			t.busy = false
 			if err != nil {
-				a.toast = "翻译失败：" + err.Error()
+				a.toast = "Translation failed: " + err.Error()
 				return
 			}
 			t.text, t.show = translated, true
@@ -348,27 +348,27 @@ func (a *app) subtitleMenu(c *ui.Context, s *slot) {
 		return
 	}
 	hasTikTokSubs := a.isTikTok() && s.v.Live == nil && len(s.v.Subtitles) > 0
-	label := "字幕"
+	label := "Subtitles"
 	active := false
 	switch {
 	case a.aiSub.on:
-		label, active = "AI 字幕", true
+		label, active = "AI subtitles", true
 	case hasTikTokSubs && a.subtitlesOff:
-		label = "字幕关"
+		label = "Subtitles off"
 	case hasTikTokSubs && !a.subTranslateOff:
-		label, active = "中文字幕", true
+		label, active = "Chinese subtitles", true
 	case hasTikTokSubs:
 		active = true
 	}
 	b := chip(c.Key("subtitle"), label, active)
-	b.Label("字幕：" + label)
+	b.Label("Subtitles: " + label)
 	if b.Clicked() {
 		a.subtitleOpen = !a.subtitleOpen
 	}
 	key := a.slotAISubKey(s)
 	barMenu(c, "subtitle-menu", b, &a.subtitleOpen, 184, func() {
 		offActive := !a.aiSub.on && (!hasTikTokSubs || a.subtitlesOff)
-		if choice(c, "关闭字幕", offActive).Clicked() {
+		if choice(c, "Turn off subtitles", offActive).Clicked() {
 			a.subtitleOpen = false
 			a.setAISubEnabled(false, key)
 			if hasTikTokSubs {
@@ -376,7 +376,7 @@ func (a *app) subtitleMenu(c *ui.Context, s *slot) {
 			}
 		}
 		if hasTikTokSubs {
-			if choice(c, "自动译为中文", !a.aiSub.on && !a.subtitlesOff && !a.subTranslateOff).Clicked() {
+			if choice(c, "Auto-translate to Chinese", !a.aiSub.on && !a.subtitlesOff && !a.subTranslateOff).Clicked() {
 				a.subtitleOpen = false
 				a.setAISubEnabled(false, key)
 				a.subtitlesOff = false

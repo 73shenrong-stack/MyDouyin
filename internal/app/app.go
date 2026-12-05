@@ -377,8 +377,8 @@ type app struct {
 	dmSprites      dmSpriteCache           // cached GPU canvases for flying bullet comments
 	dmSettingsOpen bool                    // the bar's danmaku style popover
 
-	quality     string  // the definition chosen, "" or "智能" for Douyin's pick
-	liveQuality string  // the live room definition chosen, "" or "智能" for live default
+	quality     string  // the definition chosen, "" or "Smart" for Douyin's pick
+	liveQuality string  // the live room definition chosen, "" or "Smart" for live default
 	ytQuality   int     // MyYouTube's 固定画质: the height each video starts at, 0 for 自动 (#128)
 	ytTheater   bool    // MyYouTube opens videos in 剧场, as its 剧场 button last left it (#130)
 	volume      float64 // 0 to 1
@@ -635,7 +635,7 @@ func (a *app) openChat(d *dms, i int) {
 // playShare opens what a message shares: at once once read, else when it is.
 func (a *app) playShare(d *dms, s dy.Share) {
 	if v := d.works[s.ID]; v.ID != "" {
-		a.open(&page{title: "视频", done: true, list: []*slot{{v: v}}})
+		a.open(&page{title: "Videos", done: true, list: []*slot{{v: v}}})
 		return
 	}
 	a.openVideoByID(s.ID, a.c.Video)
@@ -686,7 +686,7 @@ func (a *app) moreNotes() {
 }
 
 // mineTabs are 我的's tabs, in order.
-var mineTabs = []string{"作品", "喜欢", "收藏", "观看历史", "稍后再看"}
+var mineTabs = []string{"Posts", "Likes", "Favorites", "Watch History", "Watch Later"}
 
 // isMine tells whether p is one of 我的's tabs.
 func (a *app) isMine(p *page) bool {
@@ -705,7 +705,7 @@ func (a *app) isMine(p *page) bool {
 func (a *app) showMine(name string) {
 	if p := a.mine[name]; p != nil {
 		a.mineTab = name
-		if name == "观看历史" && a.pages[0] != p {
+		if name == "Watch History" && a.pages[0] != p {
 			a.freshHistory()
 		}
 		from := a.mineFrom // a tab of 我的 pressed in it keeps where 我的 came from
@@ -742,16 +742,16 @@ func (a *app) backMine() {
 // every word of query, paging through it from the top on a pager of its
 // own, so that 观看历史 itself stays as it was scrolled (#61).
 func (a *app) findInHistory(query string) {
-	h := a.mine["观看历史"]
+	h := a.mine["Watch History"]
 	words := strings.Fields(strings.ToLower(query))
 	if h == nil || h.restart == nil || len(words) == 0 {
 		return
 	}
-	q := &page{title: "观看历史里的「" + strings.Join(strings.Fields(query), " ") + "」", grid: true, covers: h.covers}
+	q := &page{title: "Watch history for “" + strings.Join(strings.Fields(query), " ") + "”", grid: true, covers: h.covers}
 	q.next = historyMatches(h.restart(), words, func(n int) {
 		a.post(func() {
 			if q.fetching {
-				q.msg = fmt.Sprintf("已找过 %d 条观看记录…", n)
+				q.msg = fmt.Sprintf("Searched %d history records…", n)
 			}
 		})
 	})
@@ -790,7 +790,7 @@ func historyMatches(src dy.Pager[dy.Video], words []string, scanned func(int)) d
 func (a *app) showTab(id int) {
 	p := a.tabPages[id]
 	if p == nil {
-		p = picksPage(a.c, "精选", id)
+		p = picksPage(a.c, "Featured", id)
 		a.tabPages[id] = p
 	}
 	a.tab, a.picks = id, p
@@ -800,7 +800,7 @@ func (a *app) showTab(id int) {
 // like likes s's video, or takes the like back: at once on screen, then on
 // Douyin, the screen put back if Douyin did not take it.
 func (a *app) like(s *slot) {
-	a.write(s, &s.liking, &s.v.Liked, &s.v.Likes, a.setLiked, "点赞")
+	a.write(s, &s.liking, &s.v.Liked, &s.v.Likes, a.setLiked, "Like")
 }
 
 // collect saves s's video (收藏), or takes it out, as like does; save is
@@ -810,7 +810,7 @@ func (a *app) collect(s *slot) {
 		return
 	}
 	save, v := a.setSaved, s.v
-	a.write(s, &s.saving, &s.v.Saved, &s.v.Collects, func(_ string, on bool) error { return save(v, on) }, "收藏")
+	a.write(s, &s.saving, &s.v.Saved, &s.v.Collects, func(_ string, on bool) error { return save(v, on) }, "Favorites")
 }
 
 func (a *app) douyinFollowingUser(secUID string) dy.User {
@@ -912,13 +912,13 @@ func (a *app) toggleFollow(secUID, uid, name string, fallback int) {
 					delete(a.followState, secUID)
 				}
 				a.adjustProfileFollowers(secUID, -step)
-				a.toast = onOff(want, "关注", "取消关注") + "没成功：" + err.Error()
+				a.toast = onOff(want, "Follow", "Unfollow") + " failed: " + err.Error()
 				switch {
 				case errors.Is(err, tiktok.ErrNeedLogin):
 					a.signedIn = false
 					a.openTikTokLogin()
 				case errors.Is(err, dy.ErrNeedLogin):
-					a.recheckLogin(onOff(want, "关注", "取消关注"))
+					a.recheckLogin(onOff(want, "Follow", "Unfollow"))
 				}
 				return
 			}
@@ -931,12 +931,12 @@ func (a *app) toggleFollow(secUID, uid, name string, fallback int) {
 					a.followConfirmation = followConfirmation{video, a.clockNow().Add(followConfirmationTime)}
 				}
 				if name != "" {
-					a.toast = "已关注 " + name
+					a.toast = "Following " + name
 				} else {
-					a.toast = "已关注"
+					a.toast = "Following"
 				}
 			} else {
-				a.toast = "已取消关注"
+				a.toast = "Unfollowed"
 			}
 			// 关注's list has changed: fetched now, or as 关注 is next entered.
 			if a.isTikTok() == isTT {
@@ -978,7 +978,7 @@ func (a *app) write(s *slot, busy, on *bool, n *int, send func(string, bool) err
 			*busy = false
 			if err != nil {
 				*on, *n = !want, *n-step
-				a.toast = onOff(want, "", "取消") + what + "没成功：" + err.Error()
+				a.toast = onOff(want, "", "Cancel") + what + " failed: " + err.Error()
 				switch {
 				case errors.Is(err, tiktok.ErrNeedLogin):
 					a.signedIn = false
@@ -986,7 +986,7 @@ func (a *app) write(s *slot, busy, on *bool, n *int, send func(string, bool) err
 				case errors.Is(err, tiktok.ErrVerify):
 					a.verifyTikTok(id, nil)
 				case errors.Is(err, dy.ErrNeedLogin):
-					a.recheckLogin(onOff(want, "", "取消") + what)
+					a.recheckLogin(onOff(want, "", "Cancel") + what)
 				}
 			}
 		})
@@ -1038,7 +1038,7 @@ func (a *app) toggleCommentLike(sh *sheet, id string, reply bool) {
 			if cm := sh.find(id); cm != nil { // the list may have grown meanwhile: find it again
 				cm.Liked, cm.Likes = !want, cm.Likes-step
 			}
-			a.toast = onOff(want, "", "取消") + "赞评论没成功：" + err.Error()
+			a.toast = onOff(want, "", "Cancel") + "Liking the comment failed: " + err.Error()
 			switch {
 			case errors.Is(err, tiktok.ErrNeedLogin):
 				a.signedIn = false
@@ -1046,7 +1046,7 @@ func (a *app) toggleCommentLike(sh *sheet, id string, reply bool) {
 			case errors.Is(err, tiktok.ErrVerify):
 				a.verifyTikTok(video, nil)
 			case errors.Is(err, dy.ErrNeedLogin):
-				a.recheckLogin(onOff(want, "", "取消") + "赞评论")
+				a.recheckLogin(onOff(want, "", "Cancel") + "Like comment")
 			}
 		})
 	}()
@@ -1065,7 +1065,7 @@ func (a *app) recheckLogin(what string) {
 
 func (a *app) applyLoginRecheck(what string, st loginCheck) {
 	if st != loginCheckInvalid {
-		a.toast = what + "没成功：抖音没接受，登录还在，请稍后再试"
+		a.toast = what + "Failed: Douyin did not accept it. You're still logged in; try again later"
 		return
 	}
 	a.signedIn = false
@@ -1084,7 +1084,7 @@ func (a *app) loadShareFriends() {
 		a.post(func() {
 			a.shareLoading = false
 			if err != nil {
-				a.shareMsg = "朋友列表没载入：" + err.Error()
+				a.shareMsg = "Friend list failed to load: " + err.Error()
 				return
 			}
 			a.shareFriends, a.shareMsg = us, ""
@@ -1122,7 +1122,7 @@ func (a *app) shareTo(v dy.Video, u dy.Sharee) {
 		a.post(func() {
 			if err != nil {
 				delete(a.shared, key)
-				a.toast = "没分享给" + u.Name + "：" + err.Error()
+				a.toast = "Not shared with " + u.Name + ": " + err.Error()
 				return
 			}
 			a.shared[key] = "done"
@@ -1274,10 +1274,10 @@ func (a *app) toggleLater(v dy.Video) {
 			delete(a.laterBusy, v.ID)
 			if err != nil {
 				a.later[v.ID] = !on
-				a.toast = onOff(on, "加入", "移出") + "稍后再看没成功：" + err.Error()
+				a.toast = onOff(on, "Join", "Remove") + "Watch Later failed: " + err.Error()
 				return
 			}
-			a.toast = onOff(on, "已加入稍后再看", "已移出稍后再看")
+			a.toast = onOff(on, "Added to Watch Later", "Removed from Watch Later")
 		})
 	}()
 }
@@ -1290,7 +1290,7 @@ func (a *app) sendBullet(s *slot) {
 		return
 	}
 	if n := len([]rune(text)); n > 50 {
-		a.toast = fmt.Sprintf("弹幕最多 50 个字，现在 %d 个", n)
+		a.toast = fmt.Sprintf("Danmaku can be at most 50 characters; yours is %d", n)
 		return
 	}
 	at := s.at()
@@ -1307,10 +1307,10 @@ func (a *app) sendBullet(s *slot) {
 				if j := slices.Index(s.danmaku, d); j >= 0 {
 					s.danmaku = slices.Delete(s.danmaku, j, j+1)
 				}
-				a.toast = "弹幕没发出去：" + err.Error()
+				a.toast = "Danmaku was not sent: " + err.Error()
 				return
 			}
-			a.toast = "弹幕已发送"
+			a.toast = "Danmaku sent"
 		})
 	}()
 }
@@ -1337,7 +1337,7 @@ func (a *app) setPip(on bool) {
 		return
 	}
 	a.pip = mygo.NewWindow(mygo.WindowOptions{
-		Title:           "MyDouyin 小窗",
+		Title:           "MyDouyin Mini Window",
 		Width:           480,
 		Height:          270,
 		MinWidth:        240,
@@ -1396,9 +1396,9 @@ var seeThroughSteps = []float64{0, 0.2, 0.4, 0.6}
 
 func seeThroughLabel(v float64) string {
 	if v == 0 {
-		return "不透明"
+		return "Opaque"
 	}
-	return fmt.Sprintf("透明度 %d%%", int(math.Round(v*100)))
+	return fmt.Sprintf("Opacity %d%%", int(math.Round(v*100)))
 }
 
 // setSeeThrough makes the windows on top v see-through, in tenths, for
@@ -1425,7 +1425,7 @@ func (a *app) pickSeeThrough(v float64) {
 func (a *app) toggleAlwaysOnTop() {
 	a.alwaysOnTop = !a.alwaysOnTop
 	a.syncAlwaysOnTop()
-	a.toast = onOff(a.alwaysOnTop, "已置顶窗口，"+seeThroughKeyName+" 调透明度", "已取消置顶")
+	a.toast = onOff(a.alwaysOnTop, "Window pinned on top, "+seeThroughKeyName+" adjust opacity", "Unpinned")
 }
 
 // minSpeed and maxSpeed bound the speed; the menus' speeds are presets in it.
@@ -1600,10 +1600,10 @@ const (
 
 // sheetTabs are the tabs' labels, and what each says with no videos.
 var sheetTabs = [...]struct{ label, empty string }{
-	sheetTabComments: {"评论", ""},
-	sheetTabMix:      {"合集", "合集里还没有视频"},
-	sheetTabAuthor:   {"TA的作品", "还没有作品"},
-	sheetTabRelated:  {"相关推荐", "没有相关推荐"},
+	sheetTabComments: {"Comments", ""},
+	sheetTabMix:      {"Collection", "No videos in this collection yet"},
+	sheetTabAuthor:   {"Their posts", "No posts yet"},
+	sheetTabRelated:  {"Related", "No related recommendations"},
 }
 
 // sheetTabOrder is where each tab shows beside the video. TA的作品 leads,
@@ -1882,18 +1882,18 @@ func (a *app) moreReplies(th *thread) {
 				switch {
 				case errors.Is(err, tiktok.ErrVerify):
 					if th.verified {
-						th.msg = "验证过了，TikTok 仍限制回复加载，稍后可点「展开」重试"
+						th.msg = "Verified, but TikTok still limits loading replies. Click \"Expand\" to retry later"
 						th.verified = false
 					} else {
-						th.msg = "TikTok 需要验证，完成后会自动载入"
+						th.msg = "TikTok needs verification; it will load automatically once done"
 						a.verifyTikTok(th.video, func() { th.verified = true; a.moreReplies(th) })
 					}
 				case !errors.Is(err, dy.ErrVerify):
 				case th.verified: // passed, and held back still: asking again would only flash the verification
-					th.msg = "验证过了，抖音仍没给回复，稍后点「展开」再试"
+					th.msg = "Verified, but Douyin still returned no replies. Click \"Expand\" to try again later"
 					th.verified = false
 				default:
-					th.msg += "，完成后会自动载入"
+					th.msg += "; it will load automatically once done"
 					a.verify("/aweme/v1/web/comment/list/reply/?device_platform=webapp&aid=6383&channel=channel_pc_web&item_id="+th.video+
 						"&comment_id="+th.cid+"&cut_version=1&cursor=0&count=20&item_type=0", func() { th.verified = true; a.moreReplies(th) })
 				}
@@ -1937,7 +1937,7 @@ func (a *app) feedPager(sh *sheet, t sheetTab, start int64) dy.Pager[dy.Video] {
 // profile with no videos and no captcha to pass, past five minutes and a
 // new ttwid, while For You and the comments still load (#60, 2026-12-03).
 // Nothing the app asks gets them, so it says so, not TikTok's raw reply.
-const ttPostsHeldBack = "TikTok 暂时不让这台设备看 TA 的作品（TikTok 网页上也一样），稍后再试"
+const ttPostsHeldBack = "TikTok is not letting this device view their posts right now (same on the TikTok website). Try again later"
 
 // moreFeed loads the next page of tab t's videos, through the page playing
 // them once there is one.
@@ -2007,7 +2007,7 @@ func (a *app) playSheetVideo(sh *sheet, t sheetTab, i int) {
 		a.fill()
 		return
 	}
-	p := &page{title: "相关推荐", idx: i, next: f.next, done: f.done || f.next == nil, fetching: f.busy}
+	p := &page{title: "Related", idx: i, next: f.next, done: f.done || f.next == nil, fetching: f.busy}
 	if q := f.page; q != nil { // played before, from a page since left
 		p.next, p.done, p.fetching = q.next, q.done || q.next == nil, q.fetching
 	}
@@ -2016,7 +2016,7 @@ func (a *app) playSheetVideo(sh *sheet, t sheetTab, i int) {
 	}
 	switch t {
 	case sheetTabMix:
-		p.title = "合集：" + sh.v.Mix.Name
+		p.title = "Collection: " + sh.v.Mix.Name
 	case sheetTabAuthor:
 		p.title, p.authorID = "@"+sh.v.Author, sh.v.AuthorID
 	}
@@ -2030,7 +2030,7 @@ func (a *app) playSheetVideo(sh *sheet, t sheetTab, i int) {
 
 // openMix opens v's series, unless p is it already.
 func (a *app) openMix(p *page, v dy.Video) {
-	if title := "合集：" + v.Mix.Name; p.title != title {
+	if title := "Collection: " + v.Mix.Name; p.title != title {
 		a.open(&page{title: title, next: a.c.MixVideos(v.Mix.ID), grid: true})
 	}
 }
@@ -2049,19 +2049,19 @@ func (a *app) moreComments(sh *sheet) {
 				switch {
 				case errors.Is(err, tiktok.ErrVerify):
 					if sh.verified {
-						sh.msg = "验证过了，TikTok 仍限制评论加载，稍后可点「重试」或在设置中登录 TikTok"
+						sh.msg = "Verified, but TikTok still limits loading comments. Click \"Retry\" later or log in to TikTok in Settings"
 						sh.verified = false
 					} else if a.sheet == sh {
-						sh.msg = "TikTok 需要验证，完成后会自动载入"
+						sh.msg = "TikTok needs verification; it will load automatically once done"
 						a.verifyTikTok(sh.v.ID, func() { sh.verified = true; a.moreComments(sh) })
 					}
 				case !errors.Is(err, dy.ErrVerify):
 				case sh.verified:
-					sh.msg = "验证过了，抖音仍没给评论，稍后点「重试」再试"
+					sh.msg = "Verified, but Douyin still returned no comments. Click \"Retry\" later"
 					sh.verified = false
 				default:
 					if a.sheet == sh {
-						sh.msg += "，完成后会自动载入"
+						sh.msg += "; it will load automatically once done"
 						a.verify("/aweme/v1/web/comment/list/?device_platform=webapp&aid=6383&channel=channel_pc_web&aweme_id="+sh.v.ID+
 							"&cursor=0&count=20&item_type=0&insert_ids=&whale_cut_token=&cut_version=1&rcFT=", func() { sh.verified = true; a.moreComments(sh) })
 					}
@@ -2453,14 +2453,14 @@ func (a *app) more(p *page) {
 				case errors.Is(err, tiktok.ErrVerify) && p.authorID != "":
 					p.msg = ttPostsHeldBack
 				case errors.Is(err, tiktok.ErrNoSuchAPI): // asking again gets the same: stop, not retry each frame
-					p.msg, p.done = "TikTok 网页版已经没有这个列表的接口了，暂时看不了", true
+					p.msg, p.done = "The TikTok web version no longer has an API for this list, so it can't be viewed for now", true
 				case errors.Is(err, tiktok.ErrLiveList): // asking again only repeats it: stop, keeping the reason up
 					p.done = true
 				case !errors.Is(err, dy.ErrVerify) || p.verifyPath == "":
 				case p.verified: // passed, and held back still: asking again would only flash the verification
-					p.msg, p.verified = "验证过了，抖音仍没给结果，稍后再搜一次", false
+					p.msg, p.verified = "Verified, but Douyin still returned no results. Search again later", false
 				default:
-					p.msg += "，完成后会自动载入"
+					p.msg += "; it will load automatically once done"
 					a.verify(p.verifyPath, func() { p.verified = true; a.more(p) })
 				}
 				return
@@ -2500,11 +2500,11 @@ func (a *app) more(p *page) {
 			if added == 0 && !p.done && a.filters(p) && p.emptyBatches < maxEmptySkipBatches {
 				p.emptyBatches++
 				if p.emptyBatches == maxEmptySkipBatches {
-					what := "直播"
+					what := "Live"
 					if a.skipsAds(p) {
-						what = onOff(a.skipsLive(p), "直播和广告", "广告")
+						what = onOff(a.skipsLive(p), "Live streams and ads", "Ads")
 					}
-					p.msg = "接连几批都是" + what + "，已先停下。再点一次左侧栏可刷新"
+					p.msg = "The last several batches were all " + what + "; stopped for now. Click the sidebar item again to refresh"
 				}
 				if p.emptyBatches < maxEmptySkipBatches && (c == p || (c != nil && c.from == p) || (c != nil && a.isHome(c) && p == a.orbitSourcePage(a.orbit.source))) {
 					a.more(p)
@@ -2713,16 +2713,16 @@ func (a *app) loadAccount() {
 					list := func(title string, from func() dy.Pager[dy.Video]) *page {
 						return &page{title: title, next: from(), grid: true, restart: from, covers: portraitCovers}
 					}
-					posts := list("作品", func() dy.Pager[dy.Video] { return a.c.MyPosts(me.ID) })
+					posts := list("Posts", func() dy.Pager[dy.Video] { return a.c.MyPosts(me.ID) })
 					posts.authorID = me.ID
 					a.dySnap.mine = map[string]*page{
-						"作品":   posts,
-						"喜欢":   list("喜欢", func() dy.Pager[dy.Video] { return a.c.Liked(me.ID) }),
-						"收藏":   list("收藏", a.c.Collected),
-						"观看历史": list("观看历史", a.c.History),
-						"稍后再看": list("稍后再看", a.c.WatchLater),
+						"Posts":   posts,
+						"Likes":   list("Likes", func() dy.Pager[dy.Video] { return a.c.Liked(me.ID) }),
+						"Favorites":   list("Favorites", a.c.Collected),
+						"Watch History": list("Watch History", a.c.History),
+						"Watch Later": list("Watch Later", a.c.WatchLater),
 					}
-					a.dySnap.mineTab = "作品"
+					a.dySnap.mineTab = "Posts"
 				}
 				return
 			}
@@ -2740,16 +2740,16 @@ func (a *app) loadAccount() {
 				list := func(title string, from func() dy.Pager[dy.Video]) *page {
 					return &page{title: title, next: from(), grid: true, restart: from, covers: portraitCovers}
 				}
-				posts := list("作品", func() dy.Pager[dy.Video] { return a.c.MyPosts(me.ID) })
+				posts := list("Posts", func() dy.Pager[dy.Video] { return a.c.MyPosts(me.ID) })
 				posts.authorID = me.ID
 				a.mine = map[string]*page{
-					"作品":   posts,
-					"喜欢":   list("喜欢", func() dy.Pager[dy.Video] { return a.c.Liked(me.ID) }),
-					"收藏":   list("收藏", a.c.Collected),
-					"观看历史": list("观看历史", a.c.History),
-					"稍后再看": list("稍后再看", a.c.WatchLater),
+					"Posts":   posts,
+					"Likes":   list("Likes", func() dy.Pager[dy.Video] { return a.c.Liked(me.ID) }),
+					"Favorites":   list("Favorites", a.c.Collected),
+					"Watch History": list("Watch History", a.c.History),
+					"Watch Later": list("Watch Later", a.c.WatchLater),
 				}
-				a.mineTab = "作品"
+				a.mineTab = "Posts"
 			}
 		})
 	}()
@@ -2928,26 +2928,26 @@ func (a *app) save(s *slot) {
 	}
 	dir, err := downloadsDir()
 	if err != nil {
-		s.saved = "下载失败：" + err.Error()
+		s.saved = "Download failed: " + err.Error()
 		return
 	}
-	s.saved = "保存中…"
+	s.saved = "Saving…"
 	u := videoQuality(s.v, a.quality).URL
-	dst := filepath.Join(dir, fileName("抖音", s.v))
+	dst := filepath.Join(dir, fileName("Douyin", s.v))
 	download := a.c.Download
 	if a.isTikTok() && a.tt != nil {
 		dst = filepath.Join(dir, fileName("TikTok", s.v))
 		download = a.tt.Download
 	}
 	id := "save:" + dst
-	a.saveToasts = append(a.saveToasts, ui.Toast{ID: id, Title: "下载中…", Timeout: -1})
+	a.saveToasts = append(a.saveToasts, ui.Toast{ID: id, Title: "Downloading…", Timeout: -1})
 	go func() {
 		shown := ""
 		err := download(u, dst, func(done, total int64) {
 			if title := downloadProgress(done, total); title != shown {
 				shown = title
 				a.post(func() {
-					if s.saved == "保存中…" {
+					if s.saved == "Saving…" {
 						a.saveToasts = append(a.saveToasts, ui.Toast{ID: id, Title: title, Timeout: -1})
 					}
 				})
@@ -2955,9 +2955,9 @@ func (a *app) save(s *slot) {
 		})
 		a.post(func() {
 			if err != nil {
-				s.saved = "下载失败：" + err.Error()
+				s.saved = "Download failed: " + err.Error()
 			} else {
-				s.saved = "已存到 下载/" + filepath.Base(dst)
+				s.saved = "Saved to Downloads/" + filepath.Base(dst)
 			}
 			a.saveToasts = append(a.saveToasts, ui.Toast{ID: id, Title: s.saved})
 		})
@@ -2969,9 +2969,9 @@ func (a *app) save(s *slot) {
 func downloadProgress(done, total int64) string {
 	const mb = 1 << 20
 	if total <= 0 {
-		return fmt.Sprintf("下载中 %.0f MB", float64(done)/mb)
+		return fmt.Sprintf("Downloading %.0f MB", float64(done)/mb)
 	}
-	return fmt.Sprintf("下载中 %d%%（共 %.1f MB）", done*100/total, float64(total)/mb)
+	return fmt.Sprintf("Downloading %d%% (%.1f MB total)", done*100/total, float64(total)/mb)
 }
 
 // fileName is a video's name in Downloads: its platform, author and id,
@@ -2993,7 +2993,7 @@ var qualityRank = map[string]int{"4K": 5, "2K": 4, "1080P": 3, "720P": 2, "540P"
 // Douyin's pick (智能), which has no name. The bar shows its name.
 func videoQuality(v dy.Video, quality string) dy.Quality {
 	pick := dy.Quality{URL: v.PlayURL}
-	if quality == "" || quality == "智能" {
+	if quality == "" || quality == "Smart" {
 		return pick
 	}
 	for _, q := range v.Qualities {
@@ -3053,7 +3053,7 @@ func liveCandidates(v dy.Video, quality string, preferH264 bool) []string {
 		}
 		return add(u)
 	}
-	if quality != "" && quality != "智能" {
+	if quality != "" && quality != "Smart" {
 		for _, st := range v.Live.Streams {
 			if st.Name == quality {
 				addStream(st)
@@ -3402,7 +3402,7 @@ func (a *app) syncAwake() {
 		hold = mygo.Power.KeepAwake
 	}
 	if on && hold != nil {
-		a.awake, a.awakeDisplay = hold("播放视频", display), display
+		a.awake, a.awakeDisplay = hold("Play video", display), display
 	}
 }
 
@@ -3621,11 +3621,11 @@ func (a *app) search(q string) {
 			a.hub.RecordSearch(q, a.shortVideoSource())
 		}
 		if !a.isTikTok() && len(a.pages) > 0 && a.cur().isLiveOnly() {
-			a.open(&page{title: "直播搜索：" + q, next: a.c.SearchLive(q), grid: true, liveOnly: true, covers: liveCovers, verifyPath: dy.SearchLiveVerifyPath(q)})
+			a.open(&page{title: "Live search: " + q, next: a.c.SearchLive(q), grid: true, liveOnly: true, covers: liveCovers, verifyPath: dy.SearchLiveVerifyPath(q)})
 			return
 		}
 		if a.isTikTok() && a.tt != nil {
-			p := &page{title: "搜索：" + q, next: a.tt.Search(q), grid: true}
+			p := &page{title: "Search: " + q, next: a.tt.Search(q), grid: true}
 			a.open(p)
 			go func() {
 				if us, err := a.tt.SearchUsers(q); err == nil {
@@ -3634,7 +3634,7 @@ func (a *app) search(q string) {
 			}()
 			return
 		}
-		p := &page{title: "搜索：" + q, next: a.c.Search(q), grid: true, verifyPath: dy.SearchVerifyPath(q)}
+		p := &page{title: "Search: " + q, next: a.c.Search(q), grid: true, verifyPath: dy.SearchVerifyPath(q)}
 		a.open(p)
 		go func() {
 			if us, err := a.c.SearchUsers(q); err == nil {
@@ -3730,7 +3730,7 @@ func (a *app) selfCheck(dir string) {
 		a.call(func() {
 			mygo.App.Focus() // a window under others is not drawn, nor its shot
 			s := &slot{v: v}
-			a.open(&page{title: "评论", done: true, list: []*slot{s}})
+			a.open(&page{title: "Comments", done: true, list: []*slot{s}})
 			a.comments(s)
 			sh = a.sheet
 		})
@@ -3933,16 +3933,16 @@ func Run() error {
 	}
 	a := &app{c: c, dir: filepath.Join(cache, "Douyin", "videos"), cacheDir: filepath.Join(cache, "Douyin"),
 		feed: &page{title: "推荐", next: c.Feed}, tabPages: map[int]*page{}}
-	a.picks = picksPage(c, "精选", 0)
+	a.picks = picksPage(c, "Featured", 0)
 	a.tabPages[0] = a.picks
-	a.home = &page{title: "引力场", grid: true}
+	a.home = &page{title: "Gravity Field", grid: true}
 	a.orbitPicks = a.orbitPicksPage(c)
 	a.orbit = orbitState{source: orbitPicks}
 	a.loadOrbitCache()
-	a.follow = &page{title: "关注", next: c.FollowFeed(), grid: true, restart: c.FollowFeed}
-	a.friends = &page{title: "朋友", next: c.FriendFeed(), grid: true, restart: c.FriendFeed}
-	a.live = &page{title: "直播", next: c.LiveRooms(), grid: true, liveOnly: true, restart: c.LiveRooms, covers: liveCovers}
-	a.drama = picksPage(c, "短剧", 300214) // 精选's 小剧场: Douyin's own 短剧 page comes rendered, with no list to read
+	a.follow = &page{title: "Follow", next: c.FollowFeed(), grid: true, restart: c.FollowFeed}
+	a.friends = &page{title: "Friends", next: c.FriendFeed(), grid: true, restart: c.FriendFeed}
+	a.live = &page{title: "Live", next: c.LiveRooms(), grid: true, liveOnly: true, restart: c.LiveRooms, covers: liveCovers}
+	a.drama = picksPage(c, "Short dramas", 300214) // 精选's 小剧场: Douyin's own 短剧 page comes rendered, with no list to read
 	a.pages = []*page{a.home}
 	a.img = newImages(a.fetchImage, a.post)
 	a.img.failed = a.imageFailed
@@ -3964,7 +3964,7 @@ func Run() error {
 	a.sendWatched = c.Watched
 	a.sendDanmaku = func(id string, at time.Duration, text string) error {
 		if a.me.UID == "" {
-			return errors.New("账号还没载入")
+			return errors.New("Account has not loaded yet")
 		}
 		return c.SendDanmaku(id, a.me.UID, at, text)
 	}

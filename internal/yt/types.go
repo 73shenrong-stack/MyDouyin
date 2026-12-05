@@ -41,11 +41,11 @@ type TopicChannel struct {
 // ExploreChannels lists official YouTube topic channels verified active for
 // anonymous browsing.
 var ExploreChannels = []TopicChannel{
-	{ID: "UC-9-kyTW8ZkZNDHQJ6FgpwQ", Name: "音乐"},
-	{ID: "UCYfdidRxbB8Qhf0Nx7ioOYw", Name: "新闻"},
-	{ID: "UCtFRv9O2AHqOZjjynzrv-xg", Name: "课程"},
-	{ID: "UCEgdi0XIXXZ-qJOFPf4JSKw", Name: "体育"},
-	{ID: "UC4R8DWoMoI7CAwX8_LjQHig", Name: "直播"},
+	{ID: "UC-9-kyTW8ZkZNDHQJ6FgpwQ", Name: "Music"},
+	{ID: "UCYfdidRxbB8Qhf0Nx7ioOYw", Name: "News"},
+	{ID: "UCtFRv9O2AHqOZjjynzrv-xg", Name: "Courses"},
+	{ID: "UCEgdi0XIXXZ-qJOFPf4JSKw", Name: "Sports"},
+	{ID: "UC4R8DWoMoI7CAwX8_LjQHig", Name: "Live"},
 }
 
 const (
@@ -353,7 +353,7 @@ func ExtractVideoID(raw string) string {
 // QualityLabel formats a height (and optional FPS) for the quality picker.
 func QualityLabel(height, fps int) string {
 	if height <= 0 {
-		return "自动"
+		return "Auto"
 	}
 	lbl := strconv.Itoa(height) + "P"
 	if height >= 2160 {

@@ -70,10 +70,10 @@ func (a *app) openVideoByID(id string, fetch func(string) (dy.Video, error)) {
 		v, err := fetch(id)
 		a.post(func() {
 			if err != nil {
-				a.toast = "打不开这个视频：" + err.Error()
+				a.toast = "Cannot open this video: " + err.Error()
 				return
 			}
-			a.open(&page{title: "视频", done: true, list: []*slot{{v: v}}})
+			a.open(&page{title: "Videos", done: true, list: []*slot{{v: v}}})
 		})
 	}()
 }
@@ -135,7 +135,7 @@ func (a *app) commentRichText(c *ui.Context, sh *sheet, cm dy.Comment, size floa
 			}
 			label := cm.Text[link.Start:link.End]
 			if link.Kind == dy.CommentGroupInvite {
-				label = "群聊 · " + strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(label), "[群聊]"))
+				label = "Group chat · " + strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(label), "[群聊]"))
 			}
 			offset += utf8.RuneCountInString(label)
 			search := link.Kind == dy.CommentSearch
@@ -212,27 +212,27 @@ func (a *app) commentGroupDialog(c *ui.Context) {
 	d := a.group.data
 	ui.DialogBase(c.Key("comment-group"), &a.group.open, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.45))
-		panel.Width(380).Padding(18, 20).Gap(12).Radius(14).Background(pal.raised).Label("群聊邀请")
+		panel.Width(380).Padding(18, 20).Gap(12).Radius(14).Background(pal.raised).Label("Group chat invite")
 		ui.Row(c).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "群聊邀请").FontSize(16).FontWeight(700).Grow(1)
-			if iconButton(c.Key("close"), iconClose, 16, pal.muted, "关闭群聊邀请").Clicked() {
+			ui.Text(c, "Group chat invite").FontSize(16).FontWeight(700).Grow(1)
+			if iconButton(c.Key("close"), iconClose, 16, pal.muted, "Close group chat invite").Clicked() {
 				a.group.open = false
 			}
 		})
 		switch {
 		case d.loading:
-			ui.Text(c, "正在加载群聊…").TextColor(pal.muted)
+			ui.Text(c, "Loading group chat…").TextColor(pal.muted)
 		case d.failed:
 			ui.Text(c, d.label).FontWeight(600)
-			ui.Text(c, "暂时读不到群聊详情，可以到抖音网页查看。").TextColor(pal.muted)
+			ui.Text(c, "Group chat details can't be read right now. You can view them on the Douyin website.").TextColor(pal.muted)
 		default:
 			g := d.group
 			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
 				a.avatar(c, pal, g.Avatar, g.Name, 40)
 				ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).Children(func() {
-					ui.Text(c, fmt.Sprintf("%s · %d 人", g.Name, g.Members)).FontWeight(700)
+					ui.Text(c, fmt.Sprintf("%s · %d people", g.Name, g.Members)).FontWeight(700)
 					if g.Owner.Name != "" {
-						label := "群主 · " + g.Owner.Name
+						label := "Owner · " + g.Owner.Name
 						if g.Owner.SecUID == "" {
 							ui.Text(c, label).FontSize(13).TextColor(pal.muted)
 						} else {
@@ -252,7 +252,7 @@ func (a *app) commentGroupDialog(c *ui.Context) {
 				ui.Text(c, g.Desc).MaxLines(4).FontSize(13).TextColor(pal.muted)
 			}
 		}
-		if ui.Button(c.Key("official"), "在抖音网页查看").AlignSelf(ui.End).Clicked() {
+		if ui.Button(c.Key("official"), "View on the Douyin website").AlignSelf(ui.End).Clicked() {
 			c.OpenURL(d.pageURL)
 		}
 	})

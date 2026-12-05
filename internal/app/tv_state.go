@@ -692,11 +692,11 @@ func (a *app) tvAddSubscription(name, rawURL string) {
 	t := a.ensureTV()
 	rawURL = strings.TrimSpace(rawURL)
 	if rawURL == "" {
-		t.subErr = "请填写订阅地址"
+		t.subErr = "Enter the subscription address"
 		return
 	}
 	if t.store == nil || t.svc == nil {
-		t.subErr = "本地存储不可用"
+		t.subErr = "Local storage unavailable"
 		return
 	}
 	t.subSubmitting, t.subErr = true, ""
@@ -716,16 +716,16 @@ func (a *app) tvAddSubscription(name, rawURL string) {
 			if err != nil {
 				t.subErr = tvErrorText(err)
 				if errors.Is(err, fs.ErrNotExist) && !strings.Contains(rawURL, "://") {
-					t.subErr = "这不是订阅地址：订阅地址一般以 http:// 或 https:// 开头"
+					t.subErr = "This isn't a subscription address; they usually start with http:// or https://"
 				}
 				if !t.subDialogOpen { // added from 发现's banner, with no field to show it under
-					a.toast = "添加片源失败：" + t.subErr
+					a.toast = "Failed to add source: " + t.subErr
 				}
 				return
 			}
 			sub, st, err := t.store.AddSubscription(strings.TrimSpace(name), rawURL)
 			if err != nil {
-				t.subErr = "保存订阅失败：" + err.Error()
+				t.subErr = "Failed to save subscription: " + err.Error()
 				return
 			}
 			t.state = st
@@ -763,7 +763,7 @@ func (a *app) tvAddSubscriptionOrText(name, rawInput string) {
 	}
 	cine, dir := t.cine(), a.tvDir()
 	if cine == nil || dir == "" || t.store == nil {
-		t.subErr = "本地存储不可用，无法保存粘贴的配置"
+		t.subErr = "Local storage unavailable; cannot save the pasted config"
 		return
 	}
 	t.subSubmitting, t.subErr = true, ""
@@ -784,12 +784,12 @@ func (a *app) tvAddSubscriptionOrText(name, rawInput string) {
 			}
 			t.subSubmitting = false
 			if err != nil {
-				t.subErr = "无法识别粘贴的配置：" + tvErrorText(err)
+				t.subErr = "Cannot recognize the pasted config: " + tvErrorText(err)
 				return
 			}
-			defName := fmt.Sprintf("粘贴的配置 · %d 个站点", len(cfg.Sites))
+			defName := fmt.Sprintf("Pasted config · %d sites", len(cfg.Sites))
 			if len(cfg.Sites) == 0 && len(cfg.Lives) > 0 {
-				defName = "粘贴的直播源"
+				defName = "Pasted live source"
 			}
 			a.tvAddSubscription(tvFirst(name, defName), file)
 		})
@@ -835,7 +835,7 @@ func (a *app) tvRemoveSubscription(id string) {
 	}
 	st, err := t.store.RemoveSubscription(id)
 	if err != nil {
-		a.toast = "删除订阅失败：" + err.Error()
+		a.toast = "Failed to delete subscription: " + err.Error()
 		return
 	}
 	t.state = st
@@ -1002,7 +1002,7 @@ func (a *app) tvApplyConfig(cfg *tvbox.LoadedConfig, added bool) {
 			a.tvOpenVodAt(req.siteKey, req.vod, req.epIdx, req.route, req.progress)
 			return
 		}
-		a.toast = "订阅中找不到这部影片的站点"
+		a.toast = "No site for this title found in the subscription"
 	}
 	a.tvEnsureActiveLoaded()
 }
@@ -1226,7 +1226,7 @@ func (a *app) tvSearch(q string) {
 		p = &tvPage{kind: tvPageSearch}
 		t.stack = append(t.stack, p)
 	}
-	p.title = "搜索 · " + q
+	p.title = "Search · " + q
 	// A new state rather than the old one cleared: a poster right-clicked in
 	// the results searches while their list is still building from it.
 	if old := p.search; old != nil {
@@ -1310,7 +1310,7 @@ func (a *app) tvForgetSearch(q string) {
 		st, err = t.store.RemoveSearchHistory(q)
 	}
 	if err != nil {
-		a.toast = "保存失败：" + err.Error()
+		a.toast = "Save failed: " + err.Error()
 		return
 	}
 	t.state = st
@@ -1331,7 +1331,7 @@ func (a *app) tvLoadDiscover(reset bool) {
 	}
 	cine := t.cine()
 	if cine == nil {
-		t.discErr = "当前客户端不支持发现页"
+		t.discErr = "This client doesn't support the Discover page"
 		return
 	}
 	if reset {
@@ -1414,17 +1414,17 @@ func (a *app) tvOpenDiscoverItem(item tvbox.DiscoverItem) {
 	if !t.hasSources() {
 		t.pendingSearch = title
 		a.tvOpenSubDialog()
-		a.toast = "先添加一个片源，就能直接搜索播放「" + title + "」"
+		a.toast = "Add a source first to search and play \"" + title + "\""
 		return
 	}
 	if t.loaded == nil && t.configLoading && len(t.state.Libraries) == 0 {
 		t.pendingSearch = title
-		a.toast = "订阅载入中，稍后自动搜索「" + title + "」"
+		a.toast = "Subscription is loading; will search for \"" + title + "\""
 		return
 	}
 	a.query = title
 	a.tvSearch(title)
-	a.toast = "正在全部片源中搜索「" + title + "」"
+	a.toast = "Searching all sources for \"" + title + "\""
 }
 
 // --- 网盘 (OpenList / WebDAV) ---
@@ -1540,13 +1540,13 @@ func (a *app) tvAddRemoteLib() {
 	}
 	switch {
 	case u == "":
-		t.remErr = "请填写服务器地址"
+		t.remErr = "Enter the server address"
 		return
 	case !strings.HasPrefix(u, "http://") && !strings.HasPrefix(u, "https://"):
-		t.remErr = "服务器地址需要以 http:// 或 https:// 开头"
+		t.remErr = "Server address must start with http:// or https://"
 		return
 	case t.store == nil || t.cine() == nil:
-		t.remErr = "本地存储不可用"
+		t.remErr = "Local storage unavailable"
 		return
 	}
 	kind := onOff(t.remKind == tvbox.RemoteWebDAV, tvbox.RemoteWebDAV, tvbox.RemoteOpenList)
@@ -1571,7 +1571,7 @@ func (a *app) tvAddRemoteLib() {
 				return
 			}
 			if err != nil {
-				t.remErr = "连不上这个网盘：" + tvErrorText(err)
+				t.remErr = "Cannot connect to this cloud drive: " + tvErrorText(err)
 				return
 			}
 			a.tvSaveRemoteLib(lib)
@@ -1585,13 +1585,13 @@ func (a *app) tvSaveRemoteLib(lib tvbox.RemoteLibrary) {
 	t := a.tv
 	lib, st, err := t.store.AddLibrary(lib)
 	if err != nil {
-		t.remErr = "保存网盘失败：" + err.Error()
+		t.remErr = "Failed to save cloud drive: " + err.Error()
 		return
 	}
 	t.state = st
 	t.remName, t.remURL, t.remUser, t.remPass, t.remToken, t.remRoot, t.remErr = "", "", "", "", "", "/", ""
 	t.remoteDialogOpen, t.subDialogOpen = false, false
-	a.toast = "已添加网盘「" + lib.Name + "」"
+	a.toast = "Cloud drive added \"" + lib.Name + "\""
 	if q := t.pendingSearch; q != "" {
 		t.pendingSearch = ""
 		a.tvSearch(q)
@@ -1612,7 +1612,7 @@ func (a *app) tvRemoveRemoteLib(id string) {
 	}
 	st, err := t.store.RemoveLibrary(id)
 	if err != nil {
-		a.toast = "删除网盘失败：" + err.Error()
+		a.toast = "Failed to delete cloud drive: " + err.Error()
 		return
 	}
 	t.state = st
@@ -1736,11 +1736,11 @@ func (a *app) tvToggleFilterAds() {
 	on := !t.state.AdsFiltered()
 	st, err := t.store.SetFilterAds(on)
 	if err != nil {
-		a.toast = "保存失败：" + err.Error()
+		a.toast = "Save failed: " + err.Error()
 		return
 	}
 	t.state = st
-	a.toast = onOff(on, "已开启 HLS 去广告，下一集起生效", "已关闭 HLS 去广告")
+	a.toast = onOff(on, "HLS ad removal turned on; takes effect from the next episode", "HLS ad removal turned off")
 }
 
 func (a *app) tvSaveTMDBKey(raw string) {
@@ -1751,12 +1751,12 @@ func (a *app) tvSaveTMDBKey(raw string) {
 	key := strings.TrimSpace(raw)
 	st, err := t.store.SetTMDBKey(key)
 	if err != nil {
-		a.toast = "保存失败：" + err.Error()
+		a.toast = "Save failed: " + err.Error()
 		return
 	}
 	t.state = st
 	t.tmdbDraft, t.tmdbEdited = key, false
-	a.toast = onOff(key == "", "已清除 TMDB Key，发现页使用豆瓣热门", "已保存 TMDB Key")
+	a.toast = onOff(key == "", "TMDB Key cleared; Discover uses Douban popular", "TMDB Key saved")
 	t.discLoaded, t.discErr = false, ""
 	if t.root == tvRootDiscover && len(t.stack) == 0 {
 		a.tvLoadDiscover(true)
@@ -1773,10 +1773,10 @@ func (a *app) tvTestTMDBKey(raw string) {
 	extra := t.extra()
 	switch {
 	case key == "":
-		t.tmdbTestMsg = "请先填写 TMDB Key"
+		t.tmdbTestMsg = "Enter a TMDB key first"
 		return
 	case extra == nil:
-		t.tmdbTestMsg = "当前客户端不支持测试 TMDB Key"
+		t.tmdbTestMsg = "This client doesn't support testing the TMDB key"
 		return
 	}
 	t.tmdbTesting = true
@@ -1794,7 +1794,7 @@ func (a *app) tvTestTMDBKey(raw string) {
 				t.tmdbTestMsg = "✗ " + tvErrorText(err)
 				return
 			}
-			t.tmdbTestOK, t.tmdbTestMsg = true, "✓ "+strings.TrimPrefix(tvFirst(msg, "Key 可用"), "✓ ")
+			t.tmdbTestOK, t.tmdbTestMsg = true, "✓ "+strings.TrimPrefix(tvFirst(msg, "Key is valid"), "✓ ")
 		})
 	}()
 }
@@ -1844,7 +1844,7 @@ func (a *app) tvRefreshCompanion() {
 	}
 	st := cs.ConfigureCompanion(t.state.CompanionDir, t.state.CompanionJavaPath, t.state.CompanionURL)
 	t.compStatus, t.compPolled = st, time.Now()
-	t.compOK, t.compMsg = st.Err == "", onOff(st.Err == "", "已重新探测安卓源引擎", "")
+	t.compOK, t.compMsg = st.Err == "", onOff(st.Err == "", "Android source engine re-probed", "")
 }
 
 // tvCompanionRun runs one engine action off the UI thread; the busy flag
@@ -1864,7 +1864,7 @@ func (a *app) tvCompanionRun(run func(cs tvbox.CompanionService) (tvbox.Companio
 			}
 			t.compBusy = false
 			if err != nil {
-				a.tvCompanionDone(t, st, false, failMsg+"："+tvErrorText(err), false)
+				a.tvCompanionDone(t, st, false, failMsg+": "+tvErrorText(err), false)
 				return
 			}
 			a.tvCompanionDone(t, st, true, okMsg, reload)
@@ -1881,7 +1881,7 @@ func (a *app) tvStartCompanion() {
 			st = cs.CompanionStatus()
 		}
 		return st, err
-	}, "安卓源引擎已启动", "启动失败", true)
+	}, "Android source engine started", "Failed to start", true)
 }
 
 func (a *app) tvStopCompanion() {
@@ -1891,7 +1891,7 @@ func (a *app) tvStopCompanion() {
 	a.tvCompanionRun(func(cs tvbox.CompanionService) (tvbox.CompanionStatus, error) {
 		err := cs.StopCompanion()
 		return cs.CompanionStatus(), err
-	}, "安卓源引擎已停止", "停止失败", false)
+	}, "Android source engine stopped", "Failed to stop", false)
 }
 
 func (t *tvApp) companionUI() tvbox.CompanionUIService {
@@ -2020,8 +2020,8 @@ var tvScanAppRe = regexp.MustCompile(`(?i)使用\s*(\S+?)\s*app\s*扫码`)
 
 // tvScanApp names the app to scan with: 夸克 → 夸克 App.
 func tvScanApp(name string) string {
-	if name == "" || name == "网盘" {
-		return "网盘 App"
+	if name == "" || name == "Cloud drive" {
+		return "Cloud drive app"
 	}
 	return name + " App"
 }
@@ -2040,7 +2040,7 @@ func (a *app) tvApplyCompanionUIEvent(t *tvApp, ev tvbox.CompanionUIEvent) {
 			t.compDialogs = append(t.compDialogs, d)
 		}
 		if tp := t.player; d.qr() && tp != nil && tp.loading {
-			tp.qrApp = tvFirst(t.compHint, "网盘")
+			tp.qrApp = tvFirst(t.compHint, "Cloud drive")
 		}
 		if t.netdiskWant != "" && !d.qr() {
 			if n := tvPanLoginNode(d.d.Content, t.netdiskWant); n != nil {
@@ -2132,7 +2132,7 @@ func tvConfigCenterSite(t *tvApp) (tvbox.Site, bool) {
 
 func tvNeedsNetdiskLogin(msg string) bool {
 	lower := strings.ToLower(msg)
-	for _, kw := range []string{"cookie", "配置中心", "扫码", "登录", "授权", "token"} {
+	for _, kw := range []string{"cookie", "Config center", "Scan", "Log in", "Authorize", "token"} {
 		if strings.Contains(lower, kw) {
 			return true
 		}
@@ -2146,7 +2146,7 @@ func (a *app) tvOpenConfigCenter() {
 	t := a.ensureTV()
 	site, ok := tvConfigCenterSite(t)
 	if !ok {
-		a.toast = "当前订阅未找到网盘配置中心"
+		a.toast = "No cloud-drive config center found in the current subscription"
 		return
 	}
 	for len(t.stack) > 0 {
@@ -2183,7 +2183,7 @@ func (a *app) tvOpenNetdiskLogin(want string, from *tvPlayer) {
 			t.netdiskBusy, t.subDialogOpen = false, false
 			if !found {
 				a.tvOpenConfigCenter()
-				a.toast = "没找到登录入口，已打开「" + site.Name + "」"
+				a.toast = "No login entry found; opened \"" + site.Name + "\""
 				return
 			}
 			a.tvRunSpiderAction(site, card)
@@ -2232,7 +2232,7 @@ func (a *app) tvRunSpiderAction(site tvbox.Site, v tvbox.Vod) {
 	if svc == nil {
 		return
 	}
-	a.toast = "正在打开「" + tvFirst(v.Title, "网盘配置") + "」…"
+	a.toast = "Opening \"" + tvFirst(v.Title, "Cloud drive config") + "\"…"
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
@@ -2248,7 +2248,7 @@ func (a *app) tvRunSpiderAction(site tvbox.Site, v tvbox.Vod) {
 				return
 			}
 			if err != nil {
-				a.toast = "操作失败：" + tvErrorText(err)
+				a.toast = "Action failed: " + tvErrorText(err)
 				return
 			}
 			if msg != "" && msg != "{}" && !strings.HasPrefix(msg, "{") {
@@ -2264,7 +2264,7 @@ func (a *app) tvResetCompanion() {
 		defer cancel()
 		err := cs.ResetCompanion(ctx)
 		return cs.CompanionStatus(), err
-	}, "已重置爬虫缓存并刷新片源", "重载失败", true)
+	}, "Crawler cache reset and sources refreshed", "Reload failed", true)
 }
 
 // tvSaveCompanionConfig persists custom engine paths and re-detects with them.
@@ -2276,14 +2276,14 @@ func (a *app) tvSaveCompanionConfig(dir, javaPath, extURL string) {
 	}
 	st, err := t.store.SetCompanionConfig(dir, javaPath, extURL)
 	if err != nil {
-		t.compOK, t.compMsg = false, "保存失败："+err.Error()
+		t.compOK, t.compMsg = false, "Save failed: "+err.Error()
 		a.toast = t.compMsg
 		return
 	}
 	t.state = st
 	t.compEdited = false
 	cst := cs.ConfigureCompanion(st.CompanionDir, st.CompanionJavaPath, st.CompanionURL)
-	a.tvCompanionDone(t, cst, cst.Err == "", tvFirst(cst.Err, "已保存引擎配置"), true)
+	a.tvCompanionDone(t, cst, cst.Err == "", tvFirst(cst.Err, "Engine config saved"), true)
 }
 
 // tvInstallCompanion installs an engine package from a local .zip, an HTTP(S)
@@ -2298,7 +2298,7 @@ func (a *app) tvInstallCompanion(source string) {
 	}
 	wasInstalled := compReady(cs.CompanionStatus())
 	t.compDialogs, t.compHint = nil, ""
-	verb := onOff(source == "" || strings.HasPrefix(source, "http://") || strings.HasPrefix(source, "https://"), "下载中", "导入中")
+	verb := onOff(source == "" || strings.HasPrefix(source, "http://") || strings.HasPrefix(source, "https://"), "Downloading", "Importing")
 	t.compInstallBusy, t.compInstallProg, t.compMsg = true, verb+"…", ""
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), tvCompanionInstallTimeout)
@@ -2320,7 +2320,7 @@ func (a *app) tvInstallCompanion(source string) {
 		if err == nil && wasInstalled && compReady(st) {
 			a.post(func() {
 				if a.tv == t && t.compInstallBusy {
-					t.compInstallProg = "正在重启引擎…"
+					t.compInstallProg = "Restarting engine…"
 				}
 			})
 			sctx, scancel := context.WithTimeout(context.Background(), tvCompanionStartTimeout)
@@ -2338,20 +2338,20 @@ func (a *app) tvInstallCompanion(source string) {
 			}
 			t.compInstallBusy, t.compInstallProg = false, ""
 			if err != nil {
-				a.tvCompanionDone(t, cs.CompanionStatus(), false, "安装失败："+tvErrorText(err), false)
+				a.tvCompanionDone(t, cs.CompanionStatus(), false, "Install failed: "+tvErrorText(err), false)
 				return
 			}
 			t.compPkgDraft = ""
 			var msg string
 			switch {
 			case !compReady(st):
-				msg = "引擎包已安装，还需要 Java 17+ 运行时"
+				msg = "Engine package installed; a Java 17+ runtime is still required"
 			case wasInstalled && restartErr != nil:
-				msg = "引擎已更新，但重启失败：" + tvErrorText(restartErr) + "，请点「启动引擎」"
+				msg = "Engine updated, but restart failed: " + tvErrorText(restartErr) + "; click \"Start engine\""
 			case wasInstalled:
-				msg = "安卓源引擎已更新并热重启"
+				msg = "Android source engine updated and hot-restarted"
 			default:
-				msg = "安卓源引擎已安装"
+				msg = "Android source engine installed"
 			}
 			a.tvCompanionDone(t, st, restartErr == nil, msg, true)
 		})
@@ -2456,7 +2456,7 @@ func (a *app) tvToggleDefaultExternal() {
 	t := a.ensureTV()
 	t.state.DefaultExternalPlayer = !t.state.DefaultExternalPlayer
 	t.saveState()
-	a.toast = onOff(t.state.DefaultExternalPlayer, "点播影片会直接用外部播放器打开，直播仍用内置播放器", "已改回内置播放器播放")
+	a.toast = onOff(t.state.DefaultExternalPlayer, "Playing a title opens it in the external player directly; live streams still use the built-in player", "Switched back to the built-in player")
 }
 
 // tvPickExternalPlayer lets the user point at a player installed where
@@ -2467,11 +2467,11 @@ func (a *app) tvPickExternalPlayer() {
 		return
 	}
 	t.playerPicking = true
-	opts := mygo.OpenDialogOptions{Parent: a.win, Title: "选择外部播放器"}
+	opts := mygo.OpenDialogOptions{Parent: a.win, Title: "Choose external player"}
 	if runtime.GOOS == "windows" {
-		opts.Filters = []mygo.FileFilter{{Name: "播放器程序", Extensions: []string{"exe"}}}
+		opts.Filters = []mygo.FileFilter{{Name: "Player program", Extensions: []string{"exe"}}}
 	} else if runtime.GOOS == "darwin" {
-		opts.Filters = []mygo.FileFilter{{Name: "应用程序", Extensions: []string{"app"}}}
+		opts.Filters = []mygo.FileFilter{{Name: "Application", Extensions: []string{"app"}}}
 	}
 	go func() {
 		paths, err := mygo.Dialog.Open(opts)
@@ -2492,7 +2492,7 @@ func (a *app) tvUseCustomPlayer(path string) {
 	t.saveState()
 	t.extPlayers = tvbox.DetectExternalPlayers(path)
 	if p, ok := t.tvExternalPlayer(); ok && p.ID == tvbox.CustomPlayerID {
-		a.toast = "「外部播放」会用 " + p.Name + " 打开"
+		a.toast = "\"External player\" will use " + p.Name + " to open"
 	}
 }
 
@@ -2502,49 +2502,49 @@ func tvErrorText(err error) string {
 	case err == nil:
 		return ""
 	case errors.Is(err, tvbox.ErrEmptySubscription):
-		return "订阅为空或无法解析"
+		return "The subscription is empty or can't be parsed"
 	case errors.Is(err, tvbox.ErrUnsupportedType3):
-		return "该站点是安卓 JAR / 脚本爬虫（type 3），在「设置 → MyTV」一键安装安卓源引擎后就能用"
+		return "This site is an Android JAR / script crawler (type 3). Install the Android source engine in \"Settings → MyTV\" to use it"
 	case errors.Is(err, tvbox.ErrNoPlayableURL):
 		if detail, ok := strings.CutPrefix(err.Error(), tvbox.ErrNoPlayableURL.Error()+": "); ok && strings.TrimSpace(detail) != "" {
 			return strings.TrimSpace(detail)
 		}
-		return "站点没有返回可播放的地址"
+		return "The site returned no playable address"
 	case errors.Is(err, tvbox.ErrNeedWebSniff):
-		return "该线路需要网页嗅探或解析，建议用外部播放器打开或换一条线路"
+		return "This line needs web sniffing or parsing. Use an external player or switch lines"
 	case errors.Is(err, context.DeadlineExceeded):
-		return "请求超时，请稍后重试"
+		return "Request timed out. Please try again later"
 	case errors.Is(err, tvbox.ErrNotSubscription):
-		return "这个地址打开的不是 TVBox 订阅（可能是普通网页），请确认复制的是订阅链接"
+		return "This address didn't open a TVBox subscription (it may be an ordinary web page). Make sure you copied the subscription link"
 	case errors.Is(err, tvbox.ErrRemoteAuth):
-		return "用户名、密码或 Token 不对"
+		return "Username, password or token is wrong"
 	}
 	var timeout interface{ Timeout() bool }
 	var dns *net.DNSError
 	var cert *tls.CertificateVerificationError
 	switch code := tvbox.HTTPStatus(err); {
 	case (errors.As(err, &timeout) && timeout.Timeout()) || isWinsockErrno(err, 10060):
-		return "请求超时，请稍后重试"
+		return "Request timed out. Please try again later"
 	case errors.As(err, &dns):
-		return "找不到这个网址的服务器，检查一下地址有没有写错"
+		return "Cannot find a server for this address. Check the address for typos"
 	case isConnRefused(err):
-		return "服务器拒绝连接，检查地址和端口，确认服务已经启动"
+		return "The server refused the connection. Check the address and port and make sure the service is running"
 	case isWinsockErrno(err, 10065) || isWinsockErrno(err, 10051):
-		return "网络不可达，检查网络和地址"
+		return "Network unreachable. Check your network and the address"
 	case errors.As(err, &cert):
-		return "服务器的 HTTPS 证书无效，可以试试把 https:// 换成 http://"
+		return "The server's HTTPS certificate is invalid. You can try changing https:// to http://"
 	case errors.Is(err, fs.ErrNotExist):
-		return "找不到这个文件或地址"
+		return "Cannot find this file or address"
 	case code == http.StatusUnauthorized || code == http.StatusForbidden:
-		return fmt.Sprintf("服务器拒绝访问（HTTP %d），可能需要登录或链接已失效", code)
+		return fmt.Sprintf("The server denied access (HTTP %d). Login may be required or the link may have expired", code)
 	case code == http.StatusNotFound:
-		return "地址不存在（HTTP 404），检查链接是否完整、是否已失效"
+		return "Address not found (HTTP 404). Check that the link is complete and not expired"
 	case code >= 500:
-		return fmt.Sprintf("服务器出错了（HTTP %d），稍后再试", code)
+		return fmt.Sprintf("Server error (HTTP %d). Try again later", code)
 	case code >= 400:
-		return fmt.Sprintf("服务器拒绝了请求（HTTP %d）", code)
+		return fmt.Sprintf("The server rejected the request (HTTP %d)", code)
 	case errors.As(err, new(*net.OpError)):
-		return "连不上服务器，检查网络和地址"
+		return "Cannot reach the server. Check your network and the address"
 	}
 	return strings.TrimPrefix(err.Error(), "tvbox: ")
 }

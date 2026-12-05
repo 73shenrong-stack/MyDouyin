@@ -30,10 +30,10 @@ func BenchmarkUIFastpaths(b *testing.B) {
 	b.Run("HubHistory2000", func(b *testing.B) {
 		a := &app{}
 		for i := range 2000 {
-			a.hubUI.items = append(a.hubUI.items, hub.Item{Source: hub.Douyin, ID: fmt.Sprint(i), Title: "最近观看", WatchedAt: time.Now().Add(-time.Duration(i) * time.Hour)})
+			a.hubUI.items = append(a.hubUI.items, hub.Item{Source: hub.Douyin, ID: fmt.Sprint(i), Title: "Recently watched", WatchedAt: time.Now().Add(-time.Duration(i) * time.Hour)})
 		}
 		tt := ui.NewTester(func(c *ui.Context) { a.hubFilters(c); a.hubHistoryBody(c, 960, 2) }, 1100, 760)
-		if !tt.HasText("今天") {
+		if !tt.HasText("Today") {
 			b.Fatal("timeline not displayed")
 		}
 		b.ReportAllocs()
@@ -61,7 +61,7 @@ func BenchmarkUIFastpaths(b *testing.B) {
 		}
 	})
 	b.Run("RRDeepGrid240", func(b *testing.B) {
-		ch := rr.Channel{ID: "home", Name: "首页"}
+		ch := rr.Channel{ID: "home", Name: "Home"}
 		r := &rrApp{channels: []rr.Channel{ch}}
 		f := r.homeFeed(rrChannelFeedKey(ch))
 		f.loaded, f.hasMore = true, false
@@ -102,7 +102,7 @@ func BenchmarkUIFastpaths(b *testing.B) {
 		a := &app{}
 		text := make([]string, 512)
 		for i := range text {
-			text[i] = fmt.Sprintf("评论 %d", i)
+			text[i] = fmt.Sprintf("Comments %d", i)
 		}
 		b.ReportAllocs()
 		var stable int

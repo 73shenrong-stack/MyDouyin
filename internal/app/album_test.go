@@ -54,7 +54,7 @@ func albumPhotos(id string, n int) []dy.Photo {
 
 func albumVideo(id string, n int, music string) dy.Video {
 	ps := albumPhotos(id, n)
-	return dy.Video{ID: id, Author: "作者", AuthorUID: "u" + id, AwemeType: 68, Cover: ps[0].URL, Poster: ps[0].URL,
+	return dy.Video{ID: id, Author: "Author", AuthorUID: "u" + id, AwemeType: 68, Cover: ps[0].URL, Poster: ps[0].URL,
 		Album: &dy.PhotoAlbum{Photos: ps, MusicURL: music, MusicTitle: onOff(music != "", "夜曲", ""), MusicStart: time.Second, MusicEnd: 9 * time.Second}}
 }
 
@@ -190,14 +190,14 @@ func TestAlbumNavigation(t *testing.T) {
 	}
 	tt.Move(500, 300) // the presses show with the pointer over the picture
 	tt.Frame()
-	if err := tt.Click("下一张"); err != nil {
+	if err := tt.Click("Next"); err != nil {
 		t.Fatal(err)
 	}
-	at(1, "下一张")
-	if err := tt.Click("上一张"); err != nil {
+	at(1, "Next")
+	if err := tt.Click("Previous"); err != nil {
 		t.Fatal(err)
 	}
-	at(0, "上一张")
+	at(0, "Previous")
 	tt.Key(0, ui.KeyLeft)
 	at(3, "← round the start")
 	tt.Key(0, ui.KeyRight)
@@ -230,7 +230,7 @@ func pressProgress(t *testing.T, tt *ui.Tester, frac, frac2 float32) {
 	t.Helper()
 	var r ui.Rect
 	for _, in := range tt.AccessAll() {
-		if in.Name == "图片进度" {
+		if in.Name == "Image progress" {
 			r = in.Bounds
 		}
 	}
@@ -385,7 +385,7 @@ func TestAlbumCards(t *testing.T) {
 	a.root(a.picks)
 	tt.Frame()
 	texts := tt.Texts()
-	if !slices.Contains(texts, "图文 · 9") || !slices.Contains(texts, "图文") || !slices.Contains(texts, "00:15") || slices.Contains(texts, "00:00") {
+	if !slices.Contains(texts, "图文 · 9") || !slices.Contains(texts, "Image post") || !slices.Contains(texts, "00:15") || slices.Contains(texts, "00:00") {
 		t.Fatalf("cards: %q", texts)
 	}
 	if s := a.picks.list[0]; s.loading || s.opened() || opened != 0 {
@@ -432,7 +432,7 @@ func TestPipShowsAlbum(t *testing.T) {
 	a.now = pip.Now
 	s.clock.since = pip.Now() // its clock now pip's
 	pip.Frame()
-	if pip.HasText("在主窗口里选一个视频播放") {
+	if pip.HasText("Pick a video in the main window to play") {
 		t.Fatal("小窗 shows no post")
 	}
 	pip.Advance(albumDwell + 100*time.Millisecond) // the main window draws nothing meanwhile
@@ -462,7 +462,7 @@ func TestSaveAlbumPhotos(t *testing.T) {
 	s := a.cur().list[0]
 	dir := filepath.Join(home, "Downloads", "抖音-作者-p")
 	a.save(s)
-	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "已存到") })
+	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "Saved to") })
 	names := func() []string {
 		es, _ := os.ReadDir(dir)
 		var ns []string
@@ -478,7 +478,7 @@ func TestSaveAlbumPhotos(t *testing.T) {
 	tt.Key(0, ui.KeyRight)
 	s.saved = ""
 	a.savePhotos(s, false)
-	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "已存到") })
+	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "Saved to") })
 	if got := names(); !slices.Equal(got, []string{"02.jpeg"}) {
 		t.Fatalf("saved the one shown as %q", got)
 	}
@@ -487,7 +487,7 @@ func TestSaveAlbumPhotos(t *testing.T) {
 	s.v.Album.Photos[1].FallbackURL = "https://x.test/missing/1.jpeg"
 	s.saved = ""
 	a.savePhotos(s, false)
-	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "已存到") })
+	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "Saved to") })
 	if got := names(); !slices.Equal(got, []string{"02.webp"}) {
 		t.Fatalf("fallback saved as %q, want [02.webp]", got)
 	}
@@ -502,7 +502,7 @@ func TestAlbumNavPinsHUDAndPhotoViewer(t *testing.T) {
 	tt.Frame()
 	var nextBounds ui.Rect
 	for _, in := range tt.AccessAll() {
-		if in.Name == "下一张" {
+		if in.Name == "Next" {
 			nextBounds = in.Bounds
 		}
 	}
@@ -514,14 +514,14 @@ func TestAlbumNavPinsHUDAndPhotoViewer(t *testing.T) {
 	if !a.stageHUD.overlayHovered {
 		t.Fatal("hovering 下一张 did not pin stage HUD")
 	}
-	if err := tt.Click("查看原图"); err != nil {
+	if err := tt.Click("View original image"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	if !a.picViewer.open || !a.paused || fm.Playing() {
 		t.Fatalf("viewer open=%v paused=%v music=%v", a.picViewer.open, a.paused, fm.Playing())
 	}
-	if a.picViewer.label != "查看原图" || a.picViewer.saveTitle != "保存图片" || a.picViewer.fullEdge != photoEdge {
+	if a.picViewer.label != "View original image" || a.picViewer.saveTitle != "Save image" || a.picViewer.fullEdge != photoEdge {
 		t.Fatalf("viewer metadata: label=%q saveTitle=%q fullEdge=%d", a.picViewer.label, a.picViewer.saveTitle, a.picViewer.fullEdge)
 	}
 }
@@ -559,7 +559,7 @@ func TestAlbumLifecycle(t *testing.T) {
 	}
 	a.toggle()
 	run(a, tt, time.Second)
-	a.open(stub("搜索", 1))
+	a.open(stub("Search", 1))
 	run(a, tt, 2*albumDwell)
 	if fm.Playing() || s.clock.running() || s.clock.idx != 0 || fm.shut {
 		t.Fatalf("held: music playing %v closed %v, slideshow running %v at %d", fm.Playing(), fm.shut, s.clock.running(), s.clock.idx)
@@ -583,7 +583,7 @@ func TestAlbumLifecycle(t *testing.T) {
 func TestAlbumKeysSayWhy(t *testing.T) {
 	t.Parallel()
 	a, tt, _ := newAlbumApp(t, albumVideo("p", 2, ""))
-	for key, want := range map[ui.Key]string{ui.KeyB: "图文不支持弹幕", ui.KeyBracketRight: "图文不能调倍速"} {
+	for key, want := range map[ui.Key]string{ui.KeyB: "Image posts don't support danmaku", ui.KeyBracketRight: "Image posts have no playback speed"} {
 		dmOff, speed := a.dmOff, a.speed
 		tt.Key(0, key)
 		tt.Frame()
@@ -716,8 +716,8 @@ func TestLivePhotoPlaysClip(t *testing.T) {
 	a, tt, fm := newAlbumAppWith(t, func(a *app) { a.openLivePhoto = o.open }, v)
 	s := a.cur().list[0]
 	run(a, tt, 200*time.Millisecond)
-	if all, _ := o.clips(); len(all) != 0 || tt.HasText("实况") || showsClip(tt, 400, 300) {
-		t.Fatalf("a still picture: %d clips, badge %v", len(all), tt.HasText("实况"))
+	if all, _ := o.clips(); len(all) != 0 || tt.HasText("Live Photo") || showsClip(tt, 400, 300) {
+		t.Fatalf("a still picture: %d clips, badge %v", len(all), tt.HasText("Live Photo"))
 	}
 	run(a, tt, albumDwell)
 	waitFor(t, a, tt, func() bool { return showsClip(tt, 400, 300) })
@@ -725,8 +725,8 @@ func TestLivePhotoPlaysClip(t *testing.T) {
 	if s.clock.idx != 1 || len(all) != 1 || all[0].url != v.Album.Photos[1].LiveVideoURL || !all[0].Playing() {
 		t.Fatalf("on picture %d: %d clips", s.clock.idx, len(all))
 	}
-	if !tt.HasText("实况") || !showsClip(tt, 400, 300) || !fm.Playing() || fm.muted || len(open) != 1 {
-		t.Fatalf("实况 picture: badge %v, clip shown %v, music playing %v muted %v", tt.HasText("实况"), showsClip(tt, 400, 300), fm.Playing(), fm.muted)
+	if !tt.HasText("Live Photo") || !showsClip(tt, 400, 300) || !fm.Playing() || fm.muted || len(open) != 1 {
+		t.Fatalf("实况 picture: badge %v, clip shown %v, music playing %v muted %v", tt.HasText("Live Photo"), showsClip(tt, 400, 300), fm.Playing(), fm.muted)
 	}
 	run(a, tt, albumDwell) // past a still's dwell, within the clip's 5 s
 	if s.clock.idx != 1 {
@@ -748,8 +748,8 @@ func TestLivePhotoPlaysClip(t *testing.T) {
 	}
 	run(a, tt, 400*time.Millisecond)
 	waitFor(t, a, tt, func() bool { _, open := o.clips(); return len(open) == 0 })
-	if s.clock.idx != 3 || a.clip != nil || tt.HasText("实况") || showsClip(tt, 400, 300) {
-		t.Fatalf("a still after: picture %d, badge %v", s.clock.idx, tt.HasText("实况"))
+	if s.clock.idx != 3 || a.clip != nil || tt.HasText("Live Photo") || showsClip(tt, 400, 300) {
+		t.Fatalf("a still after: picture %d, badge %v", s.clock.idx, tt.HasText("Live Photo"))
 	}
 }
 
@@ -815,12 +815,12 @@ func TestLivePhotoReplay(t *testing.T) {
 	s := a.cur().list[0]
 	waitFor(t, a, tt, func() bool { return showsClip(tt, 400, 300) })
 	run(a, tt, 2*time.Second)
-	if showsClip(tt, 400, 300) || !tt.HasText("实况 · 再播一遍") {
+	if showsClip(tt, 400, 300) || !tt.HasText("Live Photo · Replay") {
 		t.Fatalf("played through: clip shown %v, texts %q", showsClip(tt, 400, 300), tt.Texts())
 	}
 	tt.Key(0, ui.KeySpace)
 	tt.Frame()
-	if err := tt.Click("再播一遍实况"); err != nil {
+	if err := tt.Click("Replay Live Photo"); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, a, tt, func() bool { return showsClip(tt, 400, 300) })
@@ -835,7 +835,7 @@ func TestLivePhotoReplay(t *testing.T) {
 	tt.Key(0, ui.KeySpace) // playing again, 1.5 s of the picture's 3.5 s left
 	tt.Frame()
 	run(a, tt, albumDwell-2*time.Second-300*time.Millisecond)
-	if err := tt.Click("再播一遍实况"); err != nil {
+	if err := tt.Click("Replay Live Photo"); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, a, tt, func() bool { return showsClip(tt, 400, 300) })
@@ -879,18 +879,18 @@ func TestLivePhotoPausesWithSlideshow(t *testing.T) {
 	together("another press", true)
 	tt.Move(500, 300)
 	tt.Frame()
-	if err := tt.Click("查看原图"); err != nil {
+	if err := tt.Click("View original image"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	together("查看原图", false)
+	together("View original image", false)
 	a.picViewer.open = false
 	a.toggle()
 	tt.Frame()
 	together("played again", true)
 	a.clear = true
 	tt.Frame()
-	if tt.HasText("实况") {
+	if tt.HasText("Live Photo") {
 		t.Fatal("清屏 shows the 实况 badge")
 	}
 	if all, _ := o.clips(); len(all) != 1 {
@@ -919,11 +919,11 @@ func TestLivePhotoClipLetGo(t *testing.T) {
 		t.Helper()
 		waitFor(t, a, tt, func() bool { return opened() == 1 })
 	}
-	if err := tt.Click("听抖音"); err != nil {
+	if err := tt.Click("Listen to Douyin"); err != nil {
 		t.Fatal(err)
 	}
-	gone("听抖音")
-	if err := tt.Click("听抖音"); err != nil {
+	gone("Listen to Douyin")
+	if err := tt.Click("Listen to Douyin"); err != nil {
 		t.Fatal(err)
 	}
 	back("听抖音 off")
@@ -933,7 +933,7 @@ func TestLivePhotoClipLetGo(t *testing.T) {
 	a.lastNav = time.Time{}
 	a.step(-1)
 	back("back to it")
-	a.open(stub("搜索", 1))
+	a.open(stub("Search", 1))
 	gone("a page over it")
 	a.back()
 	back("back from the page")
@@ -991,7 +991,7 @@ func TestLivePhotoClipFailsQuietly(t *testing.T) {
 	if !slices.Equal(tries, []string{"https://x.test/live/p/0.mp4", "https://x.test/fresh/0.mp4"}) {
 		t.Fatalf("tried %q", tries)
 	}
-	if s.err != nil || tt.HasText("图片没载入") || !s.albumOpen() {
+	if s.err != nil || tt.HasText("Image failed to load") || !s.albumOpen() {
 		t.Fatalf("a failed clip: err %v, texts %q", s.err, tt.Texts())
 	}
 	o.mu.Lock()
@@ -1007,7 +1007,7 @@ func TestLivePhotoClipFailsQuietly(t *testing.T) {
 	waitFor(t, a, tt, func() bool {
 		return a.photo(s.photos()[0]) != nil && !showsClip(tt, 400, 300)
 	})
-	if s.err != nil || tt.HasText("图片没载入") {
+	if s.err != nil || tt.HasText("Image failed to load") {
 		t.Fatalf("the picture did not stay: err %v, texts %q", s.err, tt.Texts())
 	}
 }
@@ -1037,7 +1037,7 @@ func TestPipShowsLivePhoto(t *testing.T) {
 	a.pipOn = true
 	pip := newPipTester(a, 320, 180)
 	pip.Frame()
-	if showsClip(pip, 160, 90) || pip.HasText("在主窗口里选一个视频播放") {
+	if showsClip(pip, 160, 90) || pip.HasText("Pick a video in the main window to play") {
 		t.Fatal("小窗 shows a clip still opening")
 	}
 	close(o.gate)
@@ -1055,7 +1055,7 @@ func TestLivePhotoCards(t *testing.T) {
 		want string
 	}{
 		{liveAlbum("p", 3, "", map[int]time.Duration{1: time.Second}), "实况 · 3"},
-		{liveAlbum("q", 1, "", map[int]time.Duration{0: time.Second}), "实况"},
+		{liveAlbum("q", 1, "", map[int]time.Duration{0: time.Second}), "Live Photo"},
 		{albumVideo("r", 3, ""), "图文 · 3"},
 	} {
 		if got := lengthLabel(tc.v); got != tc.want {
@@ -1072,24 +1072,24 @@ func TestSaveLiveClip(t *testing.T) {
 	home := t.TempDir()
 	useDownloads(t, filepath.Join(home, "Downloads"))
 	s := a.cur().list[0]
-	if err := tt.Click("更多"); err != nil {
+	if err := tt.Click("More"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if tt.HasText("保存实况视频") {
+	if tt.HasText("Save Live Photo video") {
 		t.Fatal("保存实况视频 on a still picture")
 	}
 	a.moreOpen = false
 	tt.Key(0, ui.KeyRight)
 	tt.Frame()
-	if err := tt.Click("更多"); err != nil {
+	if err := tt.Click("More"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("保存实况视频"); err != nil {
+	if err := tt.Click("Save Live Photo video"); err != nil {
 		t.Fatal(err)
 	}
-	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "已存到") })
+	waitFor(t, a, tt, func() bool { return strings.HasPrefix(s.saved, "Saved to") })
 	got, err := os.ReadFile(filepath.Join(home, "Downloads", "抖音-作者-p", "02.mp4"))
 	if err != nil || len(got) == 0 || s.saved != "已存到 下载/抖音-作者-p/02.mp4" {
 		t.Fatalf("saved %q: %d bytes, %v", s.saved, len(got), err)
@@ -1108,15 +1108,15 @@ func TestLivePhotoSameFrameTransition(t *testing.T) {
 	// Jump virtual time directly past slide 0's dwell without stepping extra frames.
 	s.clock.since = tt.Now().Add(-albumDwell)
 	tt.Frame()
-	if s.clock.idx != 1 || !tt.HasText("实况") || a.clip == nil || a.clip.idx != 1 {
-		t.Fatalf("after advancing to live slide: idx=%d badge=%v clip=%+v", s.clock.idx, tt.HasText("实况"), a.clip)
+	if s.clock.idx != 1 || !tt.HasText("Live Photo") || a.clip == nil || a.clip.idx != 1 {
+		t.Fatalf("after advancing to live slide: idx=%d badge=%v clip=%+v", s.clock.idx, tt.HasText("Live Photo"), a.clip)
 	}
 	// Advance directly from the live slide to still slide 2 in one frame, its
 	// clip still opening: past maxLiveDwell, which an opening clip waits for.
 	s.clock.since = tt.Now().Add(-maxLiveDwell)
 	tt.Frame()
-	if s.clock.idx != 2 || tt.HasText("实况") || a.clip != nil {
-		t.Fatalf("after advancing to still slide: idx=%d badge=%v clip=%+v", s.clock.idx, tt.HasText("实况"), a.clip)
+	if s.clock.idx != 2 || tt.HasText("Live Photo") || a.clip != nil {
+		t.Fatalf("after advancing to still slide: idx=%d badge=%v clip=%+v", s.clock.idx, tt.HasText("Live Photo"), a.clip)
 	}
 }
 
@@ -1294,7 +1294,7 @@ func TestLivePhotoPreloadCancelled(t *testing.T) {
 	pl.waitStarted(t, 1)
 
 	// Entering 听抖音 cancels/closes the preload immediately.
-	if err := tt.Click("听抖音"); err != nil {
+	if err := tt.Click("Listen to Douyin"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -1304,7 +1304,7 @@ func TestLivePhotoPreloadCancelled(t *testing.T) {
 	waitFor(t, a, tt, func() bool { return pl.isClosed(1) })
 
 	// Leaving 听抖音 preloads slide 1 again.
-	if err := tt.Click("听抖音"); err != nil {
+	if err := tt.Click("Listen to Douyin"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

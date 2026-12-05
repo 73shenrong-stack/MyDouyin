@@ -67,11 +67,11 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
 	tt := newTester(a)
 	a.now = tt.Now
 	tt.Frame()
-	if err := tt.Click("关注作者"); err != nil {
+	if err := tt.Click("Follow author"); err != nil {
 		t.Fatalf("click rail follow: %v", err)
 	}
 	tt.Advance(time.Second)
-	if _, ok := tt.AccessByRole(ui.RoleStatus, "关注成功"); ok {
+	if _, ok := tt.AccessByRole(ui.RoleStatus, "Followed"); ok {
 		t.Fatal("rail confirmed the follow before Douyin replied")
 	}
 	pump()
@@ -82,19 +82,19 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
 	if a.followStatus("sec-author", 0) != 2 || a.me.Following != 11 {
 		t.Fatalf("follow status=%d following=%d", a.followStatus("sec-author", 0), a.me.Following)
 	}
-	if _, ok := tt.AccessByRole(ui.RoleStatus, "关注成功"); !ok {
+	if _, ok := tt.AccessByRole(ui.RoleStatus, "Followed"); !ok {
 		t.Fatalf("rail did not confirm the successful follow: %q", tt.Texts())
 	}
 	tt.Move(500, 300)
 	tt.Advance(700 * time.Millisecond)
-	if _, ok := tt.AccessByRole(ui.RoleStatus, "关注成功"); !ok {
+	if _, ok := tt.AccessByRole(ui.RoleStatus, "Followed"); !ok {
 		t.Fatal("follow confirmation disappeared too soon to read")
 	}
 	tt.Advance(200 * time.Millisecond)
-	if _, ok := tt.AccessByRole(ui.RoleStatus, "关注成功"); ok {
+	if _, ok := tt.AccessByRole(ui.RoleStatus, "Followed"); ok {
 		t.Fatal("follow confirmation stayed under the avatar")
 	}
-	if _, ok := tt.Find("取消关注作者"); ok {
+	if _, ok := tt.Find("Unfollow author"); ok {
 		t.Fatal("a badge stayed under the avatar after the pointer left")
 	}
 
@@ -103,13 +103,13 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
 		t.Fatalf("open author profile: %v", err)
 	}
 	tt.Frame()
-	if !tt.HasText("互相关注") {
+	if !tt.HasText("Mutual follow") {
 		t.Fatalf("profile header missing synced follow status: %q", tt.Texts())
 	}
 
 	// Failed unfollow reverts to 互相关注 and keeps follower count intact.
 	failNext = true
-	if err := tt.Click("取消关注"); err != nil {
+	if err := tt.Click("Unfollow"); err != nil {
 		t.Fatalf("click profile unfollow (fail): %v", err)
 	}
 	pump()
@@ -119,7 +119,7 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
 	}
 
 	// Successful unfollow on profile updates follower count and syncs back to video rail.
-	if err := tt.Click("取消关注"); err != nil {
+	if err := tt.Click("Unfollow"); err != nil {
 		t.Fatalf("click profile unfollow: %v", err)
 	}
 	pump()
@@ -127,26 +127,26 @@ func TestFollowFromVideoRailAndProfileHeaderSyncsState(t *testing.T) {
 	if a.followStatus("sec-author", 0) != 0 || a.cur().user.Followers != 99 || a.me.Following != 10 {
 		t.Fatalf("unfollow state wrong: st=%d followers=%d following=%d", a.followStatus("sec-author", 0), a.cur().user.Followers, a.me.Following)
 	}
-	if !tt.HasText("关注") {
+	if !tt.HasText("Follow") {
 		t.Fatalf("profile button did not revert to 关注: %q", tt.Texts())
 	}
 
 	a.back()
 	tt.Frame()
-	if _, ok := tt.Find("关注作者"); !ok {
+	if _, ok := tt.Find("Follow author"); !ok {
 		t.Fatalf("video rail did not reflect unfollow from profile: %q", tt.Texts())
 	}
 
 	failNext = true
-	if err := tt.Click("关注作者"); err != nil {
+	if err := tt.Click("Follow author"); err != nil {
 		t.Fatalf("click rail follow (fail): %v", err)
 	}
 	pump()
 	tt.Frame()
-	if _, ok := tt.AccessByRole(ui.RoleStatus, "关注成功"); ok {
+	if _, ok := tt.AccessByRole(ui.RoleStatus, "Followed"); ok {
 		t.Fatal("rail confirmed a failed follow")
 	}
-	if _, ok := tt.Find("关注作者"); !ok {
+	if _, ok := tt.Find("Follow author"); !ok {
 		t.Fatal("failed follow did not restore the follow button")
 	}
 }
@@ -175,45 +175,45 @@ func TestRecommendedLiveShowsHostFollowStatus(t *testing.T) {
 	tt := ui.NewTester(func(c *ui.Context) { a.rail(c, p, p.list[0], 760, 1, true) }, 1100, 760)
 	p.list[0].v = vs[1]
 	tt.Frame()
-	if _, ok := tt.Find("取消关注作者"); ok {
+	if _, ok := tt.Find("Unfollow author"); ok {
 		t.Error("already-followed host has a badge under the avatar at rest")
 	}
-	if _, ok := tt.AccessByRole(ui.RoleStatus, "关注成功"); ok {
+	if _, ok := tt.AccessByRole(ui.RoleStatus, "Followed"); ok {
 		t.Error("already-followed host shows a new follow confirmation")
 	}
-	avatar, ok := tt.Find("作者主页")
+	avatar, ok := tt.Find("Author profile")
 	if !ok {
 		t.Fatal("missing live host's avatar")
 	}
 	tt.Move(avatar.X+avatar.W/2, avatar.Y+avatar.H/2)
-	if _, ok := tt.Find("取消关注作者"); !ok {
+	if _, ok := tt.Find("Unfollow author"); !ok {
 		t.Error("hovering over the followed host's avatar did not offer unfollow")
 	}
 	tt.Move(500, 300)
-	if _, ok := tt.Find("取消关注作者"); ok {
+	if _, ok := tt.Find("Unfollow author"); ok {
 		t.Error("unfollow stayed visible after leaving the avatar")
 	}
 	tt.Key(0, ui.KeyTab)
-	if !tt.Focused("作者主页") {
+	if !tt.Focused("Author profile") {
 		t.Fatal("Tab did not focus the host's avatar")
 	}
 	tt.Key(0, ui.KeyTab)
-	if !tt.Focused("取消关注作者") {
+	if !tt.Focused("Unfollow author") {
 		t.Error("Tab did not reach the unfollow control from the avatar")
 	}
 	var opened string
 	a.openAuthorFn = func(_ *page, _, id string) { opened = id }
-	if err := tt.Click("作者主页"); err != nil || opened != vs[1].AuthorID {
+	if err := tt.Click("Author profile"); err != nil || opened != vs[1].AuthorID {
 		t.Fatalf("clicking the avatar did not open the author's profile: id=%q, err=%v", opened, err)
 	}
 	tt.Move(500, 300)
-	if _, ok := tt.Find("取消关注作者"); ok {
+	if _, ok := tt.Find("Unfollow author"); ok {
 		t.Error("mouse focus kept the unfollow control visible after leaving the avatar")
 	}
 
 	p.list[0].v = vs[2]
 	tt.Frame()
-	if _, ok := tt.Find("关注作者"); !ok {
+	if _, ok := tt.Find("Follow author"); !ok {
 		t.Error("missing follow button for the unfollowed host")
 	}
 }
@@ -248,9 +248,9 @@ func TestDouyinUnfollowAfterOpeningFollowingVideo(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, entry := range []string{"视频作者徽标", "TA的作品", "作者主页"} {
+	for _, entry := range []string{"视频作者徽标", "Their posts", "Author profile"} {
 		t.Run(entry, func(t *testing.T) {
-			p := stub("关注", 1)
+			p := stub("Follow", 1)
 			p.grid, p.list[0].v = true, vs[0]
 			ready(t, p.list[0])
 			a := withRoots(&app{pages: []*page{p}, follow: p, signedIn: true, follows: us,
@@ -277,46 +277,46 @@ func TestDouyinUnfollowAfterOpeningFollowingVideo(t *testing.T) {
 			}
 			assertUnfollowGone := func() {
 				t.Helper()
-				if _, ok := tt.Find("取消关注"); ok {
+				if _, ok := tt.Find("Unfollow"); ok {
 					t.Fatalf("still offers unfollow: %q", tt.Texts())
 				}
 			}
 			click("关注的视频")
-			label := "取消关注作者"
+			label := "Unfollow author"
 			if entry == "视频作者徽标" {
-				avatar, ok := tt.Find("TA的作品")
+				avatar, ok := tt.Find("Their posts")
 				if !ok {
 					t.Fatal("missing video author's avatar")
 				}
 				tt.Move(avatar.X+avatar.W/2, avatar.Y+avatar.H/2)
 			} else {
-				click("TA的作品")
-				label = "取消关注"
-				if entry == "作者主页" {
+				click("Their posts")
+				label = "Unfollow"
+				if entry == "Author profile" {
 					click("查看 博主甲 的主页")
 				}
 			}
 			click(label)
-			drain(t, a, func() bool { return a.toast == "已取消关注" })
+			drain(t, a, func() bool { return a.toast == "Unfollowed" })
 			tt.Frame()
-			if entry == "作者主页" {
+			if entry == "Author profile" {
 				assertUnfollowGone()
-				click("返回")
+				click("Back")
 			}
 			tt.Move(300, 610) // back over the video to show its controls
 			tt.Advance(250 * time.Millisecond)
 			tt.Frame()
-			if _, ok := tt.Find("关注作者"); !ok {
+			if _, ok := tt.Find("Follow author"); !ok {
 				t.Fatalf("rail still shows the old relationship: %q", tt.Texts())
 			}
 			if a.sheet == nil {
-				click("TA的作品")
+				click("Their posts")
 			}
 			assertUnfollowGone()
 			click("查看 博主甲 的主页")
 			assertUnfollowGone()
-			click("返回")
-			click("返回")
+			click("Back")
+			click("Back")
 			if _, ok := tt.Find("博主甲"); ok {
 				t.Fatal("cancelled author is still in the following row")
 			}
@@ -355,7 +355,7 @@ func TestFollowAndProfileLiveEntrances(t *testing.T) {
 			http.NotFound(w, r)
 		}
 	})
-	p := &page{title: "关注", grid: true, done: true}
+	p := &page{title: "Follow", grid: true, done: true}
 	a := withRoots(&app{
 		c: c, pages: []*page{p}, follow: p, signedIn: true, skipLive: true,
 		follows: []dy.User{{ID: "sec-offline", Name: "离线作者"}, {ID: "sec-anchor", Name: "主播甲"}},
@@ -391,21 +391,21 @@ func TestFollowAndProfileLiveEntrances(t *testing.T) {
 	tt.Frame()
 	drain(t, a, func() bool { return !a.followLiveSync.busy })
 	tt.Frame()
-	if !tt.HasText("直播中") || !tt.HasText("离线作者") {
+	if !tt.HasText("Live") || !tt.HasText("离线作者") {
 		t.Fatalf("following row = %v", tt.Texts())
 	}
 	click("观看主播甲的直播")
 	assertPlays()
-	click("返回")
+	click("Back")
 	click("主播甲")
 	drain(t, a, func() bool { return a.cur().user != nil })
 	tt.Frame()
-	if !tt.HasText("直播中") {
+	if !tt.HasText("Live") {
 		t.Fatalf("profile header = %v", tt.Texts())
 	}
-	click("观看直播")
+	click("Watch live")
 	assertPlays()
-	click("返回")
+	click("Back")
 	if a.cur().user == nil || a.cur().user.ID != "sec-anchor" {
 		t.Fatal("back did not return to the profile")
 	}
@@ -421,10 +421,10 @@ func TestFollowAndProfileLiveEntrances(t *testing.T) {
 
 	ended.Store(true)
 	a.followLiveSync.at = time.Now().Add(-accountCooldown)
-	click("返回")
+	click("Back")
 	drain(t, a, func() bool { return !a.followLiveSync.busy })
 	tt.Frame()
-	if tt.HasText("直播中") || !tt.HasText("主播甲") {
+	if tt.HasText("Live") || !tt.HasText("主播甲") {
 		t.Fatalf("following row after the room ended = %v", tt.Texts())
 	}
 }
@@ -436,12 +436,12 @@ func TestSelfProfileHasNoFollowButton(t *testing.T) {
 		signedIn: true,
 		me:       dy.User{ID: "sec-me", Name: "我自己"},
 	})
-	a.mine = map[string]*page{"作品": {title: "我的", grid: true, done: true}}
-	a.mineTab = "作品"
-	a.pages = []*page{a.mine["作品"]}
+	a.mine = map[string]*page{"Posts": {title: "Me", grid: true, done: true}}
+	a.mineTab = "Posts"
+	a.pages = []*page{a.mine["Posts"]}
 	tt := newTester(a)
 	tt.Frame()
-	if _, ok := tt.Find("取消关注"); ok {
+	if _, ok := tt.Find("Unfollow"); ok {
 		t.Fatal("self profile must not show unfollow button")
 	}
 	// Only the stats label 关注 should exist, no profile-follow button on self.

@@ -34,7 +34,7 @@ func TestCommentAndNoticeLinkHover(t *testing.T) {
 					a.notePanel(c, n)
 				})
 			}, 520, 480)
-			for _, label := range []string{"Commenter", "SearchWord", "@Mention", "VIP Commenter", "https://bilibili.com", "Notifier", "查看视频"} {
+			for _, label := range []string{"Commenter", "SearchWord", "@Mention", "VIP Commenter", "https://bilibili.com", "Notifier", "View video"} {
 				t.Run(label, func(t *testing.T) { checkHoverPixels(t, tt, label, p.raised) })
 			}
 

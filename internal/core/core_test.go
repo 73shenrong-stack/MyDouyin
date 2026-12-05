@@ -243,7 +243,7 @@ func TestPhoneRemotePushesEventsToTheTV(t *testing.T) {
 	}
 	page, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != 200 || !bytes.Contains(page, []byte("MyDouyin 手机助手")) || len(page) > 30<<10 {
+	if resp.StatusCode != 200 || !bytes.Contains(page, []byte("MyDouyin Phone Assistant")) || len(page) > 30<<10 {
 		t.Fatalf("page: %d, %d bytes", resp.StatusCode, len(page))
 	}
 	base, key, _ := strings.Cut(remote, "/remote?k=")
@@ -451,7 +451,7 @@ func TestCompanionPairSyncAndHandoff(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer srv.Close()
-	c := startCore(t, Config{DeviceID: "tv-test", DeviceName: "客厅电视"})
+	c := startCore(t, Config{DeviceID: "tv-test", DeviceName: "Living room TV"})
 	events := dialWS(t, c, "/api/v1/events")
 	code, _ := srv.NewCode()
 	var paired map[string]any
@@ -508,7 +508,7 @@ func TestCompanionPairSyncAndHandoff(t *testing.T) {
 			req := PlayRequest{Source: Mode(card["source"].(string)), ID: card["id"].(string), EpisodeIndex: int(p["episode"].(float64))}
 			var session PlaySession
 			api.do("POST", "/api/v1/play", req, &session)
-			if len(session.Episodes) != tc.count || session.CurrentEpisodeIndex != tc.index || !strings.HasPrefix(session.Subtitle, fmt.Sprintf("第%d集", tc.number)) {
+			if len(session.Episodes) != tc.count || session.CurrentEpisodeIndex != tc.index || !strings.HasPrefix(session.Subtitle, fmt.Sprintf("Ep %d", tc.number)) {
 				t.Fatalf("played %q at index %d of %d episodes", session.Subtitle, session.CurrentEpisodeIndex, len(session.Episodes))
 			}
 		})

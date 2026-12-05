@@ -47,10 +47,10 @@ func (w *brokerWeb) run(ctx context.Context, op, js string) (WebResult, error) {
 		}
 	}
 	if w.desktopOnly() {
-		return WebResult{}, ErrNeedCompanion("电脑伴侣离线：抖音的操作要在电脑上的 MyDouyin 打开时进行")
+		return WebResult{}, ErrNeedCompanion("The computer companion is offline: Douyin actions must be done while MyDouyin is open on the computer")
 	}
 	if !w.e.bridge.Connected() {
-		return WebResult{}, ErrNeedCompanion("此操作需要网页签名：请在电脑上打开 MyDouyin 的「客厅伴侣服务」并配对，或使用带 WebView 的电视系统")
+		return WebResult{}, ErrNeedCompanion("This action needs web signing: open MyDouyin's \"Living room companion service\" on the computer and pair it, or use a TV system with a WebView")
 	}
 	return bridgeEval(ctx, w.e.bridge, w.page(), js, false)
 }
@@ -161,7 +161,7 @@ func (w *brokerWeb) Cookies() ([]dy.Cookie, error) {
 		return nil, err
 	}
 	if len(r.Cookies) == 0 {
-		return nil, errors.New("网页没有登录 Cookie")
+		return nil, errors.New("The page has no login cookie")
 	}
 	out := make([]dy.Cookie, 0, len(r.Cookies))
 	for _, c := range r.Cookies {

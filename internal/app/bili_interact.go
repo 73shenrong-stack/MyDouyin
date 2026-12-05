@@ -92,7 +92,7 @@ func (a *app) biliSelectSubtitle(bp *biliPlayer, idx int) {
 		bp.subCues = nil
 		bp.subLoading = false
 		bp.subGen++
-		a.toast = "字幕已关闭"
+		a.toast = "Subtitles turned off"
 		return
 	}
 	track := bp.subtitles[idx]
@@ -101,7 +101,7 @@ func (a *app) biliSelectSubtitle(bp *biliPlayer, idx int) {
 	bp.subLoading = true
 	bp.subGen++
 	gen, svc := bp.subGen, b.svc
-	a.toast = "字幕：" + track.Label
+	a.toast = "Subtitles: " + track.Label
 
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), biliRequestTimeout)
@@ -113,7 +113,7 @@ func (a *app) biliSelectSubtitle(bp *biliPlayer, idx int) {
 			}
 			bp.subLoading = false
 			if err != nil {
-				a.toast = "加载字幕失败：" + err.Error()
+				a.toast = "Failed to load subtitles: " + err.Error()
 				return
 			}
 			bp.subCues = cues
@@ -148,14 +148,14 @@ func (bp *biliPlayer) aiSubSource() aisub.StreamSource {
 func (a *app) biliSubtitleMenu(c *ui.Context, bp *biliPlayer) {
 	nativeActive := !a.aiSub.on && bp.activeSubIdx >= 0 && bp.activeSubIdx < len(bp.subtitles)
 	active := a.aiSub.on || nativeActive
-	label := "字幕"
+	label := "Subtitles"
 	if a.aiSub.on {
-		label = "AI 字幕"
+		label = "AI subtitles"
 	} else if nativeActive {
-		label = "字幕 开"
+		label = "Subtitles on"
 	}
 	btn := chip(c.Key("bili-subtitle"), label, active)
-	btn.Label("字幕")
+	btn.Label("Subtitles")
 	if btn.Clicked() {
 		bp.subtitleOpen = !bp.subtitleOpen
 		if bp.subtitleOpen {
@@ -164,13 +164,13 @@ func (a *app) biliSubtitleMenu(c *ui.Context, bp *biliPlayer) {
 	}
 	key := bp.aiSubKey()
 	barMenu(c, "bili-subtitle-menu", btn, &bp.subtitleOpen, 184, func() {
-		if choice(c, "关闭字幕", !a.aiSub.on && bp.activeSubIdx < 0).Clicked() {
+		if choice(c, "Turn off subtitles", !a.aiSub.on && bp.activeSubIdx < 0).Clicked() {
 			bp.subtitleOpen = false
 			a.setAISubEnabled(false, key)
 			a.biliSelectSubtitle(bp, -1)
 		}
 		if len(bp.subtitles) == 0 && bp.needLoginSubtitle {
-			if choice(c, "扫码登录解锁 B 站字幕", false).Clicked() {
+			if choice(c, "Scan to log in and unlock Bilibili subtitles", false).Clicked() {
 				bp.subtitleOpen = false
 				a.biliOpenLogin()
 			}
@@ -268,7 +268,7 @@ func (a *app) biliLoadRelations(bp *biliPlayer) {
 }
 
 func (a *app) biliToggleLike(bp *biliPlayer) {
-	if !a.biliRequireLogin("请先扫码登录 B 站账号") || bp == nil || bp.likeBusy {
+	if !a.biliRequireLogin("Please scan to log in to your Bilibili account first") || bp == nil || bp.likeBusy {
 		return
 	}
 	b := a.bili
@@ -292,19 +292,19 @@ func (a *app) biliToggleLike(bp *biliPlayer) {
 			bp.rel.Liked = target
 			if target {
 				bp.video.Stat.Like++
-				a.toast = "已点赞"
+				a.toast = "Liked"
 			} else {
 				if bp.video.Stat.Like > 0 {
 					bp.video.Stat.Like--
 				}
-				a.toast = "已取消点赞"
+				a.toast = "Like removed"
 			}
 		})
 	}()
 }
 
 func (a *app) biliCoinVideo(bp *biliPlayer, count int) {
-	if !a.biliRequireLogin("请先扫码登录 B 站账号") || bp == nil || bp.coinBusy {
+	if !a.biliRequireLogin("Please scan to log in to your Bilibili account first") || bp == nil || bp.coinBusy {
 		return
 	}
 	b := a.bili
@@ -327,13 +327,13 @@ func (a *app) biliCoinVideo(bp *biliPlayer, count int) {
 			}
 			bp.rel.Coins = min(2, bp.rel.Coins+count)
 			bp.video.Stat.Coin += int64(count)
-			a.toast = fmt.Sprintf("已投 %d 枚硬币", count)
+			a.toast = fmt.Sprintf("Gave %d coin(s)", count)
 		})
 	}()
 }
 
 func (a *app) biliTripleVideo(bp *biliPlayer) {
-	if !a.biliRequireLogin("请先扫码登录 B 站账号") || bp == nil || bp.tripleBusy {
+	if !a.biliRequireLogin("Please scan to log in to your Bilibili account first") || bp == nil || bp.tripleBusy {
 		return
 	}
 	b := a.bili
@@ -363,13 +363,13 @@ func (a *app) biliTripleVideo(bp *biliPlayer) {
 				bp.video.Stat.Favorite++
 			}
 			bp.rel = rel
-			a.toast = "一键三连成功！"
+			a.toast = "Triple action succeeded!"
 		})
 	}()
 }
 
 func (a *app) biliToggleFollow(bp *biliPlayer) {
-	if !a.biliRequireLogin("请先扫码登录 B 站账号") || bp == nil || bp.followBusy || bp.video.Owner.MID <= 0 {
+	if !a.biliRequireLogin("Please scan to log in to your Bilibili account first") || bp == nil || bp.followBusy || bp.video.Owner.MID <= 0 {
 		return
 	}
 	b := a.bili
@@ -393,17 +393,17 @@ func (a *app) biliToggleFollow(bp *biliPlayer) {
 			bp.following = target
 			if target {
 				bp.ownerFans++
-				a.toast = "已关注 " + bp.video.Owner.Name
+				a.toast = "Following " + bp.video.Owner.Name
 			} else {
 				bp.ownerFans = max(0, bp.ownerFans-1)
-				a.toast = "已取消关注"
+				a.toast = "Unfollowed"
 			}
 		})
 	}()
 }
 
 func (a *app) biliOpenFavDialog(bp *biliPlayer) {
-	if !a.biliRequireLogin("请先扫码登录 B 站账号") || bp == nil || bp.video.AID <= 0 {
+	if !a.biliRequireLogin("Please scan to log in to your Bilibili account first") || bp == nil || bp.video.AID <= 0 {
 		return
 	}
 	b := a.bili
@@ -494,14 +494,14 @@ func (a *app) biliSaveFavFolders(bp *biliPlayer) {
 			}
 			if !wasFav && anySelected {
 				bp.video.Stat.Favorite++
-				a.toast = "已添加到收藏夹"
+				a.toast = "Added to favorites"
 			} else if wasFav && !anySelected {
 				if bp.video.Stat.Favorite > 0 {
 					bp.video.Stat.Favorite--
 				}
-				a.toast = "已取消收藏"
+				a.toast = "Removed from favorites"
 			} else {
-				a.toast = "收藏夹已更新"
+				a.toast = "Favorites updated"
 			}
 			bp.favOpen = false
 		})
@@ -512,7 +512,7 @@ func (a *app) biliFollowButton(c *ui.Context, bp *biliPlayer) {
 	if bp == nil || bp.video.Owner.MID <= 0 {
 		return
 	}
-	if followPill(c, "bili-follow-up", onOff(bp.following, "已关注", "+ 关注"), bp.following, bp.followBusy) {
+	if followPill(c, "bili-follow-up", onOff(bp.following, "Following", "+ Follow"), bp.following, bp.followBusy) {
 		a.biliToggleFollow(bp)
 	}
 }
@@ -554,35 +554,35 @@ func (a *app) biliDrawerActionBar(c *ui.Context, bp *biliPlayer) {
 			return watchStat(c, key, icon, word, count, active, busy)
 		}
 
-		likeBtn := stat("bili-act-like", onOff(bp.rel.Liked, iconThumbFill, iconThumb), "点赞", bp.video.Stat.Like, bp.rel.Liked, bp.likeBusy)
+		likeBtn := stat("bili-act-like", onOff(bp.rel.Liked, iconThumbFill, iconThumb), "Like", bp.video.Stat.Like, bp.rel.Liked, bp.likeBusy)
 		if likeBtn.Clicked() {
 			a.biliToggleLike(bp)
 		}
 
 		// Coins open the 1 or 2 coin picker, to those signed in with coins left to give.
-		coinBtn := stat("bili-act-coin", onOff(bp.rel.Coins > 0, iconCoinFill, iconCoin), "投币", bp.video.Stat.Coin, bp.rel.Coins > 0, bp.coinBusy)
+		coinBtn := stat("bili-act-coin", onOff(bp.rel.Coins > 0, iconCoinFill, iconCoin), "Give coin", bp.video.Stat.Coin, bp.rel.Coins > 0, bp.coinBusy)
 		if coinBtn.Clicked() {
-			if !a.biliRequireLogin("请先扫码登录 B 站账号") {
+			if !a.biliRequireLogin("Please scan to log in to your Bilibili account first") {
 				return
 			}
 			if bp.rel.Coins >= 2 {
-				a.toast = "已达到本视频投币上限（2 币）"
+				a.toast = "Coin limit for this video reached (2 coins)"
 			} else {
 				bp.coinOpen = !bp.coinOpen
 			}
 		}
 		barMenu(c, "bili-coin-menu", coinBtn, &bp.coinOpen, 112, func() {
-			if choice(c, "投 1 枚硬币", false).Clicked() {
+			if choice(c, "Give 1 coin", false).Clicked() {
 				a.biliCoinVideo(bp, 1)
 			}
 			if bp.rel.Coins == 0 {
-				if choice(c, "投 2 枚硬币", false).Clicked() {
+				if choice(c, "Give 2 coins", false).Clicked() {
 					a.biliCoinVideo(bp, 2)
 				}
 			}
 		})
 
-		favBtn := stat("bili-act-fav", iconStar, "收藏", bp.video.Stat.Favorite, bp.rel.Favorited, false)
+		favBtn := stat("bili-act-fav", iconStar, "Favorites", bp.video.Stat.Favorite, bp.rel.Favorited, false)
 		if favBtn.Clicked() {
 			a.biliOpenFavDialog(bp)
 		}
@@ -590,7 +590,7 @@ func (a *app) biliDrawerActionBar(c *ui.Context, bp *biliPlayer) {
 		ui.Box(c).Width(1).Height(22).Margin(0, 8).Background(pal.hairline)
 
 		allDone := bp.rel.Liked && bp.rel.Coins >= 2 && bp.rel.Favorited
-		label := onOff(allDone, "已三连", "一键三连")
+		label := onOff(allDone, "Triple-ed", "Triple action")
 		triple := ui.ButtonBase(c.Key("bili-act-triple")).Height(34).PaddingX(16).Gap(6).Radius(17).
 			AlignItems(ui.Center).FocusRing(false).Disabled(bp.tripleBusy).Label(label)
 		if allDone {
@@ -610,7 +610,7 @@ func (a *app) biliDrawerActionBar(c *ui.Context, bp *biliPlayer) {
 			a.biliTripleVideo(bp)
 		}
 
-		if watchQuiet(c, "bili-act-later", iconLater, "稍后再看").Clicked() {
+		if watchQuiet(c, "bili-act-later", iconLater, "Watch Later").Clicked() {
 			a.biliAddWatchLater(bp.video.BVID)
 		}
 	})
@@ -660,10 +660,10 @@ func (a *app) biliFavDialog(c *ui.Context) {
 		back.Background(ui.RGBA(0, 0, 0, 0.5))
 		panel.Width(340).MaxHeight(440).Padding(18, 20).Gap(12).Radius(16).
 			AlignItems(ui.Stretch).Background(pal.popover).Border(1, pal.popoverBd).
-			Shadow(0, 18, 44, -10, pal.cardShadow).Label("添加到收藏夹")
+			Shadow(0, 18, 44, -10, pal.cardShadow).Label("Add to favorites")
 		ui.Row(c).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "添加到收藏夹").FontSize(15).FontWeight(700).TextColor(pal.strong).Grow(1)
-			if iconButton(c.Key("bili-fav-close"), iconClose, 16, pal.muted, "关闭").Clicked() {
+			ui.Text(c, "Add to favorites").FontSize(15).FontWeight(700).TextColor(pal.strong).Grow(1)
+			if iconButton(c.Key("bili-fav-close"), iconClose, 16, pal.muted, "Close").Clicked() {
 				bp.favOpen = false
 			}
 		})
@@ -672,13 +672,13 @@ func (a *app) biliFavDialog(c *ui.Context) {
 		switch {
 		case bp.favLoading:
 			ui.Column(c).Height(120).Center().Children(func() {
-				ui.Text(c, "正在加载收藏夹…").FontSize(12.5).TextColor(pal.faint)
+				ui.Text(c, "Loading favorites…").FontSize(12.5).TextColor(pal.faint)
 			})
 		case bp.favErr != "":
 			ui.Text(c, bp.favErr).FontSize(12.5).TextColor(pal.accent)
 		case len(bp.favFolders) == 0:
 			ui.Column(c).Height(100).Center().Children(func() {
-				ui.Text(c, "暂无可用收藏夹").FontSize(12.5).TextColor(pal.faint)
+				ui.Text(c, "No favorites folders available").FontSize(12.5).TextColor(pal.faint)
 			})
 		default:
 			ui.Scroll(c.Key("bili-fav-list")).MaxHeight(260).Gap(6).Children(func() {
@@ -712,10 +712,10 @@ func (a *app) biliFavDialog(c *ui.Context) {
 		}
 
 		ui.Row(c).Gap(8).Justify(ui.End).AlignItems(ui.Center).Children(func() {
-			if ui.Button(c.Key("bili-fav-cancel"), "取消").Clicked() {
+			if ui.Button(c.Key("bili-fav-cancel"), "Cancel").Clicked() {
 				bp.favOpen = false
 			}
-			if ui.Button(c.Key("bili-fav-save"), onOff(bp.favSaving, "保存中…", "确认")).Disabled(bp.favLoading || bp.favSaving).Clicked() {
+			if ui.Button(c.Key("bili-fav-save"), onOff(bp.favSaving, "Saving…", "Confirm")).Disabled(bp.favLoading || bp.favSaving).Clicked() {
 				a.biliSaveFavFolders(bp)
 			}
 		})
@@ -725,7 +725,7 @@ func (a *app) biliFavDialog(c *ui.Context) {
 // --- Danmaku & Comment Composers + Comment Like ---
 
 func (a *app) biliSendDanmaku(bp *biliPlayer) {
-	if !a.biliRequireLogin("登录后可发送弹幕") || bp == nil || bp.dmSending {
+	if !a.biliRequireLogin("Log in to send danmaku") || bp == nil || bp.dmSending {
 		return
 	}
 	text := strings.TrimSpace(bp.dmDraft)
@@ -766,13 +766,13 @@ func (a *app) biliSendDanmaku(bp *biliPlayer) {
 			bp.danmaku = append(bp.danmaku, bili.Danmaku{})
 			copy(bp.danmaku[idx+1:], bp.danmaku[idx:])
 			bp.danmaku[idx] = dm
-			a.toast = "弹幕已发送"
+			a.toast = "Danmaku sent"
 		})
 	}()
 }
 
 func (a *app) biliPostComment(bp *biliPlayer) {
-	if !a.biliRequireLogin("登录后可发表评论") || bp == nil || bp.comments == nil || bp.cmSending {
+	if !a.biliRequireLogin("Log in to post comments") || bp == nil || bp.comments == nil || bp.cmSending {
 		return
 	}
 	msg := strings.TrimSpace(bp.cmDraft)
@@ -827,13 +827,13 @@ func (a *app) biliPostComment(bp *biliPlayer) {
 				f.items = append([]bili.Comment{cm}, f.items...)
 				f.total++
 			}
-			a.toast = "评论已发布"
+			a.toast = "Comment posted"
 		})
 	}()
 }
 
 func (a *app) biliToggleCommentLike(f *biliCommentFeed, rpid int64) {
-	if !a.biliRequireLogin("登录后可点赞评论") || f == nil || f.aid <= 0 || rpid <= 0 {
+	if !a.biliRequireLogin("Log in to like comments") || f == nil || f.aid <= 0 || rpid <= 0 {
 		return
 	}
 	b := a.bili

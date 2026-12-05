@@ -24,7 +24,7 @@ var (
 func ParseImportedCookies(raw string) ([]dy.Cookie, error) {
 	s := strings.TrimSpace(raw)
 	if s == "" {
-		return nil, errors.New("请先粘贴 Cookie 或 Copy as cURL 内容")
+		return nil, errors.New("Paste the cookie or Copy as cURL content first")
 	}
 
 	var cs []dy.Cookie
@@ -32,13 +32,13 @@ func ParseImportedCookies(raw string) ([]dy.Cookie, error) {
 	case strings.HasPrefix(s, "[") || strings.HasPrefix(s, "{"):
 		parsed, err := parseCookieJSON(s)
 		if err != nil {
-			return nil, fmt.Errorf("JSON Cookie 格式无效：%w", err)
+			return nil, fmt.Errorf("Invalid JSON cookie format: %w", err)
 		}
 		cs = parsed
 	case looksLikeCurl(s):
 		header := extractCurlCookie(s)
 		if header == "" {
-			return nil, errors.New("未在 cURL 命令中找到 cookie（请右键已登录的 tiktok.com 请求选择「以 cURL (bash) 复制」）")
+			return nil, errors.New("No cookie found in the cURL command (right-click a logged-in tiktok.com request and choose \"Copy as cURL (bash)\")")
 		}
 		cs = parseCookieHeader(header)
 	case looksLikeNetscape(s):
@@ -49,10 +49,10 @@ func ParseImportedCookies(raw string) ([]dy.Cookie, error) {
 
 	cs = normalizeTikTokCookies(cs)
 	if len(cs) == 0 {
-		return nil, errors.New("未解析到有效的 Cookie")
+		return nil, errors.New("No valid cookie could be parsed")
 	}
 	if !LoggedIn(cs) {
-		return nil, errors.New("未检测到 TikTok 登录凭据（缺少 sessionid / sessionid_ss / sid_tt，请确认已在浏览器登录并复制含 HttpOnly 的 Cookie 或使用「以 cURL 复制」）")
+		return nil, errors.New("No TikTok login credentials detected (missing sessionid / sessionid_ss / sid_tt. Make sure you're logged in in the browser and copy cookies including HttpOnly, or use \"Copy as cURL\")")
 	}
 	return cs, nil
 }

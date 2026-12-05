@@ -79,15 +79,15 @@ func (a *app) collectFolderPicker(c *ui.Context, anchor ui.Element, s *slot, act
 		panel.AttachTo(anchor, ui.AnchorCenter, ui.AnchorRight).Margin(0, 34, 0, 0).
 			Width(276).Padding(12).Gap(8).Radius(12).Background(vid.popover).
 			Border(1, vid.hairline).Shadow(0, 8, 24, -4, ui.RGBA(0, 0, 0, 0.35)).
-			Role(ui.RoleDialog).Label("收藏夹")
+			Role(ui.RoleDialog).Label("Favorites folders")
 		if m.newOpen {
 			a.collectFolderCreateForm(c, m)
 			return
 		}
 		ui.Row(c).AlignItems(ui.Center).Gap(8).Children(func() {
-			ui.Text(c, "选择收藏夹").Grow(1).FontSize(14).FontWeight(600).TextColor(vid.text)
+			ui.Text(c, "Choose folder").Grow(1).FontSize(14).FontWeight(600).TextColor(vid.text)
 			if a.signedIn && !errors.Is(m.loadErr, dy.ErrNeedLogin) {
-				b := menuItem(c, iconPlus, "新建").Disabled(m.loading || m.loadErr != nil || m.saving || m.creating)
+				b := menuItem(c, iconPlus, "New").Disabled(m.loading || m.loadErr != nil || m.saving || m.creating)
 				if b.Clicked() {
 					m.newOpen, m.name, m.public, m.createError = true, "", true, ""
 					c.Invalidate()
@@ -97,21 +97,21 @@ func (a *app) collectFolderPicker(c *ui.Context, anchor ui.Element, s *slot, act
 		status := ""
 		switch {
 		case !a.signedIn || errors.Is(m.loadErr, dy.ErrNeedLogin):
-			if menuItem(c, iconStar, "登录抖音后选择收藏夹").Clicked() {
+			if menuItem(c, iconStar, "Log in to Douyin to choose a folder").Clicked() {
 				m.open = false
 				if a.signedIn {
-					a.recheckLogin("读取收藏夹")
+					a.recheckLogin("Read folders")
 				} else {
 					a.openActiveLogin()
 				}
 			}
 			return
 		case m.loading:
-			status = "正在读取收藏夹…"
+			status = "Reading folders…"
 		case m.loadErr != nil:
-			status = "读取失败，移开后重新悬停重试"
+			status = "Failed to read. Move away and hover again to retry"
 		case len(m.choices) == 0:
-			status = "还没有自建收藏夹"
+			status = "No self-made folders yet"
 		default:
 			ui.Scroll(c.Key("folders")).Height(float32(min(len(m.choices), 4)*44 - 4)).Gap(4).FocusGroup(ui.Vertical).Children(func() {
 				for i := range m.choices {
@@ -127,7 +127,7 @@ func (a *app) collectFolderPicker(c *ui.Context, anchor ui.Element, s *slot, act
 		}
 		selected := m.selected()
 		hasSelection = len(selected) > 0
-		if collectFolderSubmit(c.Key("save"), onOff(m.saving, "保存中…", "保存"),
+		if collectFolderSubmit(c.Key("save"), onOff(m.saving, "Saving…", "Save"),
 			m.loading || m.loadErr != nil || m.saving || s.saving || len(selected) == 0 && s.v.Saved) {
 			a.collectInto(m, selected)
 		}
@@ -189,25 +189,25 @@ func collectFolderSubmit(c *ui.Context, label string, disabled bool) bool {
 }
 
 func (a *app) collectFolderCreateForm(c *ui.Context, m *collectFolderMenu) {
-	ui.Text(c, "新建收藏夹").FontSize(14).FontWeight(600).TextColor(vid.text)
+	ui.Text(c, "New folder").FontSize(14).FontWeight(600).TextColor(vid.text)
 	ui.TextInputBase(c.Key("folder-name"), &m.name).AutoFocus().Disabled(m.creating).
-		Label("收藏夹名称").Placeholder("输入收藏夹名称（最多 15 个字）").MaxLength(15).
+		Label("Folder name").Placeholder("Enter a folder name (up to 15 characters)").MaxLength(15).
 		Height(36).PaddingX(8).Radius(7).Background(vid.raised).TextColor(vid.text).PlaceholderColor(vid.muted)
 	ui.Row(c).Height(32).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "设置为公开").Grow(1).FontSize(13).TextColor(vid.text)
-		ui.Switch(c.Key("folder-public"), &m.public).Label("公开收藏夹开关").Disabled(m.creating)
+		ui.Text(c, "Make public").Grow(1).FontSize(13).TextColor(vid.text)
+		ui.Switch(c.Key("folder-public"), &m.public).Label("Public folder toggle").Disabled(m.creating)
 	})
 	if m.createError != "" {
 		ui.Text(c, m.createError).FontSize(12).TextColor(vid.text).MaxLines(2)
 	}
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		if menuItem(c, iconClose, "取消").Disabled(m.creating).Clicked() {
+		if menuItem(c, iconClose, "Cancel").Disabled(m.creating).Clicked() {
 			m.newOpen = false
 			c.Invalidate()
 		}
 		ui.Column(c).Grow(1).Children(func() {
 			name := strings.TrimSpace(m.name)
-			if !collectFolderSubmit(c.Key("create"), onOff(m.creating, "创建中…", "确认新建"), name == "" || m.creating) {
+			if !collectFolderSubmit(c.Key("create"), onOff(m.creating, "Creating…", "Confirm"), name == "" || m.creating) {
 				return
 			}
 			m.creating, m.createError = true, ""
@@ -217,9 +217,9 @@ func (a *app) collectFolderCreateForm(c *ui.Context, m *collectFolderMenu) {
 				a.post(func() {
 					m.creating = false
 					if err != nil {
-						m.createError = "创建失败，可重新打开菜单确认后再试"
+						m.createError = "Creation failed. Reopen the menu to confirm, then try again"
 						if errors.Is(err, dy.ErrNeedLogin) {
-							a.recheckLogin("新建收藏夹")
+							a.recheckLogin("New folder")
 						}
 						return
 					}
@@ -271,23 +271,23 @@ func (a *app) collectInto(m *collectFolderMenu, folders []dy.CollectFolder) {
 			}
 			switch {
 			case errors.Is(saveErr, dy.ErrNeedLogin) || errors.Is(folderErr, dy.ErrNeedLogin):
-				a.recheckLogin("保存收藏夹")
+				a.recheckLogin("Save folder")
 			case saveErr != nil:
-				m.saveError = "收藏没成功，可以重试"
+				m.saveError = "Saving failed. You can retry"
 			case len(failed) > 0:
-				m.saveError = "作品已收藏，未能加入「" + strings.Join(failed, "、") + "」"
+				m.saveError = "Post was saved, but could not be added to \"" + strings.Join(failed, ", ") + "\""
 				if added > 0 {
-					m.saveError = fmt.Sprintf("已加入 %d 个收藏夹，未能加入「%s」", added, strings.Join(failed, "、"))
+					m.saveError = fmt.Sprintf("Added to %d folders, could not add to \"%s\"", added, strings.Join(failed, ", "))
 				}
 			default:
 				m.open = false
 				switch len(folders) {
 				case 0:
-					a.toast = "已收藏"
+					a.toast = "Saved"
 				case 1:
-					a.toast = "已收藏到「" + folders[0].Name + "」"
+					a.toast = "Saved to \"" + folders[0].Name + "\""
 				default:
-					a.toast = fmt.Sprintf("已收藏到 %d 个收藏夹", added)
+					a.toast = fmt.Sprintf("Saved to %d folders", added)
 				}
 			}
 			if (!m.open || a.collectFolders != m) && m.saveError != "" {

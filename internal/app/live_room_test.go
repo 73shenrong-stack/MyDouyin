@@ -18,7 +18,7 @@ import (
 
 func TestLiveRoomCommentsGiftsAndControls(t *testing.T) {
 	t.Parallel()
-	p := stub("直播", 2)
+	p := stub("Live", 2)
 	s := p.list[0]
 	s.v.Live = &dy.Live{WebRID: "123", Viewers: "19"}
 	a := withRoots(&app{pages: []*page{p}})
@@ -35,18 +35,18 @@ func TestLiveRoomCommentsGiftsAndControls(t *testing.T) {
 	if !tt.HasText("荣誉 18 粉丝团 5 阿文：晚上好") || !tt.HasText("阿华 送出 小心心 ×3") {
 		t.Fatalf("interaction panel: %v", tt.Texts())
 	}
-	if err := tt.Click("弹幕"); err != nil || !a.dmOff || len(s.danmaku) != 0 {
+	if err := tt.Click("Danmaku"); err != nil || !a.dmOff || len(s.danmaku) != 0 {
 		t.Fatalf("disabling danmaku: %v", err)
 	}
 	a.addLiveMessages(chat, s, []dy.LiveMessage{{ID: 12, Text: "仍然可读"}}, now)
-	if err := tt.Click("关闭直播互动"); err != nil || !chat.hidden {
+	if err := tt.Click("Close live interaction"); err != nil || !chat.hidden {
 		t.Fatalf("closing panel: %v", err)
 	}
 	tt.Frame()
 	if tt.HasText("阿华 送出") {
 		t.Fatal("gift still visible after closing the panel")
 	}
-	if err := tt.Click("互动"); err != nil || chat.hidden {
+	if err := tt.Click("Interact"); err != nil || chat.hidden {
 		t.Fatalf("reopening panel: %v", err)
 	}
 	tt.Frame()
@@ -62,7 +62,7 @@ func TestLiveRoomCommentsGiftsAndControls(t *testing.T) {
 
 func TestLiveLotteryShowsOnStageUntilDraw(t *testing.T) {
 	t.Parallel()
-	p := stub("直播", 1)
+	p := stub("Live", 1)
 	s := p.list[0]
 	s.v.Live = &dy.Live{WebRID: "123"}
 	now := time.Now()
@@ -89,7 +89,7 @@ func TestLiveLotteryShowsOnStageUntilDraw(t *testing.T) {
 
 func TestLiveCommentSendRetainsDraftAndDeduplicatesEcho(t *testing.T) {
 	t.Parallel()
-	p := stub("直播", 2)
+	p := stub("Live", 2)
 	s := p.list[0]
 	s.v.Live = &dy.Live{WebRID: "123"}
 	a := withRoots(&app{pages: []*page{p}, posted: make(chan func(), 1), signedIn: true})
@@ -98,11 +98,11 @@ func TestLiveCommentSendRetainsDraftAndDeduplicatesEcho(t *testing.T) {
 	chat := &liveRoomView{room: s.v.Live, started: time.Now(), signedIn: true, draft: "晚上好 👋"}
 	chat.send = func(text string) (dy.LiveMessage, error) {
 		attempts <- text
-		return dy.LiveMessage{ID: 42, User: "我", Text: text}, <-results
+		return dy.LiveMessage{ID: 42, User: "Me", Text: text}, <-results
 	}
 	a.liveChat = chat
 	tt := newTester(a)
-	if err := tt.Click("直播评论内容"); err != nil {
+	if err := tt.Click("Live comment text"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Key(0, ui.KeyDown)
@@ -138,12 +138,12 @@ func TestLiveCommentSendRetainsDraftAndDeduplicatesEcho(t *testing.T) {
 	if !tt.HasText("本直播间暂时无法发言") || chat.draft != "晚上好 👋" || len(chat.messages) != 0 {
 		t.Fatal("the send error should retain the draft and leave the feed alone")
 	}
-	if err := tt.Click("发送直播评论"); err != nil {
+	if err := tt.Click("Send live comment"); err != nil {
 		t.Fatal(err)
 	}
 	awaitSend()
 	finish(nil)
-	a.addLiveMessages(chat, s, []dy.LiveMessage{{ID: 42, User: "我", Text: "晚上好 👋", Badges: []dy.LiveBadge{{Kind: 1, Label: "荣誉 8"}}}}, time.Now())
+	a.addLiveMessages(chat, s, []dy.LiveMessage{{ID: 42, User: "Me", Text: "晚上好 👋", Badges: []dy.LiveBadge{{Kind: 1, Label: "荣誉 8"}}}}, time.Now())
 	tt.Frame()
 	if chat.draft != "" || len(chat.messages) != 1 || !tt.HasText("荣誉 8 我：晚上好 👋") || len(attempts) != 0 {
 		t.Fatalf("draft %q, messages %v, extra sends %d", chat.draft, chat.messages, len(attempts))
@@ -156,17 +156,17 @@ func TestLiveCandidatesOrderAndDedup(t *testing.T) {
 		Live: &dy.Live{
 			HLS:            "https://cdn.test/fallback.m3u8",
 			H264HLS:        "https://cdn.test/origin.m3u8",
-			DefaultQuality: "高清",
+			DefaultQuality: "HD",
 			Streams: []dy.LiveStream{
-				{Name: "原画", SDKKey: "origin", URL: "https://cdn.test/origin.m3u8", BackupURL: "https://bak.test/origin.m3u8", H264: true, Level: 5},
-				{Name: "蓝光", SDKKey: "uhd", URL: "https://cdn.test/uhd.m3u8", H264: false, Level: 4},
-				{Name: "超清", SDKKey: "hd", URL: "https://cdn.test/hd.m3u8", BackupURL: "https://bak.test/hd.m3u8", H264: true, Level: 3},
-				{Name: "高清", SDKKey: "sd", URL: "https://cdn.test/sd.m3u8", BackupURL: "https://bak.test/sd.m3u8", H264: true, Level: 2},
+				{Name: "Original", SDKKey: "origin", URL: "https://cdn.test/origin.m3u8", BackupURL: "https://bak.test/origin.m3u8", H264: true, Level: 5},
+				{Name: "Blu-ray", SDKKey: "uhd", URL: "https://cdn.test/uhd.m3u8", H264: false, Level: 4},
+				{Name: "UHD", SDKKey: "hd", URL: "https://cdn.test/hd.m3u8", BackupURL: "https://bak.test/hd.m3u8", H264: true, Level: 3},
+				{Name: "HD", SDKKey: "sd", URL: "https://cdn.test/sd.m3u8", BackupURL: "https://bak.test/sd.m3u8", H264: true, Level: 2},
 			},
 		},
 	}
 
-	got := liveCandidates(v, "超清", true)
+	got := liveCandidates(v, "UHD", true)
 	want := []string{
 		"https://cdn.test/hd.m3u8",
 		"https://bak.test/hd.m3u8",
@@ -180,7 +180,7 @@ func TestLiveCandidatesOrderAndDedup(t *testing.T) {
 		t.Fatalf("preferH264 selected 超清:\ngot  %v\nwant %v", got, want)
 	}
 
-	gotNonNative := liveCandidates(v, "智能", false)
+	gotNonNative := liveCandidates(v, "Smart", false)
 	wantNonNative := []string{
 		"https://cdn.test/sd.m3u8",
 		"https://bak.test/sd.m3u8",
@@ -200,11 +200,11 @@ func TestLiveCandidatesOrderAndDedup(t *testing.T) {
 		Live: &dy.Live{
 			HLS: "https://cdn.test/hevc-default.m3u8",
 			Streams: []dy.LiveStream{
-				{Name: "原画", URL: "https://cdn.test/hevc-origin.m3u8", BackupURL: "https://bak.test/hevc-origin.m3u8", H264: false},
+				{Name: "Original", URL: "https://cdn.test/hevc-origin.m3u8", BackupURL: "https://bak.test/hevc-origin.m3u8", H264: false},
 			},
 		},
 	}
-	gotHEVC := liveCandidates(hevcOnly, "智能", true)
+	gotHEVC := liveCandidates(hevcOnly, "Smart", true)
 	wantHEVC := []string{"https://cdn.test/hevc-default.m3u8", "https://cdn.test/hevc-origin.m3u8", "https://bak.test/hevc-origin.m3u8"}
 	if !slices.Equal(gotHEVC, wantHEVC) {
 		t.Fatalf("hevc-only fallback:\ngot  %v\nwant %v", gotHEVC, wantHEVC)
@@ -218,11 +218,11 @@ func TestLiveCandidatesPreferFLV(t *testing.T) {
 	v := dy.Video{Live: &dy.Live{
 		HLS:            "https://cdn.test/sd.m3u8",
 		H264HLS:        "https://cdn.test/origin.m3u8",
-		DefaultQuality: "高清",
+		DefaultQuality: "HD",
 		Streams: []dy.LiveStream{
-			{Name: "原画", URL: "https://cdn.test/origin.m3u8", BackupURL: "https://bak.test/origin.m3u8",
+			{Name: "Original", URL: "https://cdn.test/origin.m3u8", BackupURL: "https://bak.test/origin.m3u8",
 				FLV: "https://cdn.test/origin.flv", BackupFLV: "https://bak.test/origin.flv", H264: true},
-			{Name: "高清", URL: "https://cdn.test/sd.m3u8", BackupURL: "https://bak.test/sd.m3u8",
+			{Name: "HD", URL: "https://cdn.test/sd.m3u8", BackupURL: "https://bak.test/sd.m3u8",
 				FLV: "https://cdn.test/sd.flv", BackupFLV: "https://bak.test/sd.flv", H264: false},
 		},
 	}}
@@ -232,9 +232,9 @@ func TestLiveCandidatesPreferFLV(t *testing.T) {
 		preferH264 bool
 		want       []string
 	}{
-		{"H.264 pick", "智能", true, []string{"https://cdn.test/origin.flv", "https://cdn.test/origin.m3u8", "https://bak.test/origin.flv", "https://bak.test/origin.m3u8", "https://cdn.test/sd.m3u8", "https://bak.test/sd.m3u8"}},
-		{"chosen quality", "高清", true, []string{"https://cdn.test/sd.flv", "https://cdn.test/sd.m3u8", "https://bak.test/sd.flv", "https://bak.test/sd.m3u8", "https://cdn.test/origin.m3u8", "https://bak.test/origin.m3u8"}},
-		{"default pick", "智能", false, []string{"https://cdn.test/sd.flv", "https://cdn.test/sd.m3u8", "https://bak.test/sd.flv", "https://bak.test/sd.m3u8", "https://cdn.test/origin.m3u8", "https://bak.test/origin.m3u8"}},
+		{"H.264 pick", "Smart", true, []string{"https://cdn.test/origin.flv", "https://cdn.test/origin.m3u8", "https://bak.test/origin.flv", "https://bak.test/origin.m3u8", "https://cdn.test/sd.m3u8", "https://bak.test/sd.m3u8"}},
+		{"chosen quality", "HD", true, []string{"https://cdn.test/sd.flv", "https://cdn.test/sd.m3u8", "https://bak.test/sd.flv", "https://bak.test/sd.m3u8", "https://cdn.test/origin.m3u8", "https://bak.test/origin.m3u8"}},
+		{"default pick", "Smart", false, []string{"https://cdn.test/sd.flv", "https://cdn.test/sd.m3u8", "https://bak.test/sd.flv", "https://bak.test/sd.m3u8", "https://cdn.test/origin.m3u8", "https://bak.test/origin.m3u8"}},
 	} {
 		if got := liveCandidates(v, tc.quality, tc.preferH264); !slices.Equal(got, tc.want) {
 			t.Errorf("%s:\ngot  %v\nwant %v", tc.name, got, tc.want)
@@ -243,39 +243,39 @@ func TestLiveCandidatesPreferFLV(t *testing.T) {
 
 	// Most rooms are HEVC only: their default HLS plays as its FLV too.
 	hevc := dy.Video{Live: &dy.Live{HLS: "https://cdn.test/hd.m3u8", Streams: []dy.LiveStream{
-		{Name: "超清", URL: "https://cdn.test/hd.m3u8", FLV: "https://cdn.test/hd.flv"},
-		{Name: "标清", URL: "https://cdn.test/ld.m3u8", FLV: "https://cdn.test/ld.flv"},
+		{Name: "UHD", URL: "https://cdn.test/hd.m3u8", FLV: "https://cdn.test/hd.flv"},
+		{Name: "SD", URL: "https://cdn.test/ld.m3u8", FLV: "https://cdn.test/ld.flv"},
 	}}}
 	want := []string{"https://cdn.test/hd.flv", "https://cdn.test/hd.m3u8", "https://cdn.test/ld.m3u8"}
-	if got := liveCandidates(hevc, "智能", true); !slices.Equal(got, want) {
+	if got := liveCandidates(hevc, "Smart", true); !slices.Equal(got, want) {
 		t.Errorf("HEVC room:\ngot  %v\nwant %v", got, want)
 	}
 }
 
 func TestLiveQualityMenuAndSwitch(t *testing.T) {
 	t.Parallel()
-	p := stub("直播", 1)
+	p := stub("Live", 1)
 	s := p.list[0]
 	s.liveFreshAt = time.Now()
 	s.v.Live = &dy.Live{
 		RoomID:         "10",
 		WebRID:         "12345",
 		Viewers:        "88",
-		DefaultQuality: "高清",
+		DefaultQuality: "HD",
 		Streams: []dy.LiveStream{
-			{Name: "原画", URL: "https://cdn.test/origin.m3u8", H264: true},
-			{Name: "蓝光", URL: "https://cdn.test/uhd.m3u8", H264: true},
-			{Name: "超清", URL: "https://cdn.test/hd.m3u8", H264: true},
-			{Name: "高清", URL: "https://cdn.test/sd.m3u8", H264: true},
-			{Name: "标清", URL: "https://cdn.test/ld.m3u8", H264: true},
+			{Name: "Original", URL: "https://cdn.test/origin.m3u8", H264: true},
+			{Name: "Blu-ray", URL: "https://cdn.test/uhd.m3u8", H264: true},
+			{Name: "UHD", URL: "https://cdn.test/hd.m3u8", H264: true},
+			{Name: "HD", URL: "https://cdn.test/sd.m3u8", H264: true},
+			{Name: "SD", URL: "https://cdn.test/ld.m3u8", H264: true},
 		},
 	}
 	s.v.Qualities = []dy.Quality{
-		{Name: "原画", URL: "https://cdn.test/origin.m3u8"},
-		{Name: "蓝光", URL: "https://cdn.test/uhd.m3u8"},
-		{Name: "超清", URL: "https://cdn.test/hd.m3u8"},
-		{Name: "高清", URL: "https://cdn.test/sd.m3u8"},
-		{Name: "标清", URL: "https://cdn.test/ld.m3u8"},
+		{Name: "Original", URL: "https://cdn.test/origin.m3u8"},
+		{Name: "Blu-ray", URL: "https://cdn.test/uhd.m3u8"},
+		{Name: "UHD", URL: "https://cdn.test/hd.m3u8"},
+		{Name: "HD", URL: "https://cdn.test/sd.m3u8"},
+		{Name: "SD", URL: "https://cdn.test/ld.m3u8"},
 	}
 	ready(t, s)
 	openedURLs := make(chan string, 4)
@@ -293,15 +293,15 @@ func TestLiveQualityMenuAndSwitch(t *testing.T) {
 		t.Fatalf("live quality chip missing: %v (texts=%v)", err, tt.Texts())
 	}
 	tt.Frame()
-	for _, want := range []string{"原画", "蓝光", "超清", "高清", "标清"} {
+	for _, want := range []string{"Original", "Blu-ray", "UHD", "HD", "SD"} {
 		if !tt.HasText(want) {
 			t.Fatalf("menu missing %q: %v", want, tt.Texts())
 		}
 	}
-	if err := tt.Click("超清"); err != nil {
+	if err := tt.Click("UHD"); err != nil {
 		t.Fatal(err)
 	}
-	if a.liveQuality != "超清" || a.quality != "1080P" {
+	if a.liveQuality != "UHD" || a.quality != "1080P" {
 		t.Fatalf("qualities after live switch: live=%q vod=%q", a.liveQuality, a.quality)
 	}
 	if s.liveFreshAt.IsZero() {
@@ -325,20 +325,20 @@ func TestLiveQualityMenuAndSwitch(t *testing.T) {
 	ready(t, s)
 	s.err = nil
 	a.setQuality("720P")
-	if a.liveQuality != "超清" || s.vp == nil {
+	if a.liveQuality != "UHD" || s.vp == nil {
 		t.Fatalf("VOD setQuality affected live slot: liveQuality=%q vp=%v", a.liveQuality, s.vp)
 	}
 	// If the current room lacks the chosen liveQuality, the chip shows 智能 while preserving a.liveQuality.
-	s.v.Qualities = []dy.Quality{{Name: "高清", URL: "https://cdn.test/sd.m3u8"}}
+	s.v.Qualities = []dy.Quality{{Name: "HD", URL: "https://cdn.test/sd.m3u8"}}
 	tt.Frame()
-	if err := tt.Click("清晰度：智能"); err != nil || a.liveQuality != "超清" {
+	if err := tt.Click("清晰度：智能"); err != nil || a.liveQuality != "UHD" {
 		t.Fatalf("fallback chip: err=%v liveQuality=%q", err, a.liveQuality)
 	}
 }
 
 func TestLiveRoomRefreshFailoverEndedAndRetry(t *testing.T) {
 	t.Parallel()
-	p := stub("直播", 1)
+	p := stub("Live", 1)
 	s := p.list[0]
 	s.loading = false
 	origLive := &dy.Live{RoomID: "1", WebRID: "9001", Viewers: "10", HLS: "https://stale.test/old.m3u8"}
@@ -379,16 +379,16 @@ func TestLiveRoomRefreshFailoverEndedAndRetry(t *testing.T) {
 
 	// 1. Refresh populates fresh H.264 streams in place (preserving *dy.Live pointer), their FLVs too, and fails over to the backup CDN.
 	fetchResult = dy.Video{
-		Qualities: []dy.Quality{{Name: "原画", URL: "https://primary-bad.test/origin.m3u8"}},
+		Qualities: []dy.Quality{{Name: "Original", URL: "https://primary-bad.test/origin.m3u8"}},
 		Live: &dy.Live{
 			RoomID:         "1",
 			WebRID:         "9001",
 			Viewers:        "25",
-			DefaultQuality: "原画",
+			DefaultQuality: "Original",
 			HLS:            "https://primary-bad.test/origin.m3u8",
 			H264HLS:        "https://primary-bad.test/origin.m3u8",
 			Streams: []dy.LiveStream{
-				{Name: "原画", SDKKey: "origin", URL: "https://primary-bad.test/origin.m3u8", BackupURL: "https://backup-good.test/origin.m3u8",
+				{Name: "Original", SDKKey: "origin", URL: "https://primary-bad.test/origin.m3u8", BackupURL: "https://backup-good.test/origin.m3u8",
 					FLV: "https://primary-bad.test/origin.flv", BackupFLV: "https://backup-good.test/origin.flv", H264: true, Level: 5},
 			},
 		},
@@ -421,12 +421,12 @@ func TestLiveRoomRefreshFailoverEndedAndRetry(t *testing.T) {
 		t.Fatalf("ended room: err=%v ended=%v opened=%v", s.err, s.v.Live.Ended, opened)
 	}
 	tt := newTester(a)
-	if !tt.HasText("主播已下播") {
+	if !tt.HasText("The streamer has gone offline") {
 		t.Fatalf("ended message missing: %v", tt.Texts())
 	}
 	fetchErr = nil
 	s.liveFreshAt = time.Now()
-	if err := tt.Click("重新加载"); err != nil {
+	if err := tt.Click("Reload"); err != nil {
 		t.Fatal(err)
 	}
 	if !s.liveFreshAt.IsZero() {
@@ -441,7 +441,7 @@ func TestLiveRoomRefreshFailoverEndedAndRetry(t *testing.T) {
 
 func TestLiveRoomReopensFrozenPictureAtLiveEdge(t *testing.T) {
 	t.Parallel()
-	p := stub("直播", 1)
+	p := stub("Live", 1)
 	s := p.list[0]
 	old := &fakeHGVideoPlayer{err: errors.New("frozen picture")}
 	s.loading, s.vp, s.stream, s.liveFreshAt = false, old, 2, time.Now()
@@ -478,12 +478,12 @@ func TestLiveQualitySettingsPersistence(t *testing.T) {
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
 	a.loadSettings(file)
 	a.setQuality("720P")
-	a.setLiveQuality("蓝光")
+	a.setLiveQuality("Blu-ray")
 	flushTestSettings(t, a)
 
 	next := &app{}
 	next.loadSettings(file)
-	if next.quality != "720P" || next.liveQuality != "蓝光" {
+	if next.quality != "720P" || next.liveQuality != "Blu-ray" {
 		t.Fatalf("persisted settings: quality=%q liveQuality=%q", next.quality, next.liveQuality)
 	}
 }
@@ -501,12 +501,12 @@ func TestLiveRoomSwitchesStreamWithoutPicture(t *testing.T) {
 		t.Fatal(err)
 	}
 	const first, second = "https://cdn.test/origin.m3u8", "https://cdn.test/hd.m3u8"
-	p := stub("直播", 1)
+	p := stub("Live", 1)
 	s := p.list[0]
 	s.loading = false
 	s.v.Live = &dy.Live{Streams: []dy.LiveStream{
-		{Name: "原画", URL: first, H264: true},
-		{Name: "超清", URL: second, H264: true},
+		{Name: "Original", URL: first, H264: true},
+		{Name: "UHD", URL: second, H264: true},
 	}}
 	var (
 		mu     sync.Mutex // opened is appended to by build's goroutine
@@ -550,7 +550,7 @@ func TestLiveRoomSwitchesStreamWithoutPicture(t *testing.T) {
 	a.prepare(s)
 	settle("first open", func() bool { return s.vp != nil })
 	tt := newTester(a)
-	if tt.HasText("视频暂时无法播放") {
+	if tt.HasText("Video can't be played right now") {
 		t.Fatal("the failure showed before switching streams")
 	}
 	settle("switch", func() bool { return s.vp != nil && s.stream == 1 })
@@ -575,13 +575,13 @@ func TestLiveRoomSwitchesStreamWithoutPicture(t *testing.T) {
 		}
 	}
 	tt.Frame()
-	if got := openedNow(); !slices.Equal(got, []string{first, second}) || s.err == nil || !tt.HasText("视频暂时无法播放") {
+	if got := openedNow(); !slices.Equal(got, []string{first, second}) || s.err == nil || !tt.HasText("Video can't be played right now") {
 		t.Fatalf("all streams failing: opened=%v err=%v texts=%v", got, s.err, tt.Texts())
 	}
 	mu.Lock()
 	opened = nil
 	mu.Unlock()
-	if err := tt.Click("重新加载"); err != nil {
+	if err := tt.Click("Reload"); err != nil {
 		t.Fatal(err)
 	}
 	settle("retry", func() bool { return len(openedNow()) > 0 })

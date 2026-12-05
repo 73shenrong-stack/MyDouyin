@@ -110,8 +110,8 @@ func (h *hongguoMode) Channels(context.Context) ([]ChannelTab, error) {
 		{ID: hgChRecommend, Title: "推荐", Kind: "grid"},
 		{ID: hgChLive, Title: "真人剧", Kind: "grid"},
 		{ID: hgChComic, Title: "漫剧", Kind: "grid"},
-		{ID: hgChRank, Title: "榜单", Kind: "grid"},
-		{ID: hgChTrack, Title: "追剧", Kind: "mine"},
+		{ID: hgChRank, Title: "Charts", Kind: "grid"},
+		{ID: hgChTrack, Title: "Follows", Kind: "mine"},
 	}, nil
 }
 
@@ -133,7 +133,7 @@ func (h *hongguoMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 	case hgChTrack:
 		return h.track(ctx, q.Filter.Get("track"))
 	}
-	return FeedPage{}, errNotFound("未知频道：" + q.Channel)
+	return FeedPage{}, errNotFound("Unknown channel: " + q.Channel)
 }
 
 func hgNext(more bool, cursor string) string {
@@ -150,8 +150,8 @@ func (h *hongguoMode) rank(ctx context.Context, q FeedQuery) (FeedPage, error) {
 		return FeedPage{}, hgError(err)
 	}
 	out := FeedPage{NextCursor: hgNext(p.HasMore, p.Cursor), HasMore: p.HasMore && p.Cursor != "", Items: []MediaCard{}}
-	content := FilterGroup{Key: "content", Label: "内容"}
-	board := FilterGroup{Key: "board", Label: "榜单"}
+	content := FilterGroup{Key: "content", Label: "Content"}
+	board := FilterGroup{Key: "board", Label: "Charts"}
 	for _, c := range p.Contents {
 		content.Options = append(content.Options, FilterOption{Value: c.ID, Label: c.Name})
 		if c.ID == p.Content || (p.Content == "" && c.Selected) {
@@ -180,12 +180,12 @@ func (h *hongguoMode) rank(ctx context.Context, q FeedQuery) (FeedPage, error) {
 }
 
 func (h *hongguoMode) track(ctx context.Context, tab string) (FeedPage, error) {
-	options := []FilterOption{{Value: "favorites", Label: "我的追剧"}, {Value: "recent", Label: "最近观看"}}
+	options := []FilterOption{{Value: "favorites", Label: "My follows"}, {Value: "recent", Label: "Recently watched"}}
 	signedIn := h.signedIn()
 	if signedIn {
-		options = append(options, FilterOption{Value: "reservations", Label: "我的预约"})
+		options = append(options, FilterOption{Value: "reservations", Label: "My reservations"})
 	}
-	out := FeedPage{Items: []MediaCard{}, Filters: []FilterGroup{{Key: "track", Label: "追剧", Options: options}}}
+	out := FeedPage{Items: []MediaCard{}, Filters: []FilterGroup{{Key: "track", Label: "Follows", Options: options}}}
 	var err error
 	switch tab {
 	case "", "favorites":
@@ -194,11 +194,11 @@ func (h *hongguoMode) track(ctx context.Context, tab string) (FeedPage, error) {
 		out.Items, err = h.trackRecent(ctx, signedIn)
 	case "reservations":
 		if !signedIn {
-			return FeedPage{}, ErrNeedLogin("登录红果短剧后查看预约")
+			return FeedPage{}, ErrNeedLogin("Log in to Hongguo Short Dramas to see reservations")
 		}
 		out.Items, err = h.trackReservations(ctx)
 	default:
-		return FeedPage{}, errBadRequest("未知追剧标签：" + tab)
+		return FeedPage{}, errBadRequest("Unknown follow tag: " + tab)
 	}
 	return out, hgError(err)
 }
@@ -284,12 +284,12 @@ func (h *hongguoMode) trackReservations(ctx context.Context) ([]MediaCard, error
 		}
 		seen[id] = true
 		card := h.card(r.Series)
-		card.Badge = "已预约"
+		card.Badge = "Reserved"
 		card.Subtitle = r.PublishText
 		if r.Online {
-			card.Badge = "已上线"
+			card.Badge = "Released"
 		} else if card.Subtitle == "" && !r.PublishAt.IsZero() {
-			card.Subtitle = r.PublishAt.Local().Format("1月2日上线")
+			card.Subtitle = r.PublishAt.Local().Format("Released Jan 2")
 		}
 		if !r.Playable {
 			card.Extra["reservationOnly"] = true
@@ -303,7 +303,7 @@ func (h *hongguoMode) entryCard(e hg.WatchEntry) MediaCard {
 	c := h.card(hg.Series{ID: e.SeriesID, Title: e.Title, CoverURL: e.CoverURL, EpisodeCount: e.EpisodeCount})
 	c.Episode, c.ProgressSec = e.EpisodeIndex, int(e.Position.Seconds())
 	if e.EpisodeIndex > 0 {
-		c.Subtitle = "看到第" + strconv.Itoa(e.EpisodeIndex) + "集"
+		c.Subtitle = "Watched to ep " + strconv.Itoa(e.EpisodeIndex) + ""
 	}
 	if !e.UpdatedAt.IsZero() {
 		at := e.UpdatedAt.UTC()
@@ -349,7 +349,7 @@ func hgError(err error) error {
 		return nil
 	}
 	if errors.Is(err, hg.ErrNotLoggedIn) {
-		return ErrNeedLogin("需要登录红果账号")
+		return ErrNeedLogin("A Hongguo account login is required")
 	}
 	info := hg.ClassifyError(err)
 	switch info.Kind {
@@ -394,7 +394,7 @@ func (h *hongguoMode) listEpisodes(ctx context.Context, id string) ([]hg.Episode
 // seriesAndEpisodes reads both at once.
 func (h *hongguoMode) seriesAndEpisodes(ctx context.Context, id string) (hg.Series, []hg.Episode, error) {
 	if id == "" {
-		return hg.Series{}, nil, errBadRequest("缺少 id")
+		return hg.Series{}, nil, errBadRequest("Missing id")
 	}
 	var (
 		s    hg.Series
@@ -418,7 +418,7 @@ func hgEpisodes(eps []hg.Episode) []Episode {
 	for i, ep := range eps {
 		title := ep.Title
 		if title == "" {
-			title = "第" + strconv.Itoa(max(ep.Index, i+1)) + "集"
+			title = "Ep " + strconv.Itoa(max(ep.Index, i+1)) + ""
 		}
 		out = append(out, Episode{Index: i, ID: ep.ID, Title: title, DurationSec: int(ep.Duration.Seconds())})
 	}
@@ -434,7 +434,7 @@ func (h *hongguoMode) Detail(ctx context.Context, q DetailQuery) (Detail, error)
 	}
 	d := Detail{
 		Card: h.card(s), Description: s.Abstract, Tags: s.Tags, Actors: s.Actors,
-		Routes:        []Route{{ID: hgRoute, Name: "选集", Episodes: hgEpisodes(eps)}},
+		Routes:        []Route{{ID: hgRoute, Name: "Episodes", Episodes: hgEpisodes(eps)}},
 		ResumeRouteID: hgRoute, CanCollect: true, Collected: h.hist.IsFavorited(s.ID),
 	}
 	if !s.PublishAt.IsZero() {
@@ -514,9 +514,9 @@ func (h *hongguoMode) Play(ctx context.Context, scope *PlayScope, req PlayReques
 	}
 	if len(eps) == 0 {
 		if s.IsUpcoming() {
-			return PlaySession{}, ErrUnsupported("这部剧还没上线")
+			return PlaySession{}, ErrUnsupported("This drama is not released yet")
 		}
-		return PlaySession{}, ErrUpstream(errors.New("没有可播放的剧集"))
+		return PlaySession{}, ErrUpstream(errors.New("No playable episodes"))
 	}
 	idx := min(max(req.EpisodeIndex, 0), len(eps)-1)
 	if req.EpisodeID != "" {
@@ -539,7 +539,7 @@ func (h *hongguoMode) Play(ctx context.Context, scope *PlayScope, req PlayReques
 		ID: s.ID, Title: s.Title, Author: strings.Join(s.Actors, " "),
 		Cover: h.e.ImageURL(ModeHongguo, s.CoverURL), IsVertical: true, AspectRatio: 9.0 / 16,
 		DurationSec: int(adaptFirstDur(pb.Duration, ep.Duration).Seconds()),
-		Routes:      []RouteRef{{ID: hgRoute, Name: "选集", Active: true}},
+		Routes:      []RouteRef{{ID: hgRoute, Name: "Episodes", Active: true}},
 		Episodes:    hgEpisodes(eps), CurrentEpisodeIndex: idx,
 		Danmaku: DanmakuInfo{Supported: true, Mode: "vod",
 			Endpoint: "/api/v1/danmaku?" + url.Values{"source": {string(ModeHongguo)}, "id": {s.ID}, "ep": {strconv.Itoa(idx)}}.Encode()},
@@ -593,7 +593,7 @@ func adaptFirstDur(ds ...time.Duration) time.Duration {
 func (h *hongguoMode) openStream(ctx context.Context, scope *PlayScope, pb hg.Playback, quality string, key []byte, out *PlaySession) (hg.Stream, error) {
 	ordered := hg.OrderedStreams(pb, quality, hgPreferH264)
 	if len(ordered) == 0 {
-		return hg.Stream{}, ErrUpstream(errors.New("没有可用的播放流地址"))
+		return hg.Stream{}, ErrUpstream(errors.New("No usable stream address"))
 	}
 	if audio := hgURLs(pb.AudioURL, pb.AudioBackupURL); len(audio) > 0 {
 		var lastErr error
@@ -621,13 +621,13 @@ func (h *hongguoMode) openStream(ctx context.Context, scope *PlayScope, pb hg.Pl
 			lastErr = err
 		}
 		if lastErr == nil {
-			lastErr = errors.New("没有可用的播放流地址")
+			lastErr = errors.New("No usable stream address")
 		}
 		return hg.Stream{}, ErrUpstream(lastErr)
 	}
 	chosen, cands := hg.SelectStream(pb, quality, hgPreferH264)
 	if len(cands) == 0 {
-		return hg.Stream{}, ErrUpstream(errors.New("没有可用的播放流地址"))
+		return hg.Stream{}, ErrUpstream(errors.New("No usable stream address"))
 	}
 	u, err := scope.Stream(ctx, cands[0], media.StreamOptions{Client: h.svc.MediaClient(), DecryptKey: key}, true)
 	if err != nil {
@@ -659,7 +659,7 @@ func (h *hongguoMode) Danmaku(ctx context.Context, id string, ep, seg int) ([]Da
 		return nil, err
 	}
 	if ep < 0 || ep >= len(eps) {
-		return nil, errBadRequest("没有这一集")
+		return nil, errBadRequest("No such episode")
 	}
 	from, to := time.Duration(seg)*adaptDanmakuSeg, time.Duration(seg+1)*adaptDanmakuSeg
 	out := []DanmakuItem{}
@@ -706,7 +706,7 @@ func (h *hongguoMode) Danmaku(ctx context.Context, id string, ep, seg int) ([]Da
 // in, as the desktop's hgToggleFavorite and hgSyncFavorite.
 func (h *hongguoMode) Interact(ctx context.Context, in Interaction) (PlayActions, error) {
 	if in.Action != "collect" {
-		return PlayActions{}, ErrUnsupported("红果短剧只支持追剧")
+		return PlayActions{}, ErrUnsupported("Hongguo Short Dramas only supports follows")
 	}
 	s, err := h.getSeries(ctx, in.ID)
 	if err != nil {
@@ -800,7 +800,7 @@ func (h *hongguoMode) Auth(context.Context) AuthState {
 // data: URL for the TV to show as it is.
 func (h *hongguoMode) QRStart(ctx context.Context) (QRStart, error) {
 	if h.acct == nil {
-		return QRStart{}, ErrUnsupported("红果账号需要可写的配置目录")
+		return QRStart{}, ErrUnsupported("The Hongguo account needs a writable config directory")
 	}
 	qr, err := h.acct.QRGenerate(ctx)
 	if err != nil {
@@ -812,7 +812,7 @@ func (h *hongguoMode) QRStart(ctx context.Context) (QRStart, error) {
 	}
 	return QRStart{
 		SessionID: qr.AttemptID, QRURL: hgDataURL(qr.ImageBytes), ExpiresInSec: exp,
-		Hint: "打开红果短剧 App 扫码登录",
+		Hint: "Open the Hongguo Short Dramas app and scan to log in",
 	}, nil
 }
 
@@ -825,28 +825,28 @@ func hgDataURL(img []byte) string {
 
 func (h *hongguoMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 	if h.acct == nil {
-		return QRPoll{}, ErrUnsupported("红果账号需要可写的配置目录")
+		return QRPoll{}, ErrUnsupported("The Hongguo account needs a writable config directory")
 	}
 	if id == "" {
-		return QRPoll{}, errBadRequest("缺少 sessionId")
+		return QRPoll{}, errBadRequest("Missing sessionId")
 	}
 	res, err := h.acct.QRPoll(ctx, id)
 	if errors.Is(err, hg.ErrQRAttemptGone) {
-		return QRPoll{Status: QRExpired, Message: "二维码已失效，请刷新"}, nil
+		return QRPoll{Status: QRExpired, Message: "QR code expired. Please refresh"}, nil
 	}
 	if err != nil {
 		return QRPoll{}, hgError(err)
 	}
 	switch res.Status {
 	case hg.QRScanned:
-		return QRPoll{Status: QRScanned, Message: "已扫码，请在手机确认"}, nil
+		return QRPoll{Status: QRScanned, Message: "Scanned. Please confirm on your phone"}, nil
 	case hg.QRRefreshed:
 		// The poll has no field for the new image: the TV asks for a new code.
-		return QRPoll{Status: QRExpired, Message: "二维码已更新，请重新获取"}, nil
+		return QRPoll{Status: QRExpired, Message: "QR code updated. Please get it again"}, nil
 	case hg.QRExpired:
-		return QRPoll{Status: QRExpired, Message: "二维码已过期"}, nil
+		return QRPoll{Status: QRExpired, Message: "QR code expired"}, nil
 	case hg.QRCancelled:
-		return QRPoll{Status: QRExpired, Message: "已在手机上取消，请刷新二维码"}, nil
+		return QRPoll{Status: QRExpired, Message: "Cancelled on the phone. Please refresh the QR code"}, nil
 	case hg.QRConfirmed:
 		acc, err := h.acct.QRComplete(ctx, id)
 		if err != nil {
@@ -854,7 +854,7 @@ func (h *hongguoMode) QRPoll(ctx context.Context, id string) (QRPoll, error) {
 		}
 		return QRPoll{Status: QRConfirmed, Account: acc.Name}, nil
 	}
-	return QRPoll{Status: QRWaiting, Message: "请使用红果短剧 App 扫码登录"}, nil
+	return QRPoll{Status: QRWaiting, Message: "Please scan to log in with the Hongguo Short Dramas app"}, nil
 }
 
 func (h *hongguoMode) Logout(context.Context) error {

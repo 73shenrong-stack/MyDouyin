@@ -33,7 +33,7 @@ func (c *Core) image(w http.ResponseWriter, r *http.Request) {
 	raw := q.Get("url")
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
-		writeError(w, errBadRequest("图片地址无效"))
+		writeError(w, errBadRequest("Invalid image address"))
 		return
 	}
 	m, _ := parseMode(q.Get("source"))
@@ -65,7 +65,7 @@ func (c *Core) image(w http.ResponseWriter, r *http.Request) {
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		writeError(w, &Error{Status: http.StatusBadGateway, Code: "upstream", Message: "图片加载失败：" + resp.Status, Action: ActionRetry})
+		writeError(w, &Error{Status: http.StatusBadGateway, Code: "upstream", Message: "Failed to load image: " + resp.Status, Action: ActionRetry})
 		return
 	}
 	w.Header().Set("Content-Type", resp.Header.Get("Content-Type"))

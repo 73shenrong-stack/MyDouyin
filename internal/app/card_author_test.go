@@ -7,12 +7,12 @@ import (
 )
 
 func TestCardAuthorOpensAuthorNotVideo(t *testing.T) {
-	for _, label := range []string{"搜索", "精选"} {
+	for _, label := range []string{"Search", "Featured"} {
 		t.Run(label, func(t *testing.T) {
 			a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
 			p := stub(label, 2)
 			p.grid = true
-			if label == "精选" {
+			if label == "Featured" {
 				a.picks = p
 			}
 			a.open(p)

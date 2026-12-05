@@ -50,7 +50,7 @@ func transcribe(ctx context.Context, client *http.Client, cfg Config, pcm []int1
 		}
 		_ = form.Close()
 		var reply transcription
-		err = endpointRequest(ctx, client, "语音识别", http.MethodPost, cfg.BaseURL, "audio/transcriptions", cfg.APIKey, form.FormDataContentType(), &body, &reply)
+		err = endpointRequest(ctx, client, "Speech recognition", http.MethodPost, cfg.BaseURL, "audio/transcriptions", cfg.APIKey, form.FormDataContentType(), &body, &reply)
 		return reply, err
 	}
 	reply, err := request(true)
@@ -130,7 +130,7 @@ func hasSpeechEnergy(pcm []int16) bool {
 	return audible >= media.SubtitleSampleRate*120/1000
 }
 
-var errEndpointJSON = errors.New("接口返回无法读取的 JSON，请检查接口地址和服务协议")
+var errEndpointJSON = errors.New("The endpoint returned unreadable JSON. Check the endpoint address and service protocol")
 
 type endpointStatus int
 
@@ -139,13 +139,13 @@ func (s endpointStatus) Error() string { return fmt.Sprintf("HTTP %d", s) }
 func endpointRequest(ctx context.Context, client *http.Client, label, method, base, path, key, contentType string, body io.Reader, reply any) error {
 	endpoint, err := endpointURL(base, path)
 	if err != nil {
-		return fmt.Errorf("%s接口地址无效", label)
+		return fmt.Errorf("%s endpoint address is invalid", label)
 	}
 	ctx, cancel := context.WithTimeout(ctx, 35*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, method, endpoint, body)
 	if err != nil {
-		return fmt.Errorf("%s接口地址无效", label)
+		return fmt.Errorf("%s endpoint address is invalid", label)
 	}
 	if key != "" {
 		req.Header.Set("Authorization", "Bearer "+key)
@@ -156,22 +156,22 @@ func endpointRequest(ctx context.Context, client *http.Client, label, method, ba
 	resp, err := client.Do(req)
 	if err != nil {
 		if ctx.Err() != nil {
-			return fmt.Errorf("%s请求已取消或超时（%w）", label, ctx.Err())
+			return fmt.Errorf("%s request was cancelled or timed out (%w)", label, ctx.Err())
 		}
-		return fmt.Errorf("无法连接%s接口，请检查地址、服务和代理设置", label)
+		return fmt.Errorf("Cannot connect to the %s endpoint. Check the address, service and proxy settings", label)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		hint := "请检查接口地址和模型名"
+		hint := "Check the endpoint address and model name"
 		switch resp.StatusCode {
 		case 401, 403:
-			hint = "请检查 API Key 和访问权限"
+			hint = "Check your API Key and access permissions"
 		case 429:
-			hint = "请求受限，请检查额度或稍后重试"
+			hint = "Rate limited. Check your quota or try again later"
 		case 301, 302, 303, 307, 308:
-			hint = "请填写服务最终地址"
+			hint = "Please enter the final service address"
 		}
-		return fmt.Errorf("%s接口返回 %w，%s", label, endpointStatus(resp.StatusCode), hint)
+		return fmt.Errorf("%s endpoint returned %w, %s", label, endpointStatus(resp.StatusCode), hint)
 	}
 	if reply != nil {
 		if err := json.NewDecoder(io.LimitReader(resp.Body, 2<<20)).Decode(reply); err != nil {

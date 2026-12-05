@@ -37,11 +37,11 @@ const (
 )
 
 var (
-	ErrNotLoggedIn           = errors.New("未登录红果账号")
-	ErrAccountNotProvisioned = errors.New("该账号尚未在官方红果 App 初始化资料，请先在手机红果 App 登录一次")
-	ErrNoProfileDir          = errors.New("红果账号需要可写的配置目录")
-	ErrQRAttemptGone         = errors.New("扫码登录已失效，请刷新二维码")
-	errQRRedirect            = errors.New("扫码登录的授权地址无效")
+	ErrNotLoggedIn           = errors.New("Not logged in to a Hongguo account")
+	ErrAccountNotProvisioned = errors.New("This account has not been initialized in the official Hongguo app. Log in once in the Hongguo app on your phone first")
+	ErrNoProfileDir          = errors.New("The Hongguo account needs a writable config directory")
+	ErrQRAttemptGone         = errors.New("QR login has expired. Please refresh the QR code")
+	errQRRedirect            = errors.New("The QR login authorization address is invalid")
 )
 
 // passportTrustedHosts are the only hosts a confirmed QR login may redirect to.
@@ -209,7 +209,7 @@ func loadDeviceIdentity(ctx context.Context, store sdk.ProfileStore, register fu
 		return deviceIdentity{}, err
 	}
 	if p == nil || p.DeviceID == "" || p.InstallID == "" {
-		return deviceIdentity{}, errors.New("红果匿名设备尚未注册，请稍后重试")
+		return deviceIdentity{}, errors.New("The Hongguo anonymous device is not registered yet. Please retry later")
 	}
 	id := deviceIdentity{DeviceID: p.DeviceID, InstallID: p.InstallID, CDID: p.CDID, OpenUDID: p.OpenUDID}
 	if p.Device != nil {
@@ -360,7 +360,7 @@ func (s *AccountService) QRGenerate(ctx context.Context) (QRCode, error) {
 	token := stringField(data, "token")
 	img, err := decodeQRImage(stringField(data, "qrcode"))
 	if token == "" || err != nil {
-		return QRCode{}, errors.New("扫码登录服务没有返回有效二维码，请刷新")
+		return QRCode{}, errors.New("The QR login service returned no valid QR code. Please refresh")
 	}
 	attempt.token = token
 	var idb [16]byte
@@ -418,7 +418,7 @@ func (s *AccountService) QRPoll(ctx context.Context, attemptID string) (QRPollRe
 		token := stringField(data, "token")
 		img, ierr := decodeQRImage(stringField(data, "qrcode"))
 		if token == "" || ierr != nil {
-			return QRPollResult{}, errors.New("扫码登录服务返回异常，请刷新二维码")
+			return QRPollResult{}, errors.New("The QR login service returned an error. Please refresh the QR code")
 		}
 		s.mu.Lock()
 		attempt.token = token
@@ -441,7 +441,7 @@ func (s *AccountService) QRPoll(ctx context.Context, attemptID string) (QRPollRe
 		s.mu.Unlock()
 		return QRPollResult{Status: QRConfirmed}, nil
 	default:
-		return QRPollResult{}, errors.New("扫码登录状态异常，请刷新二维码")
+		return QRPollResult{}, errors.New("QR login status is abnormal. Please refresh the QR code")
 	}
 }
 
@@ -483,13 +483,13 @@ func (s *AccountService) verifyAndSaveLogin(ctx context.Context, cand *accountSe
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.gen != gen {
-		return Account{}, errors.New("账号状态已变化，已取消这次登录")
+		return Account{}, errors.New("Account state changed; this login was cancelled")
 	}
 	if err := ctx.Err(); err != nil {
 		return Account{}, err
 	}
 	if err := writeSessionFile(s.sessionPath, cand); err != nil {
-		return Account{}, fmt.Errorf("保存红果登录状态失败：%w", err)
+		return Account{}, fmt.Errorf("Failed to save Hongguo login state: %w", err)
 	}
 	s.session = cand
 	s.gen++
@@ -509,7 +509,7 @@ func (s *AccountService) collectCredentials(ctx context.Context, attempt *qrAtte
 		}
 		for hops := 0; ; hops++ {
 			if hops >= maxQRRedirects {
-				return nil, errors.New("登录确认跳转次数过多")
+				return nil, errors.New("Too many login confirmation redirects")
 			}
 			req, err := http.NewRequestWithContext(ctx, http.MethodGet, target.String(), nil)
 			if err != nil {
@@ -519,7 +519,7 @@ func (s *AccountService) collectCredentials(ctx context.Context, attempt *qrAtte
 			req.Header.Set("Referer", s.passport+"/")
 			resp, err := attempt.client.Do(req)
 			if err != nil {
-				return nil, errors.New("暂时无法连接红果扫码登录服务，请稍后重试")
+				return nil, errors.New("Cannot connect to the Hongguo QR login service right now. Please retry later")
 			}
 			_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxPassportBytes))
 			resp.Body.Close()
@@ -533,7 +533,7 @@ func (s *AccountService) collectCredentials(ctx context.Context, attempt *qrAtte
 				continue
 			}
 			if resp.StatusCode != http.StatusOK {
-				return nil, fmt.Errorf("登录确认失败（HTTP %d）", resp.StatusCode)
+				return nil, fmt.Errorf("Login confirmation failed (HTTP %d)", resp.StatusCode)
 			}
 			break
 		}
@@ -564,7 +564,7 @@ func buildCookieSession(cookies map[string]string, token string) (*accountSessio
 		}
 	}
 	if token == "" && !hasSession {
-		return nil, errors.New("官网尚未下发登录态，请重新登录")
+		return nil, errors.New("The official site has not issued a login state yet. Please log in again")
 	}
 	sort.Strings(names)
 	parts := make([]string, len(names))
@@ -589,7 +589,7 @@ func (s *AccountService) trustedRedirect(from *url.URL, raw string) (*url.URL, e
 	return u, nil
 }
 
-var errQRExpired = errors.New("二维码已失效，请刷新二维码")
+var errQRExpired = errors.New("QR code expired. Please refresh the QR code")
 
 // passportGET calls one passport web endpoint with the attempt's cookies,
 // returning its data object.
@@ -628,23 +628,23 @@ func (s *AccountService) passportGET(ctx context.Context, attempt *qrAttempt, pa
 	resp, err := attempt.client.Do(req)
 	if err != nil {
 		// The error text would carry the polling token in its URL.
-		return nil, errors.New("暂时无法连接红果扫码登录服务，请稍后重试")
+		return nil, errors.New("Cannot connect to the Hongguo QR login service right now. Please retry later")
 	}
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxPassportBytes+1))
 	if err != nil || resp.StatusCode != http.StatusOK || len(body) > maxPassportBytes {
-		return nil, errors.New("暂时无法连接红果扫码登录服务，请稍后重试")
+		return nil, errors.New("Cannot connect to the Hongguo QR login service right now. Please retry later")
 	}
 	obj, err := decodeJSONObject(body)
 	if err != nil {
-		return nil, errors.New("扫码登录服务返回异常，请刷新二维码")
+		return nil, errors.New("The QR login service returned an error. Please refresh the QR code")
 	}
 	data, _ := obj["data"].(map[string]any)
 	if data == nil {
-		return nil, errors.New("扫码登录服务返回异常，请刷新二维码")
+		return nil, errors.New("The QR login service returned an error. Please refresh the QR code")
 	}
 	if c, ok := data["captcha"]; ok && c != nil && c != "" && c != false {
-		return nil, errors.New("官网要求额外安全验证，请稍后刷新二维码")
+		return nil, errors.New("The official site requires extra security verification. Refresh the QR code later")
 	}
 	code := jsonInt(data, "error_code")
 	if code == 0 {
@@ -656,7 +656,7 @@ func (s *AccountService) passportGET(ctx context.Context, attempt *qrAttempt, pa
 	case 2035:
 		return nil, errQRExpired
 	default:
-		return nil, fmt.Errorf("官网暂时无法完成扫码登录（错误码 %d），请刷新二维码", code)
+		return nil, fmt.Errorf("The official site can't complete QR login right now (error code %d). Please refresh the QR code", code)
 	}
 }
 

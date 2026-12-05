@@ -32,12 +32,12 @@ enum class Mode(
     /** The desktop's mode icon, copied from internal/app (tvbox_logo.png and the like). */
     @DrawableRes val icon: Int,
 ) {
-    @SerialName("tvbox") TVBOX("MyTV", "影视", 0xFF7C5CFF, false, R.drawable.mode_tvbox),
-    @SerialName("bili") BILI("MyBili", "哔哩哔哩", 0xFFFB7299, false, R.drawable.mode_bili),
-    @SerialName("hongguo") HONGGUO("MyHongguo", "红果短剧", 0xFFFF4D3D, true, R.drawable.mode_hongguo),
-    @SerialName("renren") RENREN("MyRenren", "人人视频", 0xFF0A84FF, false, R.drawable.mode_renren),
+    @SerialName("tvbox") TVBOX("MyTV", "Film & TV", 0xFF7C5CFF, false, R.drawable.mode_tvbox),
+    @SerialName("bili") BILI("MyBili", "Bilibili", 0xFFFB7299, false, R.drawable.mode_bili),
+    @SerialName("hongguo") HONGGUO("MyHongguo", "Hongguo Short Dramas", 0xFFFF4D3D, true, R.drawable.mode_hongguo),
+    @SerialName("renren") RENREN("MyRenren", "Renren Video", 0xFF0A84FF, false, R.drawable.mode_renren),
     @SerialName("youtube") YOUTUBE("MyYouTube", "YouTube", 0xFFFF0033, false, R.drawable.mode_youtube),
-    @SerialName("douyin") DOUYIN("MyDouyin", "抖音", 0xFFFE2C55, true, R.drawable.mode_douyin),
+    @SerialName("douyin") DOUYIN("MyDouyin", "Douyin", 0xFFFE2C55, true, R.drawable.mode_douyin),
     @SerialName("tiktok") TIKTOK("MyTikTok", "TikTok", 0xFF25F4EE, true, R.drawable.mode_tiktok);
 
     /** The id used in URL paths, identical to the serial name. */
@@ -294,7 +294,7 @@ data class PlaySession(
 
 /**
  * Body of `POST /api/v1/play/progress` (internal/core ProgressReport). [card] is what the hub
- * stores for "继续观看": without its title and cover the history row is blank.
+ * stores for "Continue watching": without its title and cover the history row is blank.
  */
 @Serializable
 data class ProgressReport(

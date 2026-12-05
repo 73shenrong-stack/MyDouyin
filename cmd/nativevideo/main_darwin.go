@@ -63,15 +63,15 @@ func (p *probe) view(c *ui.Context, w *mygo.Window) {
 		}
 	}
 	ui.Column(c).Fill().Padding(16).Gap(10).Children(func() {
-		ui.Text(c, "原生视频直出试验 · "+p.mode).FontSize(17).TextColor(ui.Hex("#ffffff"))
+		ui.Text(c, "Native video direct-output experiment · "+p.mode).FontSize(17).TextColor(ui.Hex("#ffffff"))
 		box := ui.Box(c).Grow(1).Clip().Radius(12)
 		box.Children(func() {
 			if p.live == nil {
-				ui.Text(c, "载入中…").TextColor(ui.Hex("#ffffff"))
+				ui.Text(c, "Loading…").TextColor(ui.Hex("#ffffff"))
 				return
 			}
 			if w != p.active {
-				ui.Text(c, "视频在另一个窗口播放").TextColor(ui.Hex("#ffffff"))
+				ui.Text(c, "Video plays in another window").TextColor(ui.Hex("#ffffff"))
 				return
 			}
 			if p.layer != nil {
@@ -94,30 +94,30 @@ func (p *probe) view(c *ui.Context, w *mygo.Window) {
 				p.started = time.Now()
 			}
 			offset := float32(math.Mod(time.Since(p.started).Seconds()*90, 600))
-			ui.Text(c, "弹幕叠加测试：视频继续播放").Absolute().Top(50).Left(30+offset).FontSize(23).TextColor(ui.Hex("#ffffff")).TextShadow(0, 1, 3, ui.Hex("#000000"))
-			ui.Text(c, "原生画面上方的半透明控件").Absolute().Bottom(20).Left(20).Padding(10).Radius(8).Background(ui.RGBA(0, 0, 0, 0.6)).TextColor(ui.Hex("#ffffff"))
+			ui.Text(c, "Danmaku overlay test: video keeps playing").Absolute().Top(50).Left(30+offset).FontSize(23).TextColor(ui.Hex("#ffffff")).TextShadow(0, 1, 3, ui.Hex("#000000"))
+			ui.Text(c, "Translucent controls above the native video").Absolute().Bottom(20).Left(20).Padding(10).Radius(8).Background(ui.RGBA(0, 0, 0, 0.6)).TextColor(ui.Hex("#ffffff"))
 		})
 		ui.Row(c).Gap(10).Children(func() {
 			if p.live == nil {
 				return
 			}
-			label := "暂停"
+			label := "Pause"
 			if p.paused {
-				label = "继续"
+				label = "Resume"
 			}
 			if ui.Button(c, label).Clicked() {
 				p.toggle()
 			}
-			if ui.Button(c, "跳到2秒").Clicked() {
+			if ui.Button(c, "Skip to 2s").Clicked() {
 				p.live.Seek(2 * time.Second)
 			}
-			if ui.Button(c, "填满 / 适应").Clicked() {
+			if ui.Button(c, "Fill / Fit").Clicked() {
 				p.cover = !p.cover
 			}
-			if ui.Button(c, "小窗 / 返回").Clicked() {
+			if ui.Button(c, "Mini window / Back").Clicked() {
 				p.move()
 			}
-			if ui.Button(c, "叠加弹窗").Clicked() {
+			if ui.Button(c, "Overlay popup").Clicked() {
 				p.dialog = true
 			}
 			ui.Text(c, fmt.Sprintf("%.2fs", p.live.Position().Seconds())).TextColor(ui.Hex("#ffffff"))
@@ -129,8 +129,8 @@ func (p *probe) view(c *ui.Context, w *mygo.Window) {
 	ui.DialogBase(c.Key("dialog"), &p.dialog, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.4))
 		panel.Width(340).Padding(24).Radius(12).Background(ui.Hex("#252632")).Children(func() {
-			ui.Text(c, "弹窗在视频上方").TextColor(ui.Hex("#ffffff")).FontSize(20)
-			if ui.Button(c, "关闭").Clicked() {
+			ui.Text(c, "Popup above the video").TextColor(ui.Hex("#ffffff")).FontSize(20)
+			if ui.Button(c, "Close").Clicked() {
 				p.dialog = false
 			}
 		})
@@ -157,7 +157,7 @@ func (p *probe) move() {
 		return
 	}
 	var pip *mygo.Window
-	pip = mygo.NewWindow(mygo.WindowOptions{Title: "视频小窗试验", Width: 640, Height: 440, MinWidth: 640, MinHeight: 440, BackgroundColor: "#161823", Content: ui.View(func(c *ui.Context) { p.view(c, pip) })})
+	pip = mygo.NewWindow(mygo.WindowOptions{Title: "Video mini-window experiment", Width: 640, Height: 440, MinWidth: 640, MinHeight: 440, BackgroundColor: "#161823", Content: ui.View(func(c *ui.Context) { p.view(c, pip) })})
 	p.pip, p.active = pip, pip
 	pip.OnClosed(func() {
 		if p.pip == pip {
@@ -299,7 +299,7 @@ func main() {
 	debug.SetGCPercent(25)
 	p := &probe{mode: *mode, out: *out}
 	mygo.App.WhenReady(func() {
-		p.win = mygo.NewWindow(mygo.WindowOptions{Title: "MyDouyin 视频显示对照", Width: 1280, Height: 820, MinWidth: 1280, MinHeight: 820, BackgroundColor: "#161823", Content: ui.View(func(c *ui.Context) { p.view(c, p.win) })})
+		p.win = mygo.NewWindow(mygo.WindowOptions{Title: "MyDouyin Video Display Comparison", Width: 1280, Height: 820, MinWidth: 1280, MinHeight: 820, BackgroundColor: "#161823", Content: ui.View(func(c *ui.Context) { p.view(c, p.win) })})
 		p.active = p.win
 		p.win.OnClosed(func() {
 			if p.layer != nil {

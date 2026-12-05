@@ -147,7 +147,7 @@ func appVersion() string {
 	if v := mygo.App.Version(); v != "" {
 		return v
 	}
-	return "开发版"
+	return "Dev build"
 }
 
 // Lines of each file 复制诊断信息 brings, few enough that the whole fits
@@ -163,13 +163,13 @@ const (
 // main thread last stalled.
 func (a *app) diagnostics() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "版本：%s\n", appVersion())
-	fmt.Fprintf(&b, "系统：%s（%s/%s）\n", osVersion(), runtime.GOOS, runtime.GOARCH)
+	fmt.Fprintf(&b, "Version: %s\n", appVersion())
+	fmt.Fprintf(&b, "System: %s (%s/%s)\n", osVersion(), runtime.GOOS, runtime.GOARCH)
 	if g := gpuNames(); len(g) > 0 {
-		fmt.Fprintf(&b, "显卡：%s\n", strings.Join(g, "；"))
+		fmt.Fprintf(&b, "GPU: %s\n", strings.Join(g, "; "))
 	}
-	fmt.Fprintf(&b, "HEVC 硬解：%s\n", onOff(media.SupportsHEVCHardware(), "支持", "不支持"))
-	fmt.Fprintf(&b, "当前模式：%s\n", a.mode)
+	fmt.Fprintf(&b, "HEVC hardware decoding: %s\n", onOff(media.SupportsHEVCHardware(), "Supported", "Not supported"))
+	fmt.Fprintf(&b, "Current mode: %s\n", a.mode)
 	section := func(title, file string, pick func([]byte) []byte) {
 		data, err := os.ReadFile(file)
 		if err != nil || len(bytes.TrimSpace(data)) == 0 {
@@ -177,16 +177,16 @@ func (a *app) diagnostics() string {
 		}
 		when := ""
 		if fi, err := os.Stat(file); err == nil {
-			when = "（" + fi.ModTime().Format("2006-01-02 15:04") + "）"
+			when = " (" + fi.ModTime().Format("2006-01-02 15:04") + ")"
 		}
 		fmt.Fprintf(&b, "\n--- %s%s\n%s\n", title, when, redactLog(string(pick(data))))
 	}
 	if dir := logDir(); dir != "" {
-		section("最近日志", filepath.Join(dir, "app.log"), func(d []byte) []byte { return lastLines(d, diagLogLines) })
-		section("上次闪退", filepath.Join(dir, "crash.log"), lastCrash)
+		section("Recent logs", filepath.Join(dir, "app.log"), func(d []byte) []byte { return lastLines(d, diagLogLines) })
+		section("Last crash", filepath.Join(dir, "crash.log"), lastCrash)
 	}
 	if f := stallFile(); f != "" {
-		section("主线程卡住", f, mainGoroutine)
+		section("Main thread stuck", f, mainGoroutine)
 	}
 	return b.String()
 }
@@ -249,5 +249,5 @@ func firstLines(d []byte, n int) []byte {
 // copyDiagnostics puts diagnostics on the clipboard, saying so in a toast.
 func (a *app) copyDiagnostics() {
 	mygo.Clipboard.WriteText(a.diagnostics())
-	a.toast = "诊断信息已复制，粘贴到 issue 的「诊断信息」一栏"
+	a.toast = "Diagnostics copied. Paste them into the \"Diagnostics\" field of the issue"
 }

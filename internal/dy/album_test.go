@@ -55,8 +55,8 @@ func TestVideosAlbum(t *testing.T) {
 			2, "", 0, 0, ""},
 		{"music whose only address is the placeholder",
 			`{"aweme_id":"4","aweme_type":68,"images":[` + albumImage("e", 800, 600, "") + `],
-			  "music":{"title":"静音","play_url":{"url_list":["` + silentPlaceholder + `"]}}}`,
-			1, "", 0, 0, "静音"},
+			  "music":{"title":"Mute","play_url":{"url_list":["` + silentPlaceholder + `"]}}}`,
+			1, "", 0, 0, "Mute"},
 	} {
 		var list []aweme
 		if err := json.Unmarshal([]byte("["+tc.item+"]"), &list); err != nil {

@@ -36,13 +36,13 @@ const (
 func (r rrRootKind) title() string {
 	switch r {
 	case rrRootFilter:
-		return "分类"
+		return "Categories"
 	case rrRootRank:
-		return "榜单"
+		return "Charts"
 	case rrRootMine:
-		return "我的"
+		return "Me"
 	default:
-		return "首页"
+		return "Home"
 	}
 }
 
@@ -1090,7 +1090,7 @@ func (a *app) rrSearch(q string) {
 	}
 	if top := r.top(); top != nil && top.kind == rrPageSearch {
 		top.query = q
-		top.title = "搜索 · " + q
+		top.title = "Search · " + q
 		if top.search == nil {
 			top.search = newRRDramaList()
 		} else {
@@ -1101,7 +1101,7 @@ func (a *app) rrSearch(q string) {
 	}
 	p := &rrPage{
 		kind:   rrPageSearch,
-		title:  "搜索 · " + q,
+		title:  "Search · " + q,
 		query:  q,
 		search: newRRDramaList(),
 	}
@@ -1202,7 +1202,7 @@ func (a *app) rrLoadHistory(reset bool) {
 				if errors.Is(err, rr.ErrNeedLogin) {
 					r.signedIn = false
 					r.account = rr.Account{}
-					r.historyErr = "登录状态已失效，请重新登录"
+					r.historyErr = "Login has expired. Please log in again"
 					return
 				}
 				r.historyErr = err.Error()
@@ -1265,7 +1265,7 @@ func (a *app) rrLoadFavorites(reset bool) {
 				if errors.Is(err, rr.ErrNeedLogin) {
 					r.signedIn = false
 					r.account = rr.Account{}
-					l.err = "登录状态已失效，请重新登录"
+					l.err = "Login has expired. Please log in again"
 					return
 				}
 				l.err = err.Error()
@@ -1296,13 +1296,13 @@ func (a *app) rrRemoveFavorite(d rr.Drama) {
 				return
 			}
 			if err != nil {
-				a.toast = "取消收藏失败：" + err.Error()
+				a.toast = "Failed to remove favorite: " + err.Error()
 				return
 			}
 			if r.favList != nil {
 				r.favList.removeByID(id)
 			}
-			a.toast = "已取消收藏"
+			a.toast = "Removed from favorites"
 		})
 	}()
 }

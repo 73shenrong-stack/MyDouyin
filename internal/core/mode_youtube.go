@@ -76,7 +76,7 @@ func overseasErr(e *env, site string, err error) error {
 		return err
 	}
 	if isNetFailure(err) && noOverseasProxy(e) {
-		return ErrNeedProxy(site + " 连不上：请在设置里填写海外代理，或在电视系统里打开代理")
+		return ErrNeedProxy(site + " unreachable: set an overseas proxy in Settings, or turn on a proxy in the TV system")
 	}
 	return err
 }
@@ -96,20 +96,20 @@ func isNetFailure(err error) bool {
 
 func (m *ytMode) err(err error) error {
 	if errors.Is(err, yt.ErrNeedLogin) {
-		return ErrNeedLogin("请先登录 YouTube 账号")
+		return ErrNeedLogin("Please log in to your YouTube account first")
 	}
 	return overseasErr(m.e, "YouTube", err)
 }
 
 var ytChannels = []ChannelTab{
-	{ID: "home", Title: "首页", Kind: "grid"},
-	{ID: "subs", Title: "订阅", Kind: "grid"},
-	{ID: "music", Title: "音乐", Kind: "grid"},
-	{ID: "news", Title: "新闻", Kind: "grid"},
-	{ID: "courses", Title: "课程", Kind: "grid"},
-	{ID: "sports", Title: "体育", Kind: "grid"},
-	{ID: "live", Title: "直播", Kind: "live"},
-	{ID: "library", Title: "媒体库", Kind: "mine"},
+	{ID: "home", Title: "Home", Kind: "grid"},
+	{ID: "subs", Title: "Subscriptions", Kind: "grid"},
+	{ID: "music", Title: "Music", Kind: "grid"},
+	{ID: "news", Title: "News", Kind: "grid"},
+	{ID: "courses", Title: "Courses", Kind: "grid"},
+	{ID: "sports", Title: "Sports", Kind: "grid"},
+	{ID: "live", Title: "Live", Kind: "live"},
+	{ID: "library", Title: "Library", Kind: "mine"},
 }
 
 // ytTopics maps a topic channel to its YouTube channel (yt.ExploreChannels).
@@ -121,7 +121,7 @@ var ytTopics = map[string]string{
 
 // ytLibrary is 媒体库's shelves, each a library feed.
 var ytLibrary = []struct{ id, title string }{
-	{yt.BrowseHistory, "观看记录"}, {yt.BrowseWatchLater, "稍后观看"}, {yt.BrowseLiked, "赞过的视频"},
+	{yt.BrowseHistory, "Watch history"}, {yt.BrowseWatchLater, "Watch Later"}, {yt.BrowseLiked, "Liked videos"},
 }
 
 func (m *ytMode) Channels(context.Context) ([]ChannelTab, error) { return ytChannels, nil }
@@ -135,7 +135,7 @@ func (m *ytMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 		fetch = m.svc.Home
 	case "subs":
 		if !m.svc.HasSession() {
-			return FeedPage{}, ErrNeedLogin("登录 YouTube 后查看订阅")
+			return FeedPage{}, ErrNeedLogin("Log in to YouTube to see subscriptions")
 		}
 		fetch = m.svc.Subscriptions
 	case "library":
@@ -143,7 +143,7 @@ func (m *ytMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 	default:
 		id, ok := ytTopics[ch]
 		if !ok {
-			return FeedPage{}, errNotFound("YouTube 没有这个频道：" + ch)
+			return FeedPage{}, errNotFound("YouTube has no such channel: " + ch)
 		}
 		fetch = func(ctx context.Context, cont string) (yt.FeedPage, error) { return m.svc.TopicFeed(ctx, id, cont) }
 	}
@@ -158,7 +158,7 @@ func (m *ytMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 // ("<browseID>|<continuation>") the next page of that shelf.
 func (m *ytMode) library(ctx context.Context, cursor string) (FeedPage, error) {
 	if !m.svc.HasSession() {
-		return FeedPage{}, ErrNeedLogin("登录 YouTube 后查看媒体库")
+		return FeedPage{}, ErrNeedLogin("Log in to YouTube to see the library")
 	}
 	if bid, cont, ok := strings.Cut(cursor, "|"); ok {
 		p, err := m.svc.LibraryFeed(ctx, bid, cont)
@@ -219,7 +219,7 @@ func (m *ytMode) card(v yt.Video) MediaCard {
 		Extra: map[string]any{},
 	}
 	if v.IsLive {
-		c.Badge = "直播"
+		c.Badge = "Live"
 	}
 	if v.IsShort {
 		c.Aspect = Aspect9x16
@@ -382,14 +382,14 @@ func (m *ytMode) Play(ctx context.Context, scope *PlayScope, req PlayRequest) (P
 			reason := strings.ToLower(ws.PlayabilityErr)
 			if strings.Contains(reason, "bot") || strings.Contains(reason, "机器人") || strings.Contains(reason, "機器人") {
 				return PlaySession{}, &Error{Status: http.StatusForbidden, Code: "youtube_verification", Action: ActionProxy,
-					Message: "YouTube 要求验证当前网络。请换一个代理节点后重试，重复扫码登录无法完成此验证。"}
+					Message: "YouTube requires verifying the current network. Switch to another proxy node and retry; scanning the login QR code again can't complete this verification."}
 			}
 			if m.svc.HasSession() {
-				return PlaySession{}, ErrUnsupported("YouTube 网页播放器限制了此视频：" + ws.PlayabilityErr)
+				return PlaySession{}, ErrUnsupported("The YouTube web player restricted this video: " + ws.PlayabilityErr)
 			}
-			return PlaySession{}, ErrNeedLogin("YouTube 提示：" + ws.PlayabilityErr)
+			return PlaySession{}, ErrNeedLogin("YouTube notice: " + ws.PlayabilityErr)
 		}
-		return PlaySession{}, ErrUnsupported("YouTube 提示：" + ws.PlayabilityErr)
+		return PlaySession{}, ErrUnsupported("YouTube notice: " + ws.PlayabilityErr)
 	}
 	d := ws.Detail
 	m.noteComments(id, d.CommentsToken)
@@ -414,12 +414,12 @@ func (m *ytMode) Play(ctx context.Context, scope *PlayScope, req PlayRequest) (P
 		return s, nil
 	}
 	if ws.ServerABRURL == "" || len(ws.UstreamerConfig) == 0 {
-		return PlaySession{}, ErrUnsupported("没拿到 YouTube 的播放流（可能是受 DRM 保护或受限的视频）")
+		return PlaySession{}, ErrUnsupported("No YouTube stream obtained (possibly a DRM-protected or restricted video)")
 	}
 	wantH, _ := strconv.Atoi(strings.TrimSuffix(strings.ToLower(req.Quality), "p"))
 	vf, af := yt.PickFormats(ws.Formats, wantH, m.preferH264, m.allowAV1 && wantH > 1080)
 	if vf == nil {
-		return PlaySession{}, ErrUnsupported("这个视频没有电视能硬解的画质")
+		return PlaySession{}, ErrUnsupported("This video has no quality the TV can hardware-decode")
 	}
 	solved, po, err := m.sign.prepare(ctx, ws)
 	if err != nil {
@@ -526,7 +526,7 @@ func (m *ytMode) subtitles(scope *PlayScope, tracks []yt.SubtitleTrack) []Subtit
 	best := ytPickTrack(tracks)
 	if tr := tracks[best]; !isChineseLang(tr.Lang) {
 		fetch := cues[best]
-		bi := Subtitle{ID: "zh-bilingual", Label: "中英双语", Lang: "zh-Hans", Format: "vtt", Bilingual: true}
+		bi := Subtitle{ID: "zh-bilingual", Label: "Chinese-English bilingual", Lang: "zh-Hans", Format: "vtt", Bilingual: true}
 		bi.URL = scope.Subtitle("vtt", func(ctx context.Context) (string, error) {
 			cs, err := fetch(ctx)
 			if err != nil {
@@ -546,7 +546,7 @@ func (m *ytMode) subtitles(scope *PlayScope, tracks []yt.SubtitleTrack) []Subtit
 			label = tr.Lang
 		}
 		if tr.Auto && !strings.Contains(label, "自动") {
-			label += "（自动生成）"
+			label += "(auto-generated)"
 		}
 		fetch := cues[i]
 		out = append(out, Subtitle{
@@ -606,7 +606,7 @@ func vttStamp(d time.Duration) string {
 
 func (m *ytMode) Interact(ctx context.Context, in Interaction) (PlayActions, error) {
 	if !m.svc.HasSession() {
-		return PlayActions{}, ErrNeedLogin("登录 YouTube 后才能点赞、订阅")
+		return PlayActions{}, ErrNeedLogin("Log in to YouTube to like and subscribe")
 	}
 	ctx, cancel := context.WithTimeout(ctx, ytTimeout)
 	defer cancel()
@@ -626,18 +626,18 @@ func (m *ytMode) Interact(ctx context.Context, in Interaction) (PlayActions, err
 			ch = d.ChannelID
 		}
 		if ch == "" {
-			return PlayActions{}, errBadRequest("缺少频道")
+			return PlayActions{}, errBadRequest("Missing channel")
 		}
 		err = m.svc.SetSubscribed(ctx, ch, in.On)
 		act.Followed = in.On
 	case "collect":
 		if !in.On {
-			return PlayActions{}, ErrUnsupported("YouTube 的稍后观看暂不能在电视上移除")
+			return PlayActions{}, ErrUnsupported("YouTube Watch Later can't be removed on the TV yet")
 		}
 		err = m.svc.AddToWatchLater(ctx, in.ID)
 		act.Collected = true
 	default:
-		return PlayActions{}, ErrUnsupported("YouTube 没有这个操作：" + in.Action)
+		return PlayActions{}, ErrUnsupported("YouTube has no such action: " + in.Action)
 	}
 	if err != nil {
 		return PlayActions{}, m.err(err)
@@ -663,7 +663,7 @@ func (m *ytMode) QRStart(ctx context.Context) (QRStart, error) {
 	return QRStart{
 		SessionID: sid, QRURL: code.ActivateURL, UserCode: code.UserCode, VerificationURL: code.VerificationURL,
 		ExpiresInSec: code.ExpiresIn, PollIntervalSec: code.Interval,
-		Hint: "用手机扫码，或在手机/电脑上打开 " + code.VerificationURL + " 输入代码 " + code.UserCode,
+		Hint: "Scan with your phone, or open on a phone/computer " + code.VerificationURL + " Enter code " + code.UserCode,
 	}, nil
 }
 
@@ -672,7 +672,7 @@ func (m *ytMode) QRPoll(ctx context.Context, sid string) (QRPoll, error) {
 	dc := m.devCodes[sid]
 	m.mu.Unlock()
 	if dc == "" {
-		return QRPoll{Status: QRExpired, Message: "登录已失效，请重新开始"}, nil
+		return QRPoll{Status: QRExpired, Message: "Login has expired. Please start over"}, nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, ytTimeout)
 	defer cancel()

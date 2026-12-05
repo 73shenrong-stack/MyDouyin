@@ -9,5 +9,5 @@ import (
 )
 
 func decodeSubtitlePCM(context.Context, string, time.Duration, func(time.Duration, []int16) bool) error {
-	return errors.New("当前平台没有可用于 AI 字幕的系统音频解码器")
+	return errors.New("This platform has no system audio decoder available for AI subtitles")
 }

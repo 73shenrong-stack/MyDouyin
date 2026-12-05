@@ -308,7 +308,7 @@ func (c *Client) FavResources(ctx context.Context, folderID int64, page int) ([]
 	return out, payload.HasMore && len(out) > 0, nil
 }
 
-// WatchLater fetches the signed-in user's "稍后再看" queue (/x/v2/history/toview).
+// WatchLater fetches the signed-in user's "Watch Later" queue (/x/v2/history/toview).
 func (c *Client) WatchLater(ctx context.Context) ([]Video, error) {
 	if err := c.requireLogin(); err != nil {
 		return nil, err

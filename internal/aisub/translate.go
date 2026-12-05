@@ -175,7 +175,7 @@ func translateLLM(ctx context.Context, client *http.Client, cfg Config, precedin
 			Message message `json:"message"`
 		} `json:"choices"`
 	}
-	if err := endpointRequest(ctx, client, "AI 翻译", http.MethodPost, cfg.LLMBaseURL, "chat/completions", key, "application/json", bytes.NewReader(body), &reply); err != nil {
+	if err := endpointRequest(ctx, client, "AI translation", http.MethodPost, cfg.LLMBaseURL, "chat/completions", key, "application/json", bytes.NewReader(body), &reply); err != nil {
 		return nil, err
 	}
 	var translated []string
@@ -190,5 +190,5 @@ func translateLLM(ctx context.Context, client *http.Client, cfg Config, precedin
 			return translated, nil
 		}
 	}
-	return nil, errors.New("AI 翻译未按原字幕逐行返回，请检查模型是否遵循 JSON 输出要求")
+	return nil, errors.New("AI translation did not return one line per source subtitle line. Check that the model follows the JSON output requirement")
 }

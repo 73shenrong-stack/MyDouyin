@@ -33,19 +33,19 @@ const (
 func (r biliRootKind) title() string {
 	switch r {
 	case biliRootDynamic:
-		return "动态"
+		return "Feed"
 	case biliRootPopular:
-		return "热门"
+		return "Popular"
 	case biliRootRank:
-		return "排行榜"
+		return "Rankings"
 	case biliRootPGC:
-		return "番剧"
+		return "Anime"
 	case biliRootLive:
-		return "直播"
+		return "Live"
 	case biliRootMine:
-		return "我的"
+		return "Me"
 	default:
-		return "首页"
+		return "Home"
 	}
 }
 
@@ -182,7 +182,7 @@ type biliApp struct {
 	// and per-partition video lists.
 	partitionID      int
 	homeLists        map[int]*biliVideoList
-	homeBatch        int // monotonic fresh_idx across "换一换" clicks for 推荐
+	homeBatch        int // monotonic fresh_idx across "Shuffle" clicks for 推荐
 	channelsExpanded bool
 
 	// Dynamic feed (followed uploaders)
@@ -441,7 +441,7 @@ func (a *app) biliSelectPartition(tid int) {
 	}
 }
 
-// biliRefreshHome implements Bilibili's iconic "换一换" action: replaces the
+// biliRefreshHome implements Bilibili's iconic "Shuffle" action: replaces the
 // current grid with a brand-new batch while advancing the upstream cursor so
 // recommendations keep rotating without repeating the previous screen.
 func (a *app) biliRefreshHome(tid int) {
@@ -695,13 +695,13 @@ func (a *app) biliOpenLink(raw string) bool {
 	} else if bvid := bili.ExtractBVID(q); bvid != "" {
 		a.biliOpenVideo(bili.Video{BVID: bvid, Title: bvid})
 	} else if rid := id(biliLivePattern.FindStringSubmatch(q)); rid > 0 {
-		a.biliOpenLive(bili.LiveRoom{RoomID: rid, Title: fmt.Sprintf("直播间 %d", rid)})
+		a.biliOpenLive(bili.LiveRoom{RoomID: rid, Title: fmt.Sprintf("Live room %d", rid)})
 	} else if mid := id(biliSpacePattern.FindStringSubmatch(q)); mid > 0 {
 		a.biliOpenSpace(mid, "", "")
 	} else if eid := id(biliEPPattern.FindStringSubmatch(q)); eid > 0 {
-		a.biliOpenPGC(0, eid, fmt.Sprintf("番剧 ep%d", eid), "")
+		a.biliOpenPGC(0, eid, fmt.Sprintf("Anime ep%d", eid), "")
 	} else if sid := id(biliSSPattern.FindStringSubmatch(q)); sid > 0 {
-		a.biliOpenPGC(sid, 0, fmt.Sprintf("番剧 ss%d", sid), "")
+		a.biliOpenPGC(sid, 0, fmt.Sprintf("Anime ss%d", sid), "")
 	} else {
 		return false
 	}
@@ -743,7 +743,7 @@ func (a *app) openInBrowser(raw string) {
 		open = mygo.Shell.OpenExternal
 	}
 	if err := open(raw); err != nil {
-		a.toast = "打不开浏览器：" + err.Error()
+		a.toast = "Cannot open the browser: " + err.Error()
 	}
 }
 
@@ -780,7 +780,7 @@ func (a *app) biliSearch(raw string) {
 	}
 	if top := b.top(); top != nil && top.kind == biliPageSearch {
 		top.query = q
-		top.title = "搜索 · " + q
+		top.title = "Search · " + q
 		top.results.reset()
 		if top.pgcResults == nil {
 			top.pgcResults = newBiliPGCList()
@@ -820,7 +820,7 @@ func (a *app) biliSearchWord(q string) {
 func (a *app) biliPushSearch(b *biliApp, q string) {
 	p := &biliPage{
 		kind:        biliPageSearch,
-		title:       "搜索 · " + q,
+		title:       "Search · " + q,
 		query:       q,
 		results:     newBiliVideoList(),
 		pgcResults:  newBiliPGCList(),

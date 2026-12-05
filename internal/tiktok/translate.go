@@ -50,9 +50,9 @@ type translateHTTPError struct {
 
 func (e *translateHTTPError) Error() string {
 	if e.detail != "" {
-		return fmt.Sprintf("翻译服务返回 HTTP %d (%s)", e.status, e.detail)
+		return fmt.Sprintf("Translation service returned HTTP %d (%s)", e.status, e.detail)
 	}
-	return fmt.Sprintf("翻译服务返回 HTTP %d", e.status)
+	return fmt.Sprintf("Translation service returned HTTP %d", e.status)
 }
 
 func (e *translateHTTPError) rateLimited() bool {
@@ -254,7 +254,7 @@ func (c *Client) TranslateDescription(itemID, desc, targetLang string) (string, 
 		}
 	}
 	if trimmed == "" {
-		return "", fmt.Errorf("TikTok 未返回该视频的文案译文")
+		return "", fmt.Errorf("TikTok did not return a caption translation for this video")
 	}
 	return c.TranslateText(trimmed, targetLang)
 }
@@ -597,7 +597,7 @@ func (c *Client) translateBatch(texts []string, targetLang string) ([]string, er
 		}
 	}
 	if lastErr == nil {
-		lastErr = fmt.Errorf("翻译服务暂不可用")
+		lastErr = fmt.Errorf("Translation service is unavailable right now")
 	}
 	return nil, lastErr
 }

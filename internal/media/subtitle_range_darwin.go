@@ -43,7 +43,7 @@ func initSubtitleAT() {
 	a := &subtitleAT
 	h, err := purego.Dlopen("/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox", purego.RTLD_NOW|purego.RTLD_LOCAL)
 	if err != nil {
-		a.err = errors.New("系统 AudioToolbox 音频组件不可用")
+		a.err = errors.New("System AudioToolbox audio component is unavailable")
 		return
 	}
 	purego.RegisterLibFunc(&a.open, h, "AudioFileOpenWithCallbacks")
@@ -106,17 +106,17 @@ func (r *subtitleRange) fetch(from, to int64) error {
 	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", from, to))
 	resp, err := subtitleProxyClient.Do(req)
 	if err != nil {
-		return errors.New("读取视频音频超时或中断，请检查播放网络")
+		return errors.New("Reading video audio timed out or was interrupted. Check your playback network")
 	}
 	defer resp.Body.Close()
 	var start, end, total int64
 	_, rangeErr := fmt.Sscanf(resp.Header.Get("Content-Range"), "bytes %d-%d/%d", &start, &end, &total)
 	if resp.StatusCode != http.StatusPartialContent || rangeErr != nil || start != from || end < start || end > to || total <= end || r.size > 0 && total != r.size {
-		return errors.New("视频服务器未提供有效的字节范围，无法定位音频")
+		return errors.New("The video server did not provide a valid byte range; cannot locate the audio")
 	}
 	data := make([]byte, end-start+1)
 	if _, err := io.ReadFull(resp.Body, data); err != nil {
-		return errors.New("读取视频音频中断，请检查播放网络")
+		return errors.New("Reading video audio was interrupted. Check your playback network")
 	}
 	r.size, r.start, r.data = total, start, data
 	return nil

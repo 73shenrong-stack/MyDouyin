@@ -222,14 +222,14 @@ func (w *ytWeb) seedSigning(svc yt.Service) {
 
 func (w *ytWeb) open() error {
 	if w.closed {
-		return errors.New("窗口已关闭")
+		return errors.New("Window closed")
 	}
 	defer w.touch()
 	if w.v != nil {
 		return nil
 	}
 	if w.a == nil || w.a.win == nil {
-		return errors.New("窗口还没打开")
+		return errors.New("Window is not open yet")
 	}
 	pageOpts := mygo.PageOptions{}
 	if runtime.GOOS == "darwin" {
@@ -348,7 +348,7 @@ func (w *ytWeb) ensurePage(ctx context.Context) (*mygo.Page, error) {
 			// Signing on a page of another origin would only end in an
 			// empty integrityToken.
 			w.opMu.Unlock()
-			return nil, errors.New("YouTube 后台签名环境初始化超时")
+			return nil, errors.New("YouTube background signing environment timed out initializing")
 		}
 		w.opMu.Unlock()
 		select {
@@ -363,7 +363,7 @@ func (w *ytWeb) ensurePage(ctx context.Context) (*mygo.Page, error) {
 // a video-bound BotGuard WebPO token for ws.VideoID.
 func (w *ytWeb) PrepareSABR(ctx context.Context, svc yt.Service, ws *yt.WatchSession) (solvedURL string, poToken []byte, err error) {
 	if ws == nil || ws.ServerABRURL == "" {
-		return "", nil, errors.New("缺少 SABR 流地址")
+		return "", nil, errors.New("Missing SABR stream address")
 	}
 	defer w.use()()
 
@@ -412,10 +412,10 @@ func (w *ytWeb) PrepareSABR(ctx context.Context, svc yt.Service, ws *yt.WatchSes
 	}()
 	wg.Wait()
 	if signErr != nil {
-		return "", nil, fmt.Errorf("解析播放参数失败：%w", signErr)
+		return "", nil, fmt.Errorf("Failed to parse playback parameters: %w", signErr)
 	}
 	if attErr != nil {
-		return "", nil, fmt.Errorf("生成播放凭据失败：%w", attErr)
+		return "", nil, fmt.Errorf("Failed to generate playback credential: %w", attErr)
 	}
 
 	newN, tok, err := w.solveAndMint(ctx, p, origN, needN, ws.VideoID)
@@ -432,11 +432,11 @@ func (w *ytWeb) PrepareSABR(ctx context.Context, svc yt.Service, ws *yt.WatchSes
 		}
 		if needN {
 			if serr := w.loadSigner(ctx, p, svc, jsURL); serr != nil {
-				return "", nil, fmt.Errorf("解析播放参数失败：%w", serr)
+				return "", nil, fmt.Errorf("Failed to parse playback parameters: %w", serr)
 			}
 		}
 		if aerr := w.attest(ctx, p, svc, true); aerr != nil {
-			return "", nil, fmt.Errorf("生成播放凭据失败：%w", aerr)
+			return "", nil, fmt.Errorf("Failed to generate playback credential: %w", aerr)
 		}
 		newN, tok, err = w.solveAndMint(ctx, p, origN, needN, ws.VideoID)
 		if err != nil {
@@ -450,12 +450,12 @@ func (w *ytWeb) PrepareSABR(ctx context.Context, svc yt.Service, ws *yt.WatchSes
 		w.loadedJSURL = ""
 		w.opMu.Unlock()
 		if serr := w.loadSigner(ctx, p, svc, jsURL); serr != nil {
-			return "", nil, fmt.Errorf("解析播放参数失败：%w", serr)
+			return "", nil, fmt.Errorf("Failed to parse playback parameters: %w", serr)
 		}
 		var serr error
 		newN, serr = w.evalSolveN(ctx, p, origN)
 		if serr != nil {
-			return "", nil, fmt.Errorf("解析播放参数失败：%w", serr)
+			return "", nil, fmt.Errorf("Failed to parse playback parameters: %w", serr)
 		}
 	}
 
@@ -500,11 +500,11 @@ func (w *ytWeb) solveAndMint(ctx context.Context, p *mygo.Page, origN string, wa
 		Err string `json:"err"`
 	}
 	if s, ok := raw.(string); !ok || json.Unmarshal([]byte(s), &out) != nil || !out.OK || out.Tok == "" {
-		return "", nil, fmt.Errorf("生成播放凭据失败：%s", out.Err)
+		return "", nil, fmt.Errorf("Failed to generate playback credential: %s", out.Err)
 	}
 	tok, err := decodeWebSafeB64(out.Tok)
 	if err != nil {
-		return "", nil, fmt.Errorf("解码播放凭据失败：%w", err)
+		return "", nil, fmt.Errorf("Failed to decode playback credential: %w", err)
 	}
 	return out.N, tok, nil
 }
@@ -596,7 +596,7 @@ func (w *ytWeb) Prewarm(ctx context.Context, svc yt.Service) error {
 		}()
 	} else {
 		// WaaCreate's challenge would leave the first video a minute's tokens.
-		attErr = errors.New("首页没有 BotGuard 验证题")
+		attErr = errors.New("The home page has no BotGuard challenge")
 	}
 	wg.Wait()
 	if signErr != nil {
@@ -697,11 +697,11 @@ func (w *ytWeb) runAttest(ctx context.Context, p *mygo.Page, svc yt.Service, ch 
 		var err error
 		interpJS, err = w.fetchCachedText(ctx, svc, ch.InterpreterURL)
 		if err != nil {
-			return fmt.Errorf("下载 BotGuard 脚本失败：%w", err)
+			return fmt.Errorf("Failed to download BotGuard script: %w", err)
 		}
 	}
 	if interpJS == "" {
-		return errors.New("BotGuard 脚本为空")
+		return errors.New("BotGuard script is empty")
 	}
 
 	if strings.TrimSpace(cfgJSON) == "" {
@@ -755,7 +755,7 @@ func (w *ytWeb) runAttest(ctx context.Context, p *mygo.Page, svc yt.Service, ch 
 		Err    string `json:"err"`
 	}
 	if s, ok := rawRes.(string); !ok || json.Unmarshal([]byte(s), &snapRes) != nil || !snapRes.OK {
-		return fmt.Errorf("BotGuard 快照失败：%s", snapRes.Err)
+		return fmt.Errorf("BotGuard snapshot failed: %s", snapRes.Err)
 	}
 
 	integrityTok, ttlSecs, err := svc.WaaGenerateIT(ctx, snapRes.BGResp, snapRes.UA)
@@ -791,7 +791,7 @@ func (w *ytWeb) runAttest(ctx context.Context, p *mygo.Page, svc yt.Service, ch 
 			Err string `json:"err"`
 		}
 		if s, ok := rawM.(string); !ok || json.Unmarshal([]byte(s), &mRes) != nil || !mRes.OK {
-			err = fmt.Errorf("WebPO Minter 初始化失败：%s", mRes.Err)
+			err = fmt.Errorf("WebPO Minter failed to initialize: %s", mRes.Err)
 		} else {
 			ttl := time.Duration(ttlSecs) * time.Second
 			if ttl > 10*time.Minute {
@@ -831,7 +831,7 @@ type ytPlayerSigner struct {
 func findYTPlayerSigner(code string) (ytPlayerSigner, error) {
 	m := ytReSigner.FindStringSubmatch(code)
 	if m == nil {
-		return ytPlayerSigner{}, errors.New("未在 base.js 中定位到签名函数")
+		return ytPlayerSigner{}, errors.New("Signing function not found in base.js")
 	}
 	s := ytPlayerSigner{name: m[1]}
 	slot := ytReSignerSlot.FindStringSubmatch(m[2])
@@ -841,7 +841,7 @@ func findYTPlayerSigner(code string) (ytPlayerSigner, error) {
 	call := regexp.MustCompile(`(` + regexp.QuoteMeta(slot[1]) + `=\d+;)[A-Za-z0-9_$]+=` + regexp.QuoteMeta(s.name) + `\(`)
 	c := call.FindStringSubmatch(code)
 	if c == nil {
-		return ytPlayerSigner{}, fmt.Errorf("未在 base.js 中找到签名函数 %s 的密钥 %s", s.name, slot[1])
+		return ytPlayerSigner{}, fmt.Errorf("Key %[2]s for signing function %[1]s not found in base.js", s.name, slot[1])
 	}
 	s.setup = c[1]
 	return s, nil
@@ -876,7 +876,7 @@ func (w *ytWeb) loadSigner(ctx context.Context, p *mygo.Page, svc yt.Service, js
 	}
 	code, err := w.fetchCachedText(ctx, svc, jsURL)
 	if err != nil {
-		return fmt.Errorf("下载播放器脚本失败：%w", err)
+		return fmt.Errorf("Failed to download player script: %w", err)
 	}
 	signer, err := findYTPlayerSigner(code)
 	if err != nil {
@@ -935,7 +935,7 @@ func (w *ytWeb) loadSigner(ctx context.Context, p *mygo.Page, svc yt.Service, js
 			Err string `json:"err"`
 		}
 		if s, ok := raw.(string); !ok || json.Unmarshal([]byte(s), &res) != nil || !res.OK {
-			err = fmt.Errorf("编译 base.js 签名器失败：%s", res.Err)
+			err = fmt.Errorf("Failed to compile base.js signer: %s", res.Err)
 		} else {
 			w.loadedJSURL = jsURL
 		}
@@ -976,7 +976,7 @@ func (w *ytWeb) evalSolveN(ctx context.Context, p *mygo.Page, origN string) (str
 	if s, ok := raw.(string); !ok || json.Unmarshal([]byte(s), &out) != nil || !out.OK || out.N == "" {
 		w.loadedJSURL = ""
 		w.opMu.Unlock()
-		return "", fmt.Errorf("求解 n 参数失败：%s", out.Err)
+		return "", fmt.Errorf("Failed to solve the n parameter: %s", out.Err)
 	}
 	w.opMu.Unlock()
 	return out.N, nil

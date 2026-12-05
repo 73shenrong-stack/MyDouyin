@@ -243,9 +243,9 @@ fun LongPlayerScreen(vm: AppViewModel, state: RemoteState.LongPlayer) {
         DanmakuLayer(pb, vm.settings, state.live, Modifier.align(Alignment.TopCenter).padding(top = TvDims.overscanV))
         SubtitleLayer(pb, vm.settings, Modifier.align(Alignment.BottomCenter).padding(bottom = if (phase == LongPhase.BottomDrawer) 230.dp else 64.dp, start = 96.dp, end = 96.dp))
         if (session == null) {
-            StatusMessage("正在解析播放地址…", Modifier.align(Alignment.Center))
+            StatusMessage("Resolving playback URL…", Modifier.align(Alignment.Center))
         } else {
-            if (pb.buffering) Text("缓冲中…", color = TvColors.textDim, modifier = Modifier.align(Alignment.Center))
+            if (pb.buffering) Text("Buffering…", color = TvColors.textDim, modifier = Modifier.align(Alignment.Center))
             pb.error?.let { Text(it, color = TvColors.danger, modifier = Modifier.align(Alignment.Center).padding(top = 60.dp)) }
             val chrome = rememberChromeVisible(vm, pinned = phase != LongPhase.Playing || !pb.isPlaying)
             AnimatedVisibility(chrome && phase !is LongPhase.ChannelList && phase != LongPhase.BottomDrawer, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
@@ -298,9 +298,9 @@ private fun TouchLongPlayer(vm: AppViewModel, state: RemoteState.LongPlayer) {
             })
         }
         if (session == null) {
-            StatusMessage("正在解析播放地址…", Modifier.align(Alignment.Center))
+            StatusMessage("Resolving playback URL…", Modifier.align(Alignment.Center))
         } else {
-            if (pb.buffering) Text("缓冲中…", color = TvColors.textDim, modifier = Modifier.align(Alignment.Center))
+            if (pb.buffering) Text("Buffering…", color = TvColors.textDim, modifier = Modifier.align(Alignment.Center))
             pb.error?.let { Text(it, color = TvColors.danger, modifier = Modifier.align(Alignment.Center).padding(top = 60.dp)) }
             when (phase) {
                 LongPhase.BottomDrawer -> BottomDrawer(vm, session, Modifier.align(Alignment.BottomCenter), activeTab)
@@ -332,17 +332,17 @@ private fun TouchLongControls(vm: AppViewModel, s: PlaySession, modifier: Modifi
         if (!s.isLive) {
             TouchSeekBar(rememberPlaybackPosition(pb, s.sessionId), pb.durationMs(), pb::seekTo)
         } else {
-            Text("● 直播中", color = TvColors.danger, style = MaterialTheme.typography.titleSmall)
+            Text("● Live", color = TvColors.danger, style = MaterialTheme.typography.titleSmall)
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { PillButton(if (pb.isPlaying) "暂停" else "播放", pb::togglePlayPause, Modifier.heightIn(min = 48.dp)) }
+            item { PillButton(if (pb.isPlaying) "Pause" else "Play", pb::togglePlayPause, Modifier.heightIn(min = 48.dp)) }
             if (s.isLive && vm.liveList != null) {
-                item { PillButton("频道列表", { vm.onKey(KeyInput(RemoteKey.UP)) }, Modifier.heightIn(min = 48.dp)) }
+                item { PillButton("Channel list", { vm.onKey(KeyInput(RemoteKey.UP)) }, Modifier.heightIn(min = 48.dp)) }
             }
             items(drawerTabs(s)) { tab ->
                 val text = when (tab) {
-                    DrawerTab.QUALITY -> s.qualities.firstOrNull { it.active }?.let { "画质 ${it.label}" } ?: tab.label
-                    DrawerTab.SPEED -> "倍速 ${speedText(pb.speed)}"
+                    DrawerTab.QUALITY -> s.qualities.firstOrNull { it.active }?.let { "Quality ${it.label}" } ?: tab.label
+                    DrawerTab.SPEED -> "Speed ${speedText(pb.speed)}"
                     else -> tab.label
                 }
                 PillButton(text, { openTab(tab) }, Modifier.heightIn(min = 48.dp))
@@ -371,7 +371,7 @@ private fun PlayerChrome(vm: AppViewModel, s: PlaySession, state: RemoteState.Lo
                 .padding(start = TvDims.overscanH, end = TvDims.overscanH, bottom = TvDims.overscanV, top = 40.dp),
         ) {
             if (s.isLive) {
-                Text("● 直播中", color = TvColors.danger, style = MaterialTheme.typography.titleSmall)
+                Text("● Live", color = TvColors.danger, style = MaterialTheme.typography.titleSmall)
             } else {
                 val shown = if (preview != null) (pos + preview * 1000L).coerceIn(0, dur.coerceAtLeast(0)) else pos
                 if (preview != null) {
@@ -387,27 +387,27 @@ private fun PlayerChrome(vm: AppViewModel, s: PlaySession, state: RemoteState.Lo
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${formatTime(shown / 1000)} / ${formatTime(dur / 1000)}", style = MaterialTheme.typography.labelLarge, color = Color.White)
                     if (pb.speed != 1f) Text("  ${pb.speed}×", style = MaterialTheme.typography.labelLarge, color = LocalAccent.current)
-                    if (!pb.isPlaying) Text("  ❚❚ 已暂停", style = MaterialTheme.typography.labelLarge, color = TvColors.textDim)
+                    if (!pb.isPlaying) Text("  ❚❚ Paused", style = MaterialTheme.typography.labelLarge, color = TvColors.textDim)
                 }
             }
             Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 if (s.isLive) {
-                    KeyHint("OK / ↑", "频道列表") { vm.onKey(KeyInput(RemoteKey.UP)) }
-                    KeyHint("CH±", "换台")
-                    KeyHint("↓ / 菜单", "播放设置") { vm.onKey(KeyInput(RemoteKey.MENU)) }
+                    KeyHint("OK / ↑", "Channel list") { vm.onKey(KeyInput(RemoteKey.UP)) }
+                    KeyHint("CH±", "Change channel")
+                    KeyHint("↓ / Menu", "Playback settings") { vm.onKey(KeyInput(RemoteKey.MENU)) }
                 } else {
-                    KeyHint("← →", "快退快进 · 按住加速")
-                    KeyHint("OK", if (pb.isPlaying) "暂停" else "继续播放") { vm.onKey(KeyInput(RemoteKey.PLAY_PAUSE)) }
-                    if (s.episodes.size > 1) KeyHint("↑ ↓", "上下集")
-                    else if ((vm.playbackQueue?.cards?.size ?: 0) > 1) KeyHint("↑ ↓", "切换视频")
-                    KeyHint("长按 OK / 菜单", "播放设置") { vm.onKey(KeyInput(RemoteKey.MENU)) }
+                    KeyHint("← →", "Rewind / forward · hold to speed up")
+                    KeyHint("OK", if (pb.isPlaying) "Pause" else "Resume") { vm.onKey(KeyInput(RemoteKey.PLAY_PAUSE)) }
+                    if (s.episodes.size > 1) KeyHint("↑ ↓", "Prev/next episode")
+                    else if ((vm.playbackQueue?.cards?.size ?: 0) > 1) KeyHint("↑ ↓", "Switch video")
+                    KeyHint("Long-press OK / Menu", "Playback settings") { vm.onKey(KeyInput(RemoteKey.MENU)) }
                 }
             }
         }
     }
 }
 
-private enum class DrawerTab(val label: String) { EPISODES("选集"), ROUTES("线路"), QUALITY("画质"), SPEED("倍速"), SUBTITLES("字幕"), DANMAKU("弹幕"), SKIP("片头片尾"), INTERACT("互动") }
+private enum class DrawerTab(val label: String) { EPISODES("Episodes"), ROUTES("Lines"), QUALITY("Quality"), SPEED("Speed"), SUBTITLES("Subtitles"), DANMAKU("Danmaku"), SKIP("Intro/Outro"), INTERACT("Interact") }
 
 private fun drawerTabs(s: PlaySession) = buildList {
     if (s.episodes.size > 1) add(DrawerTab.EPISODES)
@@ -446,7 +446,7 @@ private fun BottomDrawer(vm: AppViewModel, s: PlaySession, modifier: Modifier, i
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(4.dp), modifier = if (isTv) Modifier.focusRestorer() else Modifier) {
             when (tab) {
                 DrawerTab.EPISODES -> items(s.episodes, key = { it.index }) { ep ->
-                    PillButton(ep.title.ifEmpty { "第${ep.index + 1}集" }, { vm.playEpisode(ep.index); picked() }, selected = ep.index == s.currentEpisodeIndex)
+                    PillButton(ep.title.ifEmpty { "Ep ${ep.index + 1}" }, { vm.playEpisode(ep.index); picked() }, selected = ep.index == s.currentEpisodeIndex)
                 }
                 DrawerTab.ROUTES -> items(s.routes, key = { it.id }) { r -> PillButton(r.name, { vm.switchRoute(r.id); picked() }, selected = r.active) }
                 DrawerTab.QUALITY -> items(s.qualities, key = { it.id }) { q -> PillButton(q.label, { vm.switchQuality(q.id); picked() }, selected = q.active) }
@@ -454,36 +454,36 @@ private fun BottomDrawer(vm: AppViewModel, s: PlaySession, modifier: Modifier, i
                     PillButton(speedText(sp), { pb.setPlaybackSpeed(sp); picked() }, selected = pb.speed == sp)
                 }
                 DrawerTab.SUBTITLES -> {
-                    item { PillButton("关闭", { vm.updateSettings { it.copy(subtitlesEnabled = false) }; pb.selectSubtitle(null) }, selected = pb.subtitleId == null) }
+                    item { PillButton("Close", { vm.updateSettings { it.copy(subtitlesEnabled = false) }; pb.selectSubtitle(null) }, selected = pb.subtitleId == null) }
                     items(s.subtitles, key = { it.id }) { t ->
                         PillButton(t.label, { vm.updateSettings { it.copy(subtitlesEnabled = true) }; pb.selectSubtitle(t) }, selected = pb.subtitleId == t.id)
                     }
-                    item { PillButton(if (vm.settings.subtitlesBilingual) "双语：开" else "双语：关", { vm.updateSettings { it.copy(subtitlesBilingual = !it.subtitlesBilingual) } }) }
+                    item { PillButton(if (vm.settings.subtitlesBilingual) "Bilingual: on" else "Bilingual: off", { vm.updateSettings { it.copy(subtitlesBilingual = !it.subtitlesBilingual) } }) }
                 }
                 DrawerTab.DANMAKU -> {
-                    item { PillButton(if (vm.settings.danmakuEnabled) "弹幕：开" else "弹幕：关", { vm.updateSettings { it.copy(danmakuEnabled = !it.danmakuEnabled) } }, selected = vm.settings.danmakuEnabled) }
-                    items(listOf(0.3f to "稀疏", 0.6f to "适中", 1f to "密集")) { (d, label) ->
+                    item { PillButton(if (vm.settings.danmakuEnabled) "Danmaku: on" else "Danmaku: off", { vm.updateSettings { it.copy(danmakuEnabled = !it.danmakuEnabled) } }, selected = vm.settings.danmakuEnabled) }
+                    items(listOf(0.3f to "Sparse", 0.6f to "Medium", 1f to "Dense")) { (d, label) ->
                         PillButton(label, { vm.updateSettings { it.copy(danmakuDensity = d) }; pb.danmaku.density = d }, selected = vm.settings.danmakuDensity == d)
                     }
                     items(listOf(0.25f, 0.35f, 0.5f, 1f)) { a ->
-                        PillButton("区域 ${(a * 100).toInt()}%", { vm.updateSettings { it.copy(danmakuArea = a) } }, selected = vm.settings.danmakuArea == a)
+                        PillButton("Area ${(a * 100).toInt()}%", { vm.updateSettings { it.copy(danmakuArea = a) } }, selected = vm.settings.danmakuArea == a)
                     }
                 }
                 DrawerTab.SKIP -> item {
                     PillButton(
-                        "跳过片头 ${s.skipIntroSec}s / 片尾 ${s.skipOutroSec}s：" + if (vm.settings.skipIntroOutro) "开" else "关",
+                        "Skip intro ${s.skipIntroSec}s / outro ${s.skipOutroSec}s: " + if (vm.settings.skipIntroOutro) "On" else "Off",
                         { vm.updateSettings { it.copy(skipIntroOutro = !it.skipIntroOutro) } },
                         selected = vm.settings.skipIntroOutro,
                     )
                 }
                 DrawerTab.INTERACT -> {
-                    if (s.actions.canLike) item { PillButton("点赞 ${s.actions.likeCount}", { vm.interact(InteractAction.LIKE) }, leading = "♥") }
+                    if (s.actions.canLike) item { PillButton("Likes ${s.actions.likeCount}", { vm.interact(InteractAction.LIKE) }, leading = "♥") }
                     if (s.source == Mode.BILI) {
-                        item { PillButton("投币", { vm.interact(InteractAction.COIN) }) }
-                        item { PillButton("一键三连", { vm.interact(InteractAction.TRIPLE) }) }
+                        item { PillButton("Give coin", { vm.interact(InteractAction.COIN) }) }
+                        item { PillButton("Triple action", { vm.interact(InteractAction.TRIPLE) }) }
                     }
-                    if (s.actions.canCollect) item { PillButton("收藏", { vm.interact(InteractAction.COLLECT) }, leading = "★") }
-                    if (s.actions.canFollow) item { PillButton("关注 ${s.author}", { vm.interact(InteractAction.FOLLOW) }) }
+                    if (s.actions.canCollect) item { PillButton("Favorites", { vm.interact(InteractAction.COLLECT) }, leading = "★") }
+                    if (s.actions.canFollow) item { PillButton("Follow ${s.author}", { vm.interact(InteractAction.FOLLOW) }) }
                 }
             }
         }
@@ -512,7 +512,7 @@ private fun ChannelList(vm: AppViewModel, modifier: Modifier) {
         if (live.groups.size > 1) {
             LazyColumn(Modifier.width(if (isTv) 140.dp else 108.dp).then(if (isTv) Modifier.focusRestorer() else Modifier), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 itemsIndexed(live.groups) { i, g ->
-                    PillButton(g.first.ifEmpty { "全部" }, { group = i }, Modifier.fillMaxWidth(), selected = i == group, onFocus = { if (it) group = i })
+                    PillButton(g.first.ifEmpty { "All" }, { group = i }, Modifier.fillMaxWidth(), selected = i == group, onFocus = { if (it) group = i })
                 }
             }
         }
@@ -672,13 +672,13 @@ private fun TouchShortFeed(vm: AppViewModel, state: RemoteState.ShortFeed) {
             ) {
                 if (!clean) ShortInfo(session, card?.author.orEmpty(), card?.title.orEmpty())
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { PillButton(if (pb.isPlaying) "暂停" else "播放", pb::togglePlayPause, Modifier.heightIn(min = 48.dp)) }
+                    item { PillButton(if (pb.isPlaying) "Pause" else "Play", pb::togglePlayPause, Modifier.heightIn(min = 48.dp)) }
                     if (session != null) {
                         item {
                             val label = when {
-                                session.episodes.size > 1 -> "选集"
-                                session.source == Mode.TIKTOK && pb.cues != null -> "双语文案"
-                                else -> "评论"
+                                session.episodes.size > 1 -> "Episodes"
+                                session.source == Mode.TIKTOK && pb.cues != null -> "Bilingual captions"
+                                else -> "Comments"
                             }
                             PillButton(label, { vm.onKey(KeyInput(RemoteKey.RIGHT, KeyPhase.UP)) }, Modifier.heightIn(min = 48.dp))
                         }
@@ -730,11 +730,11 @@ private fun ShortVideoStage(
             .then(if (isTv) Modifier else Modifier.safeDrawingPadding()).padding(bottom = subtitleInset, start = 12.dp, end = 12.dp))
         if (session == null || (card != null && session.id != card.id && session.episodes.size <= 1)) {
             if (coverUrl.isNotEmpty()) Cover(coverUrl, Modifier.fillMaxSize(), alpha = 0.6f)
-            Text("加载中…", color = Color.White, modifier = Modifier.align(Alignment.Center))
+            Text("Loading…", color = Color.White, modifier = Modifier.align(Alignment.Center))
         }
         if (pb.boosted) {
             Text(
-                "▶▶ 2× 倍速中",
+                "▶▶ 2× speed",
                 style = MaterialTheme.typography.labelLarge,
                 color = Color.White,
                 modifier = Modifier.align(Alignment.TopCenter).then(if (isTv) Modifier else Modifier.safeDrawingPadding())
@@ -758,14 +758,14 @@ private fun InfoPanel(vm: AppViewModel, s: PlaySession?, buttons: List<DockButto
         ShortInfo(s, card?.author.orEmpty(), card?.title.orEmpty())
         Spacer(Modifier.height(28.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            KeyHint("↑ ↓", if (s != null && s.episodes.size > 1) "上下集" else "上下条")
-            KeyHint("按住 →", "2 倍速")
+            KeyHint("↑ ↓", if (s != null && s.episodes.size > 1) "Prev/next episode" else "Prev/next")
+            KeyHint("Hold →", "2x speed")
             KeyHint("→", when {
-                s != null && s.episodes.size > 1 -> "选集"
-                s?.source == Mode.TIKTOK -> "双语文案"
-                else -> "评论"
+                s != null && s.episodes.size > 1 -> "Episodes"
+                s?.source == Mode.TIKTOK -> "Bilingual captions"
+                else -> "Comments"
             }) { vm.onKey(KeyInput(RemoteKey.RIGHT, KeyPhase.UP)) }
-            KeyHint("← / 菜单", buttons.joinToString(" ") { it.label }) { vm.onKey(KeyInput(RemoteKey.MENU)) }
+            KeyHint("← / Menu", buttons.joinToString(" ") { it.label }) { vm.onKey(KeyInput(RemoteKey.MENU)) }
         }
     }
 }
@@ -777,7 +777,7 @@ private fun ShortInfo(s: PlaySession?, fallbackAuthor: String, fallbackTitle: St
     Text(s?.title ?: fallbackTitle, style = MaterialTheme.typography.bodyLarge, color = TvColors.text,
         maxLines = if (LocalIsTv.current) 5 else 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
     if (s != null && s.episodes.size > 1) {
-        Text("第 ${s.currentEpisodeIndex + 1} / ${s.episodes.size} 集", style = MaterialTheme.typography.titleSmall, color = LocalAccent.current, modifier = Modifier.padding(top = 8.dp))
+        Text("Ep ${s.currentEpisodeIndex + 1} / ${s.episodes.size}", style = MaterialTheme.typography.titleSmall, color = LocalAccent.current, modifier = Modifier.padding(top = 8.dp))
     }
     if (s != null && (s.actions.likeCount > 0 || s.actions.commentCount > 0)) {
         Text("♥ ${s.actions.likeCount}   💬 ${s.actions.commentCount}", style = MaterialTheme.typography.bodySmall, color = TvColors.textDim, modifier = Modifier.padding(top = 8.dp))
@@ -792,7 +792,7 @@ private fun SideDrawer(vm: AppViewModel, s: PlaySession) {
     Column(Modifier.fillMaxSize().background(Color(0xE6101014), RoundedCornerShape(16.dp)).padding(16.dp)) {
         when {
             s.episodes.size > 1 -> {
-                Text("选集 · 共 ${s.episodes.size} 集", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
+                Text("Episodes · ${s.episodes.size} total", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
                 // The panel is 250–330dp wide depending on the video's shape: let the cell count follow.
                 LazyVerticalGrid(GridCells.Adaptive(52.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(4.dp), modifier = listModifier) {
                     items(s.episodes, key = { it.index }) { ep ->
@@ -805,7 +805,7 @@ private fun SideDrawer(vm: AppViewModel, s: PlaySession) {
                 }
             }
             s.source == Mode.TIKTOK && vm.playback.cues != null -> {
-                Text("双语文案", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
+                Text("Bilingual captions", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
                 val cues = vm.playback.cues?.all.orEmpty()
                 LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     itemsIndexed(cues) { i, cue ->
@@ -815,12 +815,12 @@ private fun SideDrawer(vm: AppViewModel, s: PlaySession) {
             }
             else -> {
                 LaunchedEffect(s.sessionId) { vm.loadComments() }
-                Text("评论 ${s.actions.commentCount.takeIf { it > 0 } ?: ""}", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
+                Text("Comments ${s.actions.commentCount.takeIf { it > 0 } ?: ""}", style = MaterialTheme.typography.titleMedium, color = TvColors.text, modifier = Modifier.padding(bottom = 10.dp))
                 when (val c = vm.comments) {
-                    null, Load.Loading -> Text("加载评论…", color = TvColors.textDim)
+                    null, Load.Loading -> Text("Loading comments…", color = TvColors.textDim)
                     is Load.Failed -> Text(c.error.message, color = TvColors.textDim)
                     is Load.Ready -> if (c.value.isEmpty()) {
-                        Text("还没有评论", color = TvColors.textDim)
+                        Text("No comments yet", color = TvColors.textDim)
                     } else {
                         LazyColumn(listModifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             itemsIndexed(c.value, key = { _, it -> it.id }) { i, comment -> CommentRow(comment, if (isTv && i == 0) Modifier.focusRequester(first) else Modifier) }
@@ -855,7 +855,7 @@ private fun CommentRow(c: Comment, modifier: Modifier) {
         Column(Modifier.padding(12.dp)) {
             Text("${c.author}  ·  ${c.timeText}", style = MaterialTheme.typography.labelMedium, color = TvColors.textDim)
             Text(c.text, style = MaterialTheme.typography.bodyMedium, color = TvColors.text, modifier = Modifier.padding(top = 4.dp))
-            if (c.likeCount > 0 || c.replyCount > 0) Text("♥ ${c.likeCount}   回复 ${c.replyCount}", style = MaterialTheme.typography.labelSmall, color = TvColors.textFaint, modifier = Modifier.padding(top = 4.dp))
+            if (c.likeCount > 0 || c.replyCount > 0) Text("♥ ${c.likeCount}   Replies ${c.replyCount}", style = MaterialTheme.typography.labelSmall, color = TvColors.textFaint, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
@@ -878,20 +878,20 @@ private fun speedText(speed: Float) = "${speed}×"
 
 /** The picker button's text: the active quality and the picked speed, or null when there is nothing to pick. */
 internal fun playbackOptionsText(s: PlaySession, speed: Float): String? = listOfNotNull(
-    if (s.qualities.isEmpty()) null else s.qualities.firstOrNull { it.active }?.let { "画质 ${it.label}" } ?: "画质",
-    if (s.isLive) null else "倍速 ${speedText(speed)}",
+    if (s.qualities.isEmpty()) null else s.qualities.firstOrNull { it.active }?.let { "Quality ${it.label}" } ?: "Quality",
+    if (s.isLive) null else "Speed ${speedText(speed)}",
 ).joinToString(" · ").ifEmpty { null }
 
 internal fun shortFeedButtons(session: PlaySession?, clean: Boolean, speed: Float = 1f) = buildList {
     val actions = session?.actions
     if (actions?.canLike == true) {
-        val text = if (actions.likeCount > 0) "点赞 ${actions.likeCount}" else "点赞"
-        add(DockButton("点赞", DockAction.Interact(InteractAction.LIKE), "♥", actions.liked, text))
+        val text = if (actions.likeCount > 0) "Likes ${actions.likeCount}" else "Like"
+        add(DockButton("Like", DockAction.Interact(InteractAction.LIKE), "♥", actions.liked, text))
     }
-    if (actions?.canCollect == true) add(DockButton("收藏", DockAction.Interact(InteractAction.COLLECT), "★", actions.collected))
-    if (actions?.canFollow == true) add(DockButton("关注", DockAction.Interact(InteractAction.FOLLOW), "+", actions.followed))
-    session?.let { playbackOptionsText(it, speed) }?.let { add(DockButton("画质倍速", DockAction.PlaybackOptions, text = it)) }
-    add(DockButton(if (clean) "显示信息" else "清屏", DockAction.ToggleClean))
+    if (actions?.canCollect == true) add(DockButton("Favorites", DockAction.Interact(InteractAction.COLLECT), "★", actions.collected))
+    if (actions?.canFollow == true) add(DockButton("Follow", DockAction.Interact(InteractAction.FOLLOW), "+", actions.followed))
+    session?.let { playbackOptionsText(it, speed) }?.let { add(DockButton("Quality & speed", DockAction.PlaybackOptions, text = it)) }
+    add(DockButton(if (clean) "Show info" else "Clear screen", DockAction.ToggleClean))
 }
 
 private fun AppViewModel.pressDock(action: DockAction, toggleClean: () -> Unit) = when (action) {
@@ -911,7 +911,7 @@ private fun PlaybackOptionsPanel(vm: AppViewModel, s: PlaySession, modifier: Mod
     Column(modifier.background(Color(0xE6101014), RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (s.qualities.isNotEmpty()) {
             val focused = s.qualities.indexOfFirst { it.active }.coerceAtLeast(0)
-            Text("画质", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
+            Text("Quality", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 s.qualities.forEachIndexed { i, q ->
                     PillButton(q.label, { if (!q.active) vm.switchQuality(q.id); picked() }, focusFirst(i == focused), selected = q.active)
@@ -919,7 +919,7 @@ private fun PlaybackOptionsPanel(vm: AppViewModel, s: PlaySession, modifier: Mod
             }
         }
         if (!s.isLive) {
-            Text("倍速", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
+            Text("Speed", style = MaterialTheme.typography.titleMedium, color = TvColors.text)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PlaybackController.SPEEDS.forEach { sp ->
                     PillButton(speedText(sp), { pb.setPlaybackSpeed(sp); picked() }, focusFirst(s.qualities.isEmpty() && sp == pb.speed), selected = sp == pb.speed)

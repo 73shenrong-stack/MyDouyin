@@ -26,13 +26,13 @@ func Parse(raw string) (*url.URL, error) {
 	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Host == "" {
-		return nil, fmt.Errorf("代理地址 %q 无效", raw)
+		return nil, fmt.Errorf("Proxy address %q is invalid", raw)
 	}
 	switch strings.ToLower(u.Scheme) {
 	case "http", "https", "socks5", "socks5h":
 		return u, nil
 	}
-	return nil, fmt.Errorf("不支持 %s 代理，请用 http:// 或 socks5://", u.Scheme)
+	return nil, fmt.Errorf("Unsupported %s proxy. Use http:// or socks5://", u.Scheme)
 }
 
 // Resolver supplies an http.Transport.Proxy function backed by an atomic

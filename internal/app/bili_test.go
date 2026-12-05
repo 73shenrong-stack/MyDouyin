@@ -409,7 +409,7 @@ func (s *stubBiliService) PostComment(ctx context.Context, aid, rootRPID, parent
 	if fn != nil {
 		return fn(ctx, aid, rootRPID, parentRPID, message)
 	}
-	return bili.Comment{RPID: 1, Author: "我", Content: message, Created: time.Now()}, nil
+	return bili.Comment{RPID: 1, Author: "Me", Content: message, Created: time.Now()}, nil
 }
 
 func (s *stubBiliService) LikeComment(ctx context.Context, aid, rpid int64, like bool) error {
@@ -583,7 +583,7 @@ func (s *stubBiliService) LivePlayURL(ctx context.Context, roomID int64, qn int)
 		RoomID:       roomID,
 		LiveStatus:   1,
 		Quality:      250,
-		QualityLabel: "超清",
+		QualityLabel: "UHD",
 		URLs:         []string{"https://hls.example/live.m3u8"},
 		MediaHeaders: map[string]string{"Referer": "https://live.bilibili.com/"},
 	}, nil
@@ -819,8 +819,8 @@ func TestBiliOriginalHomepagePartitionsRefreshPopularRankSearch(t *testing.T) {
 		t.Fatalf("homepage card missing expected fields: %q", tt.Texts())
 	}
 
-	// "换一换" loads a fresh batch and replaces the screen.
-	if err := tt.Click("换一换"); err != nil {
+	// "Shuffle" loads a fresh batch and replaces the screen.
+	if err := tt.Click("Shuffle"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "home refreshed batch", func() bool {
@@ -831,7 +831,7 @@ func TestBiliOriginalHomepagePartitionsRefreshPopularRankSearch(t *testing.T) {
 	}
 
 	// Switch to 美食 partition (v2 tid 1020).
-	if err := tt.Click("美食"); err != nil {
+	if err := tt.Click("Food"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "food partition loaded", func() bool {
@@ -855,7 +855,7 @@ func TestBiliOriginalHomepagePartitionsRefreshPopularRankSearch(t *testing.T) {
 	if !tt.HasText("全站排行榜冠军") {
 		t.Fatalf("rank item missing: %q", tt.Texts())
 	}
-	if err := tt.Click("知识"); err != nil {
+	if err := tt.Click("Knowledge"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "knowledge rank loaded", func() bool { return a.bili.rankRID == 36 && a.bili.rankList(36).loaded })
@@ -901,7 +901,7 @@ func TestBiliPlayerMultiPartDanmakuCommentsAndRelated(t *testing.T) {
 			if bvid == "BV1rel000002" {
 				return bili.VideoDetail{
 					Video: bili.Video{AID: 200, BVID: bvid, CID: 2001, Title: "相关下一条", Duration: 2 * time.Minute},
-					Pages: []bili.Page{{CID: 2001, Index: 1, Part: "正片", Duration: 2 * time.Minute}},
+					Pages: []bili.Page{{CID: 2001, Index: 1, Part: "Main feature", Duration: 2 * time.Minute}},
 				}, nil
 			}
 			return bili.VideoDetail{
@@ -1060,7 +1060,7 @@ func TestBiliQRLoginUpgradesPlayerToDASH(t *testing.T) {
 	svc.detailFn = func(_ context.Context, bvid string) (bili.VideoDetail, error) {
 		return bili.VideoDetail{
 			Video: bili.Video{AID: 200, BVID: bvid, CID: 2001, Title: "4K 测试片", Duration: 3 * time.Minute, Owner: bili.Author{MID: 88, Name: "影视飓风"}},
-			Pages: []bili.Page{{CID: 2001, Index: 1, Part: "正片", Duration: 3 * time.Minute}},
+			Pages: []bili.Page{{CID: 2001, Index: 1, Part: "Main feature", Duration: 3 * time.Minute}},
 		}, nil
 	}
 	svc.playURLFn = func(_ context.Context, bvid string, cid int64, _ int) (bili.Playback, error) {
@@ -1089,14 +1089,14 @@ func TestBiliQRLoginUpgradesPlayerToDASH(t *testing.T) {
 		n := pollCalls
 		mu.Unlock()
 		if n == 1 {
-			return bili.QRPollResult{Status: bili.QRScanned, Message: "已扫码，请在手机上点击确认"}, nil
+			return bili.QRPollResult{Status: bili.QRScanned, Message: "Scanned. Tap confirm on your phone"}, nil
 		}
 		acc := bili.Account{MID: 42000, Name: "大会员测试号", Level: 6, VIPType: 2, VIPLabel: "年度大会员", Coins: 66}
 		svc.mu.Lock()
 		svc.loggedIn = true
 		svc.account = acc
 		svc.mu.Unlock()
-		return bili.QRPollResult{Status: bili.QRSuccess, Message: "登录成功", Account: acc}, nil
+		return bili.QRPollResult{Status: bili.QRSuccess, Message: "Login successful", Account: acc}, nil
 	}
 
 	a, tt, opened := newBiliTestApp(t, svc)
@@ -1115,7 +1115,7 @@ func TestBiliQRLoginUpgradesPlayerToDASH(t *testing.T) {
 	}
 
 	// Click top-right 登录 -> QR dialog opens, polls to success, upgrades active video to 1080P DASH!
-	if err := tt.Click("登录"); err != nil {
+	if err := tt.Click("Log in"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "QR login succeeded and upgraded stream to DASH", func() bool {
@@ -1163,7 +1163,7 @@ func TestBiliSubtitlesChaptersAndInteractions(t *testing.T) {
 	svc.playerInfoFn = func(context.Context, string, int64) (bili.PlayerInfo, error) {
 		return bili.PlayerInfo{
 			Subtitles: []bili.SubtitleTrack{{ID: 1, Lang: "ai-zh", Label: "中文（自动生成）", URL: "https://aisubtitle.hdslb.com/1.json"}},
-			Chapters:  []bili.Chapter{{From: 0, To: 30 * time.Second, Title: "片头"}, {From: 30 * time.Second, To: 2 * time.Minute, Title: "正片"}},
+			Chapters:  []bili.Chapter{{From: 0, To: 30 * time.Second, Title: "Intro"}, {From: 30 * time.Second, To: 2 * time.Minute, Title: "Main feature"}},
 		}, nil
 	}
 	svc.fetchSubtitleFn = func(context.Context, string) ([]bili.SubtitleCue, error) {
@@ -1224,7 +1224,7 @@ func TestBiliSubtitlesChaptersAndInteractions(t *testing.T) {
 	})
 
 	// Click + 关注 and Like button.
-	if err := tt.Click("+ 关注"); err != nil {
+	if err := tt.Click("+ Follow"); err != nil {
 		t.Fatal(err)
 	}
 	if err := tt.Click("10"); err != nil {
@@ -1289,7 +1289,7 @@ func TestBiliPhase3DynamicMineSpacePGCAndLive(t *testing.T) {
 		return []bili.Video{{BVID: "BV1spc000001", Title: "空间投稿1"}}, false, false, nil
 	}
 	svc.pgcIndexFn = func(context.Context, int, int) ([]bili.PGCSeason, bool, error) {
-		return []bili.PGCSeason{{SeasonID: 47836, Title: "测试番剧", Badge: "大会员", IndexShow: "全2话", Score: "9.8"}}, false, nil
+		return []bili.PGCSeason{{SeasonID: 47836, Title: "测试番剧", Badge: "Premium", IndexShow: "全2话", Score: "9.8"}}, false, nil
 	}
 	svc.pgcDetailFn = func(context.Context, int64, int64) (bili.PGCSeason, error) {
 		return bili.PGCSeason{
@@ -1301,7 +1301,7 @@ func TestBiliPhase3DynamicMineSpacePGCAndLive(t *testing.T) {
 		}, nil
 	}
 	svc.liveRecFn = func(context.Context, int) ([]bili.LiveRoom, bool, error) {
-		return []bili.LiveRoom{{RoomID: 8888, UID: 99, Title: "直播写代码", UName: "技术主播", AreaName: "科技", Online: 12000, LiveStatus: 1}}, false, nil
+		return []bili.LiveRoom{{RoomID: 8888, UID: 99, Title: "直播写代码", UName: "技术主播", AreaName: "Tech", Online: 12000, LiveStatus: 1}}, false, nil
 	}
 	svc.liveConnectFn = func(_ context.Context, _ int64, onEvent func(bili.LiveEvent)) (func(), error) {
 		go func() {
@@ -1332,11 +1332,11 @@ func TestBiliPhase3DynamicMineSpacePGCAndLive(t *testing.T) {
 	// 2. Mine tabs: History -> Favorites -> Watch Later
 	a.biliSelectRoot(biliRootMine)
 	waitUntil(t, a, tt, "history loaded", func() bool { return tt.HasText("历史回看") })
-	if err := tt.Click("收藏夹"); err != nil {
+	if err := tt.Click("Favorites folders"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "favorites loaded", func() bool { return tt.HasText("收藏好片") })
-	if err := tt.Click("稍后再看"); err != nil {
+	if err := tt.Click("Watch Later"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "watch later loaded", func() bool { return tt.HasText("稍后再看片") })
@@ -1396,7 +1396,7 @@ func TestBiliDASHCoreMediaFallbackAndQualityRetention(t *testing.T) {
 				SeasonID: 28747, Title: "凡人修仙传",
 				Episodes: []bili.PGCEpisode{
 					{EPID: 733316, AID: 1, CID: 1022370693, BVID: "BV1fr0000001", Title: "1", LongTitle: "风起天南", Duration: 20 * time.Minute},
-					{EPID: 733317, AID: 2, CID: 1022370694, BVID: "BV1fr0000002", Title: "正片", LongTitle: "特别篇", Duration: 20 * time.Minute},
+					{EPID: 733317, AID: 2, CID: 1022370694, BVID: "BV1fr0000002", Title: "Main feature", LongTitle: "特别篇", Duration: 20 * time.Minute},
 				},
 			}, nil
 		},
@@ -1444,7 +1444,7 @@ func TestBiliDASHCoreMediaFallbackAndQualityRetention(t *testing.T) {
 	if len(a.bili.player.pb.AcceptQualities) != 3 {
 		t.Fatalf("expected 3 AcceptQualities preserved, got %d", len(a.bili.player.pb.AcceptQualities))
 	}
-	if got := pgcEpisodeLabel(bili.PGCEpisode{Title: "正片", LongTitle: "特别篇"}); got != "正片  特别篇" {
+	if got := pgcEpisodeLabel(bili.PGCEpisode{Title: "Main feature", LongTitle: "特别篇"}); got != "正片  特别篇" {
 		t.Fatalf("pgcEpisodeLabel(non-numeric) = %q, want %q", got, "正片  特别篇")
 	}
 
@@ -1490,7 +1490,7 @@ func TestBiliPlayerNarrowTheaterBar(t *testing.T) {
 	tt.Frame()
 	tt.Move(60, 400)
 	tt.Frame()
-	for _, name := range []string{"切换侧栏", "全屏", "音量"} {
+	for _, name := range []string{"Toggle sidebar", "Fullscreen", "Volume"} {
 		ai, ok := tt.Access(name)
 		if !ok {
 			t.Fatalf("%s gone from a %d px bar", name, w)
@@ -1508,7 +1508,7 @@ func newBiliPlayingApp(t *testing.T, svc *stubBiliService) (*app, *ui.Tester) {
 	}
 	svc.detailFn = func(_ context.Context, bvid string) (bili.VideoDetail, error) {
 		v := bili.Video{AID: 300, BVID: bvid, CID: 3001, Title: "评论区测试片", Duration: time.Minute, Owner: bili.Author{MID: 9, Name: "讲师甲"}}
-		return bili.VideoDetail{Video: v, Pages: []bili.Page{{CID: 3001, Index: 1, Part: "正片", Duration: time.Minute}}}, nil
+		return bili.VideoDetail{Video: v, Pages: []bili.Page{{CID: 3001, Index: 1, Part: "Main feature", Duration: time.Minute}}}, nil
 	}
 	a, tt, _ := newBiliTestApp(t, svc)
 	a.switchMode(modeBili)
@@ -1581,7 +1581,7 @@ func TestBiliDialogButtonsTakeClicks(t *testing.T) {
 	if !b.accountOpen {
 		t.Fatal("account card did not open")
 	}
-	if err := tt.Click("关闭"); err != nil {
+	if err := tt.Click("Close"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -1598,7 +1598,7 @@ func TestBiliDialogButtonsTakeClicks(t *testing.T) {
 	if !b.player.favSelected[501] {
 		t.Fatal("clicking a folder in the favorites dialog did not select it")
 	}
-	if err := tt.Click("关闭"); err != nil {
+	if err := tt.Click("Close"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -1677,7 +1677,7 @@ func TestBiliTheaterStageMovesWindowAndKeepsCommentsOnPicture(t *testing.T) {
 	}
 	// The bar names what takes the black bars away while there are some.
 	tt.Frame()
-	if _, ok := tt.Access("去黑边：窗口贴合视频比例"); !ok {
+	if _, ok := tt.Access("Remove black bars: fit the window to the video ratio"); !ok {
 		t.Fatalf("no 去黑边 in the bar of a stage with black bars: %q", tt.Texts())
 	}
 }
@@ -1703,13 +1703,13 @@ func TestBiliWatchPageDescFirstAndDanmakuTab(t *testing.T) {
 	if titles != 1 {
 		t.Fatalf("title shown %d times, want once: %q", titles, tt.Texts())
 	}
-	desc, ok := tt.Access("简介")
-	later, ok2 := tt.Access("稍后再看")
+	desc, ok := tt.Access("Description")
+	later, ok2 := tt.Access("Watch Later")
 	if !ok || !ok2 || desc.Bounds.Y >= later.Bounds.Y {
 		t.Fatalf("简介 at %+v (%v) should sit above the actions at %+v (%v)", desc.Bounds, ok, later.Bounds, ok2)
 	}
 
-	if err := tt.Click("弹幕"); err != nil {
+	if err := tt.Click("Danmaku"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "danmaku tab lists bullets", func() bool { return tt.HasText("前排打卡") })
@@ -1742,14 +1742,14 @@ func TestBiliTheaterClearsWindowButtons(t *testing.T) {
 	bp.drawerOpen = true
 	tt.Frame()
 	tt.Frame()
-	closeBtn, ok := tt.Access("收起侧栏")
+	closeBtn, ok := tt.Access("Collapse sidebar")
 	if !ok {
 		t.Fatalf("side panel not shown: %q", tt.Texts())
 	}
 	if closeBtn.Bounds.Y < bar.Bottom && closeBtn.Bounds.X+closeBtn.Bounds.W > 1275-bar.Right {
 		t.Fatalf("side panel's close button at %+v, under the window buttons (%+v)", closeBtn.Bounds, bar)
 	}
-	if err := tt.Click("收起侧栏"); err != nil {
+	if err := tt.Click("Collapse sidebar"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -1771,7 +1771,7 @@ func TestBiliCommentPictureOpensInApp(t *testing.T) {
 	a, tt := newBiliPlayingApp(t, svc)
 	a.bili.player.drawerTab = biliDrawerTabComments
 	tt.Frame()
-	if err := tt.Click("查看评论图片"); err != nil {
+	if err := tt.Click("View comment image"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -1808,10 +1808,10 @@ func TestBiliWatchPlayerFillsHeight(t *testing.T) {
 		tt.SetSize(sz[0], sz[1])
 		tt.Frame()
 		tt.Frame()
-		if _, ok := tt.Access("简介"); !ok {
+		if _, ok := tt.Access("Description"); !ok {
 			t.Fatalf("%v: 简介 not shown", sz)
 		}
-		acts, ok := tt.Access("稍后再看")
+		acts, ok := tt.Access("Watch Later")
 		if !ok {
 			t.Fatalf("%v: actions not shown", sz)
 		}
@@ -1874,20 +1874,20 @@ func TestBiliCommentFoldsOnlyWhenCut(t *testing.T) {
 		tt.SetSize(1275, 836)
 		tt.Frame()
 		tt.Frame()
-		if got := tt.HasText("展开"); got != c.cut {
+		if got := tt.HasText("Expand"); got != c.cut {
 			t.Fatalf("%q: 展开 shown %v, want %v", c.text, got, c.cut)
 		}
 		if !c.cut {
 			continue
 		}
 		before, _ := tt.Access(c.text)
-		if err := tt.Click("展开"); err != nil {
+		if err := tt.Click("Expand"); err != nil {
 			t.Fatal(err)
 		}
 		tt.Frame()
 		after, _ := tt.Access(c.text)
-		if after.Bounds.H <= before.Bounds.H || !tt.HasText("收起") {
-			t.Fatalf("展开 did not open it: %v -> %v, 收起 %v", before.Bounds.H, after.Bounds.H, tt.HasText("收起"))
+		if after.Bounds.H <= before.Bounds.H || !tt.HasText("Collapse") {
+			t.Fatalf("展开 did not open it: %v -> %v, 收起 %v", before.Bounds.H, after.Bounds.H, tt.HasText("Collapse"))
 		}
 	}
 }
@@ -1900,7 +1900,7 @@ func TestBiliHistoryTwoColumnsResumes(t *testing.T) {
 		{Video: bili.Video{AID: 1, BVID: "BV1hs0000001", CID: 11, Title: "看到一半的视频", Duration: 10 * time.Minute}, Progress: 4 * time.Minute, Business: "archive"},
 		{Video: bili.Video{AID: 2, BVID: "BV1hs0000002", CID: 12, Title: "看完了的视频", Duration: 5 * time.Minute}, Progress: -1, Business: "archive"},
 	}
-	svc := &stubBiliService{loggedIn: true, account: bili.Account{MID: 1, Name: "我"},
+	svc := &stubBiliService{loggedIn: true, account: bili.Account{MID: 1, Name: "Me"},
 		historyFn: func(context.Context, bili.HistoryCursor) (bili.HistoryPage, error) {
 			return bili.HistoryPage{Items: items}, nil
 		}}
@@ -1916,7 +1916,7 @@ func TestBiliHistoryTwoColumnsResumes(t *testing.T) {
 	if !ok1 || !ok2 || half.Bounds.Y != done.Bounds.Y {
 		t.Fatalf("not side by side: %+v (%v), %+v (%v)", half.Bounds, ok1, done.Bounds, ok2)
 	}
-	if !tt.HasText("看到 04:00") || !tt.HasText("已看完") {
+	if !tt.HasText("看到 04:00") || !tt.HasText("Watched") {
 		t.Fatalf("progress not shown: %q", tt.Texts())
 	}
 	if err := tt.Click("看到一半的视频"); err != nil {
@@ -1958,7 +1958,7 @@ func TestBiliCommentLinksOpenInApp(t *testing.T) {
 	tt.Frame()
 
 	if err := tt.Click("https://example.com/promo?id=1"); err != nil {
-		t.Fatalf("external link not clickable (trailing 。 kept out): %v %q", err, tt.Texts())
+		t.Fatalf("external link not clickable (trailing .  kept out): %v %q", err, tt.Texts())
 	}
 	if len(opened) != 1 || opened[0] != "https://example.com/promo?id=1" {
 		t.Fatalf("browser got %q", opened)
@@ -2021,7 +2021,7 @@ func TestBiliLongDescScrollsUnderStage(t *testing.T) {
 	}
 	a.bili.player.video.Desc = b.String() + "简介最后一行"
 	tt.Frame()
-	if err := tt.Click("简介"); err != nil {
+	if err := tt.Click("Description"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -2032,10 +2032,10 @@ func TestBiliLongDescScrollsUnderStage(t *testing.T) {
 	if bp.footScroll.MaxY <= 0 {
 		t.Fatal("the unfolded 简介 grew the page instead of scrolling under the stage")
 	}
-	if r, ok := tt.Find("简介"); !ok || r.Y < 360 || r.Y > 760 {
+	if r, ok := tt.Find("Description"); !ok || r.Y < 360 || r.Y > 760 {
 		t.Fatalf("the 简介 at %+v: the stage above it was crushed, or it left the window", r)
 	}
-	if err := tt.Click("简介"); err != nil {
+	if err := tt.Click("Description"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

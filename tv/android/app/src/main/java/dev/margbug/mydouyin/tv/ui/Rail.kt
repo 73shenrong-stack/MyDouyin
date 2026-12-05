@@ -108,11 +108,11 @@ fun Rail(vm: AppViewModel, requester: FocusRequester, modifier: Modifier = Modif
     ) {
         Column(Modifier.width(width).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (!isTv) {
-                RailItem(Icons.Outlined.Menu, if (expanded) "收起导航" else "展开导航", expanded) { expanded = !expanded }
+                RailItem(Icons.Outlined.Menu, if (expanded) "Collapse navigation" else "Expand navigation", expanded) { expanded = !expanded }
             }
-            RailItem(Icons.Outlined.Search, "搜索", expanded, selected = vm.page == Page.SEARCH,
+            RailItem(Icons.Outlined.Search, "Search", expanded, selected = vm.page == Page.SEARCH,
                 afterPointerClick = ::leaveRailAfterPointerClick) { openPage(Page.SEARCH) }
-            RailItem(Icons.Outlined.History, "继续观看", expanded, selected = vm.page == Page.HISTORY,
+            RailItem(Icons.Outlined.History, "Continue watching", expanded, selected = vm.page == Page.HISTORY,
                 afterPointerClick = ::leaveRailAfterPointerClick) { openPage(Page.HISTORY) }
             ModeCapsule(vm, expanded)
             Box(Modifier.padding(vertical = 4.dp, horizontal = 12.dp).fillMaxWidth().height(1.dp).background(Color(0x22FFFFFF)))
@@ -132,13 +132,13 @@ fun Rail(vm: AppViewModel, requester: FocusRequester, modifier: Modifier = Modif
                     }
                 }
             }
-            RailItem(Icons.Outlined.QrCode2, "手机扫码助手", expanded) { vm.openPhoneRemote() }
+            RailItem(Icons.Outlined.QrCode2, "Phone scan assistant", expanded) { vm.openPhoneRemote() }
             RailItem(
                 Icons.Outlined.Computer,
                 when {
-                    vm.companion.online -> "伴侣 · ${vm.companion.peerName}"
-                    vm.companion.paired -> "伴侣离线"
-                    else -> "桌面伴侣"
+                    vm.companion.online -> "Companion · ${vm.companion.peerName}"
+                    vm.companion.paired -> "Companion offline"
+                    else -> "Desktop companion"
                 },
                 expanded,
                 selected = vm.page == Page.COMPANION,
@@ -149,7 +149,7 @@ fun Rail(vm: AppViewModel, requester: FocusRequester, modifier: Modifier = Modif
                     else -> null
                 },
             ) { openPage(Page.COMPANION) }
-            RailItem(Icons.Outlined.Settings, "设置", expanded, selected = vm.page == Page.SETTINGS,
+            RailItem(Icons.Outlined.Settings, "Settings", expanded, selected = vm.page == Page.SETTINGS,
                 afterPointerClick = ::leaveRailAfterPointerClick) { openPage(Page.SETTINGS) }
         }
     }
@@ -160,7 +160,7 @@ private fun ModeCapsule(vm: AppViewModel, expanded: Boolean) {
     val info = vm.modeInfo()
     RailItem(
         icon = Icons.Outlined.ViewModule,
-        label = "${info.name} · 切换模式",
+        label = "${info.name} · Switch mode",
         expanded = expanded,
         dot = LocalAccent.current,
     ) { vm.intent(UiIntent.OpenModePicker) }

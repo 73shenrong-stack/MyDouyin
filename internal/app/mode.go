@@ -192,7 +192,7 @@ func (a *app) reconfigureHG() {
 	if a.hg.svc != nil {
 		if err := a.hg.svc.Reconfigure(cfg); err != nil {
 			a.hg.err = err.Error()
-			a.toast = "红果配置应用失败：" + err.Error()
+			a.toast = "Failed to apply Hongguo config: " + err.Error()
 			return
 		}
 		a.hg.cfg = cfg
@@ -213,7 +213,7 @@ func (a *app) reconfigureHG() {
 	svc, err := newSvc(cfg)
 	if err != nil {
 		a.hg.err = err.Error()
-		a.toast = "红果配置应用失败：" + err.Error()
+		a.toast = "Failed to apply Hongguo config: " + err.Error()
 		return
 	}
 	a.hg.svc, a.hg.cfg, a.hg.err = svc, cfg, ""
@@ -228,7 +228,7 @@ func (a *app) resetHGDevice() {
 	}
 	h := a.ensureHG()
 	if h.svc == nil {
-		a.toast = "红果服务未就绪：" + h.err
+		a.toast = "Hongguo service not ready: " + h.err
 		return
 	}
 	a.hgResetBusy = true
@@ -240,10 +240,10 @@ func (a *app) resetHGDevice() {
 		a.post(func() {
 			a.hgResetBusy = false
 			if err != nil {
-				a.toast = "重置匿名设备失败：" + err.Error()
+				a.toast = "Failed to reset anonymous device: " + err.Error()
 				return
 			}
-			a.toast = "已重置红果匿名设备"
+			a.toast = "Hongguo anonymous device reset"
 			a.hgRetryIfErrored()
 		})
 	}()
@@ -687,7 +687,7 @@ func (a *app) brandMenuLeft() float32 {
 // instead of being swallowed by a parent DragWindow region.
 func (a *app) brandSwitcher(c *ui.Context) {
 	b := ui.ButtonBase(c.Key("brand-switcher")).Row().Height(34).Padding(0, 10, 0, 6).Gap(7).Radius(10).
-		AlignItems(ui.Center).FocusRing(false).Label("切换模式")
+		AlignItems(ui.Center).FocusRing(false).Label("Switch mode")
 	switch {
 	case a.brandMenuOpen:
 		b.Background(pal.press).Border(1, pal.hairline)
@@ -731,49 +731,49 @@ func (a *app) brandMenu(c *ui.Context, x float32) {
 			mode:     modeDouyin,
 			icon:     logo,
 			title:    "MyDouyin",
-			subtitle: "刷抖音 · 直播 · 精选",
+			subtitle: "Browse Douyin · Live · Featured",
 			hint:     onOff(runtime.GOOS == "darwin", "⌘1", "Ctrl+1"),
 		},
 		{
 			mode:     modeHongguo,
 			icon:     hongguoLogo,
 			title:    "MyHongguo",
-			subtitle: "免费短剧 · 漫剧 · 榜单",
+			subtitle: "Free short dramas · Comic dramas · Charts",
 			hint:     onOff(runtime.GOOS == "darwin", "⌘2", "Ctrl+2"),
 		},
 		{
 			mode:     modeTikTok,
 			icon:     tiktokLogo,
 			title:    "MyTikTok",
-			subtitle: "For You · 字幕翻译 · 直播",
+			subtitle: "For You · Subtitle translation · Live",
 			hint:     onOff(runtime.GOOS == "darwin", "⌘3", "Ctrl+3"),
 		},
 		{
 			mode:     modeBili,
 			icon:     biliLogo,
 			title:    "MyBili",
-			subtitle: "B站首页 · 热门 · 弹幕",
+			subtitle: "Bilibili home · Popular · Danmaku",
 			hint:     onOff(runtime.GOOS == "darwin", "⌘4", "Ctrl+4"),
 		},
 		{
 			mode:     modeYouTube,
 			icon:     youtubeLogo,
 			title:    "MyYouTube",
-			subtitle: "YouTube · 双语字幕 · 订阅",
+			subtitle: "YouTube · Bilingual subtitles · Subscriptions",
 			hint:     onOff(runtime.GOOS == "darwin", "⌘5", "Ctrl+5"),
 		},
 		{
 			mode:     modeRenren,
 			icon:     renrenLogo,
 			title:    "MyRenren",
-			subtitle: "人人视频 · 美剧韩剧 · 弹幕",
+			subtitle: "Renren Video · US/Korean dramas · Danmaku",
 			hint:     onOff(runtime.GOOS == "darwin", "⌘6", "Ctrl+6"),
 		},
 		{
 			mode:     modeTVBox,
 			icon:     tvboxLogo,
 			title:    "MyTV",
-			subtitle: "TVBox 订阅 · T4 / CMS · 直播",
+			subtitle: "TVBox subscriptions · T4 / CMS · Live",
 			hint:     onOff(runtime.GOOS == "darwin", "⌘7", "Ctrl+7"),
 		},
 	}
@@ -783,7 +783,7 @@ func (a *app) brandMenu(c *ui.Context, x float32) {
 		for _, it := range items {
 			active := a.mode == it.mode
 			b := ui.ButtonBase(c.Key("mode:"+it.mode.String())).Row().Padding(9, 10).Gap(10).Radius(10).
-				AlignItems(ui.Center).FocusRing(false).Label("切换到 " + it.title)
+				AlignItems(ui.Center).FocusRing(false).Label("Switch to " + it.title)
 			switch {
 			case b.Hovered():
 				b.Background(pal.hover)

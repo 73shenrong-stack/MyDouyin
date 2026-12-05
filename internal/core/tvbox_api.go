@@ -46,7 +46,7 @@ func (c *Core) tvbox() (tvboxAPI, error) {
 	}
 	t, ok := a.(tvboxAPI)
 	if !ok {
-		return nil, ErrUnsupported("MyTV 片源管理尚未接入")
+		return nil, ErrUnsupported("MyTV source management is not connected yet")
 	}
 	return t, nil
 }
@@ -73,10 +73,10 @@ func (c *Core) addTVSource(ctx context.Context, in TVSourceInput) (TVSourceAdded
 	switch in.Kind {
 	case "sub", "disk", "live", "tmdb":
 	default:
-		return TVSourceAdded{}, errBadRequest("kind 只能是 sub、disk、live 或 tmdb")
+		return TVSourceAdded{}, errBadRequest("kind must be sub, disk, live or tmdb")
 	}
 	if in.URL == "" {
-		return TVSourceAdded{}, errBadRequest("缺少地址")
+		return TVSourceAdded{}, errBadRequest("Missing address")
 	}
 	t, err := c.tvbox()
 	if err != nil {

@@ -106,14 +106,14 @@ internal fun TouchPlayerHeader(title: String, visible: Boolean, modifier: Modifi
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PillButton("‹ 返回", onBack)
+        PillButton("‹ Back", onBack)
         Box(Modifier.weight(1f)) {
             if (title.isNotEmpty()) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         if (activity != null) {
-            PillButton(if (landscape) "竖屏" else "横屏", {
+            PillButton(if (landscape) "Portrait" else "Landscape", {
                 activity.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
                 else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             })
@@ -134,7 +134,7 @@ internal fun TouchSeekBar(positionMs: Long, durationMs: Long, onSeek: (Long) -> 
     Canvas(
         Modifier.fillMaxWidth().height(48.dp)
             .semantics {
-                contentDescription = "播放进度"
+                contentDescription = "Playback progress"
                 progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
                 if (durationMs > 0) setProgress {
                     onSeek(touchSeekPosition(it, durationMs))
@@ -222,7 +222,7 @@ internal fun BoxScope.TouchLockLayer(lock: TouchLock, controlsShown: Boolean, on
             Box(
                 Modifier.size(48.dp).clip(CircleShape).background(Color(0x99000000))
                     .clickable { change(current.iconTapped()) }
-                    .semantics { contentDescription = if (lock.locked) "解锁屏幕" else "锁定屏幕" },
+                    .semantics { contentDescription = if (lock.locked) "Unlock screen" else "Lock screen" },
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
@@ -232,7 +232,7 @@ internal fun BoxScope.TouchLockLayer(lock: TouchLock, controlsShown: Boolean, on
             }
             if (lock.locked) {
                 Text(
-                    "已锁屏，点锁头解锁", style = MaterialTheme.typography.labelLarge, color = Color.White,
+                    "Screen locked. Tap the lock to unlock", style = MaterialTheme.typography.labelLarge, color = Color.White,
                     modifier = Modifier.background(Color(0x99000000), RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }

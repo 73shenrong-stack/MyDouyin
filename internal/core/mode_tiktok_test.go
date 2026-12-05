@@ -47,11 +47,11 @@ func TestPlayLiveFLVOnlyRoom(t *testing.T) {
 		_, _ = w.Write(flv)
 	}))
 	defer srv.Close()
-	v := dy.Video{ID: "live:1", Live: &dy.Live{RoomID: "1", Streams: []dy.LiveStream{{Name: "原画", FLV: srv.URL + "/s_or4.flv"}}}}
+	v := dy.Video{ID: "live:1", Live: &dy.Live{RoomID: "1", Streams: []dy.LiveStream{{Name: "Original", FLV: srv.URL + "/s_or4.flv"}}}}
 	scope := newScope(&env{})
 	defer scope.release()
 	var s PlaySession
-	if err := playLive(context.Background(), scope, &s, v, "原画", media.StreamOptions{}); err != nil {
+	if err := playLive(context.Background(), scope, &s, v, "Original", media.StreamOptions{}); err != nil {
 		t.Fatalf("playLive: %v", err)
 	}
 	if s.StreamURL == "" || len(s.Qualities) != 1 || !s.Qualities[0].Active {

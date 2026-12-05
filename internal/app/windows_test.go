@@ -8,7 +8,7 @@ func TestWindowsCaptionButtonsKeepNotificationsClear(t *testing.T) {
 	t.Parallel()
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
 	tt := newTester(a)
-	for _, name := range []string{"私信", "通知"} {
+	for _, name := range []string{"Messages", "Notifications"} {
 		box, ok := tt.Find(name)
 		if !ok {
 			t.Fatalf("missing %s", name)

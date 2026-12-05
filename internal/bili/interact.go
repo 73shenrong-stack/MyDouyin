@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-var errNotLoggedIn = errors.New("请先扫码登录 B 站账号")
+var errNotLoggedIn = errors.New("Please scan to log in to your Bilibili account first")
 
 func (c *Client) requireLogin() error {
 	if !c.LoggedIn() {
@@ -276,7 +276,7 @@ func (c *Client) PostComment(ctx context.Context, aid, rootRPID, parentRPID int6
 	}
 	message = strings.TrimSpace(message)
 	if aid <= 0 || message == "" {
-		return Comment{}, errors.New("bili: 评论内容不能为空")
+		return Comment{}, errors.New("bili: comment content cannot be empty")
 	}
 	form := url.Values{
 		"type":    {"1"},
@@ -350,7 +350,7 @@ func (c *Client) SendDanmaku(ctx context.Context, aid, cid int64, at time.Durati
 	}
 	text = strings.TrimSpace(text)
 	if cid <= 0 || text == "" {
-		return 0, errors.New("bili: 弹幕内容不能为空")
+		return 0, errors.New("bili: danmaku content cannot be empty")
 	}
 	if mode != 1 && mode != 4 && mode != 5 {
 		mode = 1

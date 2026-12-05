@@ -54,7 +54,7 @@ func TestUpdatePillAndDialog(t *testing.T) {
 	if pillRect.Y+pillRect.H > topBarHeight {
 		t.Fatalf("update pill must stay in top bar (<= %d), got %+v", topBarHeight, pillRect)
 	}
-	if searchRect, ok := tt.Find("搜索"); ok && searchRect.X+searchRect.W > pillRect.X {
+	if searchRect, ok := tt.Find("Search"); ok && searchRect.X+searchRect.W > pillRect.X {
 		t.Fatalf("update pill overlaps search box: search=%+v pill=%+v", searchRect, pillRect)
 	}
 
@@ -69,12 +69,12 @@ func TestUpdatePillAndDialog(t *testing.T) {
 		t.Fatalf("dialog missing version or notes: %q", tt.Texts())
 	}
 
-	if err := tt.Click("更新并重启"); err != nil {
+	if err := tt.Click("Update and restart"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	pump("the progress")
-	if !tt.HasText("正在下载更新，可以放到后台继续看视频") || !tt.HasText("50%") || !tt.HasText("下载 50%") {
+	if !tt.HasText("Downloading the update. You can keep watching in the background") || !tt.HasText("50%") || !tt.HasText("下载 50%") {
 		t.Fatalf("downloading progress missing: %q", tt.Texts())
 	}
 	a.checkUpdate(false) // a check while it installs does nothing
@@ -84,11 +84,11 @@ func TestUpdatePillAndDialog(t *testing.T) {
 
 	close(halfway)
 	pump("the failure")
-	if !tt.HasText("更新没装上：boom") || !tt.HasText("重试更新") || a.upd.busy {
+	if !tt.HasText("更新没装上：boom") || !tt.HasText("Retry update") || a.upd.busy {
 		t.Fatalf("failed state wrong: busy=%v texts=%q", a.upd.busy, tt.Texts())
 	}
 
-	if err := tt.Click("稍后再说"); err != nil {
+	if err := tt.Click("Later"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -131,12 +131,12 @@ func TestUpdateDownloadsBehindTheVideo(t *testing.T) {
 	pump("the check")
 	a.upd.dialogOpen = true
 	tt.Frame()
-	if err := tt.Click("更新并重启"); err != nil {
+	if err := tt.Click("Update and restart"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
 	pump("the progress")
-	if err := tt.Click("后台下载"); err != nil {
+	if err := tt.Click("Download in background"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -146,14 +146,14 @@ func TestUpdateDownloadsBehindTheVideo(t *testing.T) {
 
 	close(halfway)
 	pump("the install")
-	if !a.upd.ready || a.upd.dialogOpen || !tt.HasText("重启更新") {
+	if !a.upd.ready || a.upd.dialogOpen || !tt.HasText("Restart to update") {
 		t.Fatalf("installed behind the video, it should wait for a relaunch: ready %v, texts %q", a.upd.ready, tt.Texts())
 	}
 	if err := tt.Click("有新版本 v9.9.9"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !tt.HasText("v9.9.9 已下载好") || !tt.HasText("立即重启") || !tt.HasText("稍后重启") {
+	if !tt.HasText("v9.9.9 已下载好") || !tt.HasText("Restart now") || !tt.HasText("Restart later") {
 		t.Fatalf("the dialog should offer the relaunch: %q", tt.Texts())
 	}
 }

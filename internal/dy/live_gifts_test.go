@@ -16,8 +16,8 @@ func TestSendLiveGiftChecksReceiptWithoutRetry(t *testing.T) {
 		want  string
 	}{
 		{liveGiftReply{HTTP: 200, Body: `{"status_code":0}`}, ""},
-		{liveGiftReply{HTTP: 200, Body: `{"status_code":40001}`}, "钻石余额不足"},
-		{liveGiftReply{Error: "礼物或价格已变化，请刷新后重新选择"}, "礼物或价格已变化"},
+		{liveGiftReply{HTTP: 200, Body: `{"status_code":40001}`}, "Insufficient diamond balance"},
+		{liveGiftReply{Error: "The gift or price has changed. Refresh and choose again"}, "The gift or price has changed"},
 		{liveGiftReply{HTTP: 200, Body: `{"data":{"status_code":0}}`}, ErrLiveGiftUnconfirmed.Error()},
 	} {
 		calls := 0

@@ -14,7 +14,7 @@ import (
 // starts with the magic bytes "mvm1"; a wrong seed or a tampered payload
 // fails that check after the XOR.
 
-var errMvm1BadMagic = errors.New("tvbox: mvm1 解密失败（种子错误或数据被篡改）")
+var errMvm1BadMagic = errors.New("tvbox: mvm1 decryption failed (wrong seed or tampered data)")
 
 var mvm1K = [16]uint32{
 	0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,

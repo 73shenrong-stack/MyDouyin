@@ -51,25 +51,25 @@ var Presets = []Preset{
 		Name:    "Groq",
 		BaseURL: "https://api.groq.com/openai/v1",
 		Model:   "whisper-large-v3-turbo",
-		Note:    "速度快、费用低，需填 Groq API Key",
+		Note:    "Fast and cheap; requires a Groq API Key",
 	},
 	{
-		Name:    "硅基流动",
+		Name:    "SiliconFlow",
 		BaseURL: "https://api.siliconflow.cn/v1",
 		Model:   "FunAudioLLM/SenseVoiceSmall",
-		Note:    "国内直连，中日英韩识别佳",
+		Note:    "Direct connection in China, good for Chinese/Japanese/English/Korean",
 	},
 	{
 		Name:    "OpenAI",
 		BaseURL: "https://api.openai.com/v1",
 		Model:   "gpt-4o-mini-transcribe",
-		Note:    "官方转写接口",
+		Note:    "Official transcription API",
 	},
 	{
-		Name:    "本机服务",
+		Name:    "Local service",
 		BaseURL: "http://127.0.0.1:8080/v1",
 		Model:   "whisper-1",
-		Note:    "自建 whisper-server / mlx-whisper / faster-whisper",
+		Note:    "Self-hosted whisper-server / mlx-whisper / faster-whisper",
 	},
 }
 
@@ -116,20 +116,20 @@ func (c Config) IsZero() bool {
 func (c Config) Validate() error {
 	n := c.Normalized()
 	if n.BaseURL == "" {
-		return errors.New("请填写语音识别接口地址")
+		return errors.New("Please enter the speech recognition endpoint")
 	}
 	if err := validateHTTPURL(n.BaseURL); err != nil {
-		return errors.New("语音识别接口地址须以 http:// 或 https:// 开头")
+		return errors.New("Speech recognition endpoint must start with http:// or https://")
 	}
 	if n.TranslateMode == TranslateLLM {
 		if n.LLMBaseURL == "" {
-			return errors.New("请填写自定义 AI 翻译接口地址")
+			return errors.New("Please enter a custom AI translation endpoint")
 		}
 		if err := validateHTTPURL(n.LLMBaseURL); err != nil {
-			return errors.New("AI 翻译接口地址须以 http:// 或 https:// 开头")
+			return errors.New("AI translation endpoint must start with http:// or https://")
 		}
 		if n.LLMModel == "" {
-			return errors.New("请填写自定义 AI 翻译模型名")
+			return errors.New("Please enter a custom AI translation model name")
 		}
 	}
 	return nil

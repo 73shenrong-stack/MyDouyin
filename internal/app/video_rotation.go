@@ -126,15 +126,15 @@ func (a *app) rotateVideoButton(c *ui.Context, bottom float32) {
 	if r.player == nil {
 		return
 	}
-	tip := fmt.Sprintf("旋转画面 · %d°（右键设置保持角度）", r.turns*90)
-	b := iconButton(c.Key("rotate-video"), iconRotateVideo, rotationButtonSize-16, onOff(r.turns != 0, vid.accent, white), "旋转画面").
+	tip := fmt.Sprintf("Rotate picture · %d° (right-click to set keep angle)", r.turns*90)
+	b := iconButton(c.Key("rotate-video"), iconRotateVideo, rotationButtonSize-16, onOff(r.turns != 0, vid.accent, white), "Rotate picture").
 		Absolute().Right(a.rotationButtonRight()).Bottom(bottom).Tooltip(tip)
 	b.Background(ui.RGBA(0, 0, 0, onOff(b.Hovered(), float32(0.68), 0.44)))
 	if b.Clicked() {
 		r.rotate(false)
 	}
 	b.ContextMenu(func(m *ui.Menu) {
-		if m.Item("保持角度").Checked(r.keep).Chosen() {
+		if m.Item("Keep angle").Checked(r.keep).Chosen() {
 			r.keep = !r.keep
 		}
 	})

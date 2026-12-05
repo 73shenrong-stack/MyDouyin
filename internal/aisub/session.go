@@ -163,7 +163,7 @@ func (s *subtitleSession) run(cfg Config, src StreamSource, open func(context.Co
 		readCtx, stopRead := context.WithTimeout(ctx, 35*time.Second)
 		chunk, readErr := audio.Read(readCtx, start, length)
 		if errors.Is(readErr, context.DeadlineExceeded) {
-			readErr = errors.New("读取音频超时，请检查播放网络或切换音轨")
+			readErr = errors.New("Audio read timed out. Check your network or switch audio track")
 		}
 		stopRead()
 		var reply transcription
@@ -189,7 +189,7 @@ func (s *subtitleSession) run(cfg Config, src StreamSource, open func(context.Co
 		}
 		if src.Live && len(chunk.Samples) == 0 {
 			s.mu.Unlock()
-			s.fail(errors.New("直播音频已中断，请重新打开 AI 字幕"))
+			s.fail(errors.New("Live audio was interrupted. Please reopen AI subtitles"))
 			return
 		}
 		if !src.Live && errors.Is(readErr, io.EOF) {
@@ -199,7 +199,7 @@ func (s *subtitleSession) run(cfg Config, src StreamSource, open func(context.Co
 		processed := max(start, chunk.End)
 		if processed == start && readErr == nil {
 			s.mu.Unlock()
-			s.fail(errors.New("音频解码器未返回可用的媒体时间"))
+			s.fail(errors.New("The audio decoder returned no usable media time"))
 			return
 		}
 		coverage = addCoverage(coverage, timeRange{start, processed})
@@ -253,7 +253,7 @@ func (s *subtitleSession) translate(t translator, jobs <-chan translationJob) {
 		if s.status.Kind == StatusRunning {
 			detail := ""
 			if err != nil {
-				detail = "字幕翻译暂不可用，请检查翻译服务设置"
+				detail = "Subtitle translation is unavailable right now. Check the translation service settings"
 			}
 			changed = changed || s.status.Detail != detail
 			s.status.Detail = detail

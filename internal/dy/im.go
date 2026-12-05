@@ -289,7 +289,7 @@ func chat(b []byte, mySecUID string) (Chat, error) {
 			return ch, err
 		}
 		if g, ok, _ := groupInfo(info); ok {
-			ch.Group, ch.Peer = true, User{Name: cmp.Or(g.Name, "群聊"), Avatar: g.Avatar}
+			ch.Group, ch.Peer = true, User{Name: cmp.Or(g.Name, "Group chat"), Avatar: g.Avatar}
 		}
 		for _, x := range info {
 			switch x.n {
@@ -381,7 +381,7 @@ func chat(b []byte, mySecUID string) (Chat, error) {
 		case kind == 1 || body.Tips != "":
 			m.Tip, m.Text = true, body.Tips
 		case kind == 5 || kind == 51 || body.AweType >= 500 && body.AweType <= 508 || body.AweType == 510:
-			m.Text = strings.TrimSpace("[表情] " + body.Name)
+			m.Text = strings.TrimSpace("[Emoji] " + body.Name)
 			var urls []string
 			if body.AweType == 507 {
 				urls = append(urls, body.URL.URI) // the interactive emoji's still image
@@ -405,14 +405,14 @@ func chat(b []byte, mySecUID string) (Chat, error) {
 				Comment: body.Comment, Commenter: body.Commenter}
 			switch {
 			case body.Comment != "":
-				m.Text = "[评论] " + body.Comment
+				m.Text = "[Comment] " + body.Comment
 			case m.Share.Album:
-				m.Text = strings.TrimSpace("[图文] " + m.Share.Title)
+				m.Text = strings.TrimSpace("[Post] " + m.Share.Title)
 			default:
-				m.Text = strings.TrimSpace("[视频] " + m.Share.Title)
+				m.Text = strings.TrimSpace("[Video] " + m.Share.Title)
 			}
 		default:
-			m.Text = "[分享或卡片，请在抖音里查看]"
+			m.Text = "[Share or card; view it in Douyin]"
 		}
 		if m.Text == "" {
 			continue

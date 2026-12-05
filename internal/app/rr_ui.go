@@ -90,15 +90,15 @@ func (a *app) rrDock(c *ui.Context, r *rrApp, winH float32) {
 		root  rrRootKind
 	}
 	items := []rrDockItem{
-		{key: "home", icon: iconCompass, label: "首页", root: rrRootHome},
-		{key: "filter", icon: iconGrid, label: "分类", root: rrRootFilter},
-		{key: "rank", icon: iconTrend, label: "榜单", root: rrRootRank},
-		{key: "mine", icon: iconUser, label: "我的", root: rrRootMine},
+		{key: "home", icon: iconCompass, label: "Home", root: rrRootHome},
+		{key: "filter", icon: iconGrid, label: "Categories", root: rrRootFilter},
+		{key: "rank", icon: iconTrend, label: "Charts", root: rrRootRank},
+		{key: "mine", icon: iconUser, label: "Me", root: rrRootMine},
 	}
 
 	dock, look := a.dockFrame(c, "rr-dock", winH, len(items)+1, 1) // 历史 and its divider
 	dock.Children(func() {
-		if dockRow(c, "rr-dock:hist", iconHistory, "历史", a.hubUI.open, pal.accent, look, "") {
+		if dockRow(c, "rr-dock:hist", iconHistory, "History", a.hubUI.open, pal.accent, look, "") {
 			a.openHubHistory()
 		}
 		ui.Box(c.Key("rr-div-hist")).Height(1).Margin(2, 10).Background(pal.hairline)
@@ -115,7 +115,7 @@ func (a *app) rrTopBar(c *ui.Context, r *rrApp) {
 	ui.Row(c.Key("rr-topbar")).Height(topBarHeight).Padding(0, 8, 0, brandBarLeft()).Gap(4).AlignItems(ui.Center).DragWindow().Children(func() {
 		a.topLeft(c, "rr-top-left", func() {
 			if top := r.top(); top != nil {
-				if iconButton(c.Key("rr-back"), iconBack, 18, pal.muted, "返回").Clicked() {
+				if iconButton(c.Key("rr-back"), iconBack, 18, pal.muted, "Back").Clicked() {
 					a.rrPop()
 				}
 				if top.kind != rrPagePlayer && top.title != "" {
@@ -136,14 +136,14 @@ func (a *app) rrTopBar(c *ui.Context, r *rrApp) {
 		r.searchFieldEl = field
 		field.Children(func() {
 			in := ui.TextInputBase(c.Key("rr-search"), &a.query).Bind(&r.searchBox).Grow(1).MinWidth(0).
-				Placeholder("搜索美剧、韩剧、日剧、电影、动漫…").FontSize(13.5).Label("搜索人人视频")
+				Placeholder("Search US dramas, Korean dramas, Japanese dramas, movies, anime…").FontSize(13.5).Label("Search Renren Video")
 			if in.Submitted() {
 				a.rrSearch(a.query)
 			} else if in.Changed() {
 				a.rrSuggest()
 			}
 			if a.query != "" {
-				if iconButton(c.Key("rr-search-clear"), iconClose, 12, pal.muted, "清空搜索").Clicked() {
+				if iconButton(c.Key("rr-search-clear"), iconClose, 12, pal.muted, "Clear search").Clicked() {
 					a.query = ""
 					r.suggests, r.sugFor = nil, ""
 					r.sugSeq++
@@ -155,14 +155,14 @@ func (a *app) rrTopBar(c *ui.Context, r *rrApp) {
 			}
 			ui.Box(c).Width(1).Height(16).Background(pal.hairline)
 			goBtn := ui.ButtonBase(c.Key("rr-go")).Height(30).PaddingX(12).Gap(5).Radius(7).
-				AlignItems(ui.Center).FocusRing(false).Label("搜索按钮")
+				AlignItems(ui.Center).FocusRing(false).Label("Search button")
 			if goBtn.Hovered() {
 				goBtn.Background(pal.hover)
 			}
 			goBtn.Children(func() {
 				ui.Icon(c, iconSearch).Size(14, 14).TextColor(onOff(goBtn.Hovered(), pal.accent, pal.text))
 				if fieldW >= searchIconW {
-					ui.Text(c, "搜索").FontSize(13).FontWeight(600).TextColor(onOff(goBtn.Hovered(), pal.accent, pal.text)).SingleLine()
+					ui.Text(c, "Search").FontSize(13).FontWeight(600).TextColor(onOff(goBtn.Hovered(), pal.accent, pal.text)).SingleLine()
 				}
 			})
 			if goBtn.Clicked() {
@@ -231,7 +231,7 @@ func (a *app) rrSearchList(c *ui.Context) {
 			a.rrSearch(w)
 		})
 		if len(r.hotSearch) > 0 {
-			ui.Text(c, "人人视频热搜").FontSize(12).FontWeight(600).TextColor(pal.faint).Margin(0, 8, 4, 8)
+			ui.Text(c, "Renren Video trending").FontSize(12).FontWeight(600).TextColor(pal.faint).Margin(0, 8, 4, 8)
 		}
 		for i, it := range r.hotSearch[:min(10, len(r.hotSearch))] {
 			row := ui.Row(c.Key(fmt.Sprintf("rrhot:%d:%s:%s", i, it.DramaID, it.Title))).Height(34).PaddingX(8).Gap(8).Radius(6).
@@ -327,11 +327,11 @@ func (a *app) rrUnderlineTab(c *ui.Context, key, label string, active bool) bool
 
 func (a *app) rrRefreshBtn(c *ui.Context, key string, loading bool, onClick func()) {
 	rb := ui.ButtonBase(c.Key(key)).Height(30).PaddingX(12).Gap(5).Radius(8).
-		AlignItems(ui.Center).FocusRing(false).Label("刷新")
+		AlignItems(ui.Center).FocusRing(false).Label("Refresh")
 	rb.Background(onOff(rb.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder)
 	rb.Children(func() {
 		spinningRefresh(c, rb, iconRefresh, 13).TextColor(onOff(rb.Hovered(), pal.accent, pal.text))
-		ui.Text(c, onOff(loading, "刷新中", "刷新")).FontSize(12.5).FontWeight(500).
+		ui.Text(c, onOff(loading, "Refreshing", "Refresh")).FontSize(12.5).FontWeight(500).
 			TextColor(onOff(rb.Hovered(), pal.accent, pal.text)).SingleLine()
 	})
 	if rb.Clicked() && onClick != nil {
@@ -346,7 +346,7 @@ func (a *app) rrErrorBanner(c *ui.Context, key, msg string, onRetry func()) {
 	ui.Row(c.Key("rr-err:"+key)).Padding(14, 16).Gap(12).Radius(12).AlignItems(ui.Center).
 		Background(pal.raised).Border(1, pal.accent.Alpha(0.32)).Children(func() {
 		ui.Text(c, msg).FontSize(13).TextColor(pal.text).MaxLines(3).Grow(1).Shrink(1).MinWidth(0)
-		if ui.Button(c.Key("rr-retry:"+key), "重试").Clicked() && onRetry != nil {
+		if ui.Button(c.Key("rr-retry:"+key), "Retry").Clicked() && onRetry != nil {
 			onRetry()
 		}
 	})
@@ -363,9 +363,9 @@ func (a *app) rrNeedLoginCard(c *ui.Context, title, desc string) {
 			ui.Text(c, desc).FontSize(13).TextColor(pal.muted).TextAlign(ui.Center)
 			ui.Row(c).Gap(10).Margin(8, 0, 0, 0).Children(func() {
 				btn := ui.ButtonBase(c.Key("rr-need-login-btn")).Height(36).PaddingX(22).Radius(18).
-					Center().FocusRing(false).Label("登录人人视频")
+					Center().FocusRing(false).Label("Log in to Renren Video")
 				btn.Background(onOff(btn.Hovered(), pal.accent.Alpha(0.88), pal.accent)).Children(func() {
-					ui.Text(c, "登录人人视频").FontSize(13.5).FontWeight(600).TextColor(white)
+					ui.Text(c, "Log in to Renren Video").FontSize(13.5).FontWeight(600).TextColor(white)
 				})
 				if btn.Clicked() {
 					a.rrOpenLogin()
@@ -383,7 +383,7 @@ func (a *app) rrAvatar(c *ui.Context, r *rrApp, url, name string, size float32) 
 				return
 			}
 		}
-		ch := "人"
+		ch := "?"
 		if runes := []rune(strings.TrimSpace(name)); len(runes) > 0 {
 			ch = strings.ToUpper(string(runes[0]))
 		}
@@ -403,14 +403,14 @@ func (a *app) rrHomeView(c *ui.Context, r *rrApp) {
 			if len(r.channels) > 0 {
 				ui.ScrollHorizontal(c.Key("rr-home-channels")).Grow(1).Height(42).Gap(22).AlignItems(ui.Center).Children(func() {
 					for i, ch := range r.channels {
-						lbl := rrFirstNonEmpty(ch.Name, ch.Position, fmt.Sprintf("频道 %d", i+1))
+						lbl := rrFirstNonEmpty(ch.Name, ch.Position, fmt.Sprintf("Channel %d", i+1))
 						if a.rrUnderlineTab(c, fmt.Sprintf("rrch:%d:%s", i, ch.ID), lbl, r.chanIdx == i) {
 							a.rrSelectChannel(i)
 						}
 					}
 				})
 			} else {
-				ui.Text(c, "精选发现").FontSize(16).FontWeight(700).TextColor(pal.strong).Grow(1)
+				ui.Text(c, "Featured discoveries").FontSize(16).FontWeight(700).TextColor(pal.strong).Grow(1)
 			}
 			loading := r.chanLoading
 			if ch, ok := r.activeChannel(); ok {
@@ -436,15 +436,15 @@ func (a *app) rrHomeView(c *ui.Context, r *rrApp) {
 	}
 	if r.chanLoading && len(r.channels) == 0 {
 		ui.Column(c.Key("rr-chan-loading")).Grow(1).Center().Children(func() {
-			ui.Text(c, "载入频道中…").FontSize(13).TextColor(pal.faint)
+			ui.Text(c, "Loading channel…").FontSize(13).TextColor(pal.faint)
 		})
 		return
 	}
 	ch, ok := r.activeChannel()
 	if !ok {
 		ui.Column(c.Key("rr-chan-empty")).Grow(1).Center().Gap(10).Children(func() {
-			ui.Text(c, "暂无频道数据").FontSize(13.5).TextColor(pal.muted)
-			if ui.Button(c.Key("rr-chan-reload"), "重新加载").Clicked() {
+			ui.Text(c, "No channel data").FontSize(13.5).TextColor(pal.muted)
+			if ui.Button(c.Key("rr-chan-reload"), "Reload").Clicked() {
 				a.rrLoadChannels()
 			}
 		})
@@ -528,15 +528,15 @@ func (a *app) rrHomeView(c *ui.Context, r *rrApp) {
 			}
 			switch {
 			case feed.loading:
-				ui.Text(c, "载入推荐内容中…").FontSize(12.5).TextColor(pal.faint)
+				ui.Text(c, "Loading recommendations…").FontSize(12.5).TextColor(pal.faint)
 			case feed.loaded && len(shelves) == 0 && len(feed.banners) == 0:
-				ui.Text(c, "该频道暂无推荐内容").FontSize(13).TextColor(pal.faint)
+				ui.Text(c, "No recommendations for this channel").FontSize(13).TextColor(pal.faint)
 			case feed.hasMore && len(shelves) > 0:
-				if ui.Button(c.Key("rr-home-more:"+feedKey), "加载更多").Clicked() {
+				if ui.Button(c.Key("rr-home-more:"+feedKey), "Load more").Clicked() {
 					a.rrLoadHome(ch, false)
 				}
 			case feed.loaded && !feed.hasMore:
-				ui.Text(c, "已展示全部推荐内容").FontSize(12.5).TextColor(pal.faint)
+				ui.Text(c, "All recommendations shown").FontSize(12.5).TextColor(pal.faint)
 			}
 		})
 	}).Grow(1)
@@ -547,7 +547,7 @@ func (a *app) rrBannerStrip(c *ui.Context, r *rrApp, feedKey string, banners []r
 		Padding(2, 0, barGutter, 0).Gap(16).AlignItems(ui.Start).Children(func() {
 		for i, bn := range banners {
 			card := ui.ButtonBase(c.Key(fmt.Sprintf("rr-bn:%d:%s:%s", i, bn.ID, bn.DramaID))).
-				Width(348).Height(192).Radius(12).Clip().FocusRing(false).Label(rrFirstNonEmpty(bn.Title, "精选推荐"))
+				Width(348).Height(192).Radius(12).Clip().FocusRing(false).Label(rrFirstNonEmpty(bn.Title, "Featured picks"))
 			hovered := card.Hovered()
 			card.Background(pal.well).
 				Border(1, onOff(hovered, pal.cardHoverBd, pal.cardBorder)).
@@ -630,10 +630,10 @@ func (a *app) rrFilterView(c *ui.Context, r *rrApp) {
 					if ri == 0 {
 						if r.rrHasCustomFilter() {
 							resetBtn := ui.ButtonBase(c.Key("rr-filter-reset")).Height(28).PaddingX(10).Radius(8).
-								Center().FocusRing(false).Label("重置筛选")
+								Center().FocusRing(false).Label("Reset filters")
 							resetBtn.Background(onOff(resetBtn.Hovered(), pal.hover, ui.Transparent)).Border(1, pal.hairline)
 							resetBtn.Children(func() {
-								ui.Text(c, "重置").FontSize(12).FontWeight(500).TextColor(pal.muted).SingleLine()
+								ui.Text(c, "Reset").FontSize(12).FontWeight(500).TextColor(pal.muted).SingleLine()
 							})
 							if resetBtn.Clicked() {
 								a.rrResetFilters()
@@ -649,13 +649,13 @@ func (a *app) rrFilterView(c *ui.Context, r *rrApp) {
 		ui.Box(c).FillWidth().Height(1).Background(pal.hairline)
 	} else if r.filterLoading {
 		ui.Column(c.Key("rr-filter-loading")).Grow(1).Center().Children(func() {
-			ui.Text(c, "载入筛选项中…").FontSize(13).TextColor(pal.faint)
+			ui.Text(c, "Loading filters…").FontSize(13).TextColor(pal.faint)
 		})
 		return
 	}
 
 	l := r.filterList
-	a.rrDramaGrid(c, r, "filter", l, "当前筛选条件下暂无剧集", func() {
+	a.rrDramaGrid(c, r, "filter", l, "No dramas match the current filters", func() {
 		a.rrLoadFilterResults(false)
 	}, func() {
 		a.rrLoadFilterResults(l == nil || len(l.items) == 0)
@@ -676,7 +676,7 @@ func (a *app) rrRankView(c *ui.Context, r *rrApp) {
 	}
 	if r.rankLoading && len(r.rankContainers) == 0 {
 		ui.Column(c.Key("rr-rank-loading")).Grow(1).Center().Children(func() {
-			ui.Text(c, "载入榜单中…").FontSize(13).TextColor(pal.faint)
+			ui.Text(c, "Loading ranking…").FontSize(13).TextColor(pal.faint)
 		})
 		return
 	}
@@ -728,7 +728,7 @@ func (a *app) rrRankView(c *ui.Context, r *rrApp) {
 
 	if !hasBoard {
 		ui.Column(c.Key("rr-rank-empty")).Grow(1).Center().Children(func() {
-			ui.Text(c, "暂无排行榜数据").FontSize(13).TextColor(pal.faint)
+			ui.Text(c, "No ranking data").FontSize(13).TextColor(pal.faint)
 		})
 		return
 	}
@@ -759,11 +759,11 @@ func (a *app) rrRankView(c *ui.Context, r *rrApp) {
 				txt := ""
 				switch {
 				case l.loading:
-					txt = "载入榜单中…"
+					txt = "Loading ranking…"
 				case l.loaded && nItems == 0:
-					txt = "该榜单暂无上榜剧集"
+					txt = "No dramas on this chart"
 				case l.loaded && !l.hasMore:
-					txt = fmt.Sprintf("已展示全部 %d 部上榜作品", nItems)
+					txt = fmt.Sprintf("All %d charted works shown", nItems)
 				}
 				if txt != "" {
 					ui.Text(c, txt).FontSize(12.5).TextColor(pal.faint)
@@ -843,7 +843,7 @@ func (a *app) rrRankCard(c *ui.Context, r *rrApp, idx int, d rr.Drama) {
 				}
 				desc := rrFirstNonEmpty(d.Brief, d.Subtitle)
 				if desc == "" && d.Actors != "" {
-					desc = "主演：" + d.Actors
+					desc = "Starring: " + d.Actors
 				}
 				if desc != "" {
 					ui.Text(c, strings.Join(strings.Fields(desc), " ")).FontSize(12).TextColor(pal.faint).MaxLines(2)
@@ -874,9 +874,9 @@ func (a *app) rrSearchView(c *ui.Context, r *rrApp, p *rrPage) {
 	inset := rrPageInset(winW)
 	ui.Column(c.Key("rr-search-head-wrap")).FillWidth().Children(func() {
 		ui.Row(c.Key("rr-search-head")).Height(44).Padding(0, inset+barGutter, 0, inset).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, fmt.Sprintf("「%s」的搜索结果", p.query)).FontSize(15).FontWeight(700).TextColor(pal.strong).SingleLine()
+			ui.Text(c, fmt.Sprintf("Search results for \"%s\"", p.query)).FontSize(15).FontWeight(700).TextColor(pal.strong).SingleLine()
 			if p.search != nil && p.search.loaded {
-				ui.Text(c, fmt.Sprintf("已找到 %d 部", len(p.search.items))).FontSize(12.5).TextColor(pal.faint).SingleLine()
+				ui.Text(c, fmt.Sprintf("Found %d", len(p.search.items))).FontSize(12.5).TextColor(pal.faint).SingleLine()
 			}
 			ui.Spacer(c)
 			a.rrRefreshBtn(c, "rr-search-refresh", p.search != nil && p.search.loading && len(p.search.items) == 0, func() {
@@ -886,7 +886,7 @@ func (a *app) rrSearchView(c *ui.Context, r *rrApp, p *rrPage) {
 		ui.Box(c).FillWidth().Height(1).Background(pal.hairline)
 	})
 
-	a.rrDramaGrid(c, r, "search:"+p.query, p.search, "没有找到相关影视作品", func() {
+	a.rrDramaGrid(c, r, "search:"+p.query, p.search, "No related film or TV works found", func() {
 		a.rrLoadSearch(p, false)
 	}, func() {
 		a.rrLoadSearch(p, p.search == nil || len(p.search.items) == 0)
@@ -897,13 +897,13 @@ func (a *app) rrSearchView(c *ui.Context, r *rrApp, p *rrPage) {
 
 func (a *app) rrMineView(c *ui.Context, r *rrApp) {
 	if !r.signedIn {
-		a.rrNeedLoginCard(c, "登录同步个人片库", "登录后可查看人人视频的云端观看历史与我的收藏，支持手机号验证码或安卓 App 扫码登录")
+		a.rrNeedLoginCard(c, "Log in to sync your library", "Log in to see Renren Video cloud watch history and favorites; supports SMS code or Android app QR login")
 		return
 	}
 
 	winW, _ := c.Size()
 	inset := rrPageInset(winW)
-	tabs := []string{"观看历史", "我的收藏"}
+	tabs := []string{"Watch History", "My favorites"}
 
 	ui.Column(c.Key("rr-mine-head-wrap")).FillWidth().Children(func() {
 		ui.Row(c.Key("rr-mine-head")).Height(46).Padding(0, inset+barGutter, 0, inset).Gap(22).AlignItems(ui.Center).Children(func() {
@@ -916,11 +916,11 @@ func (a *app) rrMineView(c *ui.Context, r *rrApp) {
 			ui.Spacer(c)
 			// Compact account badge button to open profile modal
 			accBtn := ui.ButtonBase(c.Key("rr-mine-account")).Height(30).Padding(0, 10, 0, 5).Gap(6).Radius(15).
-				AlignItems(ui.Center).FocusRing(false).Label("账号信息")
+				AlignItems(ui.Center).FocusRing(false).Label("Account info")
 			accBtn.Background(onOff(accBtn.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder)
 			accBtn.Children(func() {
 				a.rrAvatar(c, r, r.account.Avatar, r.account.Nickname, 20)
-				ui.Text(c, rrFirstNonEmpty(r.account.Nickname, "已登录")).FontSize(12).FontWeight(500).TextColor(pal.text).SingleLine().MaxWidth(120)
+				ui.Text(c, rrFirstNonEmpty(r.account.Nickname, "Logged in")).FontSize(12).FontWeight(500).TextColor(pal.text).SingleLine().MaxWidth(120)
 				if r.account.IsVIP {
 					ui.Row(c).Height(16).PaddingX(5).Radius(4).AlignItems(ui.Center).Background(pal.accent.Alpha(0.16)).Children(func() {
 						ui.Text(c, "VIP").FontSize(9.5).FontWeight(700).TextColor(pal.accent).SingleLine()
@@ -947,7 +947,7 @@ func (a *app) rrMineView(c *ui.Context, r *rrApp) {
 	})
 
 	if r.mineTab == 1 {
-		a.rrDramaGrid(c, r, "mine-fav", r.favList, "还没有收藏任何剧集，在播放页点击「收藏」即可加入", func() {
+		a.rrDramaGrid(c, r, "mine-fav", r.favList, "No favorite dramas yet. Click \"Favorite\" on the playback page to add one", func() {
 			a.rrLoadFavorites(false)
 		}, func() {
 			a.rrLoadFavorites(r.favList == nil || len(r.favList.items) == 0)
@@ -986,11 +986,11 @@ func (a *app) rrHistoryListView(c *ui.Context, r *rrApp, winW, inset float32) {
 				txt := ""
 				switch {
 				case r.historyLoading:
-					txt = "载入观看历史中…"
+					txt = "Loading watch history…"
 				case r.historyLoaded && nItems == 0:
-					txt = "暂无观看历史"
+					txt = "No watch history"
 				case r.historyLoaded && !r.historyHasMore:
-					txt = "已展示全部观看历史"
+					txt = "All watch history shown"
 				}
 				if txt != "" {
 					ui.Text(c, txt).FontSize(12.5).TextColor(pal.faint)
@@ -1054,7 +1054,7 @@ func (a *app) rrHistoryCard(c *ui.Context, r *rrApp, idx int, it rr.HistoryItem)
 		})
 
 		ui.Column(c).Gap(6).Grow(1).Shrink(1).MinWidth(0).Children(func() {
-			ui.Text(c, rrFirstNonEmpty(it.Title, "未命名剧集")).FontSize(14.5).FontWeight(600).
+			ui.Text(c, rrFirstNonEmpty(it.Title, "Untitled drama")).FontSize(14.5).FontWeight(600).
 				TextColor(onOff(hovered, pal.accent, pal.strong)).MaxLines(2)
 
 			ui.Row(c).Wrap().Gap(6).AlignItems(ui.Center).Children(func() {
@@ -1079,7 +1079,7 @@ func (a *app) rrHistoryCard(c *ui.Context, r *rrApp, idx int, it rr.HistoryItem)
 		ui.Row(c).Height(30).PaddingX(12).Gap(4).Radius(15).AlignItems(ui.Center).Shrink(0).
 			Background(onOff(hovered, pal.accent, pal.pillBg)).Border(1, onOff(hovered, pal.accent, pal.pillBorder)).Children(func() {
 			ui.Icon(c, iconPlay).Size(10, 10).TextColor(onOff(hovered, white, pal.text))
-			ui.Text(c, onOff(it.Finished, "重看", "续播")).FontSize(12).FontWeight(600).
+			ui.Text(c, onOff(it.Finished, "Rewatch", "Resume")).FontSize(12).FontWeight(600).
 				TextColor(onOff(hovered, white, pal.text)).SingleLine()
 		})
 	})
@@ -1092,13 +1092,13 @@ func (a *app) rrHistoryCard(c *ui.Context, r *rrApp, idx int, it rr.HistoryItem)
 func rrHistoryProgressText(it rr.HistoryItem) string {
 	ep := ""
 	if it.EpisodeNo > 0 {
-		ep = fmt.Sprintf("第 %d 集", it.EpisodeNo)
+		ep = fmt.Sprintf("Ep %d", it.EpisodeNo)
 	}
 	if it.Finished {
 		if ep != "" {
-			return ep + " · 已看完"
+			return ep + " · Watched"
 		}
-		return "已看完"
+		return "Watched"
 	}
 	pos := ""
 	if it.Position > 0 {
@@ -1109,13 +1109,13 @@ func rrHistoryProgressText(it rr.HistoryItem) string {
 	}
 	switch {
 	case ep != "" && pos != "":
-		return "看到" + ep + " · " + pos
+		return "Watched to" + ep + " · " + pos
 	case ep != "":
-		return "看到" + ep
+		return "Watched to" + ep
 	case pos != "":
-		return "看到 " + pos
+		return "Watched to " + pos
 	default:
-		return "继续观看"
+		return "Continue watching"
 	}
 }
 
@@ -1155,11 +1155,11 @@ func (a *app) rrDramaGrid(c *ui.Context, r *rrApp, key string, l *rrDramaList, e
 				txt := ""
 				switch {
 				case l.loading:
-					txt = "载入中…"
+					txt = "Loading…"
 				case l.loaded && len(l.items) == 0:
 					txt = emptyText
 				case l.loaded && !l.hasMore:
-					txt = "没有更多了"
+					txt = "No more"
 				}
 				if txt != "" {
 					ui.Text(c, txt).FontSize(12.5).TextColor(pal.faint)
@@ -1249,11 +1249,11 @@ func (a *app) rrDramaCard(c *ui.Context, r *rrApp, d rr.Drama, onRemove func(rr.
 
 		if onRemove != nil {
 			rm := ui.ButtonBase(c.Key("rm")).Row().Height(24).PaddingX(8).Gap(4).Radius(6).
-				AlignItems(ui.Center).Justify(ui.Center).FocusRing(false).Label("取消收藏")
+				AlignItems(ui.Center).Justify(ui.Center).FocusRing(false).Label("Remove favorite")
 			rm.Background(onOff(rm.Hovered(), pal.hover, ui.Transparent)).Border(1, pal.hairline)
 			rm.Children(func() {
 				ui.Icon(c, iconHeartFill).Size(11, 11).TextColor(onOff(rm.Hovered(), pal.accent, pal.muted))
-				ui.Text(c, "取消收藏").FontSize(11).FontWeight(500).TextColor(onOff(rm.Hovered(), pal.text, pal.muted)).SingleLine()
+				ui.Text(c, "Remove favorite").FontSize(11).FontWeight(500).TextColor(onOff(rm.Hovered(), pal.text, pal.muted)).SingleLine()
 			})
 			if rm.Clicked() {
 				onRemove(d)
@@ -1288,7 +1288,7 @@ func rrDramaStatusBadge(d rr.Drama) string {
 		return s
 	}
 	if d.EpisodeTotal > 0 {
-		return fmt.Sprintf("全%d集", d.EpisodeTotal)
+		return fmt.Sprintf("%d eps", d.EpisodeTotal)
 	}
 	return strings.TrimSpace(d.DramaTypeLabel())
 }

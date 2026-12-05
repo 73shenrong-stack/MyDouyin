@@ -17,29 +17,29 @@ type aiSubOption struct {
 }
 
 var aiSubLangChoices = []aiSubOption{
-	{label: "自动检测", value: ""},
-	{label: "英语 (en)", value: "en"},
-	{label: "日语 (ja)", value: "ja"},
-	{label: "韩语 (ko)", value: "ko"},
-	{label: "法语 (fr)", value: "fr"},
-	{label: "德语 (de)", value: "de"},
-	{label: "西班牙语 (es)", value: "es"},
-	{label: "俄语 (ru)", value: "ru"},
-	{label: "中文 (zh)", value: "zh"},
+	{label: "Auto-detect", value: ""},
+	{label: "English (en)", value: "en"},
+	{label: "Japanese (ja)", value: "ja"},
+	{label: "Korean (ko)", value: "ko"},
+	{label: "French (fr)", value: "fr"},
+	{label: "German (de)", value: "de"},
+	{label: "Spanish (es)", value: "es"},
+	{label: "Russian (ru)", value: "ru"},
+	{label: "Chinese (zh)", value: "zh"},
 }
 
 var aiSubTranslateChoices = []struct {
 	label string
 	mode  aisub.TranslateMode
 }{
-	{label: "内置免费翻译", mode: aisub.TranslateFree},
-	{label: "自定义 AI 翻译", mode: aisub.TranslateLLM},
-	{label: "仅转写不翻译", mode: aisub.TranslateOff},
+	{label: "Built-in free translation", mode: aisub.TranslateFree},
+	{label: "Custom AI translation", mode: aisub.TranslateLLM},
+	{label: "Transcribe only, no translation", mode: aisub.TranslateOff},
 }
 
 var aiSubTargetChoices = []aiSubOption{
-	{label: "简体中文", value: "zh-CN"},
-	{label: "繁體中文", value: "zh-TW"},
+	{label: "Simplified Chinese", value: "zh-CN"},
+	{label: "Traditional Chinese", value: "zh-TW"},
 	{label: "English", value: "en"},
 }
 
@@ -102,7 +102,7 @@ func (a *app) closeAISubSession() {
 func (a *app) setAISubEnabled(on bool, currentKey string) {
 	if on {
 		if err := a.aiSub.cfg.Validate(); err != nil {
-			a.toast = "请先配置 AI 字幕：" + err.Error()
+			a.toast = "Please configure AI subtitles first: " + err.Error()
 			a.openSettings(settingsAISub)
 			return
 		}
@@ -132,7 +132,7 @@ func (a *app) testAISubConfig() {
 	gen := a.aiSub.testGen
 	a.aiSub.testBusy = true
 	a.aiSub.testOK = false
-	a.aiSub.testMsg = "正在测试连接…"
+	a.aiSub.testMsg = "Testing connection…"
 	eng := a.aiSubEngine()
 	go func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -150,7 +150,7 @@ func (a *app) testAISubConfig() {
 			}
 			a.aiSub.testOK = true
 			if strings.TrimSpace(msg) == "" {
-				msg = "连接成功"
+				msg = "Connected"
 			}
 			a.aiSub.testMsg = msg
 		})
@@ -168,7 +168,7 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 				in.Password()
 			}
 			if secret && show != nil {
-				toggleLabel := onOff(*show, "隐藏", "显示")
+				toggleLabel := onOff(*show, "Hide", "Show")
 				b := ui.ButtonBase(c.Key(key + "-vis")).Height(22).PaddingX(6).Radius(5).Center().FocusRing(false).Label(label + toggleLabel)
 				if b.Hovered() || b.FocusVisible() {
 					b.Background(pal.hover)
@@ -183,13 +183,13 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 		})
 	}
 
-	group("语音识别（OpenAI 兼容接口）", func() {
-		row("常用模板", "仅填入下方地址和模型名，不下载任何文件；API Key 需自行填写", func() {
+	group("Speech recognition (OpenAI-compatible endpoint)", func() {
+		row("Common templates", "Only fills in the address and model name below; nothing is downloaded. You must enter the API Key yourself", func() {
 			ui.Row(c.Key("aisub-presets")).Wrap().Gap(6).Justify(ui.End).MaxWidth(280).Children(func() {
 				for _, p := range aisub.Presets {
 					active := strings.EqualFold(strings.TrimRight(strings.TrimSpace(a.aiSub.cfg.BaseURL), "/"), p.BaseURL)
 					b := ui.ButtonBase(c.Key("aisub-preset-"+p.Name)).Height(26).PaddingX(10).Radius(13).Center().FocusRing(false).
-						Label("填入 "+p.Name+" 模板").Border(1, onOff(active, pal.accent, pal.hairline))
+						Label("Fill in "+p.Name+" template").Border(1, onOff(active, pal.accent, pal.hairline))
 					b.Background(onOff(active, pal.accent.Alpha(0.14), onOff(b.Hovered() || b.FocusVisible(), pal.press, pal.pillBg)))
 					b.Children(func() {
 						ui.Text(c, p.Name).FontSize(12).FontWeight(onOff(active, 600, 400)).TextColor(onOff(active, pal.accent, pal.text)).SingleLine()
@@ -198,21 +198,21 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 						a.aiSub.cfg.BaseURL = p.BaseURL
 						a.aiSub.cfg.Model = p.Model
 						a.aiSub.testMsg = ""
-						a.toast = "已填入 " + p.Name + " 模板：" + p.Note
+						a.toast = "Filled in " + p.Name + " template: " + p.Note
 					}
 				}
 			})
 		})
-		row("接口地址", "兼容 /v1/audio/transcriptions，支持云端或本机自建服务", func() {
-			textField("aisub-url", &a.aiSub.urlBox, &a.aiSub.cfg.BaseURL, "https://api.groq.com/openai/v1", "语音识别接口地址", false, nil)
+		row("Endpoint address", "Compatible with /v1/audio/transcriptions; supports cloud or self-hosted local services", func() {
+			textField("aisub-url", &a.aiSub.urlBox, &a.aiSub.cfg.BaseURL, "https://api.groq.com/openai/v1", "Speech recognition endpoint address", false, nil)
 		})
-		row("API Key", "仅保存在本机设置里，本机 whisper-server 可留空", func() {
-			textField("aisub-key", &a.aiSub.keyBox, &a.aiSub.cfg.APIKey, "sk-...", "语音识别 API Key", true, &a.aiSub.showKey)
+		row("API Key", "Stored only in local settings; can be left empty for a local whisper-server", func() {
+			textField("aisub-key", &a.aiSub.keyBox, &a.aiSub.cfg.APIKey, "sk-...", "Speech recognition API Key", true, &a.aiSub.showKey)
 		})
-		row("模型名", "如 whisper-large-v3-turbo 或 FunAudioLLM/SenseVoiceSmall", func() {
-			textField("aisub-model", &a.aiSub.modelBox, &a.aiSub.cfg.Model, "whisper-large-v3-turbo", "语音识别模型名", false, nil)
+		row("Model name", "e.g. whisper-large-v3-turbo or FunAudioLLM/SenseVoiceSmall", func() {
+			textField("aisub-model", &a.aiSub.modelBox, &a.aiSub.cfg.Model, "whisper-large-v3-turbo", "Speech recognition model name", false, nil)
 		})
-		row("源语言", "外语片多语混杂时建议保持「自动检测」", func() {
+		row("Source language", "For mixed-language foreign content, keep \"Auto-detect\"", func() {
 			labels := make([]string, len(aiSubLangChoices))
 			cur := aiSubLangChoices[0].label
 			for i, ch := range aiSubLangChoices {
@@ -221,7 +221,7 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 					cur = ch.label
 				}
 			}
-			if ui.Select(c.Key("aisub-lang"), &cur, labels).Width(150).Label("识别源语言").Changed() {
+			if ui.Select(c.Key("aisub-lang"), &cur, labels).Width(150).Label("Recognition source language").Changed() {
 				for _, ch := range aiSubLangChoices {
 					if ch.label == cur {
 						a.aiSub.cfg.Language = ch.value
@@ -230,8 +230,8 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 				}
 			}
 		})
-		row("连接测试", a.aiSubTestSummary(), func() {
-			b := ui.Button(c.Key("aisub-test"), onOff(a.aiSub.testBusy, "测试中…", "测试连接"))
+		row("Connection test", a.aiSubTestSummary(), func() {
+			b := ui.Button(c.Key("aisub-test"), onOff(a.aiSub.testBusy, "Testing…", "Test connection"))
 			if a.aiSub.testBusy {
 				b.Disabled(true)
 			} else if b.Clicked() {
@@ -240,8 +240,8 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 		})
 	})
 
-	group("翻译与显示", func() {
-		row("翻译方式", "默认使用内置免费翻译，也可改用自定义大模型接口", func() {
+	group("Translation & display", func() {
+		row("Translation method", "Uses built-in free translation by default; you can switch to a custom LLM endpoint", func() {
 			labels := make([]string, len(aiSubTranslateChoices))
 			cur := aiSubTranslateChoices[0].label
 			for i, ch := range aiSubTranslateChoices {
@@ -250,7 +250,7 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 					cur = ch.label
 				}
 			}
-			if ui.Select(c.Key("aisub-tr-mode"), &cur, labels).Width(150).Label("字幕翻译方式").Changed() {
+			if ui.Select(c.Key("aisub-tr-mode"), &cur, labels).Width(150).Label("Subtitle translation method").Changed() {
 				for _, ch := range aiSubTranslateChoices {
 					if ch.label == cur {
 						a.aiSub.cfg.TranslateMode = ch.mode
@@ -260,7 +260,7 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 			}
 		})
 		if a.aiSub.cfg.TranslateMode != aisub.TranslateOff {
-			row("目标语言", "识别后的外语字幕译为该语言", func() {
+			row("Target language", "Recognized foreign-language subtitles are translated into this language", func() {
 				labels := make([]string, len(aiSubTargetChoices))
 				target := a.aiSub.cfg.Normalized().TargetLang
 				cur := aiSubTargetChoices[0].label
@@ -270,7 +270,7 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 						cur = ch.label
 					}
 				}
-				if ui.Select(c.Key("aisub-target"), &cur, labels).Width(150).Label("翻译目标语言").Changed() {
+				if ui.Select(c.Key("aisub-target"), &cur, labels).Width(150).Label("Translation target language").Changed() {
 					for _, ch := range aiSubTargetChoices {
 						if ch.label == cur {
 							a.aiSub.cfg.TargetLang = ch.value
@@ -279,25 +279,25 @@ func (a *app) aiSubSettings(c *ui.Context, group func(string, func()), row func(
 					}
 				}
 			})
-			row("双语显示", "译文下方同时显示识别原文", func() {
-				ui.Switch(c.Key("aisub-bilingual"), &a.aiSub.cfg.Bilingual).Label("AI 字幕双语显示开关")
+			row("Bilingual display", "Also show the recognized original text below the translation", func() {
+				ui.Switch(c.Key("aisub-bilingual"), &a.aiSub.cfg.Bilingual).Label("AI subtitles bilingual toggle")
 			})
 		}
-		row("无字幕时自动开启", "视频没有自带字幕且上方接口已填好时自动启动（默认关闭，避免误消耗额度）", func() {
-			ui.Switch(c.Key("aisub-auto"), &a.aiSub.autoEnable).Label("无字幕时自动开启 AI 字幕")
+		row("Auto-enable when no subtitles", "Starts automatically when a video has no subtitles and the endpoint above is filled in (off by default to avoid unexpected usage charges)", func() {
+			ui.Switch(c.Key("aisub-auto"), &a.aiSub.autoEnable).Label("Auto-enable AI subtitles when there are none")
 		})
 	})
 
 	if a.aiSub.cfg.TranslateMode == aisub.TranslateLLM {
-		group("自定义 AI 翻译接口（OpenAI 兼容 Chat Completions）", func() {
-			row("接口地址", "将调用 /chat/completions 批量翻译字幕", func() {
-				textField("aisub-llm-url", &a.aiSub.llmURLBox, &a.aiSub.cfg.LLMBaseURL, "https://api.openai.com/v1", "AI 翻译接口地址", false, nil)
+		group("Custom AI translation endpoint (OpenAI-compatible Chat Completions)", func() {
+			row("Endpoint address", "Calls /chat/completions to translate subtitles in batches", func() {
+				textField("aisub-llm-url", &a.aiSub.llmURLBox, &a.aiSub.cfg.LLMBaseURL, "https://api.openai.com/v1", "AI translation endpoint address", false, nil)
 			})
-			row("API Key", "留空则复用上方语音识别的 API Key", func() {
-				textField("aisub-llm-key", &a.aiSub.llmKeyBox, &a.aiSub.cfg.LLMAPIKey, "留空复用上方 Key", "AI 翻译 API Key", true, &a.aiSub.showLLMKey)
+			row("API Key", "Leave empty to reuse the speech recognition API Key above", func() {
+				textField("aisub-llm-key", &a.aiSub.llmKeyBox, &a.aiSub.cfg.LLMAPIKey, "Empty = reuse key above", "AI translation API Key", true, &a.aiSub.showLLMKey)
 			})
-			row("模型名", "如 gpt-4o-mini、deepseek-chat、qwen-turbo", func() {
-				textField("aisub-llm-model", &a.aiSub.llmModelBox, &a.aiSub.cfg.LLMModel, "gpt-4o-mini", "AI 翻译模型名", false, nil)
+			row("Model name", "e.g. gpt-4o-mini, deepseek-chat, qwen-turbo", func() {
+				textField("aisub-llm-model", &a.aiSub.llmModelBox, &a.aiSub.cfg.LLMModel, "gpt-4o-mini", "AI translation model name", false, nil)
 			})
 		})
 	}
@@ -309,23 +309,23 @@ func (a *app) aiSubTestSummary() string {
 			return a.aiSub.testMsg
 		}
 		if a.aiSub.testOK {
-			return "可用：" + a.aiSub.testMsg
+			return "Available: " + a.aiSub.testMsg
 		}
-		return "失败：" + a.aiSub.testMsg
+		return "Failed: " + a.aiSub.testMsg
 	}
 	if err := a.aiSub.cfg.Validate(); err != nil {
 		return err.Error()
 	}
-	return "配置完整，点击验证接口连通性"
+	return "Configuration complete. Click to verify the endpoint"
 }
 
 // aiSubMenuItems appends the shared AI real-time subtitle toggle and settings
 // shortcut to any player's subtitle menu.
 func (a *app) aiSubMenuItems(c *ui.Context, keyPrefix, currentKey string, closeMenu, onEnable func()) {
 	ui.Box(c).FillWidth().Height(1).Margin(3, 0, 3, 0).Background(ui.RGBA(255, 255, 255, 0.12))
-	label := "AI 实时字幕"
+	label := "AI live subtitles"
 	if !a.aiSub.cfg.Ready() {
-		label = "AI 实时字幕（未配置）"
+		label = "AI live subtitles (not configured)"
 	}
 	if choice(c.Key(keyPrefix+"-ai-toggle"), label, a.aiSub.on).Clicked() {
 		if closeMenu != nil {
@@ -340,7 +340,7 @@ func (a *app) aiSubMenuItems(c *ui.Context, keyPrefix, currentKey string, closeM
 			}
 		}
 	}
-	if choice(c.Key(keyPrefix+"-ai-settings"), "配置 AI 字幕…", false).Clicked() {
+	if choice(c.Key(keyPrefix+"-ai-settings"), "Configure AI subtitles…", false).Clicked() {
 		if closeMenu != nil {
 			closeMenu()
 		}
@@ -441,7 +441,7 @@ func (a *app) drawAISubStatus(c *ui.Context, keyPrefix string, st aisub.Status, 
 	msg := strings.TrimSpace(st.Detail)
 	if msg == "" {
 		if st.Kind == aisub.StatusPreparing {
-			msg = "AI 字幕准备中…"
+			msg = "AI subtitles starting…"
 		} else {
 			return
 		}
@@ -451,8 +451,8 @@ func (a *app) drawAISubStatus(c *ui.Context, keyPrefix string, st aisub.Status, 
 	if st.Kind == aisub.StatusError {
 		bg = ui.RGBA(127, 29, 29, 0.78)
 		fg = ui.RGB(254, 226, 226)
-		if !strings.HasPrefix(msg, "AI 字幕") {
-			msg = "AI 字幕：" + msg
+		if !strings.HasPrefix(msg, "AI subtitles") {
+			msg = "AI subtitles: " + msg
 		}
 	}
 	ui.Row(c.Key(keyPrefix + "-ai-sub-status")).Absolute().Left(48).Right(48).Bottom(bottomInset).

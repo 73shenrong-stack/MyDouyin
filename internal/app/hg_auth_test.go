@@ -199,11 +199,11 @@ func TestHGQRLoginModalSignsIn(t *testing.T) {
 	acct := &fakeHGAccount{polls: []hg.QRPollResult{{Status: hg.QRScanned}, {Status: hg.QRConfirmed}}}
 	a, tt := newHGAuthTestApp(t, acct)
 
-	if err := tt.Click("登录"); err != nil {
+	if err := tt.Click("Log in"); err != nil {
 		t.Fatalf("登录 pill: %v; texts=%q", err, tt.Texts())
 	}
 	tt.Frame()
-	if !a.hg.auth.loginOpen || !tt.HasText("登录红果短剧") {
+	if !a.hg.auth.loginOpen || !tt.HasText("Log in to Hongguo Short Dramas") {
 		t.Fatalf("login dialog not open: %q", tt.Texts())
 	}
 	waitUntil(t, a, tt, "signed in", func() bool { return a.hg.auth.signedIn })
@@ -223,7 +223,7 @@ func TestHGLoginDialogCloseCancelsAttempt(t *testing.T) {
 	acct := &fakeHGAccount{}
 	a, tt := newHGAuthTestApp(t, acct)
 	a.hgOpenLogin()
-	waitUntil(t, a, tt, "qr shown", func() bool { return a.hg.auth.qrBmp != nil && tt.HasText("请使用红果短剧 App 扫码登录") })
+	waitUntil(t, a, tt, "qr shown", func() bool { return a.hg.auth.qrBmp != nil && tt.HasText("Please scan to log in with the Hongguo Short Dramas app") })
 	a.switchMode(modeDouyin)
 	if a.hg.auth.loginOpen {
 		t.Fatal("login dialog survived the mode switch")
@@ -254,7 +254,7 @@ func stubHGWebCookies(t *testing.T, read func() ([]mygo.Cookie, error), clear fu
 
 func clickHGWebTab(t *testing.T, tt *ui.Tester) {
 	t.Helper()
-	if err := tt.Click("手机号 / 网页登录"); err != nil {
+	if err := tt.Click("Phone number / web login"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -284,7 +284,7 @@ func TestHGWebLoginSignsInAndSyncsCloud(t *testing.T) {
 	}
 	a, tt := newHGAuthTestApp(t, acct)
 	t.Cleanup(a.hgCloseLogin)
-	if err := tt.Click("登录"); err != nil {
+	if err := tt.Click("Log in"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "native QR", func() bool { return a.hg.auth.qrBmp != nil })
@@ -292,7 +292,7 @@ func TestHGWebLoginSignsInAndSyncsCloud(t *testing.T) {
 		t.Fatal("native QR opened or prepared a WebView")
 	}
 	clickHGWebTab(t, tt)
-	if a.hg.auth.loginMode != hgLoginWeb || a.hg.auth.qrCancel != nil || !tt.HasText("支持手机号短信验证码（含 +60 / +852 等海外区号）与滑块验证，登录成功后自动关闭") {
+	if a.hg.auth.loginMode != hgLoginWeb || a.hg.auth.qrCancel != nil || !tt.HasText("Supports SMS codes by phone number (including overseas codes such as +60 / +852) and slider verification; closes automatically after login") {
 		t.Fatalf("web login did not replace QR: %q", tt.Texts())
 	}
 	waitUntil(t, a, tt, "account and cloud refresh", func() bool {
@@ -310,8 +310,8 @@ func TestHGWebLoginCancelsOnExit(t *testing.T) {
 		exit func(*app, *ui.Tester) error
 		qr   bool
 	}{
-		{name: "QR tab", qr: true, exit: func(a *app, tt *ui.Tester) error { return tt.Click("扫码登录") }},
-		{name: "dialog close", exit: func(a *app, tt *ui.Tester) error { return tt.Click("关闭") }},
+		{name: "QR tab", qr: true, exit: func(a *app, tt *ui.Tester) error { return tt.Click("Scan to log in") }},
+		{name: "dialog close", exit: func(a *app, tt *ui.Tester) error { return tt.Click("Close") }},
 		{name: "backdrop", exit: func(a *app, tt *ui.Tester) error { tt.ClickAt(15, 15); return nil }},
 		{name: "mode switch", exit: func(a *app, tt *ui.Tester) error { a.switchMode(modeDouyin); return nil }},
 		{name: "window close", exit: func(a *app, tt *ui.Tester) error { a.hgClose(); return nil }},
@@ -331,7 +331,7 @@ func TestHGWebLoginCancelsOnExit(t *testing.T) {
 			a.hgOpenLogin()
 			tt.Frame()
 			clickHGWebTab(t, tt)
-			waitUntil(t, a, tt, "web verification", func() bool { return tt.HasText("正在校验账号数据…") })
+			waitUntil(t, a, tt, "web verification", func() bool { return tt.HasText("Verifying account data…") })
 			var ctx context.Context
 			select {
 			case ctx = <-verification:
@@ -390,10 +390,10 @@ func TestHGWebLoginFailureSurfacesAndRefreshRetries(t *testing.T) {
 			t.Fatal("polling did not continue after failure and cookie cleanup")
 		}
 	}
-	if attempts.Load() != 1 || !a.hg.auth.loginOpen || !tt.HasText("账号校验失败，请重新登录") {
+	if attempts.Load() != 1 || !a.hg.auth.loginOpen || !tt.HasText("Account verification failed. Please log in again") {
 		t.Fatalf("failed session was reverified or error was hidden: attempts=%d, texts=%q", attempts.Load(), tt.Texts())
 	}
-	if err := tt.Click("刷新"); err != nil {
+	if err := tt.Click("Refresh"); err != nil {
 		t.Fatal(err)
 	}
 	waitUntil(t, a, tt, "refreshed login", func() bool { return a.hg.auth.signedIn })
@@ -408,12 +408,12 @@ func TestHGSettingsShowsHongguoAccount(t *testing.T) {
 	a, tt := newHGAuthTestApp(t, acct)
 	a.openSettings(settingsAccount)
 	tt.Frame()
-	if !tt.HasText("红果账号") || !tt.HasText("追剧达人") || !tt.HasText("退出登录") || tt.HasText("抖音账号") {
+	if !tt.HasText("Hongguo account") || !tt.HasText("追剧达人") || !tt.HasText("Log out") || tt.HasText("Douyin account") {
 		t.Fatalf("account page: %q", tt.Texts())
 	}
 	a.openSettings(settingsHongguo)
 	tt.Frame()
-	if !tt.HasText("红果账号") || !tt.HasText("匿名设备") {
+	if !tt.HasText("Hongguo account") || !tt.HasText("Anonymous device") {
 		t.Fatalf("hongguo page: %q", tt.Texts())
 	}
 }
@@ -467,11 +467,11 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 		return au.histLoaded && au.favLoaded && au.resvLoaded
 	})
 	tt.Frame()
-	if texts := tt.Texts(); slices.Contains(texts, "本机") || slices.Contains(texts, "红果账号") {
+	if texts := tt.Texts(); slices.Contains(texts, "本机") || slices.Contains(texts, "Hongguo account") {
 		t.Fatalf("source switcher still shown: %q", texts)
 	}
-	for _, want := range []string{"我的追剧 (2)", "最近观看 (4)", "我的预约 (4)", "刷新",
-		"云端追的剧", "看到第 12 集 · 01:15", "共80集", "本机追的剧", "仅本机", "同步到账号"} {
+	for _, want := range []string{"我的追剧 (2)", "最近观看 (4)", "我的预约 (4)", "Refresh",
+		"云端追的剧", "看到第 12 集 · 01:15", "共80集", "本机追的剧", "This device only", "Sync to account"} {
 		if !tt.HasText(want) {
 			t.Fatalf("我的追剧 lacks %q: %q", want, tt.Texts())
 		}
@@ -479,10 +479,10 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 	if r, ok := tt.Find("看到第 12 集 · 01:15"); !ok || r.W >= 200 {
 		t.Fatalf("progress pill stretched: %+v (%v)", r, ok)
 	}
-	if err := tt.Click("同步到账号"); err != nil {
+	if err := tt.Click("Sync to account"); err != nil {
 		t.Fatal(err)
 	}
-	waitUntil(t, a, tt, "local favorite synced", func() bool { return !tt.HasText("仅本机") })
+	waitUntil(t, a, tt, "local favorite synced", func() bool { return !tt.HasText("This device only") })
 	if _, w, _ := acct.snapshot(); !slices.Equal(w, []string{"+" + localFav}) {
 		t.Fatalf("writes = %v", w)
 	}
@@ -491,7 +491,7 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	for _, want := range []string{"两边都看的剧", "看到第 5 集 · 00:30", "单集漫剧", "看到第 1 集 · 00:42", "共1集", "删除记录"} {
+	for _, want := range []string{"两边都看的剧", "看到第 5 集 · 00:30", "单集漫剧", "看到第 1 集 · 00:42", "共1集", "Delete record"} {
 		if !tt.HasText(want) {
 			t.Fatalf("最近观看 lacks %q: %q", want, tt.Texts())
 		}
@@ -504,7 +504,7 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	for _, want := range []string{"下月新剧", "12月8日上线", "云端待上线", "开启本机提醒", "本机待上线", "取消预约", "已开播的剧", "立即观看"} {
+	for _, want := range []string{"下月新剧", "12月8日上线", "云端待上线", "Enable local reminder", "本机待上线", "Cancel reservation", "已开播的剧", "Watch now"} {
 		if !tt.HasText(want) {
 			t.Fatalf("我的预约 lacks %q: %q", want, tt.Texts())
 		}
@@ -514,11 +514,11 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 	if a.hg.top() != nil {
 		t.Fatalf("non-playable reservation opened page %+v", a.hg.top())
 	}
-	if err := tt.Click("开启本机提醒"); err != nil {
+	if err := tt.Click("Enable local reminder"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if _, ok := h.res.Get(cloudSoon); !ok || !tt.HasText("取消提醒") {
+	if _, ok := h.res.Get(cloudSoon); !ok || !tt.HasText("Cancel reminder") {
 		t.Fatalf("local reminder not added: %q", tt.Texts())
 	}
 
@@ -532,7 +532,7 @@ func TestHGTrackMergesDeviceAndAccount(t *testing.T) {
 			t.Fatalf("account reservation %q left after logout: %q", gone, tt.Texts())
 		}
 	}
-	if !tt.HasText("我的预约 (2)") || !tt.HasText("本机待上线") || !tt.HasText("取消预约") {
+	if !tt.HasText("我的预约 (2)") || !tt.HasText("本机待上线") || !tt.HasText("Cancel reservation") {
 		t.Fatalf("device reservations after logout: %q", tt.Texts())
 	}
 	if !tt.HasText("我的追剧 (1)") || !tt.HasText("最近观看 (2)") {
@@ -561,14 +561,14 @@ func TestHGCloudFavoriteOnDetailPage(t *testing.T) {
 	waitUntil(t, a, tt, "shelf loaded", func() bool { return a.hg.auth.favLoaded })
 	a.hgOpenDetail(hg.Series{ID: id, Title: "手机追的剧"})
 	tt.Frame()
-	if !tt.HasText("已追剧") {
+	if !tt.HasText("Following") {
 		t.Fatalf("cloud favorite not shown: %q", tt.Texts())
 	}
-	if err := tt.Click("已追剧"); err != nil {
+	if err := tt.Click("Following"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if tt.HasText("已追剧") {
+	if tt.HasText("Following") {
 		t.Fatalf("still 已追剧 after removing: %q", tt.Texts())
 	}
 	waitUntil(t, a, tt, "removal written", func() bool { _, w, _ := acct.snapshot(); return slices.Equal(w, []string{"-" + id}) })
@@ -687,7 +687,7 @@ func TestHGLogoutWipesAccountStateAndDropsLateReplies(t *testing.T) {
 
 	a.hg.auth.accountOpen = true
 	tt.Frame()
-	if err := tt.Click("退出登录"); err != nil {
+	if err := tt.Click("Log out"); err != nil {
 		t.Fatal(err)
 	}
 	au := &a.hg.auth
@@ -708,7 +708,7 @@ func TestHGLogoutWipesAccountStateAndDropsLateReplies(t *testing.T) {
 		t.Fatal("upload reply from before logout landed in the new state")
 	}
 	tt.Frame()
-	if !tt.HasText("登录") {
+	if !tt.HasText("Log in") {
 		t.Fatalf("login pill missing after logout: %q", tt.Texts())
 	}
 }
@@ -722,7 +722,7 @@ func TestHGFavoriteToggleSyncsAccount(t *testing.T) {
 	waitUntil(t, a, tt, "favorite written", func() bool { _, w, _ := acct.snapshot(); return len(w) == 1 })
 
 	acct.mu.Lock()
-	acct.favErr = errors.New("收藏暂时未同步，请稍后重试")
+	acct.favErr = errors.New("Favorites aren't synced yet. Please retry later")
 	acct.mu.Unlock()
 	a.hgToggleFavorite(s)
 	waitUntil(t, a, tt, "failure toast", func() bool {

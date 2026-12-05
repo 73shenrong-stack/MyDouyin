@@ -25,7 +25,7 @@ func testNormalVideo(id, desc string) dy.Video {
 	return dy.Video{
 		ID:       id,
 		Desc:     desc,
-		Author:   "作者",
+		Author:   "Author",
 		Duration: 30 * time.Second,
 	}
 }
@@ -46,7 +46,7 @@ func waitPosted(t *testing.T, a *app, ok func() bool) {
 	t.Fatal("timed out waiting for posted updates")
 }
 
-// Toggling "跳过直播开关" in 设置 -> 播放 persists to settings.json and reloads
+// Toggling "Skip live streams toggle" in 设置 -> 播放 persists to settings.json and reloads
 // on next launch; a legacy settings.json without skipLive defaults to false.
 func TestSkipLiveSettingsPersistence(t *testing.T) {
 	t.Parallel()
@@ -70,14 +70,14 @@ func TestSkipLiveSettingsPersistence(t *testing.T) {
 	}
 
 	tt := newTester(a)
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !tt.HasText("跳过直播") {
+	if !tt.HasText("Skip live streams") {
 		t.Fatalf("play settings missing 跳过直播: %q", tt.Texts())
 	}
-	if err := tt.Click("跳过直播开关"); err != nil {
+	if err := tt.Click("Skip live streams toggle"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -120,7 +120,7 @@ func TestSkipLiveFeedFilteringAndLiveTabUnaffected(t *testing.T) {
 		},
 	}
 	liveTab := &page{
-		title:    "直播",
+		title:    "Live",
 		grid:     true,
 		liveOnly: true,
 		next: func() ([]dy.Video, error) {
@@ -152,7 +152,7 @@ func TestSkipLiveFeedFilteringAndLiveTabUnaffected(t *testing.T) {
 		title: "推荐",
 		next: func() ([]dy.Video, error) {
 			n := infCalls.Add(1)
-			return []dy.Video{testLiveVideo(fmt.Sprintf("inf-%d", n), "主播")}, nil
+			return []dy.Video{testLiveVideo(fmt.Sprintf("inf-%d", n), "Streamer")}, nil
 		},
 	}
 	b := withRoots(&app{pages: []*page{infFeed}, posted: make(chan func(), 64)})
@@ -173,7 +173,7 @@ func TestSkipLiveFeedFilteringAndLiveTabUnaffected(t *testing.T) {
 	}
 }
 
-// Clicking "跳过直播" on a live room's bottom bar in a mixed feed immediately
+// Clicking "Skip live streams" on a live room's bottom bar in a mixed feed immediately
 // skips to the next non-live video, closes live chat & comment sheet, shows the
 // guidance toast, and never renders on a dedicated liveOnly page.
 func TestSkipLiveBarChipAndImmediateSkip(t *testing.T) {
@@ -185,7 +185,7 @@ func TestSkipLiveBarChipAndImmediateSkip(t *testing.T) {
 	ready(t, feed.list[0])
 	ready(t, feed.list[1])
 
-	liveTab := stub("直播", 1)
+	liveTab := stub("Live", 1)
 	liveTab.grid = true
 	liveTab.playing = true
 	liveTab.liveOnly = true
@@ -202,11 +202,11 @@ func TestSkipLiveBarChipAndImmediateSkip(t *testing.T) {
 
 	tt := newTester(a)
 	tt.Frame()
-	if !tt.HasText("跳过直播") {
+	if !tt.HasText("Skip live streams") {
 		t.Fatalf("mixed-feed live room bar missing 跳过直播 chip: %q", tt.Texts())
 	}
 
-	if err := tt.Click("跳过直播"); err != nil {
+	if err := tt.Click("Skip live streams"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -225,7 +225,7 @@ func TestSkipLiveBarChipAndImmediateSkip(t *testing.T) {
 	if !tt.HasText("下一条普通视频") {
 		t.Fatalf("next non-live video not shown after skip: %q", tt.Texts())
 	}
-	if !tt.HasText("已开启跳过直播，可在「设置 → 播放」关闭") {
+	if !tt.HasText("Skip live is on. You can turn it off in \"Settings → Playback\"") {
 		t.Fatalf("expected skip-live toast, got texts: %q", tt.Texts())
 	}
 	flushTestSettings(t, a)
@@ -234,12 +234,12 @@ func TestSkipLiveBarChipAndImmediateSkip(t *testing.T) {
 		t.Fatalf("clicking 跳过直播 did not persist skipLive: %s, err=%v", b, err)
 	}
 
-	// Dedicated live tab (liveOnly=true) must NOT show the "跳过直播" chip,
+	// Dedicated live tab (liveOnly=true) must NOT show the "Skip live streams" chip,
 	// even when skipLive is off.
 	a.setSkipLive(false)
 	a.pages = []*page{liveTab}
 	tt.Frame()
-	if _, ok := tt.Find("跳过直播"); ok {
+	if _, ok := tt.Find("Skip live streams"); ok {
 		t.Fatalf("liveOnly page must not show 跳过直播 chip: %q", tt.Texts())
 	}
 }
@@ -287,7 +287,7 @@ func TestSkipLiveLastItemFetchesNextBatch(t *testing.T) {
 	feed := &page{
 		title: "推荐",
 		list: []*slot{
-			{v: testLiveVideo("only-live", "主播"), loading: true},
+			{v: testLiveVideo("only-live", "Streamer"), loading: true},
 		},
 		next: func() ([]dy.Video, error) {
 			return <-nextBatch, nil
@@ -323,7 +323,7 @@ func TestSkipLiveAllLiveBatchesStopWithMessage(t *testing.T) {
 		title: "推荐",
 		next: func() ([]dy.Video, error) {
 			n := fetches.Add(1)
-			return []dy.Video{testLiveVideo(fmt.Sprintf("live-%d", n), "主播")}, nil
+			return []dy.Video{testLiveVideo(fmt.Sprintf("live-%d", n), "Streamer")}, nil
 		},
 	}
 	a := withRoots(&app{pages: []*page{feed}, posted: make(chan func(), 16)})
@@ -333,7 +333,7 @@ func TestSkipLiveAllLiveBatchesStopWithMessage(t *testing.T) {
 	if got := fetches.Load(); got != maxEmptySkipBatches {
 		t.Fatalf("fetched %d batches, want %d", got, maxEmptySkipBatches)
 	}
-	if !strings.Contains(feed.msg, "直播") || len(feed.list) != 0 {
+	if !strings.Contains(feed.msg, "Live") || len(feed.list) != 0 {
 		t.Fatalf("msg=%q len=%d, want a 直播 message and no items", feed.msg, len(feed.list))
 	}
 	a.more(feed)
@@ -359,11 +359,11 @@ func TestSkipAdsInRecommend(t *testing.T) {
 		t.Fatal("skipAds on by default")
 	}
 	tt := newTester(a)
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("跳过广告带货开关"); err != nil {
+	if err := tt.Click("Skip ads and product promotions toggle"); err != nil {
 		t.Fatalf("%v: %q", err, tt.Texts())
 	}
 	tt.Frame()
@@ -383,7 +383,7 @@ func TestSkipAdsInRecommend(t *testing.T) {
 		}
 		return nil, nil
 	}}
-	author := &page{title: "作者", authorID: "u1", next: func() ([]dy.Video, error) { return []dy.Video{ad("ad-author")}, nil }}
+	author := &page{title: "Author", authorID: "u1", next: func() ([]dy.Video, error) { return []dy.Video{ad("ad-author")}, nil }}
 	b := withRoots(&app{pages: []*page{feed}, posted: make(chan func(), 32), skipAds: true})
 	b.more(feed)
 	waitPosted(t, b, func() bool { return len(feed.list) == 1 })

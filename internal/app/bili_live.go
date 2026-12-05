@@ -231,7 +231,7 @@ func (a *app) biliOpenLive(room bili.LiveRoom) {
 	}
 	p := &biliPage{
 		kind:  biliPageLive,
-		title: biliFirstNonEmpty(room.Title, fmt.Sprintf("直播间 %d", room.RoomID)),
+		title: biliFirstNonEmpty(room.Title, fmt.Sprintf("Live room %d", room.RoomID)),
 		live:  room,
 	}
 	if top := b.top(); top != nil && top.kind == biliPageLive {
@@ -521,7 +521,7 @@ func (a *app) biliHandleLiveEvent(lp *biliLivePlayer, ev bili.LiveEvent) {
 }
 
 func (a *app) biliSendLiveChat(lp *biliLivePlayer) {
-	if !a.biliRequireLogin("登录后可发送直播弹幕") || lp == nil || lp.chatSending {
+	if !a.biliRequireLogin("Log in to send live danmaku") || lp == nil || lp.chatSending {
 		return
 	}
 	text := strings.TrimSpace(lp.chatDraft)
@@ -548,7 +548,7 @@ func (a *app) biliSendLiveChat(lp *biliLivePlayer) {
 			lp.chatDraft = ""
 			a.biliHandleLiveEvent(lp, bili.LiveEvent{
 				Kind:  bili.LiveEventDanmaku,
-				User:  biliFirstNonEmpty(b.account.Name, "我"),
+				User:  biliFirstNonEmpty(b.account.Name, "Me"),
 				Text:  text,
 				Color: 0xFFFFFF,
 			})
@@ -590,20 +590,20 @@ func (a *app) biliLiveLobbyView(c *ui.Context, b *biliApp) {
 	winW, _ := c.Size()
 	inset := biliPageInset(winW)
 	ui.Row(c.Key("bili-live-bar")).Height(48).Padding(4, inset+barGutter, 4, inset).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "bilibili 直播").FontSize(17).FontWeight(700).TextColor(pal.strong)
-		ui.Text(c, "原生 HLS 直播流与实时弹幕互动").FontSize(12.5).TextColor(pal.faint).Grow(1).SingleLine()
+		ui.Text(c, "bilibili live").FontSize(17).FontWeight(700).TextColor(pal.strong)
+		ui.Text(c, "Native HLS live stream with real-time danmaku interaction").FontSize(12.5).TextColor(pal.faint).Grow(1).SingleLine()
 		rb := ui.ButtonBase(c.Key("bili-live-refresh")).Height(30).PaddingX(12).Gap(5).Radius(6).
-			AlignItems(ui.Center).FocusRing(false).Label("换一换")
+			AlignItems(ui.Center).FocusRing(false).Label("Shuffle")
 		rb.Background(onOff(rb.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder)
 		rb.Children(func() {
 			spinningRefresh(c, rb, iconRefresh, 13).TextColor(onOff(rb.Hovered(), pal.accent, pal.text))
-			ui.Text(c, "换一换").FontSize(12.5).FontWeight(500).TextColor(onOff(rb.Hovered(), pal.accent, pal.text)).SingleLine()
+			ui.Text(c, "Shuffle").FontSize(12.5).FontWeight(500).TextColor(onOff(rb.Hovered(), pal.accent, pal.text)).SingleLine()
 		})
 		if rb.Clicked() {
 			a.biliLoadLiveLobby(true)
 		}
 	})
-	a.biliLiveRoomGrid(c, b, "live-lobby", l, "暂无正在直播的房间", func() {
+	a.biliLiveRoomGrid(c, b, "live-lobby", l, "No live rooms right now", func() {
 		a.biliLoadLiveLobby(false)
 	}, func() {
 		a.biliLoadLiveLobby(len(l.items) == 0)
@@ -644,11 +644,11 @@ func (a *app) biliLiveRoomGrid(c *ui.Context, b *biliApp, key string, l *biliLiv
 				txt := ""
 				switch {
 				case l.loading:
-					txt = "载入直播间中…"
+					txt = "Loading live room…"
 				case l.loaded && len(l.items) == 0:
 					txt = emptyText
 				case l.loaded && !l.hasMore:
-					txt = "没有更多直播间了"
+					txt = "No more live rooms"
 				}
 				if txt != "" {
 					ui.Text(c, txt).FontSize(12.5).TextColor(pal.faint)
@@ -693,7 +693,7 @@ func (a *app) biliLiveCard(c *ui.Context, b *biliApp, r bili.LiveRoom) ui.Elemen
 						ui.Spacer(c)
 					}
 					if r.Online > 0 {
-						ui.Text(c, "人气 "+biliCount(r.Online)).FontSize(11).FontWeight(600).TextColor(white).SingleLine()
+						ui.Text(c, "Popularity "+biliCount(r.Online)).FontSize(11).FontWeight(600).TextColor(white).SingleLine()
 					}
 				})
 			})
@@ -764,7 +764,7 @@ func (a *app) biliLiveFollowButton(c *ui.Context, b *biliApp, lp *biliLivePlayer
 	if lp.room.UID <= 0 {
 		return
 	}
-	lbl := onOff(lp.following, "已关注", "+ 关注")
+	lbl := onOff(lp.following, "Following", "+ Follow")
 	fb := ui.ButtonBase(c.Key("blive-follow")).Height(30).PaddingX(14).Radius(6).Center().FocusRing(false).Disabled(lp.followBusy).Label(lbl)
 	if lp.following {
 		fb.Background(onOff(fb.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.hairline)
@@ -775,7 +775,7 @@ func (a *app) biliLiveFollowButton(c *ui.Context, b *biliApp, lp *biliLivePlayer
 		ui.Text(c, lbl).FontSize(12.5).FontWeight(600).TextColor(onOff(lp.following, pal.muted, white)).SingleLine()
 	})
 	if fb.Clicked() {
-		if a.biliRequireLogin("请先扫码登录 B 站账号") {
+		if a.biliRequireLogin("Please scan to log in to your Bilibili account first") {
 			target := !lp.following
 			lp.followBusy = true
 			uid, svc := lp.room.UID, b.svc
@@ -802,7 +802,7 @@ func (a *app) biliLiveFollowButton(c *ui.Context, b *biliApp, lp *biliLivePlayer
 func (a *app) biliLiveHeaderBar(c *ui.Context, b *biliApp, lp *biliLivePlayer) {
 	ui.Row(c.Key("bili-live-head-bar")).Padding(12, 16).Gap(12).Radius(8, 8, 0, 0).AlignItems(ui.Center).
 		Background(pal.raised).Border(1, pal.cardBorder).Children(func() {
-		avBtn := ui.ButtonBase(c.Key("blive-head-avatar")).FocusRing(false).Label(biliFirstNonEmpty(lp.room.UName, "主播"))
+		avBtn := ui.ButtonBase(c.Key("blive-head-avatar")).FocusRing(false).Label(biliFirstNonEmpty(lp.room.UName, "Streamer"))
 		avBtn.Children(func() {
 			a.biliAvatar(c, b, lp.room.Face, lp.room.UName, 44)
 		})
@@ -814,15 +814,15 @@ func (a *app) biliLiveHeaderBar(c *ui.Context, b *biliApp, lp *biliLivePlayer) {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Row(c).Height(20).PaddingX(7).Gap(4).Radius(4).AlignItems(ui.Center).Background(pal.accent).Children(func() {
 					ui.Box(c).Size(5, 5).Radius(3).Background(white)
-					ui.Text(c, "直播中").FontSize(10.5).FontWeight(700).TextColor(white).SingleLine()
+					ui.Text(c, "Live").FontSize(10.5).FontWeight(700).TextColor(white).SingleLine()
 				})
-				ui.Text(c, biliFirstNonEmpty(lp.room.Title, fmt.Sprintf("直播间 %d", lp.room.RoomID))).FontSize(16.5).FontWeight(700).
+				ui.Text(c, biliFirstNonEmpty(lp.room.Title, fmt.Sprintf("Live room %d", lp.room.RoomID))).FontSize(16.5).FontWeight(700).
 					TextColor(pal.strong).SingleLine().Grow(1).Shrink(1).MinWidth(0)
 			})
 			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-				upBtn := ui.ButtonBase(c.Key("blive-open-space")).Row().Gap(4).AlignItems(ui.Center).FocusRing(false).Label(biliFirstNonEmpty(lp.room.UName, "主播"))
+				upBtn := ui.ButtonBase(c.Key("blive-open-space")).Row().Gap(4).AlignItems(ui.Center).FocusRing(false).Label(biliFirstNonEmpty(lp.room.UName, "Streamer"))
 				upBtn.Children(func() {
-					ui.Text(c, biliFirstNonEmpty(lp.room.UName, fmt.Sprintf("房间 %d", lp.room.RoomID))).FontSize(12.5).FontWeight(500).
+					ui.Text(c, biliFirstNonEmpty(lp.room.UName, fmt.Sprintf("Room %d", lp.room.RoomID))).FontSize(12.5).FontWeight(500).
 						TextColor(onOff(upBtn.Hovered(), pal.accent, pal.text)).SingleLine()
 				})
 				if upBtn.Clicked() && lp.room.UID > 0 {
@@ -833,15 +833,15 @@ func (a *app) biliLiveHeaderBar(c *ui.Context, b *biliApp, lp *biliLivePlayer) {
 						ui.Text(c, lp.room.AreaName).FontSize(11).TextColor(pal.muted).SingleLine()
 					})
 				}
-				ui.Text(c, "人气 "+biliCount(lp.room.Online)).FontSize(12).TextColor(pal.faint).SingleLine()
+				ui.Text(c, "Popularity "+biliCount(lp.room.Online)).FontSize(12).TextColor(pal.faint).SingleLine()
 			})
 		})
 
 		a.biliLiveFollowButton(c, b, lp)
 		if !lp.drawerOpen {
-			sb := ui.ButtonBase(c.Key("blive-open-chat")).Height(30).PaddingX(10).Radius(6).Center().FocusRing(false).Label("展开互动")
+			sb := ui.ButtonBase(c.Key("blive-open-chat")).Height(30).PaddingX(10).Radius(6).Center().FocusRing(false).Label("Expand interaction")
 			sb.Background(onOff(sb.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder).Children(func() {
-				ui.Text(c, "展开互动").FontSize(12).FontWeight(500).TextColor(pal.text).SingleLine()
+				ui.Text(c, "Expand interaction").FontSize(12).FontWeight(500).TextColor(pal.text).SingleLine()
 			})
 			if sb.Clicked() {
 				lp.drawerOpen = true
@@ -928,7 +928,7 @@ func (a *app) biliLiveStage(c *ui.Context, b *biliApp, lp *biliLivePlayer, attac
 		} else if lp.loading {
 			ui.Column(c.Key("bili-live-loading")).Absolute().Top(0).Left(0).Right(0).Bottom(0).Center().PassThrough().Children(func() {
 				ui.Row(c).Padding(10, 16).Radius(10).Background(ui.RGBA(0, 0, 0, 0.62)).PassThrough().Children(func() {
-					ui.Text(c, "正在连接 B 站直播流…").FontSize(13).TextColor(white).PassThrough()
+					ui.Text(c, "Connecting to Bilibili live stream…").FontSize(13).TextColor(white).PassThrough()
 				})
 			})
 		}
@@ -952,7 +952,7 @@ func (a *app) biliLiveStage(c *ui.Context, b *biliApp, lp *biliLivePlayer, attac
 			topHUD.Children(func() {
 				ui.Row(c).Height(22).PaddingX(7).Gap(5).Radius(11).AlignItems(ui.Center).Background(pal.accent).Children(func() {
 					ui.Box(c).Size(6, 6).Radius(3).Background(white)
-					ui.Text(c, "直播中").FontSize(11).FontWeight(700).TextColor(white).SingleLine()
+					ui.Text(c, "Live").FontSize(11).FontWeight(700).TextColor(white).SingleLine()
 				})
 				ui.Text(c, lp.room.Title).FontSize(15).FontWeight(700).TextColor(white).SingleLine().Shrink(1).MinWidth(0)
 				if lp.room.AreaName != "" {
@@ -973,13 +973,13 @@ func (a *app) biliLiveStage(c *ui.Context, b *biliApp, lp *biliLivePlayer, attac
 				biliLiveBarDrawer: 63, biliLiveBarDanmaku: 38, biliLiveBarQuality: 82, biliLiveBarSubtitle: 49, biliLiveBarReload: 37, biliLiveBarDanmakuSet: 36, biliLiveBarClear: 75,
 			})
 			bar.Children(func() {
-				if iconButton(c.Key("blive-toggle"), onOff(lp.paused, iconPlay, iconPause), 16, white, onOff(lp.paused, "继续", "暂停")).Clicked() {
+				if iconButton(c.Key("blive-toggle"), onOff(lp.paused, iconPlay, iconPause), 16, white, onOff(lp.paused, "Resume", "Pause")).Clicked() {
 					a.biliToggleLivePlay()
 				}
-				if show[biliLiveBarReload] && refreshIconButton(c.Key("blive-reload"), 15, white, "刷新直播流").Clicked() {
+				if show[biliLiveBarReload] && refreshIconButton(c.Key("blive-reload"), 15, white, "Refresh live stream").Clicked() {
 					a.biliLoadLiveStream(lp)
 				}
-				if show[biliLiveBarDanmaku] && chip(c.Key("blive-dm"), "弹", !a.dmOff).Clicked() {
+				if show[biliLiveBarDanmaku] && chip(c.Key("blive-dm"), "D", !a.dmOff).Clicked() {
 					a.dmOff = !a.dmOff
 				}
 				if show[biliLiveBarDanmakuSet] {
@@ -988,14 +988,14 @@ func (a *app) biliLiveStage(c *ui.Context, b *biliApp, lp *biliLivePlayer, attac
 					})
 				}
 				ui.Box(c).Grow(1)
-				if show[biliLiveBarClear] && toggleChip(c.Key("blive-clear"), "清屏", a.clear).Clicked() {
+				if show[biliLiveBarClear] && toggleChip(c.Key("blive-clear"), "Clear screen", a.clear).Clicked() {
 					a.clear = !a.clear
 				}
 				if show[biliLiveBarSubtitle] {
 					a.biliLiveSubtitleMenu(c, lp)
 				}
 				if show[biliLiveBarQuality] { // Live quality selector
-					qLabel := biliFirstNonEmpty(lp.pb.QualityLabel, "画质")
+					qLabel := biliFirstNonEmpty(lp.pb.QualityLabel, "Quality")
 					qBtn := chip(c.Key("blive-q"), qLabel, lp.pb.Quality > 0)
 					if qBtn.Clicked() {
 						lp.qualityOpen = !lp.qualityOpen
@@ -1008,7 +1008,7 @@ func (a *app) biliLiveStage(c *ui.Context, b *biliApp, lp *biliLivePlayer, attac
 							if choice(c, opt.Label, opt.QN == lp.pb.Quality).Clicked() {
 								lp.qualityOpen = false
 								lp.wantQN = opt.QN
-								a.toast = "直播清晰度：" + opt.Label
+								a.toast = "Live quality: " + opt.Label
 								a.biliLoadLiveStream(lp)
 							}
 						}
@@ -1017,14 +1017,14 @@ func (a *app) biliLiveStage(c *ui.Context, b *biliApp, lp *biliLivePlayer, attac
 				// Volume slider popover (consistent with VOD player)
 				a.biliLiveVolumeButton(c, lp)
 				a.fitButton(c, "blive-fit", fit)
-				if iconButton(c.Key("blive-theater"), onOff(a.theater && !a.fullScreen(), iconUnfill, iconFillWindow), 16, white, "网页全屏").Clicked() {
+				if iconButton(c.Key("blive-theater"), onOff(a.theater && !a.fullScreen(), iconUnfill, iconFillWindow), 16, white, "Web fullscreen").Clicked() {
 					a.toggleTheater()
 				}
 				full := a.fullScreen()
-				if iconButton(c.Key("blive-full"), onOff(full, iconShrink, iconExpand), 16, white, "全屏").Clicked() {
+				if iconButton(c.Key("blive-full"), onOff(full, iconShrink, iconExpand), 16, white, "Fullscreen").Clicked() {
 					a.toggleFullScreen()
 				}
-				if show[biliLiveBarDrawer] && chip(c.Key("blive-drawer-toggle"), onOff(lp.drawerOpen, "收起栏", "展开栏"), lp.drawerOpen).Label("切换侧栏").Clicked() {
+				if show[biliLiveBarDrawer] && chip(c.Key("blive-drawer-toggle"), onOff(lp.drawerOpen, "Collapse panel", "Expand panel"), lp.drawerOpen).Label("Toggle sidebar").Clicked() {
 					lp.drawerOpen = !lp.drawerOpen
 				}
 				a.rotateVideoButton(c, rotationLiveBottom)
@@ -1065,9 +1065,9 @@ func (lp *biliLivePlayer) aiSubSource() aisub.StreamSource {
 }
 
 func (a *app) biliLiveSubtitleMenu(c *ui.Context, lp *biliLivePlayer) {
-	label := onOff(a.aiSub.on, "AI 字幕", "字幕")
+	label := onOff(a.aiSub.on, "AI subtitles", "Subtitles")
 	btn := chip(c.Key("blive-subtitle"), label, a.aiSub.on)
-	btn.Label("字幕：" + label)
+	btn.Label("Subtitles: " + label)
 	if btn.Clicked() {
 		lp.subtitleOpen = !lp.subtitleOpen
 		if lp.subtitleOpen {
@@ -1076,7 +1076,7 @@ func (a *app) biliLiveSubtitleMenu(c *ui.Context, lp *biliLivePlayer) {
 	}
 	key := lp.aiSubKey()
 	barMenu(c, "blive-subtitle-menu", btn, &lp.subtitleOpen, 184, func() {
-		if choice(c, "关闭字幕", !a.aiSub.on).Clicked() {
+		if choice(c, "Turn off subtitles", !a.aiSub.on).Clicked() {
 			lp.subtitleOpen = false
 			a.setAISubEnabled(false, key)
 		}
@@ -1107,7 +1107,7 @@ func (a *app) biliLiveVolumeButton(c *ui.Context, lp *biliLivePlayer) {
 	if a.muted || a.volume == 0 {
 		icon = iconMuted
 	}
-	btn := iconButton(c.Key("blive-volume"), icon, 17, white, "音量")
+	btn := iconButton(c.Key("blive-volume"), icon, 17, white, "Volume")
 	if btn.Clicked() {
 		lp.volumeOpen = !lp.volumeOpen
 		if lp.volumeOpen {
@@ -1122,7 +1122,7 @@ func (a *app) biliLiveVolumeButton(c *ui.Context, lp *biliLivePlayer) {
 			v = 0
 		}
 		sl := ui.SliderBase(c.Key("blive-volume-slider"), &v, 0, 1).Vertical().Size(knob+12, 110).PaddingY(knob / 2).Step(0.01).
-			AlignSelf(ui.Center).FocusRing(false).Label("音量大小")
+			AlignSelf(ui.Center).FocusRing(false).Label("Volume level")
 		if sl.Changed() {
 			a.setVolume(v, false)
 			lp.applyVolume(a.loudness(), a.muted)
@@ -1136,7 +1136,7 @@ func (a *app) biliLiveVolumeButton(c *ui.Context, lp *biliLivePlayer) {
 			p.Fill(ui.Rect{X: x, Y: y, W: track, H: foot - y + track/2}, accent, track/2)
 			p.Fill(ui.Rect{X: r.X + (r.W-knob)/2, Y: y - knob/2, W: knob, H: knob}, white, knob/2)
 		})
-		m := iconButton(c.Key("blive-mute"), onOff(a.muted, iconMuted, iconVolume), 15, vid.text, onOff(a.muted, "取消静音", "静音")).AlignSelf(ui.Center)
+		m := iconButton(c.Key("blive-mute"), onOff(a.muted, iconMuted, iconVolume), 15, vid.text, onOff(a.muted, "Unmute", "Mute")).AlignSelf(ui.Center)
 		if m.Clicked() {
 			if a.volume == 0 {
 				a.volume = 0.5
@@ -1153,14 +1153,14 @@ func (a *app) biliLiveDrawer(c *ui.Context, b *biliApp, lp *biliLivePlayer, show
 		if showAnchor {
 			ui.Row(c.Key("bili-live-head")).Padding(12, 14).Gap(10).AlignItems(ui.Center).Children(func() {
 				upBtn := ui.ButtonBase(c.Key("blive-open-space")).Row().Grow(1).Shrink(1).MinWidth(0).Gap(10).
-					AlignItems(ui.Center).Justify(ui.Start).FocusRing(false).Label(biliFirstNonEmpty(lp.room.UName, "主播"))
+					AlignItems(ui.Center).Justify(ui.Start).FocusRing(false).Label(biliFirstNonEmpty(lp.room.UName, "Streamer"))
 				upBtn.Children(func() {
 					a.biliAvatar(c, b, lp.room.Face, lp.room.UName, 34)
 					ui.Column(c).Gap(2).Grow(1).Shrink(1).MinWidth(0).Children(func() {
-						ui.Text(c, biliFirstNonEmpty(lp.room.UName, fmt.Sprintf("房间 %d", lp.room.RoomID))).FontSize(13.5).FontWeight(700).TextColor(pal.strong).SingleLine()
-						meta := fmt.Sprintf("人气 %s", biliCount(lp.room.Online))
+						ui.Text(c, biliFirstNonEmpty(lp.room.UName, fmt.Sprintf("Room %d", lp.room.RoomID))).FontSize(13.5).FontWeight(700).TextColor(pal.strong).SingleLine()
+						meta := fmt.Sprintf("Popularity %s", biliCount(lp.room.Online))
 						if lp.wsOnline {
-							meta += " · 弹幕已连接"
+							meta += " · Danmaku connected"
 						}
 						ui.Text(c, meta).FontSize(11).TextColor(pal.faint).SingleLine()
 					})
@@ -1172,17 +1172,17 @@ func (a *app) biliLiveDrawer(c *ui.Context, b *biliApp, lp *biliLivePlayer, show
 			})
 		} else {
 			ui.Row(c.Key("bili-live-chat-head")).Height(44).PaddingX(14).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, "直播互动").FontSize(14).FontWeight(700).TextColor(pal.strong).SingleLine()
+				ui.Text(c, "Live interaction").FontSize(14).FontWeight(700).TextColor(pal.strong).SingleLine()
 				dotColor := pal.faint
-				statusText := "连接中…"
+				statusText := "Connecting…"
 				if lp.wsOnline {
 					dotColor = ui.Hex("#59ca73")
-					statusText = "弹幕已连接"
+					statusText = "Danmaku connected"
 				}
 				ui.Box(c).Size(6, 6).Radius(3).Background(dotColor)
 				ui.Text(c, statusText).FontSize(11.5).TextColor(pal.faint).SingleLine()
 				ui.Spacer(c)
-				if iconButton(c.Key("blive-drawer-close"), iconClose, 14, pal.muted, "收起互动栏").Clicked() {
+				if iconButton(c.Key("blive-drawer-close"), iconClose, 14, pal.muted, "Collapse interaction panel").Clicked() {
 					lp.drawerOpen = false
 				}
 			})
@@ -1192,7 +1192,7 @@ func (a *app) biliLiveDrawer(c *ui.Context, b *biliApp, lp *biliLivePlayer, show
 		// Live chat list
 		if len(lp.messages) == 0 {
 			ui.Column(c).Grow(1).Center().Padding(20).Children(func() {
-				ui.Text(c, onOff(lp.wsOnline, "等待直播间实时弹幕…", "正在连接直播弹幕服务器…")).FontSize(12.5).TextColor(pal.faint)
+				ui.Text(c, onOff(lp.wsOnline, "Waiting for live danmaku from the room…", "Connecting to live danmaku server…")).FontSize(12.5).TextColor(pal.faint)
 			})
 		} else {
 			lp.chatList.FollowEnd = true
@@ -1212,14 +1212,14 @@ func (a *app) biliLiveDrawer(c *ui.Context, b *biliApp, lp *biliLivePlayer, show
 						})
 					case bili.LiveEventGift:
 						ui.Row(c).Padding(5, 8).Radius(6).Background(pal.accent.Alpha(0.12)).Children(func() {
-							ui.Text(c, fmt.Sprintf("%s 投喂了 %s ×%d", m.user, m.giftName, m.giftNum)).FontSize(12).FontWeight(600).TextColor(pal.accent).MaxLines(2)
+							ui.Text(c, fmt.Sprintf("%s gifted %s ×%d", m.user, m.giftName, m.giftNum)).FontSize(12).FontWeight(600).TextColor(pal.accent).MaxLines(2)
 						})
 					case bili.LiveEventStatus, bili.LiveEventInteract:
 						ui.Text(c, strings.TrimSpace(m.user+" "+m.text)).FontSize(11.5).TextColor(pal.faint).MaxLines(2)
 					default:
 						line := m.text
 						if m.user != "" {
-							line = m.user + "：" + m.text
+							line = m.user + ": " + m.text
 						}
 						ui.Text(c, line).FontSize(12.5).TextColor(pal.text).MaxLines(4)
 					}
@@ -1233,21 +1233,21 @@ func (a *app) biliLiveDrawer(c *ui.Context, b *biliApp, lp *biliLivePlayer, show
 		ui.Row(c.Key("bili-live-composer")).Padding(10, 12).Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Row(c).Grow(1).MinWidth(0).Height(34).Radius(6).Clip().Background(pal.searchTint).Border(1, pal.searchBorder).AlignItems(ui.Center).Children(func() {
 				in := ui.TextInputBase(c.Key("bili-live-input"), &lp.chatDraft).Bind(&lp.chatBox).Grow(1).MinWidth(0).
-					Padding(0, 8, 0, 10).Placeholder("发一条直播弹幕…").FontSize(12.5).Label("直播弹幕输入框")
+					Padding(0, 8, 0, 10).Placeholder("Send a live danmaku…").FontSize(12.5).Label("Live danmaku input")
 				if in.Submitted() {
 					a.biliSendLiveChat(lp)
 				}
 			})
 			disabled := lp.chatSending || strings.TrimSpace(lp.chatDraft) == ""
 			sendBtn := ui.ButtonBase(c.Key("bili-live-send")).Height(34).PaddingX(14).Radius(6).Center().
-				FocusRing(false).Disabled(disabled).Label("发送")
+				FocusRing(false).Disabled(disabled).Label("Send")
 			if disabled {
 				sendBtn.Background(pal.accent.Alpha(0.45))
 			} else {
 				sendBtn.Background(onOff(sendBtn.Hovered(), pal.accent.Alpha(0.88), pal.accent))
 			}
 			sendBtn.Children(func() {
-				ui.Text(c, onOff(lp.chatSending, "…", "发送")).FontSize(12.5).FontWeight(600).TextColor(white).SingleLine()
+				ui.Text(c, onOff(lp.chatSending, "…", "Send")).FontSize(12.5).FontWeight(600).TextColor(white).SingleLine()
 			})
 			if sendBtn.Clicked() {
 				a.biliSendLiveChat(lp)

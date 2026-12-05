@@ -23,7 +23,7 @@ func TestHubBiliProgressThrottleAndFinish(t *testing.T) {
 			BVID:     "BV1sync12345",
 			CID:      202,
 			Title:    "B站进度同步测试",
-			Owner:    bili.Author{Name: "UP主"},
+			Owner:    bili.Author{Name: "Uploader"},
 			Duration: dur,
 		},
 		pl: players{vp: vp},
@@ -68,7 +68,7 @@ func TestHubBiliProgressThrottleAndFinish(t *testing.T) {
 	if it.Duration != dur || it.Progress != dur {
 		t.Fatalf("finished item duration=%v progress=%v, want both %v", it.Duration, it.Progress, dur)
 	}
-	if txt := hubProgressText(it); txt != "已看完" {
+	if txt := hubProgressText(it); txt != "Watched" {
 		t.Fatalf("hubProgressText = %q, want 已看完", txt)
 	}
 }
@@ -107,7 +107,7 @@ func TestHubYouTubeCheckpointLiveSeekAndFinish(t *testing.T) {
 	if !items[0].Live || items[0].Progress != 0 || items[0].Duration != 0 {
 		t.Fatalf("live item leaked VOD progress: %+v", items[0])
 	}
-	if txt := hubProgressText(items[0]); txt != "直播" {
+	if txt := hubProgressText(items[0]); txt != "Live" {
 		t.Fatalf("live hubProgressText = %q, want 直播", txt)
 	}
 
@@ -187,7 +187,7 @@ func TestHubYouTubeCheckpointLiveSeekAndFinish(t *testing.T) {
 	if vodItem.Progress != dur || vodItem.Duration != dur {
 		t.Fatalf("finished vod item progress=%v dur=%v, want both %v", vodItem.Progress, vodItem.Duration, dur)
 	}
-	if txt := hubProgressText(vodItem); txt != "已看完" {
+	if txt := hubProgressText(vodItem); txt != "Watched" {
 		t.Fatalf("finished vod hubProgressText = %q, want 已看完", txt)
 	}
 }
@@ -246,7 +246,7 @@ func TestHubHongguoRecordsDuration(t *testing.T) {
 	if len(items) != 1 || items[0].Progress != dur || items[0].Duration != dur {
 		t.Fatalf("finished hongguo hub item = %+v, want progress=dur=%v", items, dur)
 	}
-	if txt := hubProgressText(items[0]); txt != "已看完" {
+	if txt := hubProgressText(items[0]); txt != "Watched" {
 		t.Fatalf("finished hongguo hubProgressText = %q, want 已看完", txt)
 	}
 	if err := h.hist.Flush(); err != nil {

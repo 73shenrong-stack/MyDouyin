@@ -43,7 +43,7 @@ func TestChatDecode(t *testing.T) {
 		{Mine: true, Tip: true, Text: "火花当天重燃 去聊天", Time: time.UnixMilli(1500)},
 		{Text: "你好", Time: time.UnixMilli(2000)},
 		{Mine: true, Text: "在的", Time: time.UnixMilli(3000)},
-		{Text: "[分享或卡片，请在抖音里查看]", Time: time.UnixMilli(4000)},
+		{Text: "[Share or card; view it in Douyin]", Time: time.UnixMilli(4000)},
 		{Text: "[视频] 猫", Share: Share{ID: "7097473243912621351", Title: "猫", Cover: "https://p/c.jpg"}, Time: time.UnixMilli(5000)},
 		{Mine: true, Text: "[视频]", Share: Share{ID: "7097473243912621352"}, Time: time.UnixMilli(6000)},
 		{Mine: true, Text: "[评论] 说得好", Share: Share{ID: "7097473243912621353", Comment: "说得好", Commenter: "某人"}, Time: time.UnixMilli(7000)},
@@ -253,7 +253,7 @@ func TestChatNamesLongInbox(t *testing.T) {
 	var chats []Chat
 	for i := range 90 {
 		id := fmt.Sprint("peer", i)
-		names[id] = fmt.Sprint("朋友", i)
+		names[id] = fmt.Sprint("Friends", i)
 		chats = append(chats, Chat{Peer: User{ID: id}})
 	}
 	names["member"] = "群友"
@@ -308,7 +308,7 @@ func TestShareFriendsListsAsDouyinPanel(t *testing.T) {
 			{"sec_uid":"mutual","nickname":"互关","follow_status":2},
 			{"sec_uid":"recent","nickname":"最近分享","follow_status":2},
 			{"sec_uid":"blocked","nickname":"拉黑","follow_status":2,"is_block":true},
-			{"sec_uid":"fan","nickname":"粉丝","follow_status":0}]}`
+			{"sec_uid":"fan","nickname":"Followers","follow_status":0}]}`
 	groups := map[uint64][]byte{
 		77: groupConv(77, "羽毛球群", "https://p/77", true, nil),
 		66: groupConv(66, "隐藏的群", "", true, nil),
@@ -316,7 +316,7 @@ func TestShareFriendsListsAsDouyinPanel(t *testing.T) {
 		99: groupConv(99, "封了的群", "", true, map[string]string{"a:s_banned": "1"}),
 		55: groupConv(55, "家人群", "https://p/55", true, map[string]string{"a:ab_avatar": "https://p/ab55"}),
 	}
-	c := fakeIMClient(t, spotlight, map[string]string{"recent": "最近分享", "close": "常聊", "hidden": "隐藏"}, groups)
+	c := fakeIMClient(t, spotlight, map[string]string{"recent": "最近分享", "close": "常聊", "hidden": "Hide"}, groups)
 	us, err := c.ShareFriends()
 	if err != nil {
 		t.Fatal(err)
@@ -325,7 +325,7 @@ func TestShareFriendsListsAsDouyinPanel(t *testing.T) {
 	for _, u := range us {
 		got = append(got, u.Name)
 	}
-	if want := []string{"最近分享", "羽毛球群", "常聊", "家人群", "互关", "店铺", "粉丝"}; !reflect.DeepEqual(got, want) {
+	if want := []string{"最近分享", "羽毛球群", "常聊", "家人群", "互关", "店铺", "Followers"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("share list %q, want %q", got, want)
 	}
 	if g := us[3]; g != (Sharee{ID: "55", Name: "家人群", Avatar: "https://p/ab55", Group: true}) || us[0].Group {

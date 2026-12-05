@@ -26,7 +26,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 	}
 	assertVisible := func(ctx, desc string) {
 		t.Helper()
-		if _, ok := tt.Find("进度"); !ok {
+		if _, ok := tt.Find("Progress"); !ok {
 			t.Fatalf("%s: controls bar should be visible", ctx)
 		}
 		if _, ok := tt.Find("@作者"); !ok {
@@ -35,7 +35,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 		if !tt.HasText(desc) {
 			t.Fatalf("%s: description %q should be visible", ctx, desc)
 		}
-		if _, ok := tt.Find("听抖音"); !ok {
+		if _, ok := tt.Find("Listen to Douyin"); !ok {
 			t.Fatalf("%s: rail should be visible", ctx)
 		}
 		if tt.Cursor() == ui.CursorNone {
@@ -44,7 +44,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 	}
 	assertHidden := func(ctx, desc string, wantCursorNone bool) {
 		t.Helper()
-		if _, ok := tt.Find("进度"); ok {
+		if _, ok := tt.Find("Progress"); ok {
 			t.Fatalf("%s: controls bar should be hidden", ctx)
 		}
 		if _, ok := tt.Find("@作者"); ok {
@@ -53,7 +53,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 		if tt.HasText(desc) {
 			t.Fatalf("%s: description %q should be hidden", ctx, desc)
 		}
-		if _, ok := tt.Find("听抖音"); ok {
+		if _, ok := tt.Find("Listen to Douyin"); ok {
 			t.Fatalf("%s: rail should be hidden", ctx)
 		}
 		if got := tt.Cursor(); wantCursorNone && got != ui.CursorNone {
@@ -65,7 +65,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 
 	// Initially on load: controls, caption, description, rail, and cursor are visible.
 	tt.Frame()
-	bar, ok := tt.Find("进度")
+	bar, ok := tt.Find("Progress")
 	if !ok {
 		t.Fatal("controls should show initially")
 	}
@@ -89,7 +89,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 	assertVisible("hovering controls bar", "第一条测试视频")
 
 	// Hovering over the right action rail keeps HUD visible past timeout.
-	railBtn, ok := tt.Find("听抖音")
+	railBtn, ok := tt.Find("Listen to Douyin")
 	if !ok {
 		t.Fatal("expected 听抖音 rail button")
 	}
@@ -107,7 +107,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 	assertVisible("hovering author button", "第一条测试视频")
 
 	// Opening the share panel pins HUD visible past timeout even with pointer over the video.
-	if err := tt.Click("分享"); err != nil {
+	if err := tt.Click("Share"); err != nil {
 		t.Fatalf("click 分享: %v", err)
 	}
 	tt.Frame()
@@ -147,7 +147,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 	tt.Move(videoX+10, videoY)
 	tt.Advance(250 * time.Millisecond)
 	tt.Frame()
-	if _, ok := tt.Find("进度"); !ok {
+	if _, ok := tt.Find("Progress"); !ok {
 		t.Fatal("清屏: moving pointer should reveal controls")
 	}
 	if tt.Cursor() == ui.CursorNone {
@@ -159,7 +159,7 @@ func TestControlsAutoHideAndHoverReveal(t *testing.T) {
 	if tt.HasText("第二条测试视频") {
 		t.Fatal("清屏: description should stay hidden")
 	}
-	if _, ok := tt.Find("听抖音"); ok {
+	if _, ok := tt.Find("Listen to Douyin"); ok {
 		t.Fatal("清屏: rail should stay hidden")
 	}
 	settle(controlsHideAfter + 300*time.Millisecond)
@@ -182,7 +182,7 @@ func TestControlsAutoHideSubtitleMenuPinned(t *testing.T) {
 	}
 
 	tt.Frame()
-	bar, ok := tt.Find("进度")
+	bar, ok := tt.Find("Progress")
 	if !ok {
 		t.Fatal("controls should show initially")
 	}
@@ -191,7 +191,7 @@ func TestControlsAutoHideSubtitleMenuPinned(t *testing.T) {
 	a.subtitleOpen = true
 	tt.Move(videoX, videoY)
 	settle(controlsHideAfter + 500*time.Millisecond)
-	if _, ok := tt.Find("进度"); !ok {
+	if _, ok := tt.Find("Progress"); !ok {
 		t.Fatal("subtitle menu open: controls bar should stay visible past timeout")
 	}
 	if tt.Cursor() == ui.CursorNone {
@@ -200,7 +200,7 @@ func TestControlsAutoHideSubtitleMenuPinned(t *testing.T) {
 
 	a.subtitleOpen = false
 	settle(controlsHideAfter + 300*time.Millisecond)
-	if _, ok := tt.Find("进度"); ok {
+	if _, ok := tt.Find("Progress"); ok {
 		t.Fatal("subtitle menu closed: controls bar should auto-hide")
 	}
 }
@@ -223,7 +223,7 @@ func TestEscapeClosesStagePopovers(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			a := withRoots(&app{
-				pages:   []*page{stub("推荐", 1), stub("详情", 1)},
+				pages:   []*page{stub("推荐", 1), stub("Details", 1)},
 				theater: true,
 			})
 			tc.open(a)
@@ -252,17 +252,17 @@ func TestControlsStayWithImmersiveOff(t *testing.T) {
 	a := withRoots(&app{pages: []*page{p}})
 	a.loadSettings(file)
 	tt := newTester(a)
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("沉浸播放开关"); err != nil {
+	if err := tt.Click("Immersive playback toggle"); err != nil {
 		t.Fatalf("play settings missing 沉浸播放: %v", err)
 	}
 	a.settingsOpen = false
 	tt.Frame()
 
-	bar, ok := tt.Find("进度")
+	bar, ok := tt.Find("Progress")
 	if !ok {
 		t.Fatal("controls should show initially")
 	}
@@ -271,7 +271,7 @@ func TestControlsStayWithImmersiveOff(t *testing.T) {
 	tt.Frame()
 	tt.Advance(250 * time.Millisecond)
 	tt.Frame()
-	for _, name := range []string{"进度", "@作者", "听抖音"} {
+	for _, name := range []string{"Progress", "@作者", "Listen to Douyin"} {
 		if _, ok := tt.Find(name); !ok {
 			t.Fatalf("immersive off: %s should stay visible past the timeout", name)
 		}

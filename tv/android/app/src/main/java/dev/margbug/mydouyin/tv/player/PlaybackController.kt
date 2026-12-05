@@ -100,7 +100,7 @@ class PlaybackController(
             buffering = state == Player.STATE_BUFFERING
             if (state == Player.STATE_ENDED) fireEnded()
         }
-        override fun onPlayerError(e: PlaybackException) { error = "播放失败：${e.errorCodeName}" }
+        override fun onPlayerError(e: PlaybackException) { error = "Playback failed: ${e.errorCodeName}" }
         override fun onVideoSizeChanged(size: VideoSize) {
             if (size.width > 0 && size.height > 0) videoAspect = size.width * size.pixelWidthHeightRatio / size.height
         }

@@ -90,7 +90,7 @@ func sabrDownloadCheckpoint(f *os.File, init []byte, total int) (next int, end i
 		return 0, 0, err
 	}
 	if !bytes.Equal(prefix, init[:len(prefix)]) {
-		return 0, 0, errors.New("已有的下载片段和当前视频格式不一致")
+		return 0, 0, errors.New("Existing downloaded segments don't match the current video format")
 	}
 	if len(prefix) < len(init) {
 		return 0, 0, nil
@@ -108,7 +108,7 @@ func sabrDownloadCheckpoint(f *os.File, init []byte, total int) (next int, end i
 			}
 			boxSize := int64(binary.BigEndian.Uint32(header[:4]))
 			if string(header[4:]) != kind || boxSize < int64(len(header)) {
-				return 0, 0, errors.New("已有的下载片段损坏")
+				return 0, 0, errors.New("Existing downloaded segments are corrupted")
 			}
 			if boxSize > size-pos {
 				return next, end, nil

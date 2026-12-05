@@ -59,7 +59,7 @@ func TestCommentPictureClickOpensLightboxAndEscapeKeepsComments(t *testing.T) {
 		}
 	}
 	tt.Frame()
-	if err := tt.Click("查看评论图片"); err != nil {
+	if err := tt.Click("View comment image"); err != nil {
 		t.Fatalf("click comment pic: %v", err)
 	}
 	tt.Frame()
@@ -91,7 +91,7 @@ func TestCommentPictureClickOpensLightboxAndEscapeKeepsComments(t *testing.T) {
 		t.Fatal("origin image did not load")
 	}
 	tt.Frame()
-	canvas, ok := tt.Find("切换图片缩放")
+	canvas, ok := tt.Find("Toggle image zoom")
 	if !ok {
 		t.Fatal("picture canvas missing")
 	}
@@ -103,7 +103,7 @@ func TestCommentPictureClickOpensLightboxAndEscapeKeepsComments(t *testing.T) {
 	}
 	zoom := a.picViewer.zoom
 	colorAt := func() uint8 { return tt.Image().RGBAAt(int(x+12), int(y)).R }
-	canvas, _ = tt.Find("切换图片缩放")
+	canvas, _ = tt.Find("Toggle image zoom")
 	x, y = canvas.X+canvas.W/2, canvas.Y+canvas.H/2
 	before := colorAt()
 	tt.Press(x, y)
@@ -123,7 +123,7 @@ func TestCommentPictureClickOpensLightboxAndEscapeKeepsComments(t *testing.T) {
 	if a.picViewer.idx != 1 || !tt.HasText("2 / 2") {
 		t.Fatalf("KeyRight did not advance image: idx=%d", a.picViewer.idx)
 	}
-	if err := tt.Click("放大"); err != nil {
+	if err := tt.Click("Zoom in"); err != nil {
 		t.Fatalf("click zoom in: %v", err)
 	}
 	tt.Frame()

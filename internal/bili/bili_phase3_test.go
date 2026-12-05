@@ -119,7 +119,7 @@ func TestPGCAndLiveAPIs(t *testing.T) {
 		case "/x/web-interface/nav":
 			_, _ = w.Write([]byte(`{"code":-101,"data":{"wbi_img":{"img_url":"https://i0.hdslb.com/bfs/wbi/7cd084941338484aae1ad9425b84077c.png","sub_url":"https://i0.hdslb.com/bfs/wbi/4932caff0ff746eab6f01bf08b70ac45.png"}}}`))
 		case "/pgc/season/index/result":
-			_, _ = w.Write([]byte(`{"code":0,"data":{"has_next":1,"list":[{"season_id":47836,"media_id":100,"title":"测试番剧","cover":"http://i0.hdslb.com/b.jpg","badge":"大会员","index_show":"全12话","score":"9.8"}]}}`))
+			_, _ = w.Write([]byte(`{"code":0,"data":{"has_next":1,"list":[{"season_id":47836,"media_id":100,"title":"测试番剧","cover":"http://i0.hdslb.com/b.jpg","badge":"Premium","index_show":"全12话","score":"9.8"}]}}`))
 		case "/pgc/view/web/season":
 			_, _ = w.Write([]byte(`{"code":0,"result":{"season_id":47836,"title":"测试番剧","cover":"http://i0.hdslb.com/b.jpg","evaluate":"精彩剧情","rating":{"score":9.8},"areas":[{"name":"日本"}],"new_ep":{"desc":"全12话"},"episodes":[{"id":826497,"aid":101,"cid":202,"bvid":"BV1pgc000001","title":"1","long_title":"第一话","duration":1440000,"badge":""}]}}`))
 		case "/pgc/player/web/v2/playurl":
@@ -127,7 +127,7 @@ func TestPGCAndLiveAPIs(t *testing.T) {
 		case "/x/web-interface/wbi/search/type":
 			switch r.URL.Query().Get("search_type") {
 			case "media_bangumi":
-				_, _ = w.Write([]byte(`{"code":0,"data":{"numPages":1,"result":[{"season_id":10,"title":"<em>番剧</em>A","cover":"//i0.hdslb.com/1.jpg","season_type_name":"番剧"}]}}`))
+				_, _ = w.Write([]byte(`{"code":0,"data":{"numPages":1,"result":[{"season_id":10,"title":"<em>番剧</em>A","cover":"//i0.hdslb.com/1.jpg","season_type_name":"Anime"}]}}`))
 			case "media_ft":
 				_, _ = w.Write([]byte(`{"code":0,"data":{"numPages":1,"result":[{"season_id":20,"title":"纪录片B","cover":"//i0.hdslb.com/2.jpg","season_type_name":"纪录片"},{"season_id":10,"title":"重复番剧A"}]}}`))
 			case "live_room":
@@ -138,7 +138,7 @@ func TestPGCAndLiveAPIs(t *testing.T) {
 		case "/room/v1/Room/get_info":
 			_, _ = w.Write([]byte(`{"code":0,"data":{"room_id":1001,"uid":10,"title":"直播间1详情","online":5555,"live_status":1,"area_name":"网游"}}`))
 		case "/xlive/web-room/v2/index/getRoomPlayInfo":
-			_, _ = w.Write([]byte(`{"code":0,"data":{"room_id":1001,"live_status":1,"playurl_info":{"playurl":{"g_qn_desc":[{"qn":10000,"desc":"原画"},{"qn":250,"desc":"超清"}],"stream":[{"protocol_name":"http_stream","format":[{"format_name":"flv","codec":[{"codec_name":"avc","current_qn":250,"accept_qn":[10000,250],"base_url":"/live.flv","url_info":[{"host":"https://flv.example","extra":"?a=1"}]}]}]},{"protocol_name":"http_hls","format":[{"format_name":"ts","codec":[{"codec_name":"avc","current_qn":250,"accept_qn":[10000,250],"base_url":"/live.m3u8","url_info":[{"host":"https://hls.example","extra":"?b=2"}]}]}]}]}}}}`))
+			_, _ = w.Write([]byte(`{"code":0,"data":{"room_id":1001,"live_status":1,"playurl_info":{"playurl":{"g_qn_desc":[{"qn":10000,"desc":"Original"},{"qn":250,"desc":"UHD"}],"stream":[{"protocol_name":"http_stream","format":[{"format_name":"flv","codec":[{"codec_name":"avc","current_qn":250,"accept_qn":[10000,250],"base_url":"/live.flv","url_info":[{"host":"https://flv.example","extra":"?a=1"}]}]}]},{"protocol_name":"http_hls","format":[{"format_name":"ts","codec":[{"codec_name":"avc","current_qn":250,"accept_qn":[10000,250],"base_url":"/live.m3u8","url_info":[{"host":"https://hls.example","extra":"?b=2"}]}]}]}]}}}}`))
 		case "/xlive/web-room/v1/index/getDanmuInfo":
 			_, _ = w.Write([]byte(`{"code":0,"data":{"token":"DM_TOKEN_XYZ","host_list":[{"host":"chat.example","wss_port":2245}]}}`))
 		case "/msg/send":
@@ -157,7 +157,7 @@ func TestPGCAndLiveAPIs(t *testing.T) {
 	if err != nil || len(pgcs) != 1 || !more || pgcs[0].SeasonID != 47836 {
 		t.Fatalf("PGCIndex: %+v more=%v err=%v", pgcs, more, err)
 	}
-	merged, _, err := c.SearchPGC(ctx, "测试", 1)
+	merged, _, err := c.SearchPGC(ctx, "Test", 1)
 	if err != nil || len(merged) != 2 {
 		t.Fatalf("SearchPGC expected 2 deduplicated seasons (bangumi+ft), got %+v err=%v", merged, err)
 	}
@@ -405,11 +405,11 @@ func TestDynamicStringPubTSAndFlexJSON(t *testing.T) {
 			// Reproduces exact production bug: pub_ts returned as JSON string & empty string!
 			_, _ = w.Write([]byte(`{"code":0,"data":{"has_more":false,"offset":"off1","items":[
 				{"type":"DYNAMIC_TYPE_AV","modules":{
-					"module_author":{"mid":"946974","name":"影视飓风","face":"//i0.hdslb.com/a.jpg","pub_ts":"1735000000","pub_time":"2小时前"},
+					"module_author":{"mid":"946974","name":"影视飓风","face":"//i0.hdslb.com/a.jpg","pub_ts":"1735000000","pub_time":"2 hr ago"},
 					"module_dynamic":{"major":{"archive":{"aid":"9001","bvid":"BV1dynstr001","title":"字符串时间戳动态","cover":"//i0.hdslb.com/c.jpg","duration_text":"10:05","stat":{"play":"12.5万","danmaku":"500"}}}}
 				}},
 				{"type":"DYNAMIC_TYPE_AV","modules":{
-					"module_author":{"mid":946975,"name":"二号UP","face":"//i0.hdslb.com/b.jpg","pub_ts":"","pub_time":"昨天"},
+					"module_author":{"mid":946975,"name":"二号UP","face":"//i0.hdslb.com/b.jpg","pub_ts":"","pub_time":"Yesterday"},
 					"module_dynamic":{"major":{"ugc_season":{"aid":9002,"bvid":"BV1dynstr002","title":"合集更新动态","cover":"//i0.hdslb.com/c2.jpg","duration_text":"05:00","stat":{"play":"3200","danmaku":"12"}}}}
 				}}
 			]}}`))
@@ -420,7 +420,7 @@ func TestDynamicStringPubTSAndFlexJSON(t *testing.T) {
 			]},"page":{"pn":1,"ps":20,"count":1}}}`))
 		case "/x/web-interface/history/cursor":
 			_, _ = w.Write([]byte(`{"code":0,"data":{"cursor":{"max":"100","view_at":"1735000000","business":"pgc"},"list":[
-				{"title":"凡人修仙传","show_title":"第1话 凡人风起天南1重制版","cover":"//i0.hdslb.com/f.jpg","kid":"28747","duration":"1203","progress":"300","view_at":"1735000000","badge":"国创","history":{"oid":"28747","epid":"733316","cid":"1022370693","business":"pgc"}}
+				{"title":"凡人修仙传","show_title":"第1话 凡人风起天南1重制版","cover":"//i0.hdslb.com/f.jpg","kid":"28747","duration":"1203","progress":"300","view_at":"1735000000","badge":"Domestic Animation","history":{"oid":"28747","epid":"733316","cid":"1022370693","business":"pgc"}}
 			]}}`))
 		default:
 			http.NotFound(w, r)
@@ -443,7 +443,7 @@ func TestDynamicStringPubTSAndFlexJSON(t *testing.T) {
 	if dyn.Items[0].PubDate.Unix() != 1735000000 || dyn.Items[0].Owner.MID != 946974 {
 		t.Fatalf("unexpected dyn[0]: %+v", dyn.Items[0])
 	}
-	if dyn.Items[1].BVID != "BV1dynstr002" || dyn.Items[1].PubText != "昨天" {
+	if dyn.Items[1].BVID != "BV1dynstr002" || dyn.Items[1].PubText != "Yesterday" {
 		t.Fatalf("unexpected dyn[1]: %+v", dyn.Items[1])
 	}
 

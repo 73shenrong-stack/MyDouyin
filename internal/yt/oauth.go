@@ -136,7 +136,7 @@ func (c *Client) StartDeviceLogin(ctx context.Context) (DeviceAuthCode, error) {
 		return DeviceAuthCode{}, err
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return DeviceAuthCode{}, fmt.Errorf("yt: 获取授权码失败 (HTTP %d)", resp.StatusCode)
+		return DeviceAuthCode{}, fmt.Errorf("yt: failed to get the authorization code (HTTP %d)", resp.StatusCode)
 	}
 	var res struct {
 		DeviceCode      string `json:"device_code"`
@@ -148,13 +148,13 @@ func (c *Client) StartDeviceLogin(ctx context.Context) (DeviceAuthCode, error) {
 		ErrorDesc       string `json:"error_description"`
 	}
 	if err := json.Unmarshal(body, &res); err != nil {
-		return DeviceAuthCode{}, fmt.Errorf("yt: 解析授权码失败：%w", err)
+		return DeviceAuthCode{}, fmt.Errorf("yt: failed to parse the authorization code: %w", err)
 	}
 	if res.Error != "" {
-		return DeviceAuthCode{}, fmt.Errorf("yt: 授权码请求失败：%s", res.Error)
+		return DeviceAuthCode{}, fmt.Errorf("yt: authorization code request failed: %s", res.Error)
 	}
 	if res.DeviceCode == "" || res.UserCode == "" {
-		return DeviceAuthCode{}, errors.New("yt: 返回授权码为空")
+		return DeviceAuthCode{}, errors.New("yt: the returned authorization code is empty")
 	}
 	if res.Interval <= 0 {
 		res.Interval = 5
@@ -235,24 +235,24 @@ func (c *Client) PollDeviceLogin(ctx context.Context, deviceCode string) (Device
 		ErrorDesc    string `json:"error_description"`
 	}
 	if err := json.Unmarshal(body, &res); err != nil {
-		return DeviceAuthPollResult{}, fmt.Errorf("yt: 解析授权状态失败：%w", err)
+		return DeviceAuthPollResult{}, fmt.Errorf("yt: failed to parse authorization status: %w", err)
 	}
 
 	switch res.Error {
 	case "authorization_pending":
-		return DeviceAuthPollResult{Status: DeviceAuthWaiting, Message: "等待在浏览器或手机上点击「允许」…"}, nil
+		return DeviceAuthPollResult{Status: DeviceAuthWaiting, Message: "Waiting for you to click \"Allow\" in the browser or on your phone…"}, nil
 	case "slow_down":
-		return DeviceAuthPollResult{Status: DeviceAuthSlowDown, Message: "等待授权确认…"}, nil
+		return DeviceAuthPollResult{Status: DeviceAuthSlowDown, Message: "Waiting for authorization confirmation…"}, nil
 	case "expired_token":
-		return DeviceAuthPollResult{Status: DeviceAuthExpired, Message: "授权码已过期，请点击刷新"}, nil
+		return DeviceAuthPollResult{Status: DeviceAuthExpired, Message: "Authorization code expired. Click refresh"}, nil
 	case "access_denied":
-		return DeviceAuthPollResult{Status: DeviceAuthDenied, Message: "已取消授权，可重新发起登录"}, nil
+		return DeviceAuthPollResult{Status: DeviceAuthDenied, Message: "Authorization cancelled. You can start the login again"}, nil
 	}
 	if res.Error != "" {
-		return DeviceAuthPollResult{}, fmt.Errorf("yt: 授权失败：%s", res.Error)
+		return DeviceAuthPollResult{}, fmt.Errorf("yt: authorization failed: %s", res.Error)
 	}
 	if res.AccessToken == "" {
-		return DeviceAuthPollResult{Status: DeviceAuthWaiting, Message: "等待确认授权…"}, nil
+		return DeviceAuthPollResult{Status: DeviceAuthWaiting, Message: "Waiting for authorization confirmation…"}, nil
 	}
 	expSec := res.ExpiresIn
 	if expSec <= 0 {
@@ -271,11 +271,11 @@ func (c *Client) PollDeviceLogin(ctx context.Context, deviceCode string) (Device
 		c.mu.Unlock()
 		return DeviceAuthPollResult{}, ErrNeedLogin
 	}
-	c.replaceSessionLocked(persistedSession{OAuth: tok, Account: Account{Name: "YouTube 用户"}})
+	c.replaceSessionLocked(persistedSession{OAuth: tok, Account: Account{Name: "YouTube user"}})
 	gen = c.sessionGen
 	c.mu.Unlock()
 	if err := c.saveSession(); err != nil {
-		return DeviceAuthPollResult{}, fmt.Errorf("yt: 保存登录态失败：%w", err)
+		return DeviceAuthPollResult{}, fmt.Errorf("yt: failed to save login state: %w", err)
 	}
 
 	acc, err := c.accountForSession(ctx, gen, false)
@@ -284,7 +284,7 @@ func (c *Client) PollDeviceLogin(ctx context.Context, deviceCode string) (Device
 	}
 	return DeviceAuthPollResult{
 		Status:  DeviceAuthSuccess,
-		Message: "登录成功",
+		Message: "Login successful",
 		Account: acc,
 	}, nil
 }
@@ -355,7 +355,7 @@ func (c *Client) accessTokenForSession(ctx context.Context, forceRefresh bool, t
 		Error       string `json:"error"`
 	}
 	if err := json.Unmarshal(body, &res); err != nil {
-		return "", fmt.Errorf("yt: 刷新登录态失败：%w", err)
+		return "", fmt.Errorf("yt: failed to refresh login state: %w", err)
 	}
 	revoked := resp.StatusCode == http.StatusBadRequest && res.Error == "invalid_grant"
 	c.mu.Lock()
@@ -365,7 +365,7 @@ func (c *Client) accessTokenForSession(ctx context.Context, forceRefresh bool, t
 	}
 	if !revoked && res.AccessToken == "" {
 		c.mu.Unlock()
-		return "", fmt.Errorf("yt: 刷新登录态失败 (%s HTTP %d)", res.Error, resp.StatusCode)
+		return "", fmt.Errorf("yt: failed to refresh login state (%s HTTP %d)", res.Error, resp.StatusCode)
 	}
 	if revoked {
 		c.replaceSessionLocked(persistedSession{})

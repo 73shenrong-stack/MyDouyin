@@ -158,10 +158,10 @@ func TestPlaybackErrorCanRetry(t *testing.T) {
 	s.err = errors.New("network error")
 	a := &app{pages: []*page{p}, posted: make(chan func(), 1)}
 	tt := newTester(a)
-	if !tt.HasText("视频暂时无法播放") {
+	if !tt.HasText("Video can't be played right now") {
 		t.Fatal("playback error invisible")
 	}
-	if err := tt.Click("重新加载"); err != nil {
+	if err := tt.Click("Reload"); err != nil {
 		t.Fatal(err)
 	}
 	if !s.loading || s.err != nil {
@@ -186,11 +186,11 @@ func TestNavigationKeepsPlayer(t *testing.T) {
 	s.dec.done.Store(int64(42 * time.Second))
 	// The still decoder is closed by VideoPlayer; dec supplies only the clock.
 	before := s.vp
-	a.open(&page{title: "合集", grid: true, done: true})
+	a.open(&page{title: "Collection", grid: true, done: true})
 	if s.vp != before || s.vp.Playing() || s.at() != 42*time.Second {
 		t.Fatal("opening a collection lost the player or position")
 	}
-	a.open(&page{title: "作者", grid: true, done: true})
+	a.open(&page{title: "Author", grid: true, done: true})
 	a.back()
 	a.back()
 	if s.vp != before || s.loading || !a.paused || s.at() != 42*time.Second {

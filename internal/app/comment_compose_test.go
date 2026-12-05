@@ -71,7 +71,7 @@ func TestCommentComposeEmojiAndReplyFlow(t *testing.T) {
 	// Type text, open emoji picker, insert emoji, and verify Space does not pause video.
 	sh.draft.buf.Set("好看")
 	sh.draft.selStart, sh.draft.selEnd, sh.draft.hasSelection = 2, 2, true
-	if err := tt.Click("选择表情"); err != nil {
+	if err := tt.Click("Choose emoji"); err != nil {
 		t.Fatalf("click emoji btn: %v", err)
 	}
 	tt.Frame()
@@ -102,7 +102,7 @@ func TestCommentComposeEmojiAndReplyFlow(t *testing.T) {
 	}
 
 	// Send top-level comment.
-	if err := tt.Click("发送评论"); err != nil {
+	if err := tt.Click("Send comment"); err != nil {
 		t.Fatalf("click send: %v", err)
 	}
 	drainPosted(t, a.posted)
@@ -115,7 +115,7 @@ func TestCommentComposeEmojiAndReplyFlow(t *testing.T) {
 	}
 
 	// Click 回复 on original comment c1 and send a reply.
-	if err := tt.Click("回复"); err != nil {
+	if err := tt.Click("Reply"); err != nil {
 		t.Fatalf("click reply: %v", err)
 	}
 	tt.Frame()
@@ -125,7 +125,7 @@ func TestCommentComposeEmojiAndReplyFlow(t *testing.T) {
 	}
 	sh.draft.buf.Set("我也觉得")
 	tt.Frame()
-	if err := tt.Click("发送评论"); err != nil {
+	if err := tt.Click("Send comment"); err != nil {
 		t.Fatalf("click send reply: %v", err)
 	}
 	drainPosted(t, a.posted)
@@ -149,7 +149,7 @@ func TestCommentComposeImageUploadAndErrorRetention(t *testing.T) {
 	a := withRoots(&app{
 		pages:    []*page{stub("推荐", 1)},
 		signedIn: true,
-		me:       dy.User{Name: "我", UID: "uid42"},
+		me:       dy.User{Name: "Me", UID: "uid42"},
 		posted:   make(chan func(), 16),
 		uploadCommentImage: func(data []byte, fileName, userID string, measured dy.CommentImage) (dy.CommentImage, error) {
 			uploadedName, uploadedUID = fileName, userID
@@ -163,7 +163,7 @@ func TestCommentComposeImageUploadAndErrorRetention(t *testing.T) {
 			}
 			return dy.Comment{
 				ID:     "img-c1",
-				Author: "我",
+				Author: "Me",
 				Text:   req.Text,
 				Pics:   []dy.CommentPic{{Thumb: "thumb:1", Origin: "origin:1"}},
 			}, nil
@@ -180,7 +180,7 @@ func TestCommentComposeImageUploadAndErrorRetention(t *testing.T) {
 	}
 
 	// Image-only comment should be sendable; first attempt fails and must retain the image.
-	if err := tt.Click("发送评论"); err != nil {
+	if err := tt.Click("Send comment"); err != nil {
 		t.Fatalf("send image comment (1): %v", err)
 	}
 	drainPosted(t, a.posted)
@@ -190,7 +190,7 @@ func TestCommentComposeImageUploadAndErrorRetention(t *testing.T) {
 	}
 
 	// Second attempt succeeds and clears draft image.
-	if err := tt.Click("发送评论"); err != nil {
+	if err := tt.Click("Send comment"); err != nil {
 		t.Fatalf("send image comment (2): %v", err)
 	}
 	drainPosted(t, a.posted)
@@ -230,7 +230,7 @@ func TestCommentComposerAlignmentAndEmojiPopoverBounds(t *testing.T) {
 	a := withRoots(&app{
 		pages:    []*page{stub("推荐", 1)},
 		signedIn: true,
-		me:       dy.User{Name: "我", UID: "u1"},
+		me:       dy.User{Name: "Me", UID: "u1"},
 		emoji:    map[string]string{"[赞]": "e:1", "[微笑]": "e:2", "[捂脸]": "e:3", "[玫瑰]": "e:4"},
 		emojiList: []dy.Emoji{
 			{Name: "[赞]", URL: "e:1"},
@@ -264,10 +264,10 @@ func TestCommentComposerAlignmentAndEmojiPopoverBounds(t *testing.T) {
 	}
 	tt.Frame()
 
-	inRect, ok1 := tt.Find("评论内容")
-	emojiRect, ok2 := tt.Find("选择表情")
-	imgRect, ok3 := tt.Find("添加图片")
-	sendRect, ok4 := tt.Find("发送评论")
+	inRect, ok1 := tt.Find("Comment text")
+	emojiRect, ok2 := tt.Find("Choose emoji")
+	imgRect, ok3 := tt.Find("Add image")
+	sendRect, ok4 := tt.Find("Send comment")
 	if !ok1 || !ok2 || !ok3 || !ok4 {
 		t.Fatalf("missing composer controls: in=%v emoji=%v img=%v send=%v", ok1, ok2, ok3, ok4)
 	}
@@ -283,7 +283,7 @@ func TestCommentComposerAlignmentAndEmojiPopoverBounds(t *testing.T) {
 	}
 
 	// Open emoji popover and verify it sits cleanly above the input row.
-	if err := tt.Click("选择表情"); err != nil {
+	if err := tt.Click("Choose emoji"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -291,7 +291,7 @@ func TestCommentComposerAlignmentAndEmojiPopoverBounds(t *testing.T) {
 		(<-done)()
 	}
 	tt.Frame()
-	popRect, ok := tt.Find("抖音表情")
+	popRect, ok := tt.Find("Douyin emoji")
 	if !ok {
 		t.Fatal("emoji popover not rendered")
 	}

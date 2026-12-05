@@ -40,14 +40,14 @@ func TestLoudnessNormSettingsPersistence(t *testing.T) {
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
 	a.loadSettings(file)
 	tt := newTester(a)
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !tt.HasText("音量均衡") {
+	if !tt.HasText("Volume balancing") {
 		t.Fatalf("play settings missing 音量均衡: %q", tt.Texts())
 	}
-	if err := tt.Click("音量均衡开关"); err != nil {
+	if err := tt.Click("Volume balancing toggle"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -70,7 +70,7 @@ func TestLoudnessNormSettingsPersistence(t *testing.T) {
 		t.Fatal("reloaded settings lost 音量均衡")
 	}
 
-	if err := tt.Click("音量均衡开关"); err != nil {
+	if err := tt.Click("Volume balancing toggle"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()

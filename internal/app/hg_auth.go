@@ -16,7 +16,7 @@ func (a *app) hgAccountCapsule(c *ui.Context, nameW float32) {
 	}
 	au := &h.auth
 	if au.signedIn {
-		name := hgFirstNonEmpty(au.account.Name, "红果账号")
+		name := hgFirstNonEmpty(au.account.Name, "Hongguo account")
 		btn := ui.ButtonBase(c.Key("hg-account")).Height(32).Padding(0, 11, 0, 5).Gap(7).Radius(16).
 			AlignItems(ui.Center).FocusRing(false).Label(name)
 		on := au.accountOpen
@@ -31,10 +31,10 @@ func (a *app) hgAccountCapsule(c *ui.Context, nameW float32) {
 		return
 	}
 	btn := ui.ButtonBase(c.Key("hg-login")).Height(32).PaddingX(12).Gap(6).Radius(16).
-		AlignItems(ui.Center).FocusRing(false).Label("登录")
+		AlignItems(ui.Center).FocusRing(false).Label("Log in")
 	btn.Background(onOff(btn.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder).Children(func() {
 		ui.Icon(c, iconUser).Size(14, 14).TextColor(pal.text)
-		ui.Text(c, "登录").FontSize(12.5).FontWeight(500).TextColor(pal.text)
+		ui.Text(c, "Log in").FontSize(12.5).FontWeight(500).TextColor(pal.text)
 	})
 	if btn.Clicked() {
 		a.hgOpenLogin()
@@ -51,15 +51,15 @@ func (a *app) hgLoginDialog(c *ui.Context) {
 	dlg := ui.DialogBase(c.Key("hg-login"), &au.loginOpen, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.56))
 		panel.Background(pal.popover).Border(1, pal.popoverBd).
-			Shadow(0, 20, 48, -12, pal.cardShadow).Label("登录红果短剧")
+			Shadow(0, 20, 48, -12, pal.cardShadow).Label("Log in to Hongguo Short Dramas")
 		ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Grow(1).Children(func() {
 				if hongguoLogo != nil {
 					ui.Image(c, hongguoLogo).Size(22, 22).Radius(6).Fit(ui.Cover)
 				}
-				ui.Text(c, "登录红果短剧").FontSize(15.5).FontWeight(700).TextColor(pal.strong)
+				ui.Text(c, "Log in to Hongguo Short Dramas").FontSize(15.5).FontWeight(700).TextColor(pal.strong)
 			})
-			if iconButton(c.Key("hg-login-close"), iconClose, 16, pal.muted, "关闭").Clicked() {
+			if iconButton(c.Key("hg-login-close"), iconClose, 16, pal.muted, "Close").Clicked() {
 				a.hgCloseLogin()
 			}
 		})
@@ -82,8 +82,8 @@ func (a *app) hgLoginDialog(c *ui.Context) {
 					a.hgSwitchLoginMode(tab)
 				}
 			}
-			seg("hg-login-tab-qr", "扫码登录", hgLoginQR)
-			seg("hg-login-tab-web", "手机号 / 网页登录", hgLoginWeb)
+			seg("hg-login-tab-qr", "Scan to log in", hgLoginQR)
+			seg("hg-login-tab-web", "Phone number / web login", hgLoginWeb)
 		})
 		if !au.loginOpen {
 			return
@@ -104,7 +104,7 @@ func (a *app) hgLoginDialog(c *ui.Context) {
 }
 
 func (a *app) hgWebLoginBody(c *ui.Context, au *hgAuth) {
-	ui.Text(c, "支持手机号短信验证码（含 +60 / +852 等海外区号）与滑块验证，登录成功后自动关闭").
+	ui.Text(c, "Supports SMS codes by phone number (including overseas codes such as +60 / +852) and slider verification; closes automatically after login").
 		FontSize(12).TextColor(pal.muted)
 	ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
 		if au.webView != nil {
@@ -113,7 +113,7 @@ func (a *app) hgWebLoginBody(c *ui.Context, au *hgAuth) {
 			ui.Box(c).Grow(1)
 		}
 		busy := au.webPhase == hgWebPreparing || au.webPhase == hgWebVerifying
-		if ui.Button(c.Key("hg-web-login-reload"), "刷新").Disabled(busy).Clicked() {
+		if ui.Button(c.Key("hg-web-login-reload"), "Refresh").Disabled(busy).Clicked() {
 			a.hgReloadWebLogin()
 		}
 	})
@@ -130,16 +130,16 @@ func (a *app) hgWebLoginBody(c *ui.Context, au *hgAuth) {
 }
 
 func (a *app) hgQRLoginBody(c *ui.Context, au *hgAuth) {
-	ui.Text(c, "登录后同步手机上的追剧、观看进度和预约").FontSize(12).TextColor(pal.muted).TextAlign(ui.Center)
+	ui.Text(c, "Log in to sync follows, watch progress and reservations from your phone").FontSize(12).TextColor(pal.muted).TextAlign(ui.Center)
 	ui.Box(c.Key("hg-qr-frame")).Size(216, 216).Padding(12).Radius(14).
 		Background(white).Border(1, pal.hairline).Center().Children(func() {
 		switch {
 		case au.qrLoading:
-			ui.Text(c, "正在生成二维码…").FontSize(12.5).TextColor(ui.Hex("#555a66"))
+			ui.Text(c, "Generating QR code…").FontSize(12.5).TextColor(ui.Hex("#555a66"))
 		case au.qrErr != "" && au.qrBmp == nil:
 			ui.Column(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, au.qrErr).FontSize(12).TextColor(pal.accent).TextAlign(ui.Center).MaxLines(3)
-				if ui.Button(c.Key("hg-qr-retry"), "重新获取").Clicked() {
+				if ui.Button(c.Key("hg-qr-retry"), "Get again").Clicked() {
 					a.hgStartQR()
 				}
 			})
@@ -148,8 +148,8 @@ func (a *app) hgQRLoginBody(c *ui.Context, au *hgAuth) {
 			if au.qrStatus == hg.QRExpired {
 				ui.Column(c.Key("hg-qr-expired")).Absolute().Top(0).Left(0).Right(0).Bottom(0).
 					Background(ui.RGBA(0, 0, 0, 0.74)).Center().Gap(10).Padding(12).Children(func() {
-					ui.Text(c, hgFirstNonEmpty(au.qrErr, "二维码已过期")).FontSize(13).FontWeight(600).TextColor(white).TextAlign(ui.Center).MaxLines(4)
-					if ui.Button(c.Key("hg-qr-refresh"), "刷新二维码").Clicked() {
+					ui.Text(c, hgFirstNonEmpty(au.qrErr, "QR code expired")).FontSize(13).FontWeight(600).TextColor(white).TextAlign(ui.Center).MaxLines(4)
+					if ui.Button(c.Key("hg-qr-refresh"), "Refresh QR code").Clicked() {
 						a.hgStartQR()
 					}
 				})
@@ -167,10 +167,10 @@ func (a *app) hgQRLoginBody(c *ui.Context, au *hgAuth) {
 		ui.Text(c, au.qrMsg).FontSize(13).FontWeight(onOff(au.qrStatus == hg.QRScanned, 600, 500)).TextColor(col).TextAlign(ui.Center)
 	}
 	ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-		if ui.Button(c.Key("hg-qr-reload"), "刷新二维码").Disabled(au.qrLoading || au.qrStatus == hg.QRConfirmed).Clicked() {
+		if ui.Button(c.Key("hg-qr-reload"), "Refresh QR code").Disabled(au.qrLoading || au.qrStatus == hg.QRConfirmed).Clicked() {
 			a.hgStartQR()
 		}
-		if ui.Button(c.Key("hg-qr-cancel"), "取消").Clicked() {
+		if ui.Button(c.Key("hg-qr-cancel"), "Cancel").Clicked() {
 			a.hgCloseLogin()
 		}
 	})
@@ -187,15 +187,15 @@ func (a *app) hgAccountDialog(c *ui.Context) {
 		back.Background(ui.RGBA(0, 0, 0, 0.45))
 		panel.Width(320).Padding(20, 22).Gap(14).Radius(16).
 			AlignItems(ui.Stretch).Background(pal.popover).Border(1, pal.popoverBd).
-			Shadow(0, 18, 44, -10, pal.cardShadow).Label("红果账号")
-		name := hgFirstNonEmpty(au.account.Name, "红果用户")
+			Shadow(0, 18, 44, -10, pal.cardShadow).Label("Hongguo account")
+		name := hgFirstNonEmpty(au.account.Name, "Hongguo user")
 		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
 			a.hgAvatar(c, h, au.account.AvatarURL, name, 48)
 			ui.Column(c).Gap(4).Grow(1).Shrink(1).MinWidth(0).Children(func() {
 				ui.Text(c, name).FontSize(15.5).FontWeight(700).TextColor(pal.strong).SingleLine()
 				ui.Text(c, hgCloudSummary(au)).FontSize(12).TextColor(pal.faint).SingleLine()
 			})
-			if iconButton(c.Key("hg-acc-close"), iconClose, 16, pal.muted, "关闭").Clicked() {
+			if iconButton(c.Key("hg-acc-close"), iconClose, 16, pal.muted, "Close").Clicked() {
 				au.accountOpen = false
 			}
 		})
@@ -205,10 +205,10 @@ func (a *app) hgAccountDialog(c *ui.Context) {
 		ui.Box(c).Height(1).Background(pal.hairline)
 		ui.Row(c).Gap(10).Justify(ui.End).AlignItems(ui.Center).Children(func() {
 			busy := au.histLoading || au.favLoading || au.resvLoading || au.profileLoading
-			if ui.Button(c.Key("hg-acc-refresh"), onOff(busy, "同步中…", "刷新云端数据")).Disabled(busy).Clicked() {
+			if ui.Button(c.Key("hg-acc-refresh"), onOff(busy, "Syncing…", "Refresh cloud data")).Disabled(busy).Clicked() {
 				a.hgRefreshCloud()
 			}
-			if ui.Button(c.Key("hg-acc-logout"), "退出登录").Clicked() {
+			if ui.Button(c.Key("hg-acc-logout"), "Log out").Clicked() {
 				a.hgLogout()
 			}
 		})
@@ -217,33 +217,33 @@ func (a *app) hgAccountDialog(c *ui.Context) {
 
 func hgCloudSummary(au *hgAuth) string {
 	if !au.histLoaded && !au.favLoaded {
-		return onOff(au.histLoading || au.favLoading, "正在同步云端数据…", "云端数据未同步")
+		return onOff(au.histLoading || au.favLoading, "Syncing cloud data…", "Cloud data not synced")
 	}
-	return fmt.Sprintf("云端追剧 %d · 观看记录 %d · 预约 %d", len(au.favs), len(au.hist), len(au.resvUpcoming)+len(au.resvOnline))
+	return fmt.Sprintf("Cloud follows %d · Watch records %d · Reservations %d", len(au.favs), len(au.hist), len(au.resvUpcoming)+len(au.resvOnline))
 }
 
 // hgAccountSettingsRow is the 红果账号 row of the settings.
 func (a *app) hgAccountSettingsRow(c *ui.Context, row func(label, note string, control func())) {
 	if a.hg == nil {
-		row("红果账号", "进入 MyHongguo 后可扫码或手机号登录", func() {})
+		row("Hongguo account", "After entering MyHongguo you can log in by QR code or phone number", func() {})
 		return
 	}
 	if a.hgAccount() == nil {
-		row("红果账号", "需要可写的配置目录", func() {})
+		row("Hongguo account", "A writable config directory is required", func() {})
 		return
 	}
 	au := &a.hg.auth
-	who := "没登录，使用匿名设备"
+	who := "Not logged in; using an anonymous device"
 	if au.signedIn {
-		who = hgFirstNonEmpty(au.account.Name, "已登录")
+		who = hgFirstNonEmpty(au.account.Name, "Logged in")
 	}
-	row("红果账号", who, func() {
+	row("Hongguo account", who, func() {
 		if !au.signedIn {
-			if ui.Button(c.Key("hg-settings-login"), "登录").Clicked() {
+			if ui.Button(c.Key("hg-settings-login"), "Log in").Clicked() {
 				a.settingsOpen = false
 				a.hgOpenLogin()
 			}
-		} else if ui.Button(c.Key("hg-settings-logout"), "退出登录").Clicked() {
+		} else if ui.Button(c.Key("hg-settings-logout"), "Log out").Clicked() {
 			a.hgLogout()
 		}
 	})

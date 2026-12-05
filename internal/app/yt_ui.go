@@ -66,19 +66,19 @@ func (a *app) ytDock(c *ui.Context, y *ytApp, winH float32) {
 		root  ytRootKind
 	}
 	items := []ytDockItem{
-		{key: "home", icon: iconCompass, label: "首页", root: ytRootHome},
-		{key: "explore", icon: iconSpark, label: "探索", root: ytRootExplore},
-		{key: "subs", icon: iconFollow, label: "订阅", root: ytRootSubs},
-		{key: "live", icon: iconLive, label: "直播", root: ytRootLive},
-		{key: "mine", icon: iconUser, label: "我的", root: ytRootMine},
+		{key: "home", icon: iconCompass, label: "Home", root: ytRootHome},
+		{key: "explore", icon: iconSpark, label: "Explore", root: ytRootExplore},
+		{key: "subs", icon: iconFollow, label: "Subscriptions", root: ytRootSubs},
+		{key: "live", icon: iconLive, label: "Live", root: ytRootLive},
+		{key: "mine", icon: iconUser, label: "Me", root: ytRootMine},
 	}
 
 	dock, look := a.dockFrame(c, "yt-dock", winH, len(items)+2, 1) // 历史、下载 and divider
 	dock.Children(func() {
-		if dockRow(c, "yt-dock:hist", iconHistory, "历史", a.hubUI.open, pal.accent, look, "") {
+		if dockRow(c, "yt-dock:hist", iconHistory, "History", a.hubUI.open, pal.accent, look, "") {
 			a.openHubHistory()
 		}
-		if dockRow(c, "yt-dock:downloads", iconDownload, "下载列表", y.downloadsOpen, pal.accent, look, "") {
+		if dockRow(c, "yt-dock:downloads", iconDownload, "Download list", y.downloadsOpen, pal.accent, look, "") {
 			y.downloadsOpen = true
 		}
 		ui.Box(c.Key("yt-div-hist")).Height(1).Margin(2, 10).Background(pal.hairline)
@@ -110,7 +110,7 @@ func (a *app) ytTopBar(c *ui.Context, y *ytApp) {
 	ui.Row(c.Key("yt-topbar")).Height(topBarHeight).Padding(0, 8, 0, brandBarLeft()).Gap(4).AlignItems(ui.Center).DragWindow().Children(func() {
 		a.topLeft(c, "yt-top-left", func() {
 			if top := y.top(); top != nil {
-				if iconButton(c.Key("yt-back"), iconBack, 18, pal.muted, "返回").Clicked() {
+				if iconButton(c.Key("yt-back"), iconBack, 18, pal.muted, "Back").Clicked() {
 					a.ytPop()
 				}
 				ui.Text(c, top.title).FontSize(15).FontWeight(600).TextColor(pal.text).SingleLine().Shrink(1).MinWidth(0).MaxWidth(240)
@@ -129,28 +129,28 @@ func (a *app) ytTopBar(c *ui.Context, y *ytApp) {
 		y.searchFieldEl = field
 		field.Children(func() {
 			in := ui.TextInputBase(c.Key("yt-search"), &a.query).Bind(&y.searchBox).Grow(1).MinWidth(0).
-				Placeholder("搜索 YouTube 视频、频道或粘贴链接/ID").FontSize(13.5).Label("搜索 YouTube")
+				Placeholder("Search YouTube videos, channels, or paste a link/ID").FontSize(13.5).Label("Search YouTube")
 			if in.Submitted() {
 				a.ytSearch(a.query)
 			} else if in.Changed() {
 				a.ytSuggest()
 			}
 			if a.query != "" {
-				if iconButton(c.Key("yt-search-clear"), iconClose, 12, pal.muted, "清空搜索").Clicked() {
+				if iconButton(c.Key("yt-search-clear"), iconClose, 12, pal.muted, "Clear search").Clicked() {
 					a.query = ""
 					y.sugs, y.sugFor = nil, ""
 				}
 			}
 			ui.Box(c).Width(1).Height(16).Background(pal.hairline)
 			goBtn := ui.ButtonBase(c.Key("yt-go")).Height(30).PaddingX(12).Gap(5).Radius(7).
-				AlignItems(ui.Center).FocusRing(false).Label("搜索按钮")
+				AlignItems(ui.Center).FocusRing(false).Label("Search button")
 			if goBtn.Hovered() {
 				goBtn.Background(pal.hover)
 			}
 			goBtn.Children(func() {
 				ui.Icon(c, iconSearch).Size(14, 14).TextColor(onOff(goBtn.Hovered(), pal.accent, pal.text))
 				if fieldW >= searchIconW {
-					ui.Text(c, "搜索").FontSize(13).FontWeight(600).TextColor(onOff(goBtn.Hovered(), pal.accent, pal.text)).SingleLine()
+					ui.Text(c, "Search").FontSize(13).FontWeight(600).TextColor(onOff(goBtn.Hovered(), pal.accent, pal.text)).SingleLine()
 				}
 			})
 			if goBtn.Clicked() {
@@ -216,11 +216,11 @@ func (a *app) ytSearchList(c *ui.Context) {
 
 func (a *app) ytRefreshBtn(c *ui.Context, key string, loading bool, onClick func()) {
 	rb := ui.ButtonBase(c.Key(key)).Height(30).PaddingX(12).Gap(5).Radius(6).
-		AlignItems(ui.Center).FocusRing(false).Label("刷新")
+		AlignItems(ui.Center).FocusRing(false).Label("Refresh")
 	rb.Background(onOff(rb.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder)
 	rb.Children(func() {
 		spinningRefresh(c, rb, iconRefresh, 13).TextColor(onOff(rb.Hovered(), pal.accent, pal.text))
-		ui.Text(c, onOff(loading, "刷新中", "刷新")).FontSize(12.5).FontWeight(500).TextColor(onOff(rb.Hovered(), pal.accent, pal.text)).SingleLine()
+		ui.Text(c, onOff(loading, "Refreshing", "Refresh")).FontSize(12.5).FontWeight(500).TextColor(onOff(rb.Hovered(), pal.accent, pal.text)).SingleLine()
 	})
 	if rb.Clicked() && onClick != nil {
 		onClick()
@@ -234,10 +234,10 @@ func (a *app) ytErrorBanner(c *ui.Context, key, msg string, onRetry func()) {
 	ui.Row(c.Key("yt-err:"+key)).Padding(14, 16).Gap(12).Radius(10).AlignItems(ui.Center).
 		Background(pal.raised).Border(1, pal.accent.Alpha(0.32)).Children(func() {
 		ui.Text(c, msg).FontSize(13).TextColor(pal.text).MaxLines(3).Grow(1).Shrink(1).MinWidth(0)
-		if ui.Button(c.Key("yt-proxy-cfg:"+key), "代理设置").Clicked() {
+		if ui.Button(c.Key("yt-proxy-cfg:"+key), "Proxy settings").Clicked() {
 			a.openSettings(settingsAccount)
 		}
-		if ui.Button(c.Key("yt-retry:"+key), "重试").Clicked() && onRetry != nil {
+		if ui.Button(c.Key("yt-retry:"+key), "Retry").Clicked() && onRetry != nil {
 			onRetry()
 		}
 	})
@@ -253,9 +253,9 @@ func (a *app) ytNeedLoginCard(c *ui.Context, y *ytApp, title, desc string) {
 			ui.Text(c, title).FontSize(16).FontWeight(700).TextColor(pal.strong)
 			ui.Text(c, desc).FontSize(13).TextColor(pal.muted).TextAlign(ui.Center)
 			ui.Row(c).Gap(10).Margin(6, 0, 0, 0).Children(func() {
-				btn := ui.ButtonBase(c.Key("yt-need-login-btn")).Height(34).PaddingX(18).Radius(17).Center().FocusRing(false).Label("登录 YouTube")
+				btn := ui.ButtonBase(c.Key("yt-need-login-btn")).Height(34).PaddingX(18).Radius(17).Center().FocusRing(false).Label("Log in to YouTube")
 				btn.Background(onOff(btn.Hovered(), pal.accent.Alpha(0.88), pal.accent)).Children(func() {
-					ui.Text(c, "登录 YouTube").FontSize(13).FontWeight(600).TextColor(white)
+					ui.Text(c, "Log in to YouTube").FontSize(13).FontWeight(600).TextColor(white)
 				})
 				if btn.Clicked() {
 					a.ytOpenLogin()
@@ -269,12 +269,12 @@ func (a *app) ytHomeView(c *ui.Context, y *ytApp) {
 	winW, _ := c.Size()
 	inset := biliPageInset(winW)
 	ui.Row(c.Key("yt-home-bar")).Height(48).Padding(4, inset+barGutter, 4, inset).Gap(12).AlignItems(ui.Center).Children(func() {
-		title := onOff(y.signedIn, "为你推荐", "精选发现")
-		sub := onOff(y.signedIn, "基于你的 YouTube 账号推荐", "登录 YouTube 账号可同步个性化首页与订阅")
+		title := onOff(y.signedIn, "Recommended for you", "Featured discoveries")
+		sub := onOff(y.signedIn, "Recommended based on your YouTube account", "Log in to your YouTube account to sync the personalized home page and subscriptions")
 		ui.Text(c, title).FontSize(17).FontWeight(700).TextColor(pal.strong)
 		ui.Text(c, sub).FontSize(12.5).TextColor(pal.faint).Grow(1).SingleLine()
 		if !y.signedIn {
-			if a.ytActionPill(c, "yt-home-login", "登录同步推荐", false) {
+			if a.ytActionPill(c, "yt-home-login", "Log in to sync recommendations", false) {
 				a.ytOpenLogin()
 			}
 		}
@@ -283,7 +283,7 @@ func (a *app) ytHomeView(c *ui.Context, y *ytApp) {
 		})
 	})
 
-	a.ytVideoGrid(c, y, "home", y.home, "暂无推荐视频，请检查海外网络代理", func() {
+	a.ytVideoGrid(c, y, "home", y.home, "No recommended videos. Check your overseas network proxy", func() {
 		a.ytLoadHome(false)
 	}, func() {
 		a.ytLoadHome(len(y.home.items) == 0)
@@ -312,7 +312,7 @@ func (a *app) ytExploreView(c *ui.Context, y *ytApp) {
 	})
 
 	l := y.exploreFeed(y.exploreIdx)
-	a.ytVideoGrid(c, y, fmt.Sprintf("explore:%d", y.exploreIdx), l, "该分区暂无视频", func() {
+	a.ytVideoGrid(c, y, fmt.Sprintf("explore:%d", y.exploreIdx), l, "No videos in this section", func() {
 		a.ytLoadExplore(y.exploreIdx, false)
 	}, func() {
 		a.ytLoadExplore(y.exploreIdx, len(l.items) == 0)
@@ -321,19 +321,19 @@ func (a *app) ytExploreView(c *ui.Context, y *ytApp) {
 
 func (a *app) ytSubsView(c *ui.Context, y *ytApp) {
 	if !y.signedIn {
-		a.ytNeedLoginCard(c, y, "登录查看订阅更新", "一键授权或扫码登录 YouTube，即可同步你订阅的全部频道动态")
+		a.ytNeedLoginCard(c, y, "Log in to see subscription updates", "Authorize in one click or scan to log in to YouTube and sync all your subscribed channel activity")
 		return
 	}
 	winW, _ := c.Size()
 	inset := biliPageInset(winW)
 	ui.Row(c.Key("yt-subs-bar")).Height(48).Padding(4, inset+barGutter, 4, inset).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "订阅更新").FontSize(17).FontWeight(700).TextColor(pal.strong)
-		ui.Text(c, "你订阅频道的最新投稿").FontSize(12.5).TextColor(pal.faint).Grow(1).SingleLine()
+		ui.Text(c, "Subscription updates").FontSize(17).FontWeight(700).TextColor(pal.strong)
+		ui.Text(c, "Latest uploads from channels you subscribe to").FontSize(12.5).TextColor(pal.faint).Grow(1).SingleLine()
 		a.ytRefreshBtn(c, "yt-subs-refresh", y.subs.loading && len(y.subs.items) == 0, func() {
 			a.ytLoadSubs(true)
 		})
 	})
-	a.ytVideoGrid(c, y, "subs", y.subs, "暂无订阅动态", func() {
+	a.ytVideoGrid(c, y, "subs", y.subs, "No subscription updates", func() {
 		a.ytLoadSubs(false)
 	}, func() {
 		a.ytLoadSubs(len(y.subs.items) == 0)
@@ -344,13 +344,13 @@ func (a *app) ytLiveView(c *ui.Context, y *ytApp) {
 	winW, _ := c.Size()
 	inset := biliPageInset(winW)
 	ui.Row(c.Key("yt-live-bar")).Height(48).Padding(4, inset+barGutter, 4, inset).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "YouTube 直播").FontSize(17).FontWeight(700).TextColor(pal.strong)
-		ui.Text(c, "全球正在进行的实时直播（原生 HLS 播放）").FontSize(12.5).TextColor(pal.faint).Grow(1).SingleLine()
+		ui.Text(c, "YouTube Live").FontSize(17).FontWeight(700).TextColor(pal.strong)
+		ui.Text(c, "Live streams happening worldwide (native HLS playback)").FontSize(12.5).TextColor(pal.faint).Grow(1).SingleLine()
 		a.ytRefreshBtn(c, "yt-live-refresh", y.live.loading && len(y.live.items) == 0, func() {
 			a.ytLoadLive(true)
 		})
 	})
-	a.ytVideoGrid(c, y, "live", y.live, "暂无正在直播的频道", func() {
+	a.ytVideoGrid(c, y, "live", y.live, "No channels live right now", func() {
 		a.ytLoadLive(false)
 	}, func() {
 		a.ytLoadLive(len(y.live.items) == 0)
@@ -359,12 +359,12 @@ func (a *app) ytLiveView(c *ui.Context, y *ytApp) {
 
 func (a *app) ytMineView(c *ui.Context, y *ytApp) {
 	if !y.signedIn {
-		a.ytNeedLoginCard(c, y, "登录同步个人片库", "查看你在 YouTube 的观看历史、稍后观看列表以及赞过的视频")
+		a.ytNeedLoginCard(c, y, "Log in to sync your library", "View your YouTube watch history, Watch Later list and liked videos")
 		return
 	}
 	winW, _ := c.Size()
 	inset := biliPageInset(winW)
-	tabs := []string{"观看历史", "稍后观看", "赞过的视频"}
+	tabs := []string{"Watch History", "Watch Later", "Liked videos"}
 	ui.Column(c.Key("yt-mine-head-wrap")).FillWidth().Children(func() {
 		ui.Row(c.Key("yt-mine-head")).Height(44).Padding(0, inset+barGutter, 0, inset).Gap(22).AlignItems(ui.Center).Children(func() {
 			for i, lbl := range tabs {
@@ -386,7 +386,7 @@ func (a *app) ytMineView(c *ui.Context, y *ytApp) {
 	})
 
 	l := y.mineFeed(y.mineTab)
-	a.ytVideoGrid(c, y, fmt.Sprintf("mine:%d", y.mineTab), l, "这里还没有视频", func() {
+	a.ytVideoGrid(c, y, fmt.Sprintf("mine:%d", y.mineTab), l, "No videos here yet", func() {
 		a.ytLoadMine(y.mineTab, false)
 	}, func() {
 		a.ytLoadMine(y.mineTab, len(l.items) == 0)
@@ -397,12 +397,12 @@ func (a *app) ytSearchView(c *ui.Context, y *ytApp, p *ytPage) {
 	winW, _ := c.Size()
 	inset := biliPageInset(winW)
 	ui.Row(c.Key("yt-search-head")).Height(44).Padding(0, inset+barGutter, 0, inset).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, fmt.Sprintf("「%s」的搜索结果", p.query)).FontSize(15).FontWeight(600).TextColor(pal.strong).Grow(1).SingleLine()
+		ui.Text(c, fmt.Sprintf("Search results for \"%s\"", p.query)).FontSize(15).FontWeight(600).TextColor(pal.strong).Grow(1).SingleLine()
 		a.ytRefreshBtn(c, "yt-search-refresh", p.results.loading && len(p.results.items) == 0, func() {
 			a.ytSearch(p.query)
 		})
 	})
-	a.ytVideoGrid(c, y, "search:"+p.query, p.results, "没有找到相关 YouTube 视频", func() {
+	a.ytVideoGrid(c, y, "search:"+p.query, p.results, "No related YouTube videos found", func() {
 		if y.svc != nil {
 			svc := y.svc
 			q := p.query
@@ -449,7 +449,7 @@ func (a *app) ytChannelView(c *ui.Context, y *ytApp, p *ytPage) {
 					ui.Text(c, st.info.Description).FontSize(12).TextColor(pal.faint).MaxLines(2)
 				}
 			})
-			subLbl := onOff(st.info.Subscribed, "已订阅", "订阅")
+			subLbl := onOff(st.info.Subscribed, "Subscribed", "Subscriptions")
 			subBtn := ui.ButtonBase(c.Key("yt-ch-sub")).Height(34).PaddingX(16).Radius(17).Center().FocusRing(false).Label(subLbl)
 			if st.info.Subscribed {
 				subBtn.Background(pal.pillBg).Border(1, pal.pillBorder)
@@ -469,7 +469,7 @@ func (a *app) ytChannelView(c *ui.Context, y *ytApp, p *ytPage) {
 	})
 	ui.Box(c).FillWidth().Height(1).Background(pal.hairline)
 
-	a.ytVideoGrid(c, y, "ch:"+st.info.ID, st.videos, "该频道暂无公开视频", func() {
+	a.ytVideoGrid(c, y, "ch:"+st.info.ID, st.videos, "This channel has no public videos", func() {
 		a.ytLoadChannel(st, false)
 	}, func() {
 		a.ytLoadChannel(st, len(st.videos.items) == 0)
@@ -510,11 +510,11 @@ func (a *app) ytVideoGrid(c *ui.Context, y *ytApp, key string, l *ytVideoList, e
 				text := ""
 				switch {
 				case l.loading:
-					text = "载入中…"
+					text = "Loading…"
 				case l.loaded && len(l.items) == 0:
 					text = emptyText
 				case l.loaded && !l.hasMore:
-					text = "没有更多了"
+					text = "No more"
 				}
 				if text != "" {
 					ui.Text(c, text).FontSize(12.5).TextColor(pal.faint)
@@ -587,7 +587,7 @@ func (a *app) ytVideoCard(c *ui.Context, y *ytApp, v yt.Video) ui.Element {
 		}
 
 		// Channel + views/publish metadata row.
-		chRow := ui.ButtonBase(c.Key("ch")).Row().Gap(8).AlignItems(ui.Start).Justify(ui.Start).FocusRing(false).Label(ytFirstNonEmpty(v.Author, "频道"))
+		chRow := ui.ButtonBase(c.Key("ch")).Row().Gap(8).AlignItems(ui.Start).Justify(ui.Start).FocusRing(false).Label(ytFirstNonEmpty(v.Author, "Channels"))
 		chColor := pal.muted
 		if chRow.Hovered() && v.ChannelID != "" {
 			chColor = pal.accent

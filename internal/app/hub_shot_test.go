@@ -46,7 +46,7 @@ func TestHubShot(t *testing.T) {
 	tt := newTester(a)
 	tt.SetSize(1280, 820)
 	tt.Frame()
-	if err := tt.Click("历史"); err != nil {
+	if err := tt.Click("History"); err != nil {
 		t.Fatal(err)
 	}
 	drainPost(t, a)
@@ -65,12 +65,12 @@ func TestHubShot(t *testing.T) {
 	settle(tt, pics)
 	shoot(t, tt, filepath.Join(dir, "hub-history-narrow.png"))
 	tt.SetSize(1280, 820)
-	if err := tt.Click("抖音"); err != nil {
+	if err := tt.Click("Douyin"); err != nil {
 		t.Fatal(err)
 	}
 	settle(tt, pics)
 	shoot(t, tt, filepath.Join(dir, "hub-history-douyin.png"))
-	if err := tt.Click("清空观看历史"); err != nil { // the confirmation, wide and narrow
+	if err := tt.Click("Clear watch history"); err != nil { // the confirmation, wide and narrow
 		t.Fatal(err)
 	}
 	settle(tt, pics)
@@ -95,7 +95,7 @@ func TestHubShot(t *testing.T) {
 		}},
 		{Source: hub.TikTok},
 		{Source: hub.Bili},
-		{Source: hub.YouTube, Err: "请求超时"},
+		{Source: hub.YouTube, Err: "Request timed out"},
 	}
 	settle(tt, pics)
 	shoot(t, tt, filepath.Join(dir, "hub-search.png"))

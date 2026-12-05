@@ -103,8 +103,8 @@ func (a *app) applyBossKey() {
 		return
 	}
 	if err := mygo.GlobalShortcut.Register(want, a.bossKey); err != nil {
-		log.Printf("douyin: 老板键 %s: %v", want, err)
-		a.bossErr = "这个键被别的程序占用了，换一个"
+		log.Printf("douyin: boss key %s: %v", want, err)
+		a.bossErr = "This key is used by another program. Choose another"
 		return
 	}
 	a.bossAcc = want
@@ -129,9 +129,9 @@ func (a *app) hideToTray() {
 	tray.OnClick(a.showFromTray)
 	tray.OnRightClick(func() {
 		tray.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
-			{Label: "打开 MyDouyin", Click: func(*mygo.MenuItem, *mygo.Window) { a.showFromTray() }},
+			{Label: "Open MyDouyin", Click: func(*mygo.MenuItem, *mygo.Window) { a.showFromTray() }},
 			mygo.Separator(),
-			{Label: "退出", Click: func(*mygo.MenuItem, *mygo.Window) { mygo.App.Quit() }},
+			{Label: "Quit", Click: func(*mygo.MenuItem, *mygo.Window) { mygo.App.Quit() }},
 		}))
 		defer tray.SetMenu(nil)
 		tray.PopUpMenu()

@@ -84,75 +84,75 @@ type keyAction struct {
 func key1(k ui.Key) []keyCombo { return []keyCombo{{0, k}} }
 
 var keyActions = [actCount]keyAction{
-	actPlayPause:   {"playPause", scopePlayer, "播放/暂停", key1(ui.KeySpace), nil},
-	actSeekBack:    {"seekBack", scopePlayer, "后退 5 秒，按住连续后退", []keyCombo{{0, ui.KeyLeft}, {0, ui.KeyA}}, nil},
-	actSeekForward: {"seekForward", scopePlayer, "前进 5 秒，按住 2 倍速播放", []keyCombo{{0, ui.KeyRight}, {0, ui.KeyD}}, nil},
-	actClear:       {"clear", scopePlayer, "清屏", key1(ui.KeyJ), func(a *app, _ *slot) { a.clear = !a.clear }},
-	actFullscreen:  {"fullscreen", scopePlayer, "全屏", key1(ui.KeyH), func(a *app, _ *slot) { a.toggleFullScreen() }},
-	actTheater:     {"theater", scopePlayer, "网页全屏", key1(ui.KeyY), func(a *app, _ *slot) { a.toggleTheater() }},
-	actVolumeUp:    {"volumeUp", scopePlayer, "增大音量", []keyCombo{{ui.Shift, ui.KeyEqual}}, func(a *app, _ *slot) { a.nudgeVolume(0.1) }},
-	actVolumeDown:  {"volumeDown", scopePlayer, "减小音量", []keyCombo{{ui.Shift, ui.KeyMinus}}, func(a *app, _ *slot) { a.nudgeVolume(-0.1) }},
-	actSpeedUp:     {"speedUp", scopePlayer, "加速", key1(ui.KeyBracketRight), func(a *app, _ *slot) { a.nudgeSpeed(1) }},
-	actSpeedDown:   {"speedDown", scopePlayer, "减速", key1(ui.KeyBracketLeft), func(a *app, _ *slot) { a.nudgeSpeed(-1) }},
-	actSpeedReset:  {"speedReset", scopePlayer, "恢复 1 倍速", key1(ui.KeyBackslash), func(a *app, _ *slot) { a.resetSpeed() }},
+	actPlayPause:   {"playPause", scopePlayer, "Play/Pause", key1(ui.KeySpace), nil},
+	actSeekBack:    {"seekBack", scopePlayer, "Back 5 seconds; hold to keep rewinding", []keyCombo{{0, ui.KeyLeft}, {0, ui.KeyA}}, nil},
+	actSeekForward: {"seekForward", scopePlayer, "Forward 5 seconds; hold for 2x speed", []keyCombo{{0, ui.KeyRight}, {0, ui.KeyD}}, nil},
+	actClear:       {"clear", scopePlayer, "Clear screen", key1(ui.KeyJ), func(a *app, _ *slot) { a.clear = !a.clear }},
+	actFullscreen:  {"fullscreen", scopePlayer, "Fullscreen", key1(ui.KeyH), func(a *app, _ *slot) { a.toggleFullScreen() }},
+	actTheater:     {"theater", scopePlayer, "Web fullscreen", key1(ui.KeyY), func(a *app, _ *slot) { a.toggleTheater() }},
+	actVolumeUp:    {"volumeUp", scopePlayer, "Volume up", []keyCombo{{ui.Shift, ui.KeyEqual}}, func(a *app, _ *slot) { a.nudgeVolume(0.1) }},
+	actVolumeDown:  {"volumeDown", scopePlayer, "Volume down", []keyCombo{{ui.Shift, ui.KeyMinus}}, func(a *app, _ *slot) { a.nudgeVolume(-0.1) }},
+	actSpeedUp:     {"speedUp", scopePlayer, "Speed up", key1(ui.KeyBracketRight), func(a *app, _ *slot) { a.nudgeSpeed(1) }},
+	actSpeedDown:   {"speedDown", scopePlayer, "Slow down", key1(ui.KeyBracketLeft), func(a *app, _ *slot) { a.nudgeSpeed(-1) }},
+	actSpeedReset:  {"speedReset", scopePlayer, "Restore 1x speed", key1(ui.KeyBackslash), func(a *app, _ *slot) { a.resetSpeed() }},
 
-	actLike: {"like", scopeDouyin, "点赞", key1(ui.KeyZ), func(a *app, s *slot) {
+	actLike: {"like", scopeDouyin, "Like", key1(ui.KeyZ), func(a *app, s *slot) {
 		if s.v.Live == nil && !s.liking {
 			a.like(s)
 		}
 	}},
-	actNotInterested: {"notInterested", scopeDouyinOnly, "不感兴趣（抖音推荐）", []keyCombo{{ui.Alt, ui.KeyR}}, func(a *app, s *slot) {
+	actNotInterested: {"notInterested", scopeDouyinOnly, "Not interested (Douyin recommendations)", []keyCombo{{ui.Alt, ui.KeyR}}, func(a *app, s *slot) {
 		a.sendVideoFeedback(s, feedbackNotInterested)
 	}},
-	actRecommend: {"recommend", scopeDouyinOnly, "推荐给朋友 / 取消推荐（抖音）", key1(ui.KeyP), func(a *app, s *slot) {
+	actRecommend: {"recommend", scopeDouyinOnly, "Recommend to friends / undo (Douyin)", key1(ui.KeyP), func(a *app, s *slot) {
 		a.sendVideoFeedback(s, feedbackRecommend)
 	}},
-	actComments: {"comments", scopeDouyin, "打开/关闭评论", key1(ui.KeyX), func(a *app, s *slot) {
+	actComments: {"comments", scopeDouyin, "Open/close comments", key1(ui.KeyX), func(a *app, s *slot) {
 		if a.isTikTok() && s.v.Live == nil && a.sheet != nil {
 			a.sheet = nil
 			return
 		}
 		a.toggleVideoSheet(s, sheetTabComments)
 	}},
-	actCollect: {"collect", scopeDouyin, "收藏", key1(ui.KeyC), func(a *app, s *slot) {
+	actCollect: {"collect", scopeDouyin, "Favorites", key1(ui.KeyC), func(a *app, s *slot) {
 		if s.v.Live == nil && !s.saving {
 			a.collect(s)
 		}
 	}},
-	actAuthor: {"author", scopeDouyin, "打开/关闭 TA的作品（TikTok：进入作者主页）", key1(ui.KeyF), func(a *app, s *slot) {
+	actAuthor: {"author", scopeDouyin, "Open/close their posts (TikTok: go to the author's profile)", key1(ui.KeyF), func(a *app, s *slot) {
 		if a.isTikTok() || s.v.Live != nil {
 			a.openAuthorHandle(a.cur(), s.v.Author, s.v.AuthorID, s.v.AuthorHandle)
 			return
 		}
 		a.toggleVideoSheet(s, sheetTabAuthor)
 	}},
-	actFollow: {"follow", scopeDouyin, "关注/取消关注", key1(ui.KeyG), func(a *app, s *slot) {
+	actFollow: {"follow", scopeDouyin, "Follow/Unfollow", key1(ui.KeyG), func(a *app, s *slot) {
 		a.toggleFollow(s.v.AuthorID, s.v.AuthorUID, s.v.Author, s.v.AuthorFollow)
 	}},
-	actLater: {"later", scopeDouyin, "稍后再看", key1(ui.KeyL), func(a *app, s *slot) { a.toggleLater(s.v) }},
-	actAutoNext: {"autoNext", scopeDouyin, "自动连播", key1(ui.KeyK), func(a *app, _ *slot) {
+	actLater: {"later", scopeDouyin, "Watch Later", key1(ui.KeyL), func(a *app, s *slot) { a.toggleLater(s.v) }},
+	actAutoNext: {"autoNext", scopeDouyin, "Autoplay", key1(ui.KeyK), func(a *app, _ *slot) {
 		a.autoNext = !a.autoNext
-		a.toast = onOff(a.autoNext, "已开启连播", "已关闭连播")
+		a.toast = onOff(a.autoNext, "Autoplay turned on", "Autoplay turned off")
 	}},
-	actDanmaku: {"danmaku", scopeDouyin, "开启/关闭弹幕", key1(ui.KeyB), func(a *app, s *slot) {
+	actDanmaku: {"danmaku", scopeDouyin, "Turn danmaku on/off", key1(ui.KeyB), func(a *app, s *slot) {
 		if s.v.IsAlbum() {
-			a.indicate("图文不支持弹幕", "")
+			a.indicate("Image posts don't support danmaku", "")
 			return
 		}
 		a.dmOff = !a.dmOff
 		if s.v.Live != nil {
 			s.clearDanmaku()
 		}
-		a.toast = onOff(a.dmOff, "已关闭弹幕", "已开启弹幕")
+		a.toast = onOff(a.dmOff, "Danmaku turned off", "Danmaku turned on")
 	}},
 
-	actRotateVideo:   {"rotateVideo", scopePlayer, "顺时针旋转画面 90°", key1(ui.KeyR), func(a *app, _ *slot) { a.videoRotation.rotate(false) }},
-	actResetRotation: {"resetRotation", scopePlayer, "画面回正", []keyCombo{{ui.Shift, ui.KeyR}}, func(a *app, _ *slot) { a.videoRotation.rotate(true) }},
+	actRotateVideo:   {"rotateVideo", scopePlayer, "Rotate the picture 90° clockwise", key1(ui.KeyR), func(a *app, _ *slot) { a.videoRotation.rotate(false) }},
+	actResetRotation: {"resetRotation", scopePlayer, "Reset rotation", []keyCombo{{ui.Shift, ui.KeyR}}, func(a *app, _ *slot) { a.videoRotation.rotate(true) }},
 
-	actHGComments: {"hgComments", scopeHG, "打开/关闭评论", key1(ui.KeyX), func(a *app, _ *slot) { a.hgToggleComments(a.hg.player) }},
+	actHGComments: {"hgComments", scopeHG, "Open/close comments", key1(ui.KeyX), func(a *app, _ *slot) { a.hgToggleComments(a.hg.player) }},
 
 	// None by default: a key taken system wide is taken from every app.
-	actBoss: {"boss", scopeGlobal, "老板键", nil, nil},
+	actBoss: {"boss", scopeGlobal, "Boss key", nil, nil},
 }
 
 // fixedKey is a key 快捷键 lists that cannot be bound elsewhere: one view
@@ -180,13 +180,13 @@ var systemKeys = []keyCombo{
 func reservedKey(k keyCombo) (string, bool) {
 	switch {
 	case slices.Contains(windowKeys, k):
-		return "窗口快捷键", true
+		return "Window shortcuts", true
 	case slices.Contains(systemKeys, k):
-		return "系统快捷键", true
+		return "System shortcuts", true
 	case k.mods == 0 && (k.key == ui.KeyUp || k.key == ui.KeyDown || k.key == ui.KeyW || k.key == ui.KeyS):
-		return "上一个/下一个", true
+		return "Previous/Next", true
 	case k.mods == ui.Shift && k.key == ui.KeySlash:
-		return "快捷键列表", true
+		return "Shortcut list", true
 	}
 	return "", false
 }
@@ -205,17 +205,17 @@ var keyGroups = []struct {
 	fixed []fixedKey
 	acts  []keyActionID
 }{
-	{"播放", []fixedKey{
-		{"↑ / ↓  或  W / S", "上一个/下一个（红果：上一集/下一集，刷剧里换一部或换一集）"},
-		{"?", "快捷键列表"},
+	{"Play", []fixedKey{
+		{"↑ / ↓  or  W / S", "Previous/Next (Hongguo: previous/next episode; in Browse dramas: switch drama or episode)"},
+		{"?", "Shortcut list"},
 	}, []keyActionID{actPlayPause, actSeekBack, actSeekForward, actClear, actFullscreen, actTheater, actVolumeUp, actVolumeDown, actSpeedUp, actSpeedDown, actSpeedReset, actRotateVideo, actResetRotation}},
-	{"抖音 / TikTok", nil, []keyActionID{actLike, actComments, actCollect, actAuthor, actFollow, actLater, actAutoNext, actDanmaku, actNotInterested, actRecommend}},
-	{"红果短剧", nil, []keyActionID{actHGComments}},
-	{"窗口", []fixedKey{
-		{onOff(runtime.GOOS == "darwin", "⌘1 / ⌘2 / ⌘3 / ⌘4 / ⌘5 / ⌘6 / ⌘7", "Ctrl + 1 / 2 / 3 / 4 / 5 / 6 / 7"), "切换抖音 / 红果短剧 / TikTok / 哔哩哔哩 / YouTube / 人人视频 / MyTV"},
-		{pinKeyName, "窗口置顶"},
-		{seeThroughKeyName, "置顶窗口和小窗更不透明 / 更透明（会先置顶）"},
-		{zoomKeyName, "放大 / 缩小 / 还原界面"},
+	{"Douyin / TikTok", nil, []keyActionID{actLike, actComments, actCollect, actAuthor, actFollow, actLater, actAutoNext, actDanmaku, actNotInterested, actRecommend}},
+	{"Hongguo Short Dramas", nil, []keyActionID{actHGComments}},
+	{"Window", []fixedKey{
+		{onOff(runtime.GOOS == "darwin", "⌘1 / ⌘2 / ⌘3 / ⌘4 / ⌘5 / ⌘6 / ⌘7", "Ctrl + 1 / 2 / 3 / 4 / 5 / 6 / 7"), "Switch Douyin / Hongguo Short Dramas / TikTok / Bilibili / YouTube / Renren Video / MyTV"},
+		{pinKeyName, "Pin window on top"},
+		{seeThroughKeyName, "Make the pinned window and mini-window more opaque / more transparent (pins first)"},
+		{zoomKeyName, "Zoom in / out / reset interface"},
 	}, []keyActionID{actBoss}},
 }
 
@@ -250,7 +250,7 @@ type keyName struct {
 
 var keyNames = func() []keyName {
 	ns := []keyName{
-		{ui.KeySpace, "Space", "空格"}, {ui.KeyEnter, "Enter", "回车"},
+		{ui.KeySpace, "Space", "Space"}, {ui.KeyEnter, "Enter", "Enter"},
 		{ui.KeyLeft, "Left", "←"}, {ui.KeyRight, "Right", "→"}, {ui.KeyUp, "Up", "↑"}, {ui.KeyDown, "Down", "↓"},
 		{ui.KeyHome, "Home", "Home"}, {ui.KeyEnd, "End", "End"}, {ui.KeyPageUp, "PageUp", "PageUp"}, {ui.KeyPageDown, "PageDown", "PageDown"},
 		{ui.KeyDelete, "Delete", "Delete"}, {ui.KeyInsert, "Insert", "Insert"},
@@ -368,7 +368,7 @@ func bind(combos []keyCombo) boundKeys {
 	for i, k := range combos {
 		names[i] = k.label()
 	}
-	return boundKeys{combos: combos, name: onOff(len(combos) == 0, "未设置", strings.Join(names, "  或  "))}
+	return boundKeys{combos: combos, name: onOff(len(combos) == 0, "Not set", strings.Join(names, "  or  "))}
 }
 
 // resolveKeys binds each action to its keys in overrides, or to its default
@@ -457,7 +457,7 @@ func (a *app) bindKey(id keyActionID, k keyCombo) {
 		b[other] = bind(rest)
 	}
 	a.setKeyBindings(b)
-	a.toast = "「" + keyActions[id].what + "」改用 " + k.label()
+	a.toast = "\"" + keyActions[id].what + "\" now uses " + k.label()
 }
 
 // keyRecording is 快捷键 waiting for the key of action id, or, once a key
@@ -483,7 +483,7 @@ func (a *app) recordKey(ev ui.InputEvent) {
 		b := a.snapshotBindings()
 		b[r.id] = bind([]keyCombo{})
 		a.setKeyBindings(b)
-		a.toast = "「" + keyActions[r.id].what + "」不再有快捷键"
+		a.toast = "\"" + keyActions[r.id].what + "\" no longer has a shortcut"
 		a.keyRec = nil
 		return
 	}
@@ -491,20 +491,20 @@ func (a *app) recordKey(ev ui.InputEvent) {
 		return
 	}
 	if what, ok := reservedKey(k); ok {
-		r.note = k.label() + " 留给了「" + what + "」，换一个键"
+		r.note = k.label() + " is reserved for \"" + what + "\", choose another key"
 		return
 	}
 	if r.id == actBoss && !globalKeyOK(k) {
-		r.note = "老板键在别的程序里也生效，要带 " + modNames[0].label + "、" + modNames[1].label + " 或 " + modNames[3].label + "，或者用 F1～F12"
+		r.note = "The boss key also works in other apps; it needs " + modNames[0].label + ", " + modNames[1].label + " or " + modNames[3].label + ", or use F1–F12"
 		return
 	}
 	b := a.snapshotBindings()
 	if owners := keyOwners(&b, r.id, actNone, k); len(owners) > 0 {
 		r.combo, r.other = k, owners[0]
 		if len(owners) == 1 {
-			r.note = k.label() + " 已用于「" + keyActions[owners[0]].what + "」，交换后它改用 " + a.bound(r.id).name
+			r.note = k.label() + " is already used for \"" + keyActions[owners[0]].what + "\"; after swapping it uses " + a.bound(r.id).name
 		} else {
-			r.note = fmt.Sprintf("%s 已用于「%s」等 %d 项，交换后它们改用 %s", k.label(), keyActions[owners[0]].what, len(owners), a.bound(r.id).name)
+			r.note = fmt.Sprintf("%s is used for \"%s\" and %d other action(s); after swapping they use %s", k.label(), keyActions[owners[0]].what, len(owners), a.bound(r.id).name)
 		}
 		return
 	}
@@ -516,7 +516,7 @@ func (a *app) recordKey(ev ui.InputEvent) {
 func (a *app) resetKeys() {
 	a.setKeyBindings(defaultBindings)
 	a.keyRec = nil
-	a.toast = "已恢复默认快捷键"
+	a.toast = "Default shortcuts restored"
 }
 
 // anyKeyDown reports whether a key of combos is held.
@@ -619,7 +619,7 @@ func (a *app) playerKeys(c *ui.Context, blocked bool) {
 			a.applyRate()
 		case seek != nil:
 			seek(5 * time.Second)
-			a.indicate("快进", "+5秒")
+			a.indicate("Fast forward", "+5s")
 		}
 		a.fwd.held = false
 	}
@@ -677,7 +677,7 @@ func (a *app) playerKeys(c *ui.Context, blocked bool) {
 		if now := time.Now(); !c.ShortcutRepeated() || now.Sub(a.fwd.backAt) >= backEvery {
 			a.fwd.backAt = now
 			seek(-5 * time.Second)
-			a.indicate("快退", "-5秒")
+			a.indicate("Rewind", "-5s")
 		}
 	}
 	for _, k := range a.bound(actSeekBack).combos {
@@ -729,7 +729,7 @@ func (a *app) boostBadge(c *ui.Context) {
 	}
 	ui.Row(c.Key("boost")).Absolute().Top(18).Left(0).Right(0).Justify(ui.Center).PassThrough().Children(func() {
 		ui.Row(c).Height(30).PaddingX(14).Radius(15).AlignItems(ui.Center).Background(ui.RGBA(0, 0, 0, 0.55)).Children(func() {
-			ui.Text(c, fmt.Sprintf("%g 倍速播放中 ▸▸", float64(boostRate))).FontSize(13).FontWeight(600).TextColor(white)
+			ui.Text(c, fmt.Sprintf("Playing at %gx ▸▸", float64(boostRate))).FontSize(13).FontWeight(600).TextColor(white)
 		})
 	})
 }
@@ -765,9 +765,9 @@ func (a *app) albumShowing() bool {
 func (a *app) noSpeed() bool {
 	switch {
 	case a.liveShowing():
-		a.indicate("直播不能调倍速", "")
+		a.indicate("Live streams have no playback speed", "")
 	case a.albumShowing():
-		a.indicate("图文不能调倍速", "")
+		a.indicate("Image posts have no playback speed", "")
 	default:
 		return false
 	}
@@ -780,7 +780,7 @@ func (a *app) nudgeSpeed(sign int) {
 		return
 	}
 	a.keySpeed(max(minSpeed, a.playSpeed()+float64(sign)*a.playSpeedStep()))
-	a.indicate("倍速", fmt.Sprintf("%gx", a.playSpeed()))
+	a.indicate("Speed", fmt.Sprintf("%gx", a.playSpeed()))
 }
 
 // resetSpeed plays at 1x again.
@@ -789,13 +789,13 @@ func (a *app) resetSpeed() {
 		return
 	}
 	a.keySpeed(1)
-	a.indicate("倍速", "1x")
+	a.indicate("Speed", "1x")
 }
 
 // nudgeVolume turns the sound up or down by d, unmuted.
 func (a *app) nudgeVolume(d float64) {
 	a.setVolume(a.loudness()+d, false)
-	a.indicate("音量", fmt.Sprintf("%d%%", int(math.Round(a.loudness()*100))))
+	a.indicate("Volume", fmt.Sprintf("%d%%", int(math.Round(a.loudness()*100))))
 }
 
 // indicatorFade is how long the stage's indicator takes to fade out.
@@ -805,7 +805,7 @@ const indicatorFade = time.Second
 // Global Speed shows a page's video speed, fading out as it grows a little
 // (#26). Pressing again shows the new value from the start.
 type indicator struct {
-	label, value string    // as "倍速" "1.25x"; a message has no value
+	label, value string    // as "Speed" "1.25x"; a message has no value
 	at           time.Time // when a stage first drew it; zero before
 	fresh        bool      // set since the last frame
 	drawn        bool      // a stage drew it this frame

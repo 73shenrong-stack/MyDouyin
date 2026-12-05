@@ -109,7 +109,7 @@ func TestDanmakuHoverInPlayer(t *testing.T) {
 	t.Parallel()
 	p := stub("推荐", 1)
 	s := p.list[0]
-	s.v = dy.Video{ID: "v", Author: "作者", Duration: time.Minute}
+	s.v = dy.Video{ID: "v", Author: "Author", Duration: time.Minute}
 	ready(t, s)
 	s.resume = 5 * time.Second
 	s.danmaku = []dy.Danmaku{{At: 0, Text: "停下来让我看清楚这一条"}}

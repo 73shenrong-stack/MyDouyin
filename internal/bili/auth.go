@@ -179,7 +179,7 @@ func (c *Client) QRGenerate(ctx context.Context) (QRCode, error) {
 		return QRCode{}, &apiError{Code: resp.Code, Message: resp.Message}
 	}
 	if resp.Data.URL == "" || resp.Data.QRCodeKey == "" {
-		return QRCode{}, errors.New("bili: 登录二维码数据为空")
+		return QRCode{}, errors.New("bili: login QR code data is empty")
 	}
 	return QRCode{URL: resp.Data.URL, Key: resp.Data.QRCodeKey}, nil
 }
@@ -228,7 +228,7 @@ func (c *Client) QRPoll(ctx context.Context, key string) (QRPollResult, error) {
 		} `json:"data"`
 	}
 	if err := json.Unmarshal(body, &payload); err != nil {
-		return QRPollResult{}, fmt.Errorf("解析扫码状态失败：%w", err)
+		return QRPollResult{}, fmt.Errorf("Failed to parse scan status: %w", err)
 	}
 	if payload.Code != 0 {
 		return QRPollResult{}, &apiError{Code: payload.Code, Message: payload.Message}
@@ -236,16 +236,16 @@ func (c *Client) QRPoll(ctx context.Context, key string) (QRPollResult, error) {
 
 	switch payload.Data.Code {
 	case 86101:
-		return QRPollResult{Status: QRWaiting, Message: "请使用哔哩哔哩 App 扫码登录"}, nil
+		return QRPollResult{Status: QRWaiting, Message: "Scan with the Bilibili app to log in"}, nil
 	case 86090:
-		return QRPollResult{Status: QRScanned, Message: "已扫码，请在手机上点击确认"}, nil
+		return QRPollResult{Status: QRScanned, Message: "Scanned. Tap confirm on your phone"}, nil
 	case 86038:
-		return QRPollResult{Status: QRExpired, Message: "二维码已过期，请点击刷新"}, nil
+		return QRPollResult{Status: QRExpired, Message: "QR code expired. Click to refresh"}, nil
 	case 0:
 		sess := extractSessionCookies(resp.Cookies(), payload.Data.URL)
 		sess.RefreshToken = strings.TrimSpace(payload.Data.RefreshToken)
 		if sess.SESSDATA == "" || sess.BiliJCT == "" {
-			return QRPollResult{}, errors.New("bili: 登录成功但未返回有效凭证")
+			return QRPollResult{}, errors.New("bili: login succeeded but no valid credentials were returned")
 		}
 		c.mu.Lock()
 		c.session = sess
@@ -255,11 +255,11 @@ func (c *Client) QRPoll(ctx context.Context, key string) (QRPollResult, error) {
 		c.mu.Unlock()
 
 		acc, _, _ := c.NavAccount(ctx)
-		return QRPollResult{Status: QRSuccess, Message: "登录成功", Account: acc}, nil
+		return QRPollResult{Status: QRSuccess, Message: "Login successful", Account: acc}, nil
 	default:
 		msg := strings.TrimSpace(payload.Data.Message)
 		if msg == "" {
-			msg = fmt.Sprintf("扫码状态码 %d", payload.Data.Code)
+			msg = fmt.Sprintf("Scan status code %d", payload.Data.Code)
 		}
 		return QRPollResult{Status: QRWaiting, Message: msg}, nil
 	}
@@ -448,7 +448,7 @@ func (c *Client) CheckAndRefreshCookie(ctx context.Context) (bool, error) {
 	}
 	m := correspondCSRFRe.FindSubmatch(htmlBody)
 	if len(m) < 2 || strings.TrimSpace(string(m[1])) == "" {
-		return false, errors.New("bili: 未获取到 refresh_csrf")
+		return false, errors.New("bili: refresh_csrf not obtained")
 	}
 	refreshCSRF := strings.TrimSpace(string(m[1]))
 

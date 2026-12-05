@@ -194,13 +194,13 @@ type SearchPrompt struct {
 	Word string
 }
 
-const searchPromptHint = "大家都在搜"
+const searchPromptHint = "Everyone is searching"
 
 // SubtitleTrack describes one WebVTT caption track attached to a video.
 type SubtitleTrack struct {
 	ID       string // optional TikTok claSubtitleID used for native subtitle translation
 	Lang     string // normalized BCP-47 / TikTok language code, e.g. "zh-Hant", "en", "ja"
-	Label    string // human-readable display label, e.g. "中文 (繁體)", "English"
+	Label    string // human-readable display label, e.g. "Chinese (Traditional)", "English"
 	URL      string
 	Format   string // e.g. "webvtt"
 	Original bool   // true when this track is the video's original spoken-language caption
@@ -245,11 +245,11 @@ func (c *Client) cookies() login {
 }
 
 // ErrLiveEnded reports that a live room is no longer on air.
-var ErrLiveEnded = errors.New("主播已下播")
+var ErrLiveEnded = errors.New("The streamer has gone offline")
 
 // LiveStream is one quality variant advertised for a live room.
 type LiveStream struct {
-	Name      string // e.g. "原画", "蓝光", "超清", "高清", "标清"
+	Name      string // e.g. "Original", "Blu-ray", "UHD", "HD", "SD"
 	SDKKey    string // e.g. "origin", "uhd", "hd", "sd", "ld", "md"
 	URL       string // primary https HLS URL
 	BackupURL string // backup https HLS URL, if advertised
@@ -336,17 +336,17 @@ func liveKeyRank(key string) int {
 func liveSDKName(key string) string {
 	switch strings.ToLower(key) {
 	case "origin":
-		return "原画"
+		return "Original"
 	case "uhd":
-		return "蓝光"
+		return "Blu-ray"
 	case "hd":
-		return "超清"
+		return "UHD"
 	case "sd":
-		return "高清"
+		return "HD"
 	case "ld":
-		return "标清"
+		return "SD"
 	case "md":
-		return "流畅"
+		return "Smooth"
 	default:
 		return ""
 	}
@@ -358,15 +358,15 @@ func liveMapName(key string, res map[string]string) string {
 	}
 	switch strings.ToUpper(key) {
 	case "ORIGION", "ORIGIN":
-		return "原画"
+		return "Original"
 	case "FULL_HD1":
-		return "蓝光"
+		return "Blu-ray"
 	case "HD1":
-		return "超清"
+		return "UHD"
 	case "SD2":
-		return "高清"
+		return "HD"
 	case "SD1":
-		return "标清"
+		return "SD"
 	default:
 		return ""
 	}
@@ -891,7 +891,7 @@ func (c *Client) CheckLogin(cs []Cookie) (bool, error) {
 // nor logging in again passes it. The answer is empty, or, as search's
 // after some ten searches in a row, status 0 with nothing found
 // (search_nil_type verify_check, 2026-11-29).
-var ErrVerify = errors.New("抖音要求先完成验证")
+var ErrVerify = errors.New("Douyin requires verification first")
 
 type addr struct {
 	URLs []string `json:"url_list"`
@@ -1087,7 +1087,7 @@ func (a aweme) commentSearchPrompt() SearchPrompt {
 		if p.Word == "" {
 			continue
 		}
-		p.Hint = firstNonEmpty(strings.TrimSpace(strings.TrimRight(strings.TrimSpace(s.Hint), "：:")), searchPromptHint)
+		p.Hint = firstNonEmpty(strings.TrimSpace(strings.TrimRight(strings.TrimSpace(s.Hint), ": :")), searchPromptHint)
 		if s.Scene == "comment_top_rec" {
 			return p
 		}
@@ -1968,7 +1968,7 @@ func (c *Client) Replies(videoID, commentID string) Pager[Comment] {
 			}
 		}
 		if len(b) == 0 {
-			return nil, false, errors.New("抖音没给回复，可能要重新扫码登录")
+			return nil, false, errors.New("Douyin gave no reply; you may need to scan the QR code to log in again")
 		}
 		var r struct {
 			status
@@ -2001,10 +2001,10 @@ type Tab struct {
 // Tabs are 精选's categories, in the page's order: the page has them in its
 // code, with no endpoint to ask.
 // shortcut: copied from www.douyin.com/jingxuan on 2026-11-15; read them from the page if they change often.
-var Tabs = []Tab{{0, "全部"}, {100000, "公开课"}, {300205, "游戏"}, {300206, "二次元"}, {300209, "音乐"},
-	{300215, "影视"}, {300204, "美食"}, {300213, "知识"}, {300214, "小剧场"}, {300216, "生活vlog"},
-	{300207, "体育"}, {300221, "旅行"}, {300217, "亲子"}, {300220, "动物"}, {300219, "三农"},
-	{300218, "汽车"}, {300222, "美妆穿搭"}}
+var Tabs = []Tab{{0, "All"}, {100000, "Open Courses"}, {300205, "Games"}, {300206, "Anime & Manga"}, {300209, "Music"},
+	{300215, "Film & TV"}, {300204, "Food"}, {300213, "Knowledge"}, {300214, "Skits"}, {300216, "Lifestyle vlog"},
+	{300207, "Sports"}, {300221, "Travel"}, {300217, "Parenting"}, {300220, "Animals"}, {300219, "Rural Life"},
+	{300218, "Cars"}, {300222, "Beauty & Outfits"}}
 
 // Picks pages through 精选's videos of the tab with the given ID, 0 for all.
 func (c *Client) Picks(tab int) Pager[Video] {
@@ -2120,18 +2120,18 @@ func (c *Client) Notices() Pager[Notice] {
 				if len(x.Digg.From) > 0 {
 					n.User = x.Digg.From[0].user()
 				}
-				n.Action, n.Text = "赞了你的作品", x.Digg.Aweme.Desc
+				n.Action, n.Text = "liked your post", x.Digg.Aweme.Desc
 				if x.Digg.Type == 3 {
-					n.Action, n.Text = "赞了你的评论", x.Digg.Comment.Text
+					n.Action, n.Text = "liked your comment", x.Digg.Comment.Text
 				}
 			case 31:
 				n.User, n.Text = x.Comment.Comment.User.user(), x.Comment.Comment.Text
-				n.Action = "评论了你的作品"
+				n.Action = "commented on your post"
 				if x.Comment.Type == 2 {
-					n.Action = "回复了你的评论"
+					n.Action = "replied to your comment"
 				}
 			case 33:
-				n.User, n.Action = x.Follow.From.user(), "关注了你"
+				n.User, n.Action = x.Follow.From.user(), "followed you"
 			default: // others (mentions, system notices) wait until a client shows them
 				continue
 			}

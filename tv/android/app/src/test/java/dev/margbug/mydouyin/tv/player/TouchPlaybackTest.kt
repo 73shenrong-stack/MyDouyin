@@ -47,8 +47,8 @@ class TouchPlaybackTest {
 
     @Test
     fun cleanScreenControlIsAlwaysThere() {
-        assertEquals(listOf("清屏"), shortFeedButtons(null, clean = false).map { it.label })
-        assertEquals(listOf("显示信息"), shortFeedButtons(null, clean = true).map { it.label })
+        assertEquals(listOf("Clear screen"), shortFeedButtons(null, clean = false).map { it.label })
+        assertEquals(listOf("Show info"), shortFeedButtons(null, clean = true).map { it.label })
     }
 
     @Test
@@ -56,18 +56,18 @@ class TouchPlaybackTest {
         val actions = PlayActions(canLike = true, liked = true, likeCount = 27, canFollow = true)
         val buttons = shortFeedButtons(session(actions), clean = false).filter { it.action is DockAction.Interact }
         assertEquals(listOf(InteractAction.LIKE, InteractAction.FOLLOW), buttons.map { (it.action as DockAction.Interact).action })
-        assertEquals(listOf("点赞 27", "关注"), buttons.map { it.text })
+        assertEquals(listOf("点赞 27", "Follow"), buttons.map { it.text })
         assertEquals(listOf(true, false), buttons.map { it.selected })
     }
 
     @Test
     fun shortFeedOffersQualityAndSpeedWithWhatIsInUse() {
-        val qualities = listOf(QualityOption("", "智能"), QualityOption("1080p", active = true), QualityOption("720p"))
+        val qualities = listOf(QualityOption("", "Smart"), QualityOption("1080p", active = true), QualityOption("720p"))
         val picker = shortFeedButtons(session(qualities = qualities), clean = false, speed = 1.5f).single { it.action == DockAction.PlaybackOptions }
         assertEquals("画质 1080p · 倍速 1.5×", picker.text)
         assertEquals("倍速 1.0×", playbackOptionsText(session(), 1f))
         assertEquals("live has no speed", "画质 1080p", playbackOptionsText(session(qualities = qualities, live = true), 1f))
-        assertEquals(listOf("清屏"), shortFeedButtons(session(live = true), clean = false).map { it.label })
+        assertEquals(listOf("Clear screen"), shortFeedButtons(session(live = true), clean = false).map { it.label })
     }
 
     @Test

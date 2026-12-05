@@ -333,7 +333,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }
             Effect.RequestExit -> {
                 val now = SystemClock.uptimeMillis()
-                if (now - lastBackAt < 2_000) _exit.tryEmit(Unit) else showToast("再按一次返回键退出")
+                if (now - lastBackAt < 2_000) _exit.tryEmit(Unit) else showToast("Press back again to exit")
                 lastBackAt = now
             }
             Effect.ClosePlayer -> {
@@ -370,16 +370,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 openCard(MediaCard(source = event.source, id = event.id, extra = buildJsonObject { if (event.url.isNotEmpty()) put("url", event.url) }))
             }
             is CoreEvent.SourceAdded -> {
-                showToast("手机已添加片源：${event.name.ifEmpty { event.kind }}")
+                showToast("Source added from phone: ${event.name.ifEmpty { event.kind }}")
                 refreshSources()
                 feeds.keys.filter { it.startsWith("${Mode.TVBOX.id}/") }.forEach(feeds::remove)
                 if (mode == Mode.TVBOX) loadChannels(Mode.TVBOX)
             }
-            is CoreEvent.ProxyUpdated -> showToast(if (event.proxyUrl.isEmpty()) "已关闭代理" else "代理已更新：${event.proxyUrl}")
+            is CoreEvent.ProxyUpdated -> showToast(if (event.proxyUrl.isEmpty()) "Proxy turned off" else "Proxy updated: ${event.proxyUrl}")
             is CoreEvent.RemoteKeyPressed -> _injectKeys.tryEmit(event.key)
             is CoreEvent.Handoff -> {
                 leaveOverlays()
-                showToast("已从电脑接力：${event.card.title}")
+                showToast("Handed over from the computer: ${event.card.title}")
                 // `episode` here is the 0-based index (internal/companion Handoff); the card's is 1-based.
                 val req = PlayRequest(event.card.source, event.card.id, episodeIndex = event.episode, extra = event.card.extra)
                 playOrigin = event.card
@@ -388,7 +388,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             is CoreEvent.CompanionChanged -> companion = companion.copy(paired = event.paired, online = event.online, peerName = event.peerName)
             is CoreEvent.AuthUpdated -> {
                 modes = modes.map { if (it.id == event.mode) it.copy(signedIn = event.signedIn, needsLogin = !event.signedIn && it.needsLogin) else it }
-                if (event.signedIn) showToast("${event.mode.fallbackLabel} 已登录 ${event.account}")
+                if (event.signedIn) showToast("${event.mode.fallbackLabel} logged in ${event.account}")
                 if (login?.mode == event.mode && event.signedIn) closeLogin()
                 viewModelScope.launch { refreshAuth() }
                 invalidateMode(event.mode)
@@ -433,16 +433,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun showError(e: Throwable) {
         val detail = (e as? CoreException)?.detail
         val hint = when (detail?.action) {
-            ErrorAction.LOGIN -> "（到 设置 → 账号 扫码登录）"
-            ErrorAction.PROXY -> if (detail.code == "youtube_verification") "" else "（需要代理：手机扫码助手里填写）"
-            ErrorAction.COMPANION -> "（需要桌面伴侣在线）"
-            else -> if (detail?.code == NEED_SOURCE) "（MyTV → 片源，或用手机扫码助手粘贴订阅）" else ""
+            ErrorAction.LOGIN -> "(Go to Settings → Accounts and scan to log in)"
+            ErrorAction.PROXY -> if (detail.code == "youtube_verification") "" else "(Proxy needed: enter it in the phone scan assistant)"
+            ErrorAction.COMPANION -> "(the desktop companion must be online)"
+            else -> if (detail?.code == NEED_SOURCE) "(MyTV → Sources, or paste a subscription with the phone scan assistant)" else ""
         }
-        showToast((detail?.message ?: e.message ?: "出错了") + hint, ToastLevel.ERROR)
+        showToast((detail?.message ?: e.message ?: "Something went wrong") + hint, ToastLevel.ERROR)
     }
 
     private fun errorOf(e: Throwable): ErrorDetail =
-        (e as? CoreException)?.detail ?: ErrorDetail(code = "io", message = e.message ?: "网络错误", action = ErrorAction.RETRY)
+        (e as? CoreException)?.detail ?: ErrorDetail(code = "io", message = e.message ?: "Network error", action = ErrorAction.RETRY)
 
     // ---------------------------------------------------------------- modes & feeds
 
@@ -588,7 +588,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** OK on a card. [list] is its row or grid, used for adjacent videos or live channels. */
     fun openCard(card: MediaCard, list: List<MediaCard> = listOf(card), feedKey: String? = null) {
         if (card.reservationOnly()) {
-            showToast("这部短剧还未上线")
+            showToast("This short drama is not released yet")
             return
         }
         restoreFocusKey = lastFocusKey
@@ -718,7 +718,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val pos = s.episodes.indexOfFirst { it.index == s.currentEpisodeIndex }
         val next = s.episodes.getOrNull(pos + delta)
         if (next == null) {
-            showToast(if (delta > 0) "已经是最后一集" else "已经是第一集")
+            showToast(if (delta > 0) "Already the last episode" else "Already the first episode")
             return
         }
         playEpisode(next.index)
@@ -768,7 +768,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private fun stepQueue(delta: Int) {
         val q = playbackQueue?.step(delta)
         if (q == null) {
-            showToast(if (delta > 0) "没有更多了" else "已经是第一个")
+            showToast(if (delta > 0) "No more" else "Already the first one")
             return
         }
         playbackQueue = q
@@ -824,11 +824,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         playbackQueue?.current?.takeIf { it.id == s.id }?.authorId ?: ""
 
     private fun actionToast(action: InteractAction, a: dev.margbug.mydouyin.tv.core.PlayActions) = when (action) {
-        InteractAction.LIKE -> if (a.liked) "已点赞" else "已取消点赞"
-        InteractAction.COLLECT -> if (a.collected) "已收藏" else "已取消收藏"
-        InteractAction.FOLLOW -> if (a.followed) "已关注" else "已取消关注"
-        InteractAction.COIN -> "已投币"
-        InteractAction.TRIPLE -> "三连成功"
+        InteractAction.LIKE -> if (a.liked) "Liked" else "Like removed"
+        InteractAction.COLLECT -> if (a.collected) "Saved" else "Removed from favorites"
+        InteractAction.FOLLOW -> if (a.followed) "Following" else "Unfollowed"
+        InteractAction.COIN -> "Coin given"
+        InteractAction.TRIPLE -> "Triple succeeded"
     }
 
     // --- live ---
@@ -959,7 +959,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             runCatching { c.deleteHistory(card.source, card.id) }
                 .onSuccess {
                     history = history.valueOrNull?.let { list -> Load.Ready(list.filterNot { it.source == card.source && it.id == card.id }) } ?: history
-                    showToast("已删除「${card.title}」的观看记录")
+                    showToast("Deleted watch record of \"${card.title}\"")
                 }
                 .onFailure(::showError)
         }
@@ -1016,7 +1016,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 if (poll.qrUrl.isNotEmpty()) code = code.copy(qrUrl = poll.qrUrl)
                 login = login?.copy(start = Load.Ready(code), message = poll.message.ifEmpty { pollLabel(poll.status) }, retry = poll.dead)
                 if (poll.done) {
-                    showToast("${m.fallbackLabel} 登录成功 ${poll.account}")
+                    showToast("${m.fallbackLabel} login succeeded ${poll.account}")
                     refreshAuth()
                     loadModes()
                     invalidateMode(m)
@@ -1025,13 +1025,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 if (poll.dead) return@launch
             }
-            login = login?.copy(message = "二维码已过期", retry = true)
+            login = login?.copy(message = "QR code expired", retry = true)
         }
     }
 
     private fun pollLabel(status: String) = when (status) {
-        "scanned" -> "已扫码，请在手机上确认"
-        "waiting" -> "等待扫码…"
+        "scanned" -> "Scanned. Confirm on your phone"
+        "waiting" -> "Waiting for scan…"
         else -> status
     }
 
@@ -1051,7 +1051,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (current.importing) return
         val cookies = current.site.cookiesForImport(cookieHeader)
         if (cookies == null) {
-            webLogin = current.copy(error = "尚未检测到登录。请先在网页中完成登录和验证。")
+            webLogin = current.copy(error = "No login detected yet. Finish logging in and verifying on the web page first.")
             return
         }
 
@@ -1060,11 +1060,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val result = runCatching { c.importAuth(m, cookies) }.getOrElse {
                 if (it is CancellationException) throw it
-                webLogin = current.copy(error = "无法导入登录状态，请确认已在网页中登录后重试。")
+                webLogin = current.copy(error = "Cannot import the login state. Make sure you're logged in on the web page and retry.")
                 return@launch
             }
             if (!result.signedIn) {
-                webLogin = current.copy(error = "登录状态未生效，请在网页中重新登录。")
+                webLogin = current.copy(error = "Login state didn't take effect. Please log in again on the web page.")
                 return@launch
             }
 
@@ -1090,7 +1090,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             runCatching { c.logout(m) }.onSuccess {
                 if ((remote as? RemoteState.Modal)?.kind == ModalKind.LOGOUT) closeModal()
-                showToast("已退出 ${m.fallbackLabel}")
+                showToast("Logged out of ${m.fallbackLabel}")
                 refreshAuth()
                 loadModes()
                 invalidateMode(m)
@@ -1146,13 +1146,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 .onSuccess { r ->
                     if (r.paired) {
                         pairing = null
-                        showToast("已与「${r.peerName}」配对，正在同步…")
+                        showToast("Paired with \"${r.peerName}\"; syncing…")
                         runCatching { c.companionSync() }
                         refreshCompanion()
                         loadModes()
                         refreshSources()
                     } else {
-                        pairing = p.copy(code = "", busy = false, error = "配对码不对，请看电脑上的 6 位数字")
+                        pairing = p.copy(code = "", busy = false, error = "Wrong pairing code. See the 6-digit number on your computer")
                     }
                 }
                 .onFailure { pairing = p.copy(code = "", busy = false, error = errorOf(it).message) }
@@ -1163,7 +1163,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val c = client ?: return
         viewModelScope.launch {
             runCatching { c.companionSync() }.onSuccess {
-                showToast("已同步桌面配置、登录与观看记录")
+                showToast("Synced desktop config, logins and watch records")
                 refreshCompanion()
                 loadModes()
                 refreshSources()
@@ -1174,7 +1174,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun unpairCompanion() {
         val c = client ?: return
         viewModelScope.launch {
-            runCatching { c.unpair() }.onSuccess { showToast("已解除配对"); refreshCompanion() }.onFailure(::showError)
+            runCatching { c.unpair() }.onSuccess { showToast("Unpaired"); refreshCompanion() }.onFailure(::showError)
         }
     }
 
@@ -1189,7 +1189,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val c = client ?: return
         viewModelScope.launch {
             runCatching { c.activateSource(id) }.onSuccess {
-                showToast("已切换片源")
+                showToast("Source switched")
                 refreshSources()
                 invalidateMode(Mode.TVBOX)
                 loadChannels(Mode.TVBOX)
@@ -1200,7 +1200,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun deleteSource(id: String, kind: String) {
         val c = client ?: return
         viewModelScope.launch {
-            runCatching { c.deleteSource(id, kind) }.onSuccess { showToast("已删除"); refreshSources() }.onFailure(::showError)
+            runCatching { c.deleteSource(id, kind) }.onSuccess { showToast("Deleted"); refreshSources() }.onFailure(::showError)
         }
     }
 

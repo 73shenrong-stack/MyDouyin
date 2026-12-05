@@ -33,8 +33,8 @@ const (
 	subtitleGSTGTypeObject    = 20 << 2
 	subtitleGSTPoll           = 50 * time.Millisecond
 	subtitleGSTStall          = 30 * time.Second
-	subtitleGSTInstallRuntime = "请安装 GStreamer 1.x 和 gst-plugins-base"
-	subtitleGSTInstallCodecs  = "请检查媒体是否包含可解码的音轨，并安装对应的 GStreamer 插件（gst-plugins-good、gst-plugins-bad、gst-plugins-ugly 或 gst-libav）"
+	subtitleGSTInstallRuntime = "Please install GStreamer 1.x and gst-plugins-base"
+	subtitleGSTInstallCodecs  = "Check that the media has a decodable audio track, and install the matching GStreamer plugins (gst-plugins-good, gst-plugins-bad, gst-plugins-ugly or gst-libav)"
 )
 
 var subtitleGST struct {
@@ -139,30 +139,30 @@ func initSubtitleGST() error {
 	} {
 		handle, err := purego.Dlopen(lib.name, purego.RTLD_NOW|purego.RTLD_GLOBAL)
 		if err != nil {
-			return fmt.Errorf("字幕音频无法加载 %s，%s：%w", lib.name, subtitleGSTInstallRuntime, err)
+			return fmt.Errorf("Subtitle audio cannot load %s, %s: %w", lib.name, subtitleGSTInstallRuntime, err)
 		}
 		for name, fn := range lib.binds {
 			symbol, err := purego.Dlsym(handle, name)
 			if err != nil {
-				return fmt.Errorf("字幕音频缺少 GStreamer 接口 %s，请升级 GStreamer 1.x 和 gst-plugins-base：%w", name, err)
+				return fmt.Errorf("Subtitle audio lacks GStreamer interface %s. Please upgrade GStreamer 1.x and gst-plugins-base: %w", name, err)
 			}
 			purego.RegisterFunc(fn, symbol)
 		}
 	}
 	var nativeErr *subtitleGSTError
 	if gst.initCheck(0, 0, &nativeErr) == 0 {
-		return fmt.Errorf("字幕音频无法初始化 GStreamer，%s：%s", subtitleGSTInstallRuntime, subtitleGSTErrorText(nativeErr))
+		return fmt.Errorf("Subtitle audio cannot initialize GStreamer, %s: %s", subtitleGSTInstallRuntime, subtitleGSTErrorText(nativeErr))
 	}
 	return nil
 }
 
 func subtitleGSTErrorText(nativeErr *subtitleGSTError) string {
 	if nativeErr == nil {
-		return "未知错误"
+		return "Unknown error"
 	}
 	defer subtitleGST.freeError(nativeErr)
 	if nativeErr.message == nil {
-		return "未知错误"
+		return "Unknown error"
 	}
 	p := unsafe.Pointer(nativeErr.message)
 	n := 0
@@ -186,7 +186,7 @@ func decodeSubtitlePCM(ctx context.Context, source string, at time.Duration, emi
 	if !viaHTTP {
 		path, err := filepath.Abs(source)
 		if err != nil {
-			return fmt.Errorf("无法解析字幕音频文件路径：%w", err)
+			return fmt.Errorf("Cannot resolve the subtitle audio file path: %w", err)
 		}
 		uri = (&url.URL{Scheme: "file", Path: path}).String()
 	}
@@ -227,7 +227,7 @@ func decodeSubtitlePCM(ctx context.Context, source string, at time.Duration, emi
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			return errors.New("GStreamer 读取字幕音频超时，请检查媒体文件或网络后重试")
+			return errors.New("GStreamer timed out reading the subtitle audio. Check the media file or network and retry")
 		}
 	}
 }
@@ -258,12 +258,12 @@ func (p *subtitleGSTPipeline) read(ctx context.Context, uri string, download boo
 	gst := &subtitleGST
 	p.player = gst.makeElement("playbin", 0)
 	if p.player == 0 {
-		return fmt.Errorf("GStreamer 缺少 playbin 插件，%s", subtitleGSTInstallRuntime)
+		return fmt.Errorf("GStreamer is missing the playbin plugin, %s", subtitleGSTInstallRuntime)
 	}
 	gst.refSink(p.player)
 	sink := gst.makeElement("appsink", 0)
 	if sink == 0 {
-		return fmt.Errorf("GStreamer 缺少 appsink 插件，%s", subtitleGSTInstallRuntime)
+		return fmt.Errorf("GStreamer is missing the appsink plugin, %s", subtitleGSTInstallRuntime)
 	}
 	gst.refSink(sink)
 	defer gst.unref(sink)
@@ -296,7 +296,7 @@ func (p *subtitleGSTPipeline) read(ctx context.Context, uri string, download boo
 
 	p.bus = gst.getBus(p.player)
 	if p.bus == 0 {
-		return errors.New("无法读取 GStreamer 字幕音频管线状态，请检查 GStreamer 安装")
+		return errors.New("Cannot read the GStreamer subtitle audio pipeline state. Check your GStreamer installation")
 	}
 	if at > 0 {
 		if gst.setState(p.player, subtitleGSTPaused) == subtitleGSTStateFailure {
@@ -309,7 +309,7 @@ func (p *subtitleGSTPipeline) read(ctx context.Context, uri string, download boo
 			if err := p.busError(); err != nil {
 				return err
 			}
-			return errors.New("GStreamer 无法定位字幕音频，请确认媒体支持拖动进度条且该位置可播放")
+			return errors.New("GStreamer cannot locate the subtitle audio. Make sure the media supports seeking and the position is playable")
 		}
 	}
 	if ctx.Err() != nil {
@@ -372,7 +372,7 @@ func (p *subtitleGSTPipeline) startError() error {
 	if err := p.busError(); err != nil {
 		return err
 	}
-	return fmt.Errorf("GStreamer 无法打开字幕音频，%s", subtitleGSTInstallCodecs)
+	return fmt.Errorf("GStreamer cannot open the subtitle audio, %s", subtitleGSTInstallCodecs)
 }
 
 func (p *subtitleGSTPipeline) busError() error {
@@ -385,9 +385,9 @@ func (p *subtitleGSTPipeline) busError() error {
 	var nativeErr *subtitleGSTError
 	gst.parseError(msg, &nativeErr, 0)
 	if nativeErr != nil && nativeErr.domain == gst.resourceError() {
-		return fmt.Errorf("GStreamer 无法读取字幕音频，请检查媒体文件、网络和缓存目录权限：%s", subtitleGSTErrorText(nativeErr))
+		return fmt.Errorf("GStreamer cannot read the subtitle audio. Check the media file, network and cache directory permissions: %s", subtitleGSTErrorText(nativeErr))
 	}
-	return fmt.Errorf("GStreamer 无法解码字幕音频，%s：%s", subtitleGSTInstallCodecs, subtitleGSTErrorText(nativeErr))
+	return fmt.Errorf("GStreamer cannot decode the subtitle audio, %s: %s", subtitleGSTInstallCodecs, subtitleGSTErrorText(nativeErr))
 }
 
 func readSubtitleGSTSample(sample uintptr) (subtitleGSTChunk, error) {
@@ -401,19 +401,19 @@ func readSubtitleGSTSample(sample uintptr) (subtitleGSTChunk, error) {
 		return subtitleGSTChunk{}, nil
 	}
 	if size%2 != 0 || size > uintptr(^uint(0)>>1) {
-		return subtitleGSTChunk{}, errors.New("GStreamer 返回了无效的字幕音频 PCM 数据")
+		return subtitleGSTChunk{}, errors.New("GStreamer returned invalid subtitle audio PCM data")
 	}
 	segment := gst.getSegment(sample)
 	if segment == 0 || buffer.pts == ^uint64(0) {
-		return subtitleGSTChunk{}, errors.New("媒体缺少有效的字幕音频时间戳")
+		return subtitleGSTChunk{}, errors.New("The media has no valid subtitle audio timestamp")
 	}
 	pts := gst.toStreamTime(segment, subtitleGSTFormatTime, buffer.pts)
 	if pts > uint64(1<<63-1) {
-		return subtitleGSTChunk{}, errors.New("GStreamer 无法将字幕音频时间戳转换为媒体时间")
+		return subtitleGSTChunk{}, errors.New("GStreamer cannot convert the subtitle audio timestamp to media time")
 	}
 	pcm := make([]int16, size/2)
 	if gst.extract(buffer, 0, unsafe.Pointer(unsafe.SliceData(pcm)), size) != size {
-		return subtitleGSTChunk{}, errors.New("无法读取 GStreamer 字幕音频 PCM 数据")
+		return subtitleGSTChunk{}, errors.New("Cannot read GStreamer subtitle audio PCM data")
 	}
 	return subtitleGSTChunk{at: time.Duration(pts), pcm: pcm}, nil
 }

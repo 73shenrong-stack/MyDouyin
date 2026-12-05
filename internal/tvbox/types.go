@@ -24,7 +24,7 @@ var (
 	ErrNoExternalPlayer  = errors.New("tvbox: no external player available")
 	// ErrNotSubscription is a document that is none of the formats a
 	// subscription comes in, as a web page pasted for its address.
-	ErrNotSubscription = errors.New("tvbox: no sites found; expected TVBox JSON, a JSON site array, an M3U/TXT playlist, or 名称|接口地址 lines")
+	ErrNotSubscription = errors.New("tvbox: no sites found; expected TVBox JSON, a JSON site array, an M3U/TXT playlist, or name|API address lines")
 	// ErrRemoteAuth is an OpenList or WebDAV server refusing the login.
 	ErrRemoteAuth = errors.New("tvbox: remote library rejected the credentials")
 )
@@ -56,7 +56,7 @@ func (t SiteType) Label() string {
 	case SiteSpider:
 		return "T3 JAR"
 	default:
-		return "其他"
+		return "Other"
 	}
 }
 

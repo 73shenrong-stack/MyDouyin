@@ -186,7 +186,7 @@ func TestSpeedKeys(t *testing.T) {
 	tt := newTester(a)
 	tt.Frame()
 	// The stage's indicator: its label alone, the speed button's being "倍速：…".
-	says := func(value string) bool { return tt.HasText("倍速") && tt.HasText(value) }
+	says := func(value string) bool { return tt.HasText("Speed") && tt.HasText(value) }
 
 	before := a.speedBits.Load()
 	for range 3 {
@@ -224,7 +224,7 @@ func TestSpeedKeys(t *testing.T) {
 	a.cur().list[0].v.Live = &dy.Live{}
 	tt.Key(0, ui.KeyBracketRight)
 	tt.Frame()
-	if a.speed != minSpeed || !tt.HasText("直播不能调倍速") {
+	if a.speed != minSpeed || !tt.HasText("Live streams have no playback speed") {
 		t.Fatalf("] on a live room: %gx, texts %q", a.speed, tt.Texts())
 	}
 }
@@ -268,7 +268,7 @@ func TestSpeedKeysMyTV(t *testing.T) {
 	waitTV(t, a, tt, "live", func() bool { return a.tv.player != nil && a.tv.player.pl.vp != nil })
 	tt.Key(0, ui.KeyBackslash)
 	tt.Frame()
-	if a.speed != 0.5 || !tt.HasText("直播不能调倍速") {
+	if a.speed != 0.5 || !tt.HasText("Live streams have no playback speed") {
 		t.Fatalf("\\ on live: speed %g, texts %q", a.speed, tt.Texts())
 	}
 }
@@ -295,7 +295,7 @@ func TestWASDSteps(t *testing.T) {
 	}
 
 	a.lastNav = time.Time{}
-	if err := tt.Click("搜索"); err != nil {
+	if err := tt.Click("Search"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Type("ws")
@@ -318,7 +318,7 @@ func TestSeekKeysIndicator(t *testing.T) {
 	if !s.seeking || s.seekTarget != 5*time.Second {
 		t.Fatalf("→ tapped: seeking %v to %v; want 5s", s.seeking, s.seekTarget)
 	}
-	if !tt.HasText("快进") || !tt.HasText("+5秒") {
+	if !tt.HasText("Fast forward") || !tt.HasText("+5s") {
 		t.Fatalf("→ tapped: expected 快进 +5秒 indicator, texts %q", tt.Texts())
 	}
 
@@ -331,7 +331,7 @@ func TestSeekKeysIndicator(t *testing.T) {
 		t.Fatalf("← tapped: dmGen %d (want > %d), seekTarget %v (want 0)", s.dmGen, beforeGen, s.seekTarget)
 	}
 	tt.Frame()
-	if !tt.HasText("快退") || !tt.HasText("-5秒") {
+	if !tt.HasText("Rewind") || !tt.HasText("-5s") {
 		t.Fatalf("← tapped: expected 快退 -5秒 indicator, texts %q", tt.Texts())
 	}
 

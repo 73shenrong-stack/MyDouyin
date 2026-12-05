@@ -50,14 +50,14 @@ fun WebLoginDialog(vm: AppViewModel) {
                     .background(TvColors.surface, RoundedCornerShape(20.dp)).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("登录 ${vm.modeInfo(site.mode).label}", style = MaterialTheme.typography.titleLarge, color = TvColors.text)
-                Text("请在网页中登录并完成验证，然后点「完成登录」。", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
+                Text("Log in to ${vm.modeInfo(site.mode).label}", style = MaterialTheme.typography.titleLarge, color = TvColors.text)
+                Text("Log in on the web page and finish verification, then tap \"Finish login\".", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
                 AndroidView<View>(
                     factory = { context ->
                         val view = try {
                             WebView(context)
                         } catch (_: RuntimeException) {
-                            pageError = "此设备没有可用的 WebView。"
+                            pageError = "This device has no usable WebView."
                             null
                         }
                         view?.apply {
@@ -76,21 +76,21 @@ fun WebLoginDialog(vm: AppViewModel) {
                             webViewClient = object : WebViewClient() {
                                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                                     if (!request.isForMainFrame || site.allowsNavigation(request.url.toString())) return false
-                                    pageError = "请使用本站提供的登录方式。"
+                                    pageError = "Please use the login method this site provides."
                                     return true
                                 }
 
                                 override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
                                     if (!site.allowsNavigation(url)) {
                                         view.stopLoading()
-                                        pageError = "请使用本站提供的登录方式。"
+                                        pageError = "Please use the login method this site provides."
                                     } else {
                                         pageError = ""
                                     }
                                 }
 
                                 override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                                    if (request.isForMainFrame) pageError = "登录页打不开，请关闭后重试。"
+                                    if (request.isForMainFrame) pageError = "The login page can't be opened. Close and retry."
                                 }
                             }
                             loadUrl(site.loginUrl)
@@ -114,10 +114,10 @@ fun WebLoginDialog(vm: AppViewModel) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (login.importing) {
-                        Text("正在导入登录状态…", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
+                        Text("Importing login state…", style = MaterialTheme.typography.bodyMedium, color = TvColors.textDim)
                     } else {
-                        PillButton("关闭", vm::closeWebLogin)
-                        PillButton("完成登录", {
+                        PillButton("Close", vm::closeWebLogin)
+                        PillButton("Finish login", {
                             val cookies = runCatching { CookieManager.getInstance().getCookie(site.cookieUrl) }.getOrNull()
                             vm.finishWebLogin(cookies)
                         }, selected = true)

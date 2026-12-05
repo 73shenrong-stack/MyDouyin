@@ -51,7 +51,7 @@ func (a *app) markWatched(v dy.Video) {
 // freshHistory has 观看历史 load anew once it shows, after what was watched
 // here and not yet told is told, so it is there.
 func (a *app) freshHistory() {
-	h := a.mine["观看历史"]
+	h := a.mine["Watch History"]
 	a.empty(h)
 	if len(a.watched) > 0 || a.telling != nil {
 		h.fetching, a.historyWait = true, h.gen
@@ -128,7 +128,7 @@ func (a *app) watchedCheck(id string) {
 	inHistory := func() bool {
 		vs, err := a.c.History()()
 		if err != nil {
-			fail("观看历史: %v", err)
+			fail("Watch history: %v", err)
 		}
 		return slices.ContainsFunc(vs, func(v dy.Video) bool { return v.ID == id })
 	}
@@ -137,7 +137,7 @@ func (a *app) watchedCheck(id string) {
 		fail("read: %v", err)
 	}
 	if v.AuthorUID == "" || inHistory() {
-		fail("no author ID (%q), or already in 观看历史: pick another video", v.AuthorUID)
+		fail("no author ID (%q), or already in Watch History: pick another video", v.AuthorUID)
 	}
 	start := time.Now()
 	if err := a.c.Watched(id, v.AuthorUID, v.AwemeType); err != nil {
@@ -147,11 +147,11 @@ func (a *app) watchedCheck(id string) {
 	for range 15 {
 		time.Sleep(time.Second)
 		if inHistory() {
-			log.Printf("watched check: told in %v, in 观看历史 after %v", took.Round(10*time.Millisecond), time.Since(start).Round(time.Second))
+			log.Printf("watched check: told in %v, in Watch History after %v", took.Round(10*time.Millisecond), time.Since(start).Round(time.Second))
 			os.Exit(0)
 		}
 	}
-	fail("told in %v, but not in 观看历史 after 15 s", took.Round(10*time.Millisecond))
+	fail("told in %v, but not in Watch History after 15 s", took.Round(10*time.Millisecond))
 }
 
 func (a *app) sendWatchedLater() {
@@ -193,7 +193,7 @@ func (a *app) sendWatchedNow() {
 			case a.historyWait != 0 && len(a.watched) > 0: // 观看历史 waits for these too
 				a.sendWatchedNow()
 			case a.historyWait != 0:
-				if h := a.mine["观看历史"]; h != nil && h.gen == a.historyWait {
+				if h := a.mine["Watch History"]; h != nil && h.gen == a.historyWait {
 					h.fetching = false
 					if c := a.cur(); c == h || a.isHome(c) && a.orbit.source == orbitHistory {
 						a.fill()

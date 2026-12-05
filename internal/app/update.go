@@ -101,7 +101,7 @@ func (a *app) checkUpdate(manual bool) {
 			switch {
 			case err != nil:
 				if manual {
-					u.checkErr = "检查失败：" + err.Error()
+					u.checkErr = "Check failed: " + err.Error()
 				}
 			case r == nil:
 				u.latest = true
@@ -147,7 +147,7 @@ func (a *app) installUpdate() {
 		a.post(func() {
 			u.busy = false
 			if err != nil {
-				u.err = "更新没装上：" + err.Error()
+				u.err = "Update was not installed: " + err.Error()
 				return
 			}
 			u.ready = true
@@ -155,7 +155,7 @@ func (a *app) installUpdate() {
 				a.relaunchUpdated()
 				return
 			}
-			a.toast = "v" + r.Version + " 已下载好，点右上角「重启更新」完成更新"
+			a.toast = "v" + r.Version + " downloaded. Click \"Restart to update\" at the top right to finish updating"
 		})
 	}()
 }
@@ -217,23 +217,23 @@ func (a *app) updatePill(c *ui.Context) {
 	u := &a.upd
 	w, _ := c.Size()
 	compact := w > 0 && w < 1200
-	text := "新版本 v" + u.found.Version
+	text := "New v" + u.found.Version
 	if compact {
-		text = "新版本"
+		text = "New version"
 	}
 	switch {
 	case u.busy && u.progress < 1:
-		text = "下载 " + percent(u.progress)
+		text = "Download " + percent(u.progress)
 	case u.busy:
-		text = "安装中…"
+		text = "Installing…"
 	case u.ready:
-		text = "重启更新"
+		text = "Restart to update"
 	case u.err != "":
-		text = "更新失败"
+		text = "Update failed"
 	}
 
 	b := ui.ButtonBase(c.Key("update-pill")).Height(32).Padding(0, 11, 0, 9).Gap(6).Radius(16).
-		AlignItems(ui.Center).FocusRing(false).Label("有新版本 v" + u.found.Version)
+		AlignItems(ui.Center).FocusRing(false).Label("New version v" + u.found.Version)
 	bg := onOff(b.Hovered() || u.dialogOpen, pal.pillHoverBg, pal.pillBg)
 	bd := pal.accent.Alpha(onOff(b.Hovered() || u.dialogOpen, float32(0.75), float32(0.45)))
 	b.Background(bg).Border(1, bd).Children(func() {
@@ -257,24 +257,24 @@ func (a *app) updateDialog(c *ui.Context) {
 	ui.DialogBase(c.Key("update-dialog"), &u.dialogOpen, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.45))
 		panel.Width(400).Padding(18, 20, 20, 20).Gap(12).Radius(14).Background(pal.popover).
-			Border(1, pal.popoverBd).Shadow(0, 10, 30, -6, pal.cardShadow).Label("发现新版本")
+			Border(1, pal.popoverBd).Shadow(0, 10, 30, -6, pal.cardShadow).Label("New version available")
 
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 			ui.Box(c).Size(9, 9).Radius(5).Background(pal.accent)
-			title := "发现新版本 v" + r.Version
+			title := "New version available v" + r.Version
 			switch {
 			case u.busy && u.progress < 1:
-				title = "正在下载 v" + r.Version
+				title = "Downloading v" + r.Version
 			case u.busy:
-				title = "正在安装 v" + r.Version
+				title = "Installing v" + r.Version
 			case u.ready:
-				title = "v" + r.Version + " 已下载好"
+				title = "v" + r.Version + " downloaded"
 			}
 			ui.Text(c, title).FontSize(16).FontWeight(700).TextColor(pal.strong).Grow(1)
 			if cur := mygo.App.Version(); cur != "" {
-				ui.Text(c, "当前 v"+cur).FontSize(11.5).TextColor(pal.faint)
+				ui.Text(c, "Current v"+cur).FontSize(11.5).TextColor(pal.faint)
 			}
-			if iconButton(c.Key("close-update"), iconClose, 16, pal.muted, "关闭更新窗口").Clicked() {
+			if iconButton(c.Key("close-update"), iconClose, 16, pal.muted, "Close update window").Clicked() {
 				u.dialogOpen = false
 			}
 		})
@@ -282,7 +282,7 @@ func (a *app) updateDialog(c *ui.Context) {
 		lines := parseReleaseNotes(r.Notes)
 		if len(lines) > 0 {
 			ui.Column(c).Gap(6).Padding(10, 12).Radius(10).Background(pal.hover).Children(func() {
-				ui.Text(c, "更新内容").FontSize(12).FontWeight(600).TextColor(pal.muted)
+				ui.Text(c, "What's new").FontSize(12).FontWeight(600).TextColor(pal.muted)
 				ui.Scroll(c.Key("update-notes")).MaxHeight(180).Gap(6).Children(func() {
 					for i, line := range lines {
 						ui.Row(c.Key(i)).Gap(8).AlignItems(ui.Start).Children(func() {
@@ -293,18 +293,18 @@ func (a *app) updateDialog(c *ui.Context) {
 				})
 			})
 		} else {
-			ui.Text(c, "包含最新功能改进与问题修复，点击下方按钮下载并重启应用。").FontSize(13).TextColor(pal.muted)
+			ui.Text(c, "Includes the latest improvements and fixes. Click the button below to download and restart the app.").FontSize(13).TextColor(pal.muted)
 		}
 
 		if u.ready {
-			ui.Text(c, "重启后生效，正在播的长视频会从当前位置接着播；不重启就在下次打开时生效。").FontSize(12).TextColor(pal.muted)
+			ui.Text(c, "Takes effect after a restart; the long video you're watching resumes from the current position. If you don't restart, it takes effect next time you open the app.").FontSize(12).TextColor(pal.muted)
 		} else if u.busy {
 			ui.Column(c).Gap(6).Children(func() {
 				ui.Row(c).AlignItems(ui.Center).Children(func() {
-					status := "正在下载更新，可以放到后台继续看视频"
+					status := "Downloading the update. You can keep watching in the background"
 					right := percent(u.progress)
 					if u.progress >= 1 {
-						status = "正在安装更新"
+						status = "Installing update"
 						right = ""
 					}
 					ui.Text(c, status).FontSize(12).TextColor(pal.muted).Grow(1)
@@ -326,12 +326,12 @@ func (a *app) updateDialog(c *ui.Context) {
 
 		ui.Row(c).Gap(8).Justify(ui.End).AlignItems(ui.Center).Margin(4, 0, 0, 0).Children(func() {
 			// The second button: put off, or sent behind the video while it downloads.
-			laterText := "稍后再说"
+			laterText := "Later"
 			switch {
 			case u.busy:
-				laterText = "后台下载"
+				laterText = "Download in background"
 			case u.ready:
-				laterText = "稍后重启"
+				laterText = "Restart later"
 			}
 			later := ui.ButtonBase(c.Key("update-later")).Height(32).PaddingX(14).Radius(8).Center().FocusRing(false).Label(laterText)
 			later.Background(onOff(later.Hovered(), pal.hover, ui.Color{})).Children(func() {
@@ -341,16 +341,16 @@ func (a *app) updateDialog(c *ui.Context) {
 				u.dialogOpen = false
 				u.dismissed = !u.busy && !u.ready
 			}
-			btnText := "更新并重启"
+			btnText := "Update and restart"
 			switch {
 			case u.busy && u.progress < 1:
-				btnText = "下载中…"
+				btnText = "Downloading…"
 			case u.busy:
-				btnText = "安装中…"
+				btnText = "Installing…"
 			case u.ready:
-				btnText = "立即重启"
+				btnText = "Restart now"
 			case u.err != "":
-				btnText = "重试更新"
+				btnText = "Retry update"
 			}
 			primary := ui.ButtonBase(c.Key("update-install")).Height(32).PaddingX(16).Radius(8).Center().FocusRing(false).
 				Label(btnText).Disabled(u.busy)

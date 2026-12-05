@@ -59,7 +59,7 @@ func fakeDouyin(t *testing.T, h http.HandlerFunc) (*dy.Client, func() []*url.URL
 func awemes(ids ...string) string {
 	var list []string
 	for _, id := range ids {
-		list = append(list, fmt.Sprintf(`{"aweme_id":%q,"desc":%q,"video":{"play_addr":{"url_list":["https://x/aweme/v1/play/?id=%s"]}}}`, id, "视频"+id, id))
+		list = append(list, fmt.Sprintf(`{"aweme_id":%q,"desc":%q,"video":{"play_addr":{"url_list":["https://x/aweme/v1/play/?id=%s"]}}}`, id, "Videos"+id, id))
 	}
 	return `{"status_code":0,"has_more":0,"aweme_list":[` + strings.Join(list, ",") + `]}`
 }
@@ -138,7 +138,7 @@ func TestSheetVideoClickKeepsPanel(t *testing.T) {
 			ep := func(n int) dy.Video {
 				m := mix
 				m.Episode = n
-				return dy.Video{ID: fmt.Sprint("e", n), Desc: fmt.Sprintf("第%d集正片", n), Author: "作者", AuthorID: "au", Mix: m}
+				return dy.Video{ID: fmt.Sprint("e", n), Desc: fmt.Sprintf("第%d集正片", n), Author: "Author", AuthorID: "au", Mix: m}
 			}
 			p := stub("推荐", 1)
 			p.list[0].v = ep(1)
@@ -245,13 +245,13 @@ func TestSearchPromptBarAndLink(t *testing.T) {
 			a := withRoots(&app{mode: modeTikTok, tt: client, pages: []*page{p}, posted: make(chan func(), 64)})
 			text := "去搜小狗吧"
 			start := strings.Index(text, "小狗")
-			a.sheet = &sheet{done: true, v: dy.Video{ID: "v"}, searchPrompt: dy.SearchPrompt{Hint: "大家都在搜", Word: "猫咪"},
+			a.sheet = &sheet{done: true, v: dy.Video{ID: "v"}, searchPrompt: dy.SearchPrompt{Hint: "Everyone is searching", Word: "猫咪"},
 				items: []dy.Comment{{ID: "c", Author: "甲", Text: text, Links: []dy.CommentLink{{Start: start, End: start + len("小狗"), Kind: dy.CommentSearch, Target: "小狗"}}}}}
 			tt := newTester(a)
 			if err := tt.Click(tc.click); err != nil {
 				t.Fatalf("%v; texts %q", err, tt.Texts())
 			}
-			if a.query != tc.word || a.cur().title != "搜索："+tc.word {
+			if a.query != tc.word || a.cur().title != "Search: "+tc.word {
 				t.Fatalf("query %q, page %q", a.query, a.cur().title)
 			}
 		})
@@ -287,7 +287,7 @@ func TestSearchPromptAskedOnce(t *testing.T) {
 func TestSheetTabsFitNarrowPanel(t *testing.T) {
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
 	sh := &sheet{total: 123456, done: true, v: dy.Video{ID: "v", AuthorID: "au", Mix: dy.Mix{ID: "m", Name: "某剧"}}}
-	labels := []string{"TA的作品", "评论 " + count(sh.total), "合集", "相关推荐", "关闭评论"}
+	labels := []string{"Their posts", "Comments " + count(sh.total), "Collection", "Related", "Close comments"}
 	widths := func(winW int) []ui.Rect {
 		tt := ui.NewTester(func(c *ui.Context) { a.commentPanel(c, sh) }, winW, 760)
 		var rs []ui.Rect
@@ -317,7 +317,7 @@ func TestSheetTabsFitNarrowPanel(t *testing.T) {
 	}
 	a.mode = modeTikTok
 	tt := ui.NewTester(func(c *ui.Context) { a.commentPanel(c, sh) }, 1100, 760)
-	if tt.HasText("合集") || tt.HasText("相关推荐") || !tt.HasText("TA的作品") {
+	if tt.HasText("Collection") || tt.HasText("Related") || !tt.HasText("Their posts") {
 		t.Fatalf("TikTok tabs: %q", tt.Texts())
 	}
 }
@@ -339,7 +339,7 @@ func TestVideoSheetShortcuts(t *testing.T) {
 		t.Run(fmt.Sprintf("theater=%t", theater), func(t *testing.T) {
 			p := stub("推荐", 1)
 			s := p.list[0]
-			s.v = dy.Video{ID: "video", Author: "作者", AuthorID: "author", Comments: 1}
+			s.v = dy.Video{ID: "video", Author: "Author", AuthorID: "author", Comments: 1}
 			s.comments = &sheet{v: s.v, total: 1, done: true, items: []dy.Comment{{Text: "这一条视频的评论"}}}
 			ready(t, s)
 			player := s.vp
@@ -350,7 +350,7 @@ func TestVideoSheetShortcuts(t *testing.T) {
 				t.Helper()
 				tt.Key(0, key)
 				tt.Advance(500 * time.Millisecond)
-				_, panel := tt.Find("关闭评论")
+				_, panel := tt.Find("Close comments")
 				if panel != (text != "") || text != "" && !tt.HasText(text) {
 					t.Fatalf("key %v: want panel with %q, got %q", key, text, tt.Texts())
 				}
@@ -361,17 +361,17 @@ func TestVideoSheetShortcuts(t *testing.T) {
 
 			tt.Key(0, ui.KeyF)
 			tt.Advance(videoSheetMotion.Duration / 2)
-			moving, ok := tt.Find("关闭评论")
+			moving, ok := tt.Find("Close comments")
 			if !ok {
 				t.Fatal("F did not open the side panel")
 			}
 			tt.Advance(videoSheetMotion.Duration)
-			settled, ok := tt.Find("关闭评论")
-			if !ok || moving.X <= settled.X || !tt.HasText("还没有作品") {
+			settled, ok := tt.Find("Close comments")
+			if !ok || moving.X <= settled.X || !tt.HasText("No posts yet") {
 				t.Fatalf("works did not slide in: from %+v to %+v, texts %q", moving, settled, tt.Texts())
 			}
 			press(ui.KeyX, "这一条视频的评论")
-			press(ui.KeyF, "还没有作品")
+			press(ui.KeyF, "No posts yet")
 			press(ui.KeyF, "")
 			press(ui.KeyX, "这一条视频的评论")
 			press(ui.KeyX, "")
@@ -384,18 +384,18 @@ func TestVideoSheetShortcuts(t *testing.T) {
 // the bar under it and no frame asked for after. Only the comments have the
 // composer.
 func TestSheetTabsDissolve(t *testing.T) {
-	const composer = "登录后发表评论、表情和图片" // the composer, signed out
-	labels := map[sheetTab]string{sheetTabComments: "评论", sheetTabMix: "合集", sheetTabAuthor: "TA的作品", sheetTabRelated: "相关推荐"}
+	const composer = "Log in to post comments, emoji and images" // the composer, signed out
+	labels := map[sheetTab]string{sheetTabComments: "Comments", sheetTabMix: "Collection", sheetTabAuthor: "Their posts", sheetTabRelated: "Related"}
 	for _, tc := range []struct {
 		name   string
 		clicks []string
 		want   sheetTab
 		text   string
 	}{
-		{"one", []string{"TA的作品"}, sheetTabAuthor, "还没有作品"},
-		{"another", []string{"合集", "相关推荐"}, sheetTabRelated, "没有相关推荐"},
-		{"back", []string{"合集", "评论"}, sheetTabComments, composer},
-		{"mix", []string{"相关推荐", "合集"}, sheetTabMix, "合集里还没有视频"},
+		{"one", []string{"Their posts"}, sheetTabAuthor, "No posts yet"},
+		{"another", []string{"Collection", "Related"}, sheetTabRelated, "No related recommendations"},
+		{"back", []string{"Collection", "Comments"}, sheetTabComments, composer},
+		{"mix", []string{"Related", "Collection"}, sheetTabMix, "No videos in this collection yet"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
@@ -442,17 +442,17 @@ func TestWorksTab(t *testing.T) {
 	const profilePath = "/aweme/v1/web/user/profile/other/"
 	c, asked := fakeDouyin(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == profilePath {
-			fmt.Fprint(w, `{"status_code":0,"user":{"sec_uid":"au","nickname":"作者","follower_count":12345,"total_favorited":67890}}`)
+			fmt.Fprint(w, `{"status_code":0,"user":{"sec_uid":"au","nickname":"Author","follower_count":12345,"total_favorited":67890}}`)
 			return
 		}
 		var list []string
 		for i := 1; i <= 4; i++ {
-			list = append(list, fmt.Sprintf(`{"aweme_id":"w%d","desc":"作品%d","author":{"sec_uid":"au","nickname":"作者"},"video":{"play_addr":{"url_list":["https://x/aweme/v1/play/?id=w%d"]}}}`, i, i, i))
+			list = append(list, fmt.Sprintf(`{"aweme_id":"w%d","desc":"作品%d","author":{"sec_uid":"au","nickname":"Author"},"video":{"play_addr":{"url_list":["https://x/aweme/v1/play/?id=w%d"]}}}`, i, i, i))
 		}
 		fmt.Fprint(w, `{"status_code":0,"has_more":0,"aweme_list":[`+strings.Join(list, ",")+`]}`)
 	})
 	p := stub("推荐", 1)
-	p.list[0].v = dy.Video{ID: "v", Author: "作者", AuthorID: "au"}
+	p.list[0].v = dy.Video{ID: "v", Author: "Author", AuthorID: "au"}
 	a := withRoots(&app{c: c, me: dy.User{ID: "me"}, pages: []*page{p}, posted: make(chan func(), 64)})
 	// One request at a time: Douyin's signer shares one random source
 	// between goroutines, which the race detector flags (internal/sign).
@@ -467,12 +467,12 @@ func TestWorksTab(t *testing.T) {
 	}, 1100, 760)
 	drain(t, a, func() bool { return f.profile.Followers > 0 })
 	tt.Frame()
-	if !tt.HasText(count(12345)+" 粉丝 · "+count(67890)+" 获赞") || !tt.HasText("关注") {
+	if !tt.HasText(count(12345)+" 粉丝 · "+count(67890)+" likes") || !tt.HasText("Follow") {
 		t.Fatalf("head: %q", tt.Texts())
 	}
 	var cells []ui.Rect
 	for i := 1; i <= 4; i++ {
-		r, ok := tt.Find(fmt.Sprint("作品", i))
+		r, ok := tt.Find(fmt.Sprint("Posts", i))
 		if !ok {
 			t.Fatalf("cell %d not shown: %q", i, tt.Texts())
 		}
@@ -486,7 +486,7 @@ func TestWorksTab(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if q := a.cur(); q.title != "@作者" || q.idx != 1 || a.sheet == nil || a.sheet.v.ID != "w2" || a.sheet.tab != sheetTabAuthor || a.sheet.author != f || !tt.HasText("播放中") {
+	if q := a.cur(); q.title != "@作者" || q.idx != 1 || a.sheet == nil || a.sheet.v.ID != "w2" || a.sheet.tab != sheetTabAuthor || a.sheet.author != f || !tt.HasText("Playing") {
 		t.Fatalf("after a press: page %q idx %d, sheet %+v", q.title, q.idx, a.sheet)
 	}
 	sh := a.sheet
@@ -511,7 +511,7 @@ func TestWorksTab(t *testing.T) {
 
 	a.me.ID = "au"
 	tt.Frame()
-	if tt.HasText("关注") || tt.HasText("已关注") {
+	if tt.HasText("Follow") || tt.HasText("Following") {
 		t.Fatalf("follow press on one's own works: %q", tt.Texts())
 	}
 }
@@ -525,14 +525,14 @@ func TestSheetHeadsReadInBothThemes(t *testing.T) {
 	for _, dark := range []bool{false, true} {
 		pal = paletteFor(dark, modeDouyin)
 		a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
-		sh := &sheet{done: true, v: dy.Video{ID: "v", Author: "作者", AuthorID: "au", Mix: dy.Mix{ID: "m", Name: "某剧", Episode: 30, Updated: 40}}}
+		sh := &sheet{done: true, v: dy.Video{ID: "v", Author: "Author", AuthorID: "au", Mix: dy.Mix{ID: "m", Name: "某剧", Episode: 30, Updated: 40}}}
 		sh.feed(sheetTabAuthor).profile = &dy.User{Followers: 12345, Liked: 67890}
 		for _, tc := range []struct {
 			tab   sheetTab
 			texts []string
 		}{
-			{sheetTabAuthor, []string{"@作者", count(12345) + " 粉丝 · " + count(67890) + " 获赞", "TA的作品"}},
-			{sheetTabMix, []string{"合集 · 某剧", "更新至第 40 集", "查看更早剧集（从第 1 集）"}},
+			{sheetTabAuthor, []string{"@作者", count(12345) + " 粉丝 · " + count(67890) + " likes", "Their posts"}},
+			{sheetTabMix, []string{"合集 · 某剧", "更新至第 40 集", "View earlier episodes (from ep 1)"}},
 		} {
 			sh.tab = tc.tab
 			f := sh.feed(tc.tab)
@@ -587,7 +587,7 @@ func TestShortSheetListOffersMore(t *testing.T) {
 		next:  func() ([]dy.Video, error) { return []dy.Video{{ID: "r3", Desc: "相关三"}}, nil },
 	}
 	tt := ui.NewTester(func(c *ui.Context) { a.commentPanel(c, sh) }, 1100, 760)
-	if err := tt.Click("更多"); err != nil {
+	if err := tt.Click("More"); err != nil {
 		t.Fatalf("no 更多 under a short list: %v; texts %q", err, tt.Texts())
 	}
 	(<-a.posted)()
@@ -674,11 +674,11 @@ func BenchmarkCommentPanel(b *testing.B) {
 	sh := makePerfComments(200, 0)
 	sh.v.Mix = dy.Mix{ID: "m", Name: "某剧", Episode: 3, Updated: 40}
 	sh.v.AuthorID = "au"
-	sh.searchPrompt = dy.SearchPrompt{Hint: "大家都在搜", Word: "热词"}
+	sh.searchPrompt = dy.SearchPrompt{Hint: "Everyone is searching", Word: "热词"}
 	f := sh.feed(sheetTabMix)
 	f.done = true
 	for i := range 40 {
-		f.items = append(f.items, dy.Video{ID: fmt.Sprint("e", i), Desc: fmt.Sprintf("第%d集", i+1), Mix: dy.Mix{ID: "m", Episode: i + 1}, Likes: 1000 * i})
+		f.items = append(f.items, dy.Video{ID: fmt.Sprint("e", i), Desc: fmt.Sprintf("Ep %d", i+1), Mix: dy.Mix{ID: "m", Episode: i + 1}, Likes: 1000 * i})
 	}
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
 	for _, tab := range []sheetTab{sheetTabComments, sheetTabMix} {

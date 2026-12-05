@@ -20,7 +20,7 @@ const hgFeedMinFresh = 6
 
 // hgFeedScopes are what 刷剧 can be set to play (#62); a.hgFeedScope is the
 // value chosen, "" for all of 发现, else the one channel it picks from.
-var hgFeedScopes = []struct{ label, value string }{{"全部", ""}, {"真人剧", "真人剧"}, {"漫剧", "漫剧"}}
+var hgFeedScopes = []struct{ label, value string }{{"All", ""}, {"Live-action", "真人剧"}, {"Comic", "漫剧"}}
 
 // hgFeedChannels are the channels of 发现 刷剧 picks from.
 func (a *app) hgFeedChannels() []string {
@@ -32,7 +32,7 @@ func (a *app) hgFeedChannels() []string {
 
 // hgFeedNoun is what 刷剧 plays, as its messages name it.
 func (a *app) hgFeedNoun() string {
-	return onOff(a.hgFeedScope == "", "短剧", a.hgFeedScope)
+	return onOff(a.hgFeedScope == "", "Short dramas", onOff(a.hgFeedScope == "真人剧", "Live-action dramas", "Comic dramas"))
 }
 
 // hgSetFeedScope makes 刷剧 play only scope from the next drama on, and moves
@@ -170,13 +170,13 @@ func (a *app) hgFeedStep(delta int) {
 	}
 	next := h.feedIdx + delta
 	if next < 0 {
-		a.indicate("已经是第一部了", "")
+		a.indicate("Already at the first one", "")
 		return
 	}
 	if next >= len(h.feed) {
 		s, ok := a.hgFeedPick()
 		if !ok {
-			a.indicate("正在找更多"+a.hgFeedNoun()+"…", "")
+			a.indicate("Finding more"+a.hgFeedNoun()+"…", "")
 			return
 		}
 		h.feed = append(h.feed, s)
@@ -214,7 +214,7 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
 		for i, label := range labels {
 			on := i == sel
 			b := ui.ButtonBase(c.Key(key + ":" + label)).Height(24).PaddingX(10).Radius(12).Center().
-				FocusRing(false).Label(name + "：" + label)
+				FocusRing(false).Label(name + ": " + label)
 			switch {
 			case on:
 				b.Background(ui.RGBA(255, 255, 255, 0.92))
@@ -236,8 +236,8 @@ func hgSegmented(c *ui.Context, key, name string, labels []string, sel int) (cli
 // hgFeedBar is 刷剧's part of the bar over the video (#62): what the wheel
 // and ↑/↓ move to, and what it plays. It tells whether the pointer is over it.
 func (a *app) hgFeedBar(c *ui.Context) bool {
-	ui.Text(c, "滚动或 ↑↓").FontSize(12).TextColor(ui.RGBA(255, 255, 255, 0.7)).SingleLine().Shrink(1).MinWidth(0)
-	step, overStep := hgSegmented(c, "hg-feed-swipe", "刷剧下滑", []string{"换一部", "换一集"}, onOff(a.hgFeedEpisodes, 1, 0))
+	ui.Text(c, "Scroll or ↑↓").FontSize(12).TextColor(ui.RGBA(255, 255, 255, 0.7)).SingleLine().Shrink(1).MinWidth(0)
+	step, overStep := hgSegmented(c, "hg-feed-swipe", "Swipe down to browse dramas", []string{"Another drama", "Another episode"}, onOff(a.hgFeedEpisodes, 1, 0))
 	if step >= 0 {
 		a.hgFeedEpisodes = step == 1
 	}
@@ -249,7 +249,7 @@ func (a *app) hgFeedBar(c *ui.Context) bool {
 			sel = i
 		}
 	}
-	scope, overScope := hgSegmented(c, "hg-feed-scope", "刷剧范围", labels, sel)
+	scope, overScope := hgSegmented(c, "hg-feed-scope", "Browse range", labels, sel)
 	if scope >= 0 {
 		a.hgSetFeedScope(hgFeedScopes[scope].value)
 	}
@@ -265,6 +265,6 @@ func (a *app) hgFeedView(c *ui.Context, h *hgApp) {
 				return
 			}
 		}
-		ui.Text(c, "正在挑"+a.hgFeedNoun()+"…").FontSize(13).TextColor(pal.faint)
+		ui.Text(c, "Picking"+a.hgFeedNoun()+"…").FontSize(13).TextColor(pal.faint)
 	})
 }

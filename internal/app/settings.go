@@ -169,7 +169,7 @@ func (a *app) loadSettings(file string) {
 	if b, err := os.ReadFile(file); err == nil {
 		json.Unmarshal(b, &s) // a damaged file leaves the defaults
 	} else if !errors.Is(err, os.ErrNotExist) {
-		a.toast = "设置没读出来：" + err.Error()
+		a.toast = "Settings could not be read: " + err.Error()
 	}
 	hgDirect := true
 	if s.HGDirect != nil {
@@ -229,7 +229,7 @@ func (a *app) loadSettings(file string) {
 	a.applyTikTokRegion(s.TikTokRegion)
 	if s.ProxyURL != "" {
 		if err := a.applyProxySetting(s.ProxyURL); err != nil {
-			a.toast = "代理设置无效：" + err.Error()
+			a.toast = "Invalid proxy settings: " + err.Error()
 		}
 	}
 	a.settingsFile, a.saved = file, a.current()
@@ -336,7 +336,7 @@ func (a *app) saveSettings() {
 		var timer *time.Timer
 		timer = time.AfterFunc(1500*time.Millisecond, func() {
 			if err := w.write(path, timer); err != nil && win != nil {
-				win.Update(func() { a.toast = "设置没存上：" + err.Error() })
+				win.Update(func() { a.toast = "Settings were not saved: " + err.Error() })
 			}
 		})
 		w.timer = timer
@@ -391,7 +391,7 @@ func writeSettings(path string, s *settings) error {
 }
 
 // qualityChoices are the settings dialog's definitions, Douyin's pick first.
-var qualityChoices = []string{"智能", "4K", "2K", "1080P", "720P", "540P"}
+var qualityChoices = []string{"Smart", "4K", "2K", "1080P", "720P", "540P"}
 
 // settingsPage is a page of the settings, which the dialog's side lists.
 type settingsPage int
@@ -407,7 +407,7 @@ const (
 	settingsUpdate
 )
 
-var settingsPageNames = [...]string{"播放", "AI 字幕", "弹幕", "红果短剧", "MyTV", "快捷键", "账号", "更新"}
+var settingsPageNames = [...]string{"Play", "AI subtitles", "Danmaku", "Hongguo Short Dramas", "MyTV", "Shortcuts", "Account", "Updates"}
 
 // openSettings opens the settings on page p rather than the mode's own.
 func (a *app) openSettings(p settingsPage) {
@@ -439,7 +439,7 @@ func (a *app) settingsDialog(c *ui.Context) {
 	ui.DialogBase(c.Key("settings"), &a.settingsOpen, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.45))
 		panel.Width(720).Height(min(520, winH-48)).Radius(14).Clip().Background(pal.popover).
-			Border(1, pal.popoverBd).Shadow(0, 10, 30, -6, pal.cardShadow).Label("设置")
+			Border(1, pal.popoverBd).Shadow(0, 10, 30, -6, pal.cardShadow).Label("Settings")
 		// Window theme leaves Background transparent for the native video hole;
 		// restore an opaque background inside the dialog so ui.Select popups do
 		// not render transparent over the rows behind them.
@@ -449,7 +449,7 @@ func (a *app) settingsDialog(c *ui.Context) {
 			ui.Row(c).Grow(1).AlignItems(ui.Stretch).Children(func() {
 				ui.Column(c.Key("settings-nav")).Width(172).Padding(22, 12, 22, 12).Gap(2).
 					Background(onOff(pal.dark, pal.raised, pal.bg)).Role(ui.RoleTabList).Children(func() {
-					ui.Text(c, "设置").FontSize(17).FontWeight(700).TextColor(pal.strong).Padding(0, 10, 14, 10)
+					ui.Text(c, "Settings").FontSize(17).FontWeight(700).TextColor(pal.strong).Padding(0, 10, 14, 10)
 					for i, name := range settingsPageNames {
 						p := settingsPage(i)
 						if p == settingsAccount && a.c == nil && a.mode != modeYouTube && a.mode != modeRenren && a.mode != modeHongguo {
@@ -479,7 +479,7 @@ func (a *app) settingsDialog(c *ui.Context) {
 				ui.Column(c).Grow(1).MinWidth(0).Padding(22, 16, 0, 28).Children(func() {
 					ui.Row(c).AlignItems(ui.Center).Padding(0, barGutter, 0, 0).Margin(0, 0, 16, 0).Children(func() {
 						ui.Text(c, settingsPageNames[a.settingsPage]).FontSize(15).FontWeight(700).TextColor(pal.strong).Grow(1)
-						if iconButton(c.Key("close"), iconClose, 16, pal.muted, "关闭设置").Clicked() {
+						if iconButton(c.Key("close"), iconClose, 16, pal.muted, "Close settings").Clicked() {
 							a.settingsOpen = false
 						}
 					})
@@ -535,7 +535,7 @@ func (a *app) settingsBody(c *ui.Context) {
 			in := ui.TextInputBase(c.Key(key), text).Bind(box).Grow(1).Placeholder(placeholder).FontSize(12.5).Label(label)
 			if in.Submitted() {
 				a.reconfigureHG()
-				a.toast = "已应用红果签名配置"
+				a.toast = "Hongguo signing config applied"
 			}
 		})
 	}
@@ -543,35 +543,35 @@ func (a *app) settingsBody(c *ui.Context) {
 	case settingsPlay:
 		q := a.quality
 		if q == "" {
-			q = "智能"
+			q = "Smart"
 		}
 		group("", func() {
-			row("连播", "播完自动下一个", func() { ui.Switch(c.Key("autoNext"), &a.autoNext).Label("连播开关") })
-			row("跳过直播", "推荐、关注等视频流自动跳过直播间（「直播」页不受影响）", func() {
+			row("Autoplay", "Auto-play next when finished", func() { ui.Switch(c.Key("autoNext"), &a.autoNext).Label("Autoplay toggle") })
+			row("Skip live streams", "Skip live rooms in Recommended, Following and similar feeds (the \"Live\" page is unaffected)", func() {
 				on := a.skipLive
-				if ui.Switch(c.Key("skipLive"), &on).Label("跳过直播开关").Changed() {
+				if ui.Switch(c.Key("skipLive"), &on).Label("Skip live streams toggle").Changed() {
 					a.setSkipLive(on)
 				}
 			})
-			row("跳过广告带货", "推荐流自动跳过抖音标为广告的视频，包括带货推广（作者主页、搜索不受影响）", func() {
+			row("Skip ads and product promotions", "Skip videos Douyin marks as ads in the Recommended feed, including product promotions (author pages and search are unaffected)", func() {
 				on := a.skipAds
-				if ui.Switch(c.Key("skipAds"), &on).Label("跳过广告带货开关").Changed() {
+				if ui.Switch(c.Key("skipAds"), &on).Label("Skip ads and product promotions toggle").Changed() {
 					a.setSkipAds(on)
 				}
 			})
-			row("沉浸播放", "抖音播放时鼠标不动 2.5 秒，自动隐藏控制栏、简介和右侧按钮", func() {
+			row("Immersive playback", "During Douyin playback, hide the controls, description and right-side buttons after 2.5 seconds of no mouse movement", func() {
 				on := !a.keepOverlay
-				if ui.Switch(c.Key("immersive"), &on).Label("沉浸播放开关").Changed() {
+				if ui.Switch(c.Key("immersive"), &on).Label("Immersive playback toggle").Changed() {
 					a.keepOverlay = !on
 				}
 			})
-			row("音量均衡", "自动平衡不同视频和直播间的响度差异", func() {
+			row("Volume balancing", "Automatically balance loudness differences between videos and live rooms", func() {
 				on := a.loudnessNorm
-				if ui.Switch(c.Key("loudnessNorm"), &on).Label("音量均衡开关").Changed() {
+				if ui.Switch(c.Key("loudnessNorm"), &on).Label("Volume balancing toggle").Changed() {
 					a.setLoudnessNorm(on)
 				}
 			})
-			row("全局倍速", "切换及重启后保留，直播除外", func() {
+			row("Global speed", "Kept across switches and restarts, except live streams", func() {
 				choices := speeds
 				if sp := a.playSpeed(); !slices.Contains(speeds, sp) { // set by the speed keys
 					i := slices.IndexFunc(speeds, func(p float64) bool { return p < sp })
@@ -585,41 +585,41 @@ func (a *app) settingsBody(c *ui.Context) {
 					labels[i] = fmt.Sprintf("%gx", speed)
 				}
 				label := fmt.Sprintf("%gx", a.playSpeed())
-				if ui.Select(c.Key("playbackSpeed"), &label, labels).Width(120).Label("全局倍速选择").Changed() {
+				if ui.Select(c.Key("playbackSpeed"), &label, labels).Width(120).Label("Global speed selection").Changed() {
 					a.setSpeed(choices[slices.Index(labels, label)])
 				}
 			})
-			row("调速步进", "加速、减速快捷键每按一次变化多少", func() {
+			row("Speed step", "How much each press of the speed up/down shortcuts changes", func() {
 				labels := make([]string, len(speedSteps))
 				for i, step := range speedSteps {
 					labels[i] = fmt.Sprintf("%gx", step)
 				}
 				label := fmt.Sprintf("%gx", a.playSpeedStep())
-				if ui.Select(c.Key("speedStep"), &label, labels).Width(120).Label("调速步进选择").Changed() {
+				if ui.Select(c.Key("speedStep"), &label, labels).Width(120).Label("Speed step selection").Changed() {
 					a.speedStep = speedSteps[slices.Index(labels, label)]
 				}
 			})
-			row("字幕大小", "所有播放页的字幕，会随画面大小自动缩放；播放时也能在字幕菜单里调", func() {
+			row("Subtitle size", "Subtitles on all playback pages; scaled automatically with the picture size and adjustable in the subtitle menu during playback", func() {
 				labels := make([]string, len(subSizes))
-				label := "标准"
+				label := "Standard"
 				for i, s := range subSizes {
 					labels[i] = s.label
 					if s.scale == a.subtitleScale() {
 						label = s.label
 					}
 				}
-				if ui.Select(c.Key("subtitleSize"), &label, labels).Width(120).Label("字幕大小选择").Changed() {
+				if ui.Select(c.Key("subtitleSize"), &label, labels).Width(120).Label("Subtitle size selection").Changed() {
 					a.subSize = subSizes[slices.Index(labels, label)].scale
 				}
 			})
-			row("清晰度", "智能：按网速自动选择", func() {
-				if ui.Select(c.Key("quality"), &q, qualityChoices).Width(120).Label("清晰度").Changed() {
+			row("Quality", "Smart: choose automatically by network speed", func() {
+				if ui.Select(c.Key("quality"), &q, qualityChoices).Width(120).Label("Quality").Changed() {
 					a.setQuality(q)
 				}
 			})
 		})
-		group("窗口", func() {
-			row("界面大小", "文字和按钮一起放大缩小，也可按 "+zoomKeyName, func() {
+		group("Window", func() {
+			row("Interface size", "Text and buttons scale together; you can also press "+zoomKeyName, func() {
 				labels := make([]string, len(uiScales))
 				label := ""
 				for i, s := range uiScales {
@@ -628,30 +628,30 @@ func (a *app) settingsBody(c *ui.Context) {
 						label = labels[i]
 					}
 				}
-				if ui.Select(c.Key("uiScale"), &label, labels).Width(120).Label("界面大小选择").Changed() {
+				if ui.Select(c.Key("uiScale"), &label, labels).Width(120).Label("Interface size selection").Changed() {
 					a.uiScale = uiScales[slices.Index(labels, label)]
 				}
 			})
-			row("侧栏显示文字", "左侧栏每个图标下面一直显示名称，侧栏宽度不变", func() {
-				ui.Switch(c.Key("dockLabels"), &a.dockLabels).Label("侧栏显示文字开关")
+			row("Show sidebar labels", "Show the name under every sidebar icon all the time; sidebar width stays the same", func() {
+				ui.Switch(c.Key("dockLabels"), &a.dockLabels).Label("Sidebar labels toggle")
 			})
-			row("透明度", "窗口置顶和小窗时生效，也可按 "+seeThroughKeyName+" 或右键置顶按钮", func() {
+			row("Opacity", "Applies when the window is pinned on top or in mini-window; you can also press "+seeThroughKeyName+" or right-click the pin button", func() {
 				tenths := math.Round(a.seeThrough * 10) // whole steps: a step of 0.1 snaps 0.7 down to 0.6
 				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-					if ui.Slider(c.Key("seeThrough"), &tenths, 0, maxSeeThrough*10).Step(1).Width(160).Label("窗口透明度").Changed() {
+					if ui.Slider(c.Key("seeThrough"), &tenths, 0, maxSeeThrough*10).Step(1).Width(160).Label("Window opacity").Changed() {
 						a.setSeeThrough(tenths / 10)
 					}
 					ui.Text(c, fmt.Sprintf("%d%%", int(math.Round(a.seeThrough*100)))).FontSize(13).TextColor(pal.muted).Width(36)
 				})
 			})
-			row("关闭窗口时缩到托盘", "视频会先暂停；点托盘图标重新打开，右键托盘图标退出", func() {
-				ui.Switch(c.Key("closeToTray"), &a.closeToTray).Label("关闭窗口时缩到托盘")
+			row("Minimize to tray when closing the window", "The video pauses first; click the tray icon to reopen, right-click the tray icon to quit", func() {
+				ui.Switch(c.Key("closeToTray"), &a.closeToTray).Label("Minimize to tray when closing the window")
 			})
 		})
-		group("客厅电视", func() { a.companionRows(c, row) })
+		group("Living room TV", func() { a.companionRows(c, row) })
 		if a.mode == modeYouTube {
 			group("MyYouTube", func() {
-				row("固定画质", "每条视频都从这一档起播；视频没有这一档时用不超过它的最高一档", func() {
+				row("Fixed quality", "Every video starts at this level; if a video lacks it, the highest level not above it is used", func() {
 					labels := make([]string, len(ytQualities))
 					label := ""
 					for i, h := range ytQualities {
@@ -660,26 +660,26 @@ func (a *app) settingsBody(c *ui.Context) {
 							label = labels[i]
 						}
 					}
-					if ui.Select(c.Key("ytQuality"), &label, labels).Width(120).Label("YouTube 固定画质").Changed() {
+					if ui.Select(c.Key("ytQuality"), &label, labels).Width(120).Label("YouTube fixed quality").Changed() {
 						a.ytSetQuality(ytQualities[slices.Index(labels, label)])
 					}
 				})
-				row("默认剧场模式", "打开视频就铺满窗口，侧栏收起；播放条上的「剧场」按钮也会改这一项", func() {
-					ui.Switch(c.Key("ytTheater"), &a.ytTheater).Label("默认剧场模式开关")
+				row("Default theater mode", "Videos open filling the window with the sidebar collapsed; the \"Theater\" button on the playback bar also changes this", func() {
+					ui.Switch(c.Key("ytTheater"), &a.ytTheater).Label("Default theater mode toggle")
 				})
 			})
 		}
 		if a.isTikTok() || a.mode == modeYouTube {
 			subOn := !a.subtitlesOff
 			trOn := !a.subTranslateOff
-			group("字幕", func() {
-				row("显示字幕", "自动加载并显示视频多语言字幕", func() {
-					if ui.Switch(c.Key("subtitles"), &subOn).Label("显示字幕开关").Changed() {
+			group("Subtitles", func() {
+				row("Show subtitles", "Automatically load and show multilingual video subtitles", func() {
+					if ui.Switch(c.Key("subtitles"), &subOn).Label("Show subtitles toggle").Changed() {
 						a.subtitlesOff = !subOn
 					}
 				})
-				row("字幕自动译为中文", "外语字幕自动翻译为中文显示", func() {
-					if ui.Switch(c.Key("subTranslate"), &trOn).Label("字幕自动译为中文开关").Changed() {
+				row("Auto-translate subtitles to Chinese", "Foreign-language subtitles are auto-translated to Chinese", func() {
+					if ui.Switch(c.Key("subTranslate"), &trOn).Label("Auto-translate subtitles to Chinese toggle").Changed() {
 						a.subTranslateOff = !trOn
 					}
 				})
@@ -690,23 +690,23 @@ func (a *app) settingsBody(c *ui.Context) {
 	case settingsDanmaku:
 		on := !a.dmOff
 		group("", func() {
-			row("显示弹幕", "", func() {
-				if ui.Switch(c.Key("danmaku"), &on).Label("显示弹幕开关").Changed() {
+			row("Show danmaku", "", func() {
+				if ui.Switch(c.Key("danmaku"), &on).Label("Show danmaku toggle").Changed() {
 					a.dmOff = !on
 				}
 			})
 		})
 		merge := !a.dmMergeOff
-		group("过滤", func() {
-			row("合并重复弹幕", "同一句在飞过屏幕期间只出一条，显示成「来了×12」", func() {
-				if ui.Switch(c.Key("dmMerge"), &merge).Label("合并重复弹幕开关").Changed() {
+		group("Filter", func() {
+			row("Merge duplicate danmaku", "Show the same line only once while it crosses the screen, displayed as \"Here ×12\"", func() {
+				if ui.Switch(c.Key("dmMerge"), &merge).Label("Merge duplicate danmaku toggle").Changed() {
 					a.dmMergeOff = !merge
 				}
 			})
-			row("屏蔽词", "弹幕里有这些词就不显示，只存在这台电脑上", func() {
+			row("Blocked words", "Danmaku containing these words are hidden; stored only on this computer", func() {
 				ui.Row(c.Key("dmBlock-wrap")).Width(230).Height(32).PaddingX(10).Radius(8).AlignItems(ui.Center).
 					Background(pal.searchTint).Border(1, onOff(c.Focused(a.dmBlockBox), pal.focusBorder, pal.searchBorder)).Children(func() {
-					in := ui.TextInputBase(c.Key("dmBlock"), &a.dmBlockText).Bind(&a.dmBlockBox).Grow(1).Placeholder("输入词，回车添加").FontSize(12.5).Label("添加屏蔽词")
+					in := ui.TextInputBase(c.Key("dmBlock"), &a.dmBlockText).Bind(&a.dmBlockBox).Grow(1).Placeholder("Type a word and press Enter to add").FontSize(12.5).Label("Add blocked word")
 					if in.Submitted() && strings.TrimSpace(a.dmBlockText) != "" {
 						a.setDanmakuBlock(append(slices.Clone(a.dmBlock), a.dmBlockText))
 						a.dmBlockText = ""
@@ -719,7 +719,7 @@ func (a *app) settingsBody(c *ui.Context) {
 			ui.Row(c.Key("dmBlock-list")).Wrap().Gap(6).Padding(0, 16, 14, 16).Children(func() {
 				for i, w := range a.dmBlock {
 					b := ui.ButtonBase(c.Key("dmBlock:"+w)).Row().Height(26).PaddingX(10).Gap(5).Radius(13).AlignItems(ui.Center).
-						FocusRing(false).Label("移除屏蔽词 "+w).Border(1, pal.hairline)
+						FocusRing(false).Label("Remove blocked word "+w).Border(1, pal.hairline)
 					b.Background(onOff(b.Hovered() || b.FocusVisible(), pal.press, pal.pillBg))
 					b.Children(func() {
 						ui.Text(c, w).FontSize(12.5).TextColor(pal.text).SingleLine()
@@ -734,42 +734,42 @@ func (a *app) settingsBody(c *ui.Context) {
 		dm := a.danmakuStyle()
 		styleRow := func(key, title, label string, labels []string, set func(v string)) {
 			row(title, "", func() {
-				if ui.Select(c.Key(key), &label, labels).Width(120).Label("弹幕" + title).Changed() {
+				if ui.Select(c.Key(key), &label, labels).Width(120).Label("Danmaku" + title).Changed() {
 					set(label)
 					a.setDanmakuStyle(dm)
 				}
 			})
 		}
-		group("样式", func() {
-			styleRow("dmStroke", "描边", dmLabelFor(dmStrokeChoices, dm.Stroke, "重墨"), dmChoiceLabels(dmStrokeChoices), func(v string) {
+		group("Style", func() {
+			styleRow("dmStroke", "Outline", dmLabelFor(dmStrokeChoices, dm.Stroke, "Heavy ink"), dmChoiceLabels(dmStrokeChoices), func(v string) {
 				dm.Stroke = dmValueFor(dmStrokeChoices, v, defaultDanmakuStyle.Stroke)
 			})
-			styleRow("dmSize", "字号", dmLabelFor(dmSizeChoices, dm.Size, "标准"), dmChoiceLabels(dmSizeChoices), func(v string) {
+			styleRow("dmSize", "Font size", dmLabelFor(dmSizeChoices, dm.Size, "Standard"), dmChoiceLabels(dmSizeChoices), func(v string) {
 				dm.Size = dmValueFor(dmSizeChoices, v, defaultDanmakuStyle.Size)
 			})
-			styleRow("dmWeight", "字重", dmLabelFor(dmWeightChoices, dm.Weight, "粗体"), dmChoiceLabels(dmWeightChoices), func(v string) {
+			styleRow("dmWeight", "Font weight", dmLabelFor(dmWeightChoices, dm.Weight, "Bold"), dmChoiceLabels(dmWeightChoices), func(v string) {
 				dm.Weight = dmValueFor(dmWeightChoices, v, defaultDanmakuStyle.Weight)
 			})
-			styleRow("dmOpacity", "不透明度", dmLabelFor(dmOpacityChoices, dm.Opacity, "100%"), dmChoiceLabels(dmOpacityChoices), func(v string) {
+			styleRow("dmOpacity", "Opacity", dmLabelFor(dmOpacityChoices, dm.Opacity, "100%"), dmChoiceLabels(dmOpacityChoices), func(v string) {
 				dm.Opacity = dmValueFor(dmOpacityChoices, v, defaultDanmakuStyle.Opacity)
 			})
-			styleRow("dmArea", "显示区域", dmLabelFor(dmAreaChoices, dm.Area, "半屏"), dmChoiceLabels(dmAreaChoices), func(v string) {
+			styleRow("dmArea", "Display area", dmLabelFor(dmAreaChoices, dm.Area, "Half screen"), dmChoiceLabels(dmAreaChoices), func(v string) {
 				dm.Area = dmValueFor(dmAreaChoices, v, defaultDanmakuStyle.Area)
 			})
-			styleRow("dmSpeed", "速度", dmLabelFor(dmSpeedChoices, dm.Speed, "1x"), dmChoiceLabels(dmSpeedChoices), func(v string) {
+			styleRow("dmSpeed", "Speed", dmLabelFor(dmSpeedChoices, dm.Speed, "1x"), dmChoiceLabels(dmSpeedChoices), func(v string) {
 				dm.Speed = dmValueFor(dmSpeedChoices, v, defaultDanmakuStyle.Speed)
 			})
 		})
 	case settingsHongguo:
 		group("", func() {
-			row("绕过系统代理", "红果接口和视频直连", func() {
-				if ui.Switch(c.Key("hgDirect"), &a.hgDirect).Label("红果直连开关").Changed() {
+			row("Bypass system proxy", "Hongguo API and direct video connection", func() {
+				if ui.Switch(c.Key("hgDirect"), &a.hgDirect).Label("Hongguo direct connection toggle").Changed() {
 					a.reconfigureHG()
 				}
 			})
 			a.hgAccountSettingsRow(c, row)
-			row("匿名设备", "出问题时可以重置", func() {
-				b := ui.Button(c.Key("hg-reset-device"), onOff(a.hgResetBusy, "重置中…", "重置"))
+			row("Anonymous device", "Reset if something goes wrong", func() {
+				b := ui.Button(c.Key("hg-reset-device"), onOff(a.hgResetBusy, "Resetting…", "Reset"))
 				if a.hgResetBusy {
 					b.Disabled(true)
 				} else if b.Clicked() {
@@ -777,12 +777,12 @@ func (a *app) settingsBody(c *ui.Context) {
 				}
 			})
 		})
-		group("签名服务", func() {
-			row("地址", "留空使用内置签名", func() {
-				field("hgSignerURL", &a.hgSignerURLBox, &a.hgSignerURL, "https://...", "红果签名服务地址")
+		group("Signing service", func() {
+			row("Address", "Leave empty to use the built-in signature", func() {
+				field("hgSignerURL", &a.hgSignerURLBox, &a.hgSignerURL, "https://...", "Hongguo signing service address")
 			})
-			row("Token", "可选", func() {
-				field("hgSignerToken", &a.hgSignerTokenBox, &a.hgSignerToken, "Token", "红果签名服务 Token")
+			row("Token", "Optional", func() {
+				field("hgSignerToken", &a.hgSignerTokenBox, &a.hgSignerToken, "Token", "Hongguo signing service token")
 			})
 		})
 	case settingsTV:
@@ -804,10 +804,10 @@ func (a *app) settingsBody(c *ui.Context) {
 					if r == nil || r.id != id {
 						desc := ""
 						if id == actBoss {
-							desc = onOff(a.bossErr != "", a.bossErr, "暂停并藏起窗口，再按一次回来；在别的程序里也能按")
+							desc = onOff(a.bossErr != "", a.bossErr, "Pause and hide the window; press again to bring it back. Works in other apps too")
 						}
 						row(act.what, desc, func() {
-							b := ui.ButtonBase(c.Key("key-" + act.id)).FocusRing(false).Label("修改" + act.what + "的快捷键")
+							b := ui.ButtonBase(c.Key("key-" + act.id)).FocusRing(false).Label("Edit" + act.what + " shortcuts")
 							pill(b, a.bound(id).name, onOff(b.Hovered(), pal.accent, pal.hairline))
 							if b.Clicked() {
 								a.keyRec = &keyRecording{id: id, focus: true, other: actNone}
@@ -818,7 +818,7 @@ func (a *app) settingsBody(c *ui.Context) {
 					row(act.what, r.note, func() {
 						// It holds the focus, so that Escape comes to it before 设置,
 						// which would close.
-						rec := ui.Row(c.Key("key-rec")).Gap(8).Focusable().FocusRing(false).Label("录制" + act.what + "的快捷键").ObserveInput(a.recordKey)
+						rec := ui.Row(c.Key("key-rec")).Gap(8).Focusable().FocusRing(false).Label("Record" + act.what + " shortcuts").ObserveInput(a.recordKey)
 						rec.OnShortcut(0, ui.KeyEscape, func() { a.keyRec = nil })
 						if r.focus {
 							rec.Focus()
@@ -827,15 +827,15 @@ func (a *app) settingsBody(c *ui.Context) {
 							a.keyRec = nil
 						}
 						if r.other == actNone {
-							pill(rec, "按下新的快捷键，Esc 取消，⌫ 清除", pal.accent)
+							pill(rec, "Press a new shortcut; Esc cancels, ⌫ clears", pal.accent)
 							return
 						}
 						rec.Children(func() {
-							if ui.Button(c.Key("key-swap"), "交换").Clicked() {
+							if ui.Button(c.Key("key-swap"), "Swap").Clicked() {
 								a.bindKey(id, r.combo)
 								a.keyRec = nil
 							}
-							if ui.Button(c.Key("key-cancel"), "取消").Clicked() {
+							if ui.Button(c.Key("key-cancel"), "Cancel").Clicked() {
 								a.keyRec = nil
 							}
 						})
@@ -844,8 +844,8 @@ func (a *app) settingsBody(c *ui.Context) {
 			})
 		}
 		group("", func() {
-			row("恢复默认快捷键", "所有快捷键回到初始设置", func() {
-				b := ui.Button(c.Key("keys-reset"), "恢复默认")
+			row("Restore default shortcuts", "Return all shortcuts to their initial settings", func() {
+				b := ui.Button(c.Key("keys-reset"), "Restore defaults")
 				if a.keyOverrides == nil {
 					b.Disabled(true)
 				} else if b.Clicked() {
@@ -862,21 +862,21 @@ func (a *app) settingsBody(c *ui.Context) {
 		}
 		if a.mode == modeRenren {
 			r := a.ensureRR()
-			who := "没登录"
+			who := "Not logged in"
 			if r.signedIn {
-				who = rrFirstNonEmpty(r.account.Nickname, "已登录")
+				who = rrFirstNonEmpty(r.account.Nickname, "Logged in")
 				if r.account.IsVIP {
 					who += " · VIP"
 				}
 			}
 			group("", func() {
-				row("人人视频账号", who, func() {
+				row("Renren Video account", who, func() {
 					if !r.signedIn {
-						if ui.Button(c.Key("rr-settings-login"), "登录人人视频").Clicked() {
+						if ui.Button(c.Key("rr-settings-login"), "Log in to Renren Video").Clicked() {
 							a.settingsOpen = false
 							a.rrOpenLogin()
 						}
-					} else if ui.Button(c.Key("rr-settings-logout"), "退出登录").Clicked() {
+					} else if ui.Button(c.Key("rr-settings-logout"), "Log out").Clicked() {
 						a.settingsOpen = false
 						a.rrLogout()
 					}
@@ -886,35 +886,35 @@ func (a *app) settingsBody(c *ui.Context) {
 		}
 		if a.mode == modeYouTube {
 			y := a.ensureYT()
-			who := "没登录"
+			who := "Not logged in"
 			if y.signedIn {
-				who = ytFirstNonEmpty(y.account.Name, y.account.Handle, "已登录")
+				who = ytFirstNonEmpty(y.account.Name, y.account.Handle, "Logged in")
 			}
 			group("", func() {
-				row("YouTube 账号", who, func() {
+				row("YouTube account", who, func() {
 					if !y.signedIn {
-						if ui.Button(c.Key("yt-settings-login"), "登录 YouTube").Clicked() {
+						if ui.Button(c.Key("yt-settings-login"), "Log in to YouTube").Clicked() {
 							a.settingsOpen = false
 							a.ytOpenLogin()
 						}
-					} else if ui.Button(c.Key("yt-settings-logout"), "退出登录").Clicked() {
+					} else if ui.Button(c.Key("yt-settings-logout"), "Log out").Clicked() {
 						a.settingsOpen = false
 						a.ytLogout()
 					}
 				})
 			})
-			group("海外网络代理（TikTok / YouTube 共用）", func() {
-				row("代理", "留空自动检测系统代理，支持 http:// 与 socks5://", func() {
+			group("Overseas network proxy (shared by TikTok / YouTube)", func() {
+				row("Proxy", "Leave empty to auto-detect the system proxy; supports http:// and socks5://", func() {
 					ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 						ui.TextInput(c.Key("proxyUrl"), &a.proxyDraft).Width(176).Height(28).
-							Placeholder("自动（系统代理）").Label("海外网络代理")
-						if ui.Button(c.Key("proxyApply"), "应用").Clicked() {
+							Placeholder("Auto (system proxy)").Label("Overseas network proxy")
+						if ui.Button(c.Key("proxyApply"), "Apply").Clicked() {
 							if err := a.applyProxySetting(a.proxyDraft); err != nil {
 								a.toast = err.Error()
 							} else if a.proxyURL == "" {
-								a.toast = "海外代理改回自动检测系统代理"
+								a.toast = "Overseas proxy: back to automatic system proxy detection"
 							} else {
-								a.toast = "海外代理已生效：" + a.proxyURL
+								a.toast = "Overseas proxy applied: " + a.proxyURL
 							}
 						}
 					})
@@ -922,15 +922,15 @@ func (a *app) settingsBody(c *ui.Context) {
 			})
 			break
 		}
-		who := "没登录"
+		who := "Not logged in"
 		if a.signedIn {
 			who = a.me.Name
 		}
-		acctLabel := onOff(a.isTikTok(), "TikTok 账号", "抖音账号")
+		acctLabel := onOff(a.isTikTok(), "TikTok account", "Douyin account")
 		group("", func() {
 			row(acctLabel, who, func() {
 				if !a.signedIn {
-					loginLabel := onOff(a.isTikTok(), "登录 TikTok", "扫码登录")
+					loginLabel := onOff(a.isTikTok(), "Log in to TikTok", "Scan to log in")
 					if ui.Button(c.Key("login"), loginLabel).Clicked() {
 						a.settingsOpen = false
 						if a.isTikTok() {
@@ -939,7 +939,7 @@ func (a *app) settingsBody(c *ui.Context) {
 							a.openLogin()
 						}
 					}
-				} else if ui.Button(c.Key("logout"), "退出登录").Clicked() {
+				} else if ui.Button(c.Key("logout"), "Log out").Clicked() {
 					a.settingsOpen = false
 					if a.isTikTok() && a.tt != nil {
 						_ = a.tt.Logout()
@@ -950,7 +950,7 @@ func (a *app) settingsBody(c *ui.Context) {
 						a.mineTab = ""
 						a.ttFollows, a.ttFollowMsg = nil, ""
 						a.ttWeb.destroy()
-						a.toast = "已退出 TikTok"
+						a.toast = "Logged out of TikTok"
 					} else {
 						a.logout()
 					}
@@ -965,24 +965,24 @@ func (a *app) settingsBody(c *ui.Context) {
 			regionChoice = "US"
 		}
 		regionChoices := []string{"US", "JP", "GB", "SG", "KR", "TW"}
-		group("海外网络（TikTok / YouTube 共用）", func() {
-			row("代理", "给 TikTok / YouTube 共用；留空自动用系统代理，支持 http:// 与 socks5://", func() {
+		group("Overseas network (shared by TikTok / YouTube)", func() {
+			row("Proxy", "Shared by TikTok / YouTube; leave empty to use the system proxy automatically; supports http:// and socks5://", func() {
 				ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 					ui.TextInput(c.Key("proxyUrl"), &a.proxyDraft).Width(176).Height(28).
-						Placeholder("自动（系统代理）").Label("TikTok 代理")
-					if ui.Button(c.Key("proxyApply"), "应用").Clicked() {
+						Placeholder("Auto (system proxy)").Label("TikTok proxy")
+					if ui.Button(c.Key("proxyApply"), "Apply").Clicked() {
 						if err := a.applyProxySetting(a.proxyDraft); err != nil {
 							a.toast = err.Error()
 						} else if a.proxyURL == "" {
-							a.toast = "TikTok 改回自动用系统代理"
+							a.toast = "TikTok: back to automatic system proxy"
 						} else {
-							a.toast = "TikTok 代理已生效：" + a.proxyURL
+							a.toast = "TikTok proxy applied: " + a.proxyURL
 						}
 					}
 				})
 			})
-			row("TikTok 区域", "设置请求语言与地区提示", func() {
-				if ui.Select(c.Key("ttRegion"), &regionChoice, regionChoices).Width(92).Label("TikTok 区域").Changed() {
+			row("TikTok region", "Request language and region hints", func() {
+				if ui.Select(c.Key("ttRegion"), &regionChoice, regionChoices).Width(92).Label("TikTok region").Changed() {
 					a.applyTikTokRegion(regionChoice)
 					if a.isTikTok() && a.ttFeed != nil {
 						a.refresh(a.ttFeed)
@@ -991,19 +991,19 @@ func (a *app) settingsBody(c *ui.Context) {
 			})
 		})
 	case settingsUpdate:
-		version := "开发版"
+		version := "Dev build"
 		if v := mygo.App.Version(); v != "" {
-			version = "版本 " + v
+			version = "Version " + v
 		}
 		// 诊断信息 is what a report needs, beside the version it starts with.
 		diag := func() {
-			row("诊断信息", "反馈问题时附上：版本、系统、显卡、最近的日志和闪退记录", func() {
-				if ui.Button(c.Key("diag-folder"), "打开文件夹").Clicked() {
+			row("Diagnostics", "When reporting an issue, include: version, OS, GPU, recent logs and crash records", func() {
+				if ui.Button(c.Key("diag-folder"), "Open folder").Clicked() {
 					if err := mygo.Shell.OpenPath(logDir()); err != nil {
-						a.toast = "打不开日志文件夹：" + err.Error()
+						a.toast = "Cannot open the log folder: " + err.Error()
 					}
 				}
-				if ui.Button(c.Key("diag-copy"), "复制").Clicked() {
+				if ui.Button(c.Key("diag-copy"), "Copy").Clicked() {
 					a.copyDiagnostics()
 				}
 			})
@@ -1011,7 +1011,7 @@ func (a *app) settingsBody(c *ui.Context) {
 		u := &a.upd
 		if u.check == nil {
 			group("", func() {
-				row(version, "这个版本不是正式打包的，不能自动更新", nil)
+				row(version, "This build is not an official package and can't auto-update", nil)
 				diag()
 			})
 			return
@@ -1019,45 +1019,45 @@ func (a *app) settingsBody(c *ui.Context) {
 		status := ""
 		switch {
 		case u.checking:
-			status = "正在检查…"
+			status = "Checking…"
 		case u.busy && u.progress < 1:
-			status = "正在下载 " + percent(u.progress)
+			status = "Downloading " + percent(u.progress)
 		case u.busy:
-			status = "正在安装"
+			status = "Installing"
 		case u.ready:
-			status = "v" + u.found.Version + " 已下载好，重启后生效"
+			status = "v" + u.found.Version + " downloaded; takes effect after restart"
 		case u.err != "":
 			status = u.err
 		case u.found != nil:
-			status = "发现新版本 v" + u.found.Version
+			status = "New version available v" + u.found.Version
 		case u.checkErr != "":
 			status = u.checkErr
 		case u.latest:
-			status = "已是最新版本"
+			status = "Already up to date"
 		}
 		group("", func() {
 			row(version, status, func() {
 				if u.ready {
-					if ui.Button(c.Key("relaunch"), "立即重启").Clicked() {
+					if ui.Button(c.Key("relaunch"), "Restart now").Clicked() {
 						a.relaunchUpdated()
 					}
 					return
 				}
 				if u.found != nil && !u.busy {
-					if ui.Button(c.Key("install"), "查看更新").Clicked() {
+					if ui.Button(c.Key("install"), "View update").Clicked() {
 						a.settingsOpen = false
 						u.dialogOpen = true
 					}
 					return
 				}
-				b := ui.Button(c.Key("check"), "检查更新")
+				b := ui.Button(c.Key("check"), "Check for updates")
 				if u.checking || u.busy {
 					b.Disabled(true)
 				} else if b.Clicked() {
 					a.checkUpdate(true)
 				}
 			})
-			row("自动检查更新", "启动时及每 6 小时", func() { ui.Switch(c.Key("autoUpdate"), &u.auto).Label("自动检查更新") })
+			row("Check for updates automatically", "At startup and every 6 hours", func() { ui.Switch(c.Key("autoUpdate"), &u.auto).Label("Check for updates automatically") })
 			diag()
 		})
 	}

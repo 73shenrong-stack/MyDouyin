@@ -47,7 +47,7 @@ const (
 
 func (w *ttWeb) open(u string) error {
 	if w.closed {
-		return errors.New("窗口已关闭")
+		return errors.New("Window closed")
 	}
 	defer w.touch()
 	if w.v != nil {
@@ -57,7 +57,7 @@ func (w *ttWeb) open(u string) error {
 		return nil
 	}
 	if w.a == nil || w.a.win == nil {
-		return errors.New("窗口还没打开")
+		return errors.New("Window is not open yet")
 	}
 	pageOpts := mygo.PageOptions{}
 	if runtime.GOOS == "darwin" {
@@ -83,7 +83,7 @@ func (w *ttWeb) open(u string) error {
 			ph = 680
 		}
 		return &mygo.WindowOptions{
-			Title:  "TikTok 登录",
+			Title:  "TikTok login",
 			Width:  pw,
 			Height: ph,
 			Page:   pageOpts,
@@ -246,7 +246,7 @@ func (w *ttWeb) page(ctx context.Context) (*mygo.Page, error) {
 		}
 		select {
 		case <-ctx.Done():
-			return nil, errors.New("TikTok 页面载入超时，请检查网络代理设置")
+			return nil, errors.New("TikTok page timed out loading. Check your proxy settings")
 		case <-time.After(poll):
 		}
 	}
@@ -305,15 +305,15 @@ func (w *ttWeb) Cookies() ([]dy.Cookie, error) {
 func (a *app) openTikTokLogin() {
 	a.ensureTikTokClient()
 	if err := a.ttWeb.open(tiktokLoginURL); err != nil {
-		a.toast = "TikTok 登录页打不开：" + err.Error()
+		a.toast = "TikTok login page can't be opened: " + err.Error()
 		return
 	}
-	a.ttWeb.title = "登录 TikTok"
+	a.ttWeb.title = "Log in to TikTok"
 	a.ttWeb.login = true
 	a.ttWeb.importOpen = false
 	a.ttWeb.importErr = ""
 	a.ttWeb.layout = true
-	a.toast = "请在 TikTok 登录页完成登录"
+	a.toast = "Finish logging in on the TikTok login page"
 	go func() {
 		deadline := time.Now().Add(3 * time.Minute)
 		for time.Now().Before(deadline) {
@@ -340,7 +340,7 @@ func (a *app) openTikTokLogin() {
 						}
 					}
 					a.loadTikTokAccount()
-					a.toast = "TikTok 已登录"
+					a.toast = "TikTok logged in"
 				})
 				return
 			}
@@ -368,7 +368,7 @@ func (a *app) importTikTokCookies(raw string) {
 	}
 	tt := a.ensureTikTokClient()
 	if tt == nil {
-		a.ttWeb.importErr = "TikTok 客户端未就绪"
+		a.ttWeb.importErr = "TikTok client is not ready"
 		return
 	}
 	a.ttWeb.importing = true
@@ -398,7 +398,7 @@ func (a *app) importTikTokCookies(raw string) {
 		a.post(func() {
 			a.ttWeb.importing = false
 			if firstErr != nil {
-				a.ttWeb.importErr = "写入 Cookie 失败：" + firstErr.Error()
+				a.ttWeb.importErr = "Failed to write cookies: " + firstErr.Error()
 				return
 			}
 			a.ttWeb.layout = false
@@ -415,7 +415,7 @@ func (a *app) importTikTokCookies(raw string) {
 				}
 			}
 			a.loadTikTokAccount()
-			a.toast = fmt.Sprintf("已导入 %d 条 TikTok Cookie，正在加载账号", len(cs))
+			a.toast = fmt.Sprintf("Imported %d TikTok cookies; loading the account", len(cs))
 		})
 	}()
 }
@@ -445,13 +445,13 @@ func (a *app) verifyTikTok(videoID string, retry func()) {
 		targetURL = tiktok.BaseURL + "/@/video/" + videoID
 	}
 	if err := a.ttWeb.open(targetURL); err != nil {
-		a.toast = "TikTok 验证页打不开：" + err.Error()
+		a.toast = "TikTok verification page can't be opened: " + err.Error()
 		return
 	}
-	a.ttWeb.title = "完成 TikTok 验证（通过后自动继续）"
+	a.ttWeb.title = "Complete TikTok verification (continues automatically once passed)"
 	a.ttWeb.login = false
 	a.ttWeb.layout = true
-	a.toast = "请在页面中完成 TikTok 验证（按 Esc 可关闭）"
+	a.toast = "Finish TikTok verification on the page (press Esc to close)"
 	go func() {
 		deadline := time.Now().Add(3 * time.Minute)
 		// Wait briefly for the page and captcha widget to mount before probing.
@@ -469,7 +469,7 @@ func (a *app) verifyTikTok(videoID string, retry func()) {
 					a.post(func() {
 						a.ttWeb.layout = false
 						a.ttWeb.title = ""
-						a.toast = "TikTok 验证已通过"
+						a.toast = "TikTok verification passed"
 						if retry != nil {
 							retry()
 						}

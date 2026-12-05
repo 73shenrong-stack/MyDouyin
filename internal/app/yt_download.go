@@ -89,23 +89,23 @@ func (a *app) ytChooseDownload(yp *ytPlayer) {
 		return
 	}
 	if ws == nil {
-		a.toast = "请等待视频加载完成"
+		a.toast = "Wait for the video to finish loading"
 		return
 	}
 	if ws.IsLive || ws.ServerABRURL == "" || len(ws.UstreamerConfig) == 0 {
-		a.toast = "这个视频没有可下载的媒体流"
+		a.toast = "This video has no downloadable media stream"
 		return
 	}
 	heights := yt.AvailableHeights(ws.Formats, true)
 	if len(heights) == 0 {
-		a.toast = "这个视频没有可下载的画质"
+		a.toast = "This video has no downloadable quality"
 		return
 	}
-	options := &ytDownloadOptions{player: yp, session: ws, heights: heights, subtitles: []string{"不下载字幕"}, subtitle: "不下载字幕"}
+	options := &ytDownloadOptions{player: yp, session: ws, heights: heights, subtitles: []string{"Don't download subtitles"}, subtitle: "Don't download subtitles"}
 	for i, sub := range ws.Subtitles {
 		label := ytFirstNonEmpty(sub.Name, sub.Lang)
 		if sub.Auto {
-			label += "（自动生成）"
+			label += "(auto-generated)"
 		}
 		options.subtitles = append(options.subtitles, fmt.Sprintf("%d. %s", i+1, label))
 	}
@@ -137,7 +137,7 @@ func (a *app) ytQueueDownload(o *ytDownloadOptions) {
 	h := o.heights[i]
 	v, audio := yt.PickFormats(ws.Formats, h, h <= 1080, true)
 	if v == nil || v.Res() != h {
-		a.toast = "这个视频没有可下载的画质"
+		a.toast = "This video has no downloadable quality"
 		return
 	}
 	job := &ytDownloadJob{VideoID: ws.VideoID, Title: ytFirstNonEmpty(ws.Detail.Title, yp.video.Title, ws.VideoID), Video: ytFormatToSABR(*v), Cover: o.cover}
@@ -157,7 +157,7 @@ func (a *app) ytQueueDownload(o *ytDownloadOptions) {
 	}
 	dir, err := downloadsDir()
 	if err != nil {
-		a.toast = "下载失败：" + err.Error()
+		a.toast = "Download failed: " + err.Error()
 		return
 	}
 	name := fileName("YouTube", dy.Video{Author: ytFirstNonEmpty(ws.Detail.Author, yp.video.Author), ID: ws.VideoID})
@@ -177,7 +177,7 @@ func (a *app) ytQueueDownload(o *ytDownloadOptions) {
 			continue
 		}
 		if err := errors.Join(finalErr, partErr); !errors.Is(finalErr, os.ErrNotExist) || !errors.Is(partErr, os.ErrNotExist) {
-			a.toast = "下载失败：" + err.Error()
+			a.toast = "Download failed: " + err.Error()
 			return
 		}
 		break
@@ -185,7 +185,7 @@ func (a *app) ytQueueDownload(o *ytDownloadOptions) {
 	y.downloads = append(y.downloads, job)
 	if err := y.saveDownloads(); err != nil {
 		y.downloads = y.downloads[:len(y.downloads)-1]
-		a.toast = "无法保存下载任务：" + err.Error()
+		a.toast = "Cannot save the download task: " + err.Error()
 		return
 	}
 	y.downloadsOpen = true
@@ -198,7 +198,7 @@ func (a *app) ytRunDownload(job *ytDownloadJob, ws *yt.WatchSession) {
 		return
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	job.cancel, job.status = cancel, "正在准备下载…"
+	job.cancel, job.status = cancel, "Preparing download…"
 	task := *job
 	prep := a.prepareYTSABR
 	if prep == nil {
@@ -217,7 +217,7 @@ func (a *app) ytRunDownload(job *ytDownloadJob, ws *yt.WatchSession) {
 			file, err := os.Stat(task.Dst)
 			switch {
 			case err == nil && !file.Mode().IsRegular():
-				return errors.New("下载目标不是文件")
+				return errors.New("The download target is not a file")
 			case err == nil && !task.Cover && task.Caption == "":
 				return nil
 			case err != nil && !errors.Is(err, os.ErrNotExist):
@@ -237,14 +237,14 @@ func (a *app) ytRunDownload(job *ytDownloadJob, ws *yt.WatchSession) {
 				v := ytDownloadFormat(ws.Formats, task.Video)
 				audio := ytDownloadFormat(ws.Formats, task.Audio)
 				if v == nil || (task.Audio.Itag != 0 && audio == nil) {
-					return errors.New("原画质已不可用，请重新选择画质下载")
+					return errors.New("The original quality is no longer available. Choose a quality and download again")
 				}
 				solved, po, err := prep(ctx, svc, ws)
 				if err != nil {
 					return err
 				}
 				src := a.ytSABRSource(svc, ws, v, audio, solved, po, prep, func(wait time.Duration) {
-					show(fmt.Sprintf("YouTube 要求等待 %.0f 秒…", wait.Seconds()))
+					show(fmt.Sprintf("YouTube requires waiting %.0f seconds…", wait.Seconds()))
 				})
 				last := -1
 				if err := save(ctx, svc.MediaClient(), svc.MediaHeaders(), *src, task.Dst, func(done, total time.Duration) {
@@ -252,14 +252,14 @@ func (a *app) ytRunDownload(job *ytDownloadJob, ws *yt.WatchSession) {
 						pct := int(done * 100 / total)
 						if pct != last {
 							last = pct
-							show(fmt.Sprintf("下载中 %d%%", pct))
+							show(fmt.Sprintf("Downloading %d%%", pct))
 						}
 					}
 				}); err != nil {
 					return err
 				}
 			}
-			show("正在保存下载文件…")
+			show("Saving the downloaded file…")
 			return task.saveExtras(ctx, svc, ws)
 		}()
 		log.Printf("youtube download: %s itag %d %v: %v", task.VideoID, task.Video.Itag, time.Since(start).Round(time.Millisecond), err)
@@ -271,7 +271,7 @@ func (a *app) ytRunDownload(job *ytDownloadJob, ws *yt.WatchSession) {
 				job.Error = err.Error()
 			}
 			if err := y.saveDownloads(); err != nil {
-				a.toast = "无法保存下载任务：" + err.Error()
+				a.toast = "Cannot save the download task: " + err.Error()
 			}
 		})
 	}()
@@ -294,14 +294,14 @@ func (j ytDownloadJob) saveExtras(ctx context.Context, svc yt.Service, ws *yt.Wa
 	if j.Cover {
 		data, err := svc.Image(ctx, ws.Detail.Cover)
 		if err != nil {
-			return fmt.Errorf("封面下载：%w", err)
+			return fmt.Errorf("Cover download: %w", err)
 		}
 		ext := map[string]string{"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif"}[http.DetectContentType(data)]
 		if ext == "" {
-			return errors.New("封面返回了不支持的图片格式")
+			return errors.New("The cover is in an unsupported image format")
 		}
 		if err := writeFileAtomic(dir, base+ext, data); err != nil {
-			return fmt.Errorf("封面保存：%w", err)
+			return fmt.Errorf("Cover save: %w", err)
 		}
 	}
 	if j.Caption == "" {
@@ -309,14 +309,14 @@ func (j ytDownloadJob) saveExtras(ctx context.Context, svc yt.Service, ws *yt.Wa
 	}
 	i := slices.IndexFunc(ws.Subtitles, func(s yt.SubtitleTrack) bool { return s.Lang == j.Caption && s.Auto == j.Auto })
 	if i < 0 {
-		return errors.New("原字幕轨道已不可用")
+		return errors.New("The original subtitle track is no longer available")
 	}
 	cues, err := svc.FetchSubtitles(ctx, ws.Subtitles[i])
 	if err != nil {
-		return fmt.Errorf("字幕下载：%w", err)
+		return fmt.Errorf("Subtitle download: %w", err)
 	}
 	if len(cues) == 0 {
-		return errors.New("字幕没有内容")
+		return errors.New("The subtitles have no content")
 	}
 	var text strings.Builder
 	for i, cue := range cues {
@@ -343,19 +343,19 @@ func (a *app) ytDownloadDialogs(c *ui.Context) {
 		}
 		ui.DialogBase(c.Key("yt-download-options"), &y.downloadOptionsOpen, func(back, panel ui.Element) {
 			back.Background(ui.RGBA(0, 0, 0, 0.5))
-			panel.Width(min(400, w-32)).Radius(16).Padding(20).Background(pal.popover).Gap(12).Label("下载选项")
-			ui.Text(c, "下载选项").FontSize(17).FontWeight(700).TextColor(pal.strong)
+			panel.Width(min(400, w-32)).Radius(16).Padding(20).Background(pal.popover).Gap(12).Label("Download options")
+			ui.Text(c, "Download options").FontSize(17).FontWeight(700).TextColor(pal.strong)
 			ui.Text(c, ytFirstNonEmpty(o.player.detail.Title, o.player.video.Title)).TextColor(pal.text).MaxLines(2)
-			ui.Select(c.Key("yt-download-quality"), &o.quality, labels).Label("画质")
-			ui.Checkbox(c, &o.cover, "同时下载封面")
+			ui.Select(c.Key("yt-download-quality"), &o.quality, labels).Label("Quality")
+			ui.Checkbox(c, &o.cover, "Also download the cover")
 			if len(o.subtitles) > 1 {
-				ui.Select(c.Key("yt-download-subtitle"), &o.subtitle, o.subtitles).Label("字幕")
+				ui.Select(c.Key("yt-download-subtitle"), &o.subtitle, o.subtitles).Label("Subtitles")
 			}
 			ui.Row(c.Key("yt-download-options-actions")).Gap(8).Justify(ui.End).Children(func() {
-				if ui.Button(c.Key("yt-download-cancel"), "取消").Clicked() {
+				if ui.Button(c.Key("yt-download-cancel"), "Cancel").Clicked() {
 					y.downloadOptionsOpen = false
 				}
-				if ui.Button(c.Key("yt-download-start"), "开始下载").Clicked() {
+				if ui.Button(c.Key("yt-download-start"), "Start download").Clicked() {
 					y.downloadOptionsOpen = false
 					a.ytQueueDownload(o)
 				}
@@ -367,15 +367,15 @@ func (a *app) ytDownloadDialogs(c *ui.Context) {
 	}
 	ui.DialogBase(c.Key("yt-downloads"), &y.downloadsOpen, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.5))
-		panel.Width(min(660, w-32)).Height(min(540, h-32)).Radius(16).Padding(20).Gap(10).Background(pal.popover).Label("下载列表")
+		panel.Width(min(660, w-32)).Height(min(540, h-32)).Radius(16).Padding(20).Gap(10).Background(pal.popover).Label("Download list")
 		ui.Row(c.Key("yt-downloads-head")).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "下载列表").FontSize(17).FontWeight(700).TextColor(pal.strong).Grow(1)
-			if iconButton(c.Key("yt-downloads-close"), iconClose, 16, pal.muted, "关闭").Clicked() {
+			ui.Text(c, "Download list").FontSize(17).FontWeight(700).TextColor(pal.strong).Grow(1)
+			if iconButton(c.Key("yt-downloads-close"), iconClose, 16, pal.muted, "Close").Clicked() {
 				y.downloadsOpen = false
 			}
 		})
 		if len(y.downloads) == 0 {
-			ui.Text(c, "还没有下载任务").TextColor(pal.muted)
+			ui.Text(c, "No download tasks yet").TextColor(pal.muted)
 		}
 		ui.Scroll(c.Key("yt-downloads-list")).Grow(1).MinHeight(0).Children(func() {
 			for i := len(y.downloads) - 1; i >= 0; i-- {
@@ -384,17 +384,17 @@ func (a *app) ytDownloadDialogs(c *ui.Context) {
 					ui.Column(c.Key("info")).Grow(1).MinWidth(0).Gap(4).Children(func() {
 						ui.Text(c, j.Title).TextColor(pal.strong).SingleLine()
 						ui.Text(c, filepath.Base(j.Dst)).TextColor(pal.muted).FontSize(12).SingleLine()
-						status := ytFirstNonEmpty(j.status, onOff(j.Completed, "已完成", "待续传"))
+						status := ytFirstNonEmpty(j.status, onOff(j.Completed, "Completed", "Waiting to resume"))
 						if j.cancel == nil && j.Error != "" {
-							status = "下载失败：" + j.Error
+							status = "Download failed: " + j.Error
 						}
 						ui.Text(c, status).TextColor(pal.muted).FontSize(12).MaxLines(2)
 					})
 					if j.cancel != nil {
-						if ui.Button(c.Key(j.Dst+":pause"), "暂停").Clicked() {
+						if ui.Button(c.Key(j.Dst+":pause"), "Pause").Clicked() {
 							j.cancel()
 						}
-					} else if !j.Completed && ui.Button(c.Key(j.Dst+":resume"), "继续下载").Clicked() {
+					} else if !j.Completed && ui.Button(c.Key(j.Dst+":resume"), "Resume download").Clicked() {
 						a.ytRunDownload(j, nil)
 					}
 				})

@@ -201,7 +201,7 @@ func (c *Core) compPair(r *http.Request) (any, error) {
 	}
 	body.Code = strings.TrimSpace(body.Code)
 	if body.Host == "" || body.Port == 0 || len(body.Code) != 6 {
-		return nil, errBadRequest("需要电脑的地址、端口和 6 位配对码")
+		return nil, errBadRequest("The computer's address, port and 6-digit pairing code are required")
 	}
 	peer, err := c.comp.client.Pair(r.Context(), body.Host, body.Port, body.Code)
 	if err != nil {
@@ -211,7 +211,7 @@ func (c *Core) compPair(r *http.Request) (any, error) {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 		defer cancel()
 		if res, err := c.syncCompanion(ctx); err != nil {
-			c.env.events.Emit(EvToast, map[string]string{"message": "同步电脑配置失败：" + err.Error(), "level": "warn"})
+			c.env.events.Emit(EvToast, map[string]string{"message": "Failed to sync computer config: " + err.Error(), "level": "warn"})
 		} else {
 			c.env.events.Emit(EvToast, map[string]string{"message": res.summary(), "level": "info"})
 		}
@@ -241,7 +241,7 @@ func (c *Core) compStatus(*http.Request) (any, error) {
 
 func (c *Core) compSync(r *http.Request) (any, error) {
 	if _, ok := c.comp.client.Paired(); !ok {
-		return nil, ErrNeedCompanion("还没有配对电脑")
+		return nil, ErrNeedCompanion("No computer paired yet")
 	}
 	res, err := c.syncCompanion(r.Context())
 	if err != nil {
@@ -256,7 +256,7 @@ type syncResult struct {
 }
 
 func (r syncResult) summary() string {
-	return "已从电脑同步 " + strconv.Itoa(r.Files) + " 项配置与登录、" + strconv.Itoa(r.History) + " 条观看记录"
+	return "Synced from computer: " + strconv.Itoa(r.Files) + " settings and logins, " + strconv.Itoa(r.History) + " watch records"
 }
 
 // syncCompanion brings the desktop's config, sessions and history over:
@@ -329,7 +329,7 @@ func (c *Core) importDesktopSettings(raw []byte) error {
 		DanmakuBlock []string `json:"danmakuBlock"`
 	}
 	if err := json.Unmarshal(raw, &d); err != nil {
-		return errors.New("电脑设置读不出来")
+		return errors.New("Computer settings could not be read")
 	}
 	patch := map[string]any{}
 	if d.ProxyURL != "" {

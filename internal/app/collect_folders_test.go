@@ -22,33 +22,33 @@ func TestCollectFolderHover(t *testing.T) {
 	a := withRoots(&app{pages: []*page{p}, c: &dy.Client{}, paused: true})
 	tt := newTester(a)
 	tt.Frame()
-	star, ok := tt.Find("收藏")
+	star, ok := tt.Find("Favorites")
 	if !ok {
 		t.Fatal("播放页没有收藏按钮")
 	}
 	tt.Move(star.X+star.W/2, star.Y+star.H/2)
 	tt.Advance(550 * time.Millisecond)
-	if tt.HasText("选择收藏夹") {
+	if tt.HasText("Choose folder") {
 		t.Fatal("悬停 550 毫秒就弹出了收藏夹")
 	}
 	tt.Advance(100 * time.Millisecond)
-	if !tt.HasText("选择收藏夹") {
+	if !tt.HasText("Choose folder") {
 		t.Fatal("悬停 650 毫秒后没有弹出收藏夹")
 	}
 	tt.Key(0, ui.KeyEscape)
 	tt.Advance(1100 * time.Millisecond)
-	if tt.HasText("选择收藏夹") {
+	if tt.HasText("Choose folder") {
 		t.Fatal("按 Esc 关闭后，鼠标没移开就再次弹出了收藏夹")
 	}
 	tt.Move(500, 300)
 	tt.Move(star.X+star.W/2, star.Y+star.H/2)
 	tt.Advance(650 * time.Millisecond)
-	if !tt.HasText("选择收藏夹") {
+	if !tt.HasText("Choose folder") {
 		t.Fatal("再次悬停没有弹出收藏夹")
 	}
 	a.step(1)
 	tt.Frame()
-	if tt.HasText("选择收藏夹") || p.idx != 1 {
+	if tt.HasText("Choose folder") || p.idx != 1 {
 		t.Fatal("切换作品后，上一条作品的收藏夹仍然打开")
 	}
 }
@@ -76,7 +76,7 @@ func TestCollectIntoFolder(t *testing.T) {
 			a := withRoots(&app{pages: []*page{p}, c: client, signedIn: true, paused: true, posted: make(chan func(), 8)})
 			tt := newTester(a)
 			tt.Frame()
-			star, ok := tt.Find(onOff(tc.alreadySaved, "取消收藏", "收藏"))
+			star, ok := tt.Find(onOff(tc.alreadySaved, "Remove favorite", "Favorites"))
 			if !ok {
 				t.Fatal("播放页没有收藏按钮")
 			}
@@ -89,17 +89,17 @@ func TestCollectIntoFolder(t *testing.T) {
 			}
 			tt.Move(row.X+row.W/2, row.Y+row.H/2)
 			tt.Advance(400 * time.Millisecond)
-			for _, label := range []string{"稍后 & 再看", "旅行", "旅行", "旅行"} {
+			for _, label := range []string{"稍后 & 再看", "Travel", "Travel", "Travel"} {
 				if err := tt.Click(label); err != nil {
 					t.Fatal(err)
 				}
 			}
 			tt.Move(500, 300)
 			tt.Advance(400 * time.Millisecond)
-			if !tt.HasText("选择收藏夹") || s.saving || !slices.Equal(web.requests, []string{"list:0", "list:20"}) {
+			if !tt.HasText("Choose folder") || s.saving || !slices.Equal(web.requests, []string{"list:0", "list:20"}) {
 				t.Fatal("勾选过程中不应关闭菜单或发出收藏请求")
 			}
-			if err := tt.Click("保存"); err != nil {
+			if err := tt.Click("Save"); err != nil {
 				t.Fatal(err)
 			}
 			select {
@@ -121,7 +121,7 @@ func TestCollectIntoFolder(t *testing.T) {
 			if !slices.Equal(web.requests, want) {
 				t.Fatalf("requests = %q, want %q", web.requests, want)
 			}
-			if !s.v.Saved || s.v.Collects != onOff(tc.alreadySaved, 5, 6) || !tt.HasText(tc.wantToast) || slices.Contains(tt.Texts(), "选择收藏夹") != (tc.name == "move failed") {
+			if !s.v.Saved || s.v.Collects != onOff(tc.alreadySaved, 5, 6) || !tt.HasText(tc.wantToast) || slices.Contains(tt.Texts(), "Choose folder") != (tc.name == "move failed") {
 				t.Fatalf("saved=%v count=%d screen=%q", s.v.Saved, s.v.Collects, tt.Texts())
 			}
 		})
@@ -138,20 +138,20 @@ func TestNewCollectFolder(t *testing.T) {
 	a := withRoots(&app{pages: []*page{p}, c: client, signedIn: true, paused: true, posted: make(chan func(), 8)})
 	tt := newTester(a)
 	tt.Frame()
-	star, ok := tt.Find("收藏")
+	star, ok := tt.Find("Favorites")
 	if !ok {
 		t.Fatal("播放页没有收藏按钮")
 	}
 	tt.Move(star.X+star.W/2, star.Y+star.H/2)
 	tt.Advance(1100 * time.Millisecond)
-	waitFor(t, a, tt, func() bool { return tt.HasText("旅行") })
-	for _, label := range []string{"新建", "收藏夹名称"} {
+	waitFor(t, a, tt, func() bool { return tt.HasText("Travel") })
+	for _, label := range []string{"New", "Folder name"} {
 		if err := tt.Click(label); err != nil {
 			t.Fatal(err)
 		}
 	}
 	tt.Type("海边")
-	for _, label := range []string{"公开收藏夹开关", "确认新建"} {
+	for _, label := range []string{"Public folder toggle", "Confirm"} {
 		if err := tt.Click(label); err != nil {
 			t.Fatal(err)
 		}
@@ -160,7 +160,7 @@ func TestNewCollectFolder(t *testing.T) {
 	if p.list[0].v.Saved || !slices.Equal(web.requests, []string{"list:0", "list:20", "new:1/海边/1/"}) {
 		t.Fatalf("新建完成前后不应触发收藏：%q", web.requests)
 	}
-	if err := tt.Click("保存"); err != nil {
+	if err := tt.Click("Save"); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, a, tt, func() bool { return tt.HasText("已收藏到「海边」") })
@@ -200,7 +200,7 @@ func (w *collectFolderWeb) Eval(_ context.Context, js string) ([]byte, error) {
 		cursor := q.Get("cursor")
 		w.requests = append(w.requests, "list:"+cursor)
 		if cursor == "0" {
-			response = `{"status_code":0,"collects_list":[{"collects_id_str":"1","collects_name":"旅行"}],"cursor":20,"has_more":1}`
+			response = `{"status_code":0,"collects_list":[{"collects_id_str":"1","collects_name":"Travel"}],"cursor":20,"has_more":1}`
 		} else {
 			response = `{"status_code":0,"collects_list":[{"collects_id_str":"9223372036854775900","collects_name":"稍后 & 再看"}],"has_more":false}`
 		}

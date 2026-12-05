@@ -71,15 +71,15 @@ func (a *app) installHEVC(replace bool, onInstalled func()) {
 func (a *app) hevcFixMessage(msg string, code uint32) string {
 	switch a.hevc.state {
 	case hevcFixInstalling:
-		return fmt.Sprintf("正在从微软服务器下载并安装免费的 HEVC 视频扩展… %d%%", a.hevc.percent)
+		return fmt.Sprintf("Downloading and installing the free HEVC Video Extensions from Microsoft… %d%%", a.hevc.percent)
 	case hevcFixInstalled:
 		reason := ""
 		if code != 0 {
-			reason = fmt.Sprintf("（错误码 %#x）", code)
+			reason = fmt.Sprintf("(error code %#x)", code)
 		}
-		return "HEVC 视频扩展已经装好，但 Windows 还是解不了这集" + reason + "。重启后仍报错，请在「设置 → 更新」点「诊断信息」的「复制」，贴到 GitHub issue"
+		return "The HEVC Video Extensions are installed, but Windows still can't decode this episode" + reason + ". If the error persists after a restart, go to \"Settings → Updates\", click \"Copy\" under \"Diagnostics\" and paste it into a GitHub issue"
 	case hevcFixFailed:
-		return "自动安装没成功（多半是连不上微软的下载服务器），已打开微软商店。可以在商店点「获取」，或检查网络后再点「一键安装」"
+		return "Automatic install failed (probably can't reach Microsoft's download server). Microsoft Store has been opened. Click \"Get\" there, or check your network and click \"One-click install\" again"
 	}
 	return msg
 }
@@ -90,19 +90,19 @@ func (a *app) hevcFixMessage(msg string, code uint32) string {
 func (a *app) hevcFixButtons(c *ui.Context, key string, info hg.ErrorInfo, onInstalled func()) {
 	switch {
 	case a.hevc.state == hevcFixInstalling:
-		ui.Button(c.Key("hevc:"+key), "安装中…").Disabled(true)
+		ui.Button(c.Key("hevc:"+key), "Installing…").Disabled(true)
 	case info.CodecUnlicensed:
 		// An unlicensed extension fails the same way after any install,
 		// so the offer stays: the replace removes it first.
-		if ui.Button(c.Key("hevc:"+key), "一键修复").Clicked() {
+		if ui.Button(c.Key("hevc:"+key), "One-click fix").Clicked() {
 			a.installHEVC(true, onInstalled)
 		}
 	case a.hevc.state == hevcFixIdle, a.hevc.state == hevcFixFailed:
-		if ui.Button(c.Key("hevc:"+key), "一键安装").Clicked() {
+		if ui.Button(c.Key("hevc:"+key), "One-click install").Clicked() {
 			a.installHEVC(false, onInstalled)
 		}
 	}
-	if a.hevc.state == hevcFixFailed && ui.Button(c.Key("store:"+key), "打开微软商店").Clicked() {
+	if a.hevc.state == hevcFixFailed && ui.Button(c.Key("store:"+key), "Open Microsoft Store").Clicked() {
 		_ = openExternalBrowser(hevcStoreURL)
 	}
 }

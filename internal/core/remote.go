@@ -21,7 +21,7 @@ func (c *Core) remoteRoutes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /remote", func(w http.ResponseWriter, r *http.Request) {
 		if !c.remoteAuthorized(r) {
-			http.Error(w, "二维码已失效，请在电视上重新打开手机助手", http.StatusForbidden)
+			http.Error(w, "QR code expired. Reopen the phone assistant on the TV", http.StatusForbidden)
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -31,7 +31,7 @@ func (c *Core) remoteRoutes() http.Handler {
 	h := func(pattern string, fn func(r *http.Request) (any, error)) {
 		mux.HandleFunc(pattern, func(w http.ResponseWriter, r *http.Request) {
 			if !c.remoteAuthorized(r) {
-				writeError(w, &Error{Status: http.StatusForbidden, Code: "unauthorized", Message: "二维码已失效", Action: ActionNone})
+				writeError(w, &Error{Status: http.StatusForbidden, Code: "unauthorized", Message: "QR code has expired", Action: ActionNone})
 				return
 			}
 			c.handle(fn)(w, r)
@@ -66,7 +66,7 @@ func (c *Core) remoteSearch(r *http.Request) (any, error) {
 	}
 	body.Query = strings.TrimSpace(body.Query)
 	if body.Query == "" {
-		return nil, errBadRequest("搜索词是空的")
+		return nil, errBadRequest("Search term is empty")
 	}
 	if _, ok := parseMode(body.Mode); !ok {
 		body.Mode = "all"
@@ -86,7 +86,7 @@ func (c *Core) remoteOpen(r *http.Request) (any, error) {
 	if !ok {
 		q := strings.TrimSpace(body.Text)
 		if q == "" {
-			return nil, errBadRequest("内容是空的")
+			return nil, errBadRequest("Content is empty")
 		}
 		c.env.events.Emit(EvRemoteSearch, map[string]string{"query": q, "mode": "all"})
 		return map[string]any{"ok": true, "searched": true}, nil
@@ -198,7 +198,7 @@ func (c *Core) remoteCookie(r *http.Request) (any, error) {
 	}
 	m, ok := parseMode(body.Mode)
 	if !ok {
-		return nil, errBadRequest("请选择要登录的模式")
+		return nil, errBadRequest("Please choose the mode to log in to")
 	}
 	a, err := c.modeLocked(m)
 	if err != nil {
@@ -213,7 +213,7 @@ func (c *Core) remoteCookie(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	c.env.events.Emit(EvToast, map[string]string{"message": modeMeta[m].Label + " 已导入登录", "level": "info"})
+	c.env.events.Emit(EvToast, map[string]string{"message": modeMeta[m].Label + " login imported", "level": "info"})
 	return st, nil
 }
 
@@ -227,7 +227,7 @@ func (c *Core) remotePressKey(r *http.Request) (any, error) {
 		return nil, err
 	}
 	if !remoteKeys[body.Key] {
-		return nil, errBadRequest("未知按键：" + body.Key)
+		return nil, errBadRequest("Unknown key: " + body.Key)
 	}
 	c.env.events.Emit(EvRemoteKey, map[string]string{"key": body.Key})
 	return map[string]bool{"ok": true}, nil

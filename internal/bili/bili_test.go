@@ -80,7 +80,7 @@ func TestBuvidSingleflightPersistenceAndNavGuest(t *testing.T) {
 				"code": 0,
 				"data": map[string]any{
 					"item": []map[string]any{
-						{"id": 100, "bvid": "BV1xx411c7mD", "cid": 200, "goto": "ad", "title": "广告"},
+						{"id": 100, "bvid": "BV1xx411c7mD", "cid": 200, "goto": "ad", "title": "Ads"},
 						{
 							"id": 101, "bvid": "BV1yy411c7mE", "cid": 201, "goto": "av",
 							"title": "实测视频", "pic": "http://i0.hdslb.com/bfs/archive/a.jpg",
@@ -208,7 +208,7 @@ func TestRateLimitRetryRegionFeedSearchPlayURLComments(t *testing.T) {
 					"quality":            64,
 					"timelength":         754000,
 					"accept_quality":     []int{64, 16},
-					"accept_description": []string{"高清 720P", "流畅 360P"},
+					"accept_description": []string{"HD 720P", "Smooth 360P"},
 					"durl": []map[string]any{
 						{"url": "https://cdn1.example/v.mp4", "backup_url": []string{"https://cdn2.example/v.mp4"}, "length": 754000},
 					},
@@ -437,7 +437,7 @@ func TestDanmakuCoversWholeLongVideo(t *testing.T) {
 		var wire []byte
 		for i := range perSeg {
 			at := (idx-1)*dmSegmentSeconds*1000 + i*dmSegmentSeconds*1000/perSeg
-			e := encodeTestDanmakuElem(int64(idx*perSeg+i), int32(at), 1, 0xFFFFFF, "弹幕")
+			e := encodeTestDanmakuElem(int64(idx*perSeg+i), int32(at), 1, 0xFFFFFF, "Danmaku")
 			wire = binary.AppendUvarint(wire, uint64(1<<3|2))
 			wire = binary.AppendUvarint(wire, uint64(len(e)))
 			wire = append(wire, e...)

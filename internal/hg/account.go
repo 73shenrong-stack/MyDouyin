@@ -34,8 +34,8 @@ const (
 )
 
 var (
-	ErrReportCooling       = errors.New("进度上报过于频繁，正在冷却")
-	ErrFavoriteUnconfirmed = errors.New("收藏暂时未同步，请稍后重试")
+	ErrReportCooling       = errors.New("Progress reports are too frequent; cooling down")
+	ErrFavoriteUnconfirmed = errors.New("Favorites aren't synced yet. Please retry later")
 )
 
 // AccountAPIError is a non-zero code from an account endpoint.
@@ -45,7 +45,7 @@ type AccountAPIError struct {
 }
 
 func (e *AccountAPIError) Error() string {
-	return fmt.Sprintf("红果账号接口返回错误（%d）", e.Code)
+	return fmt.Sprintf("Hongguo account API returned an error (%d)", e.Code)
 }
 
 // The account keeps its watch history apart per book type: series are
@@ -156,25 +156,25 @@ func (s *AccountService) callWith(ctx context.Context, sess *accountSession, met
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		return nil, errors.New("红果账号网络请求失败，请稍后重试")
+		return nil, errors.New("Hongguo account network request failed. Please retry later")
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("红果账号请求失败（HTTP %d）", resp.StatusCode)
+		return nil, fmt.Errorf("Hongguo account request failed (HTTP %d)", resp.StatusCode)
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, maxAccountBodyBytes+1))
 	if err != nil {
-		return nil, errors.New("红果账号网络请求失败，请稍后重试")
+		return nil, errors.New("Hongguo account network request failed. Please retry later")
 	}
 	if len(body) > maxAccountBodyBytes {
-		return nil, errors.New("红果账号接口响应过大")
+		return nil, errors.New("Hongguo account API response is too large")
 	}
 	if len(bytes.TrimSpace(body)) == 0 {
-		return nil, errors.New("红果账号接口返回空响应，请稍后重试")
+		return nil, errors.New("Hongguo account API returned an empty response. Please retry later")
 	}
 	obj, err := decodeJSONObject(body)
 	if err != nil {
-		return nil, errors.New("红果账号接口返回格式异常")
+		return nil, errors.New("Hongguo account API returned an abnormal format")
 	}
 	if code := jsonInt(obj, "code"); code != 0 {
 		return obj, &AccountAPIError{Code: code, Message: stringField(obj, "message")}
@@ -238,7 +238,7 @@ func (s *AccountService) fetchProfile(ctx context.Context, sess *accountSession)
 	}
 	data := mapField(obj, "data")
 	if data == nil || data["is_login"] == false {
-		return Account{}, errors.New("扫码账号暂时无法连接红果账号数据，请重试")
+		return Account{}, errors.New("The scanned account can't connect to Hongguo account data right now. Please retry")
 	}
 	acc := Account{
 		UserID:    firstNonEmpty(stringField(data, "user_id"), stringField(data, "user_id_str"), stringField(data, "uid")),
@@ -253,7 +253,7 @@ func (s *AccountService) fetchProfile(ctx context.Context, sess *accountSession)
 		if acc.UserID != "" {
 			return Account{}, ErrAccountNotProvisioned
 		}
-		return Account{}, errors.New("扫码账号暂时无法连接红果账号数据，请重试")
+		return Account{}, errors.New("The scanned account can't connect to Hongguo account data right now. Please retry")
 	}
 	return acc, nil
 }
@@ -297,7 +297,7 @@ func (s *AccountService) CloudHistory(ctx context.Context, bookType, offset, lim
 	}
 	data := mapField(obj, "data")
 	if data == nil {
-		return CloudHistoryPage{}, errors.New("云端历史数据格式已变化")
+		return CloudHistoryPage{}, errors.New("Cloud history data format has changed")
 	}
 	raw := jsonArr(data, "data_list")
 	page := CloudHistoryPage{NextOffset: offset + len(raw)}
@@ -361,7 +361,7 @@ func parseCloudProgress(row map[string]any) (CloudProgress, bool) {
 // either starts a cooldown during which uploads are skipped.
 func (s *AccountService) UploadCloudProgress(ctx context.Context, p CloudProgress) error {
 	if !numericID.MatchString(p.Series.ID) || p.EpisodeIndex < 1 {
-		return errors.New("剧集标识不合法")
+		return errors.New("Invalid drama identifier")
 	}
 	s.mu.Lock()
 	cooling := s.now().Before(s.cooldownUntil)
@@ -408,7 +408,7 @@ func (s *AccountService) UploadCloudProgress(ctx context.Context, p CloudProgres
 		return err
 	}
 	if fails := jsonArr(mapField(obj, "data"), "update_fail_datas"); len(fails) > 0 {
-		return errors.New("云端拒绝了这次进度上报")
+		return errors.New("The cloud rejected this progress report")
 	}
 	if !numericID.MatchString(p.EpisodeID) {
 		return nil
@@ -495,15 +495,15 @@ func (s *AccountService) CloudFavorites(ctx context.Context) ([]CloudFavorite, e
 func parseCloudFavorites(obj map[string]any) ([]CloudFavorite, error) {
 	data := mapField(obj, "data")
 	if data == nil {
-		return nil, errors.New("账户收藏数据格式已变化")
+		return nil, errors.New("Account favorites data format has changed")
 	}
 	shelf, present := data["video_shelf_info"]
 	if !present {
-		return nil, errors.New("账户收藏列表格式已变化")
+		return nil, errors.New("Account favorites list format has changed")
 	}
 	if shelf != nil {
 		if _, ok := shelf.([]any); !ok {
-			return nil, errors.New("账户收藏列表格式已变化")
+			return nil, errors.New("Account favorites list format has changed")
 		}
 	}
 	rows := jsonArr(data, "video_shelf_info")
@@ -532,7 +532,7 @@ func parseCloudFavorites(obj map[string]any) ([]CloudFavorite, error) {
 		})
 	}
 	if len(rows) > 0 && len(out) == 0 {
-		return nil, errors.New("账户收藏条目格式已变化")
+		return nil, errors.New("Account favorites entry format has changed")
 	}
 	slices.SortStableFunc(out, func(a, b CloudFavorite) int { return b.CollectedAt.Compare(a.CollectedAt) })
 	return out, nil
@@ -543,7 +543,7 @@ func parseCloudFavorites(obj map[string]any) ([]CloudFavorite, error) {
 // write itself is sent once.
 func (s *AccountService) SetCloudFavorite(ctx context.Context, seriesID string, add bool) ([]CloudFavorite, error) {
 	if !numericID.MatchString(seriesID) {
-		return nil, errors.New("剧集标识不合法")
+		return nil, errors.New("Invalid drama identifier")
 	}
 	op := 0
 	if !add {
@@ -626,15 +626,15 @@ func (s *AccountService) CloudReservations(ctx context.Context, online bool) ([]
 func parseCloudReservations(obj map[string]any, online bool) ([]CloudReservation, error) {
 	data := mapField(obj, "data")
 	if data == nil {
-		return nil, errors.New("预约数据格式已变化，请稍后重试")
+		return nil, errors.New("Reservation data format has changed. Please retry later")
 	}
 	list, present := data["subscribe_items"]
 	if !present {
-		return nil, errors.New("预约列表格式已变化，请稍后重试")
+		return nil, errors.New("Reservation list format has changed. Please retry later")
 	}
 	if list != nil {
 		if _, ok := list.([]any); !ok {
-			return nil, errors.New("预约列表格式已变化，请稍后重试")
+			return nil, errors.New("Reservation list format has changed. Please retry later")
 		}
 	}
 	rows := jsonArr(data, "subscribe_items")
@@ -689,7 +689,7 @@ func parseCloudReservations(obj map[string]any, online bool) ([]CloudReservation
 		})
 	}
 	if len(rows) > 0 && len(out) == 0 {
-		return nil, errors.New("预约条目格式已变化，请稍后重试")
+		return nil, errors.New("Reservation entry format has changed. Please retry later")
 	}
 	return out, nil
 }
@@ -700,7 +700,7 @@ func parseCloudReservations(obj map[string]any, online bool) ([]CloudReservation
 func (s *AccountService) CloudReserve(ctx context.Context, seriesID string) error {
 	id, err := strconv.ParseInt(seriesID, 10, 64)
 	if err != nil || id <= 0 {
-		return errors.New("预约编号无效")
+		return errors.New("Invalid reservation number")
 	}
 	_, err = s.call(ctx, http.MethodPost, "/reading/bookapi/search/uncover_subscribe/v1/", nil, map[string]any{
 		"item_id":          id,
@@ -724,11 +724,11 @@ func (s *AccountService) SendDanmaku(ctx context.Context, seriesID, episodeID st
 	text = strings.Join(strings.Fields(text), " ")
 	switch n := len([]rune(text)); {
 	case !isNumericID(seriesID) || !isNumericID(episodeID):
-		return Danmaku{}, errors.New("剧集编号无效")
+		return Danmaku{}, errors.New("Invalid episode number")
 	case n == 0:
-		return Danmaku{}, errors.New("弹幕内容不能为空")
+		return Danmaku{}, errors.New("Danmaku content cannot be empty")
 	case n > MaxDanmakuRunes:
-		return Danmaku{}, fmt.Errorf("弹幕最多 %d 个字，现在 %d 个", MaxDanmakuRunes, n)
+		return Danmaku{}, fmt.Errorf("Danmaku can be at most %d characters; yours is %d", MaxDanmakuRunes, n)
 	}
 	sess, _ := s.snapshot()
 	if sess == nil {
@@ -778,7 +778,7 @@ func (s *AccountService) SendDanmaku(ctx context.Context, seriesID, episodeID st
 	}
 	id := cmp.Or(stringField(posted, "comment_id"), stringField(data, "comment_id"))
 	if !isNumericID(id) || id == "0" || jsonInt(mapField(obj, "BaseResp"), "StatusCode") != 0 {
-		return Danmaku{}, errors.New("红果没有确认这条弹幕，先别重发，稍后看看它有没有出现")
+		return Danmaku{}, errors.New("Hongguo did not confirm this danmaku. Don't resend yet; check later whether it appears")
 	}
 	created := time.Now()
 	if ts, ok := int64Field(mapField(posted, "common"), "create_timestamp"); ok && ts > 0 {

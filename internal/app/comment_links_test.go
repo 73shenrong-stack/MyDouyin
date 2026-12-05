@@ -16,7 +16,7 @@ func TestPinBadgeOnlyOnWorks(t *testing.T) {
 	p.list[0].v.Pinned, p.list[1].v.Pinned = true, true
 	tt := newTester(withRoots(&app{pages: []*page{p}}))
 	countBadges := func() int {
-		return len(slices.DeleteFunc(tt.Texts(), func(s string) bool { return s != "置顶" }))
+		return len(slices.DeleteFunc(tt.Texts(), func(s string) bool { return s != "Pinned" }))
 	}
 	if got := countBadges(); got != 2 {
 		t.Fatalf("works grid: %d pin badges, want 2", got)

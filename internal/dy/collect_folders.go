@@ -32,15 +32,15 @@ func (c *Client) CollectFolders() ([]CollectFolder, error) {
 			More    json.RawMessage `json:"has_more"`
 		}
 		if err := json.Unmarshal(b, &r); err != nil {
-			return nil, fmt.Errorf("读取收藏夹：%w", err)
+			return nil, fmt.Errorf("Read folders: %w", err)
 		}
 		switch {
 		case r.Code == nil:
-			return nil, fmt.Errorf("读取收藏夹：抖音响应缺少状态码")
+			return nil, fmt.Errorf("Read folders: the Douyin response has no status code")
 		case *r.Code == 8:
 			return nil, ErrNeedLogin
 		case *r.Code != 0:
-			return nil, fmt.Errorf("读取收藏夹：抖音返回状态 %d", *r.Code)
+			return nil, fmt.Errorf("Read folders: Douyin returned status %d", *r.Code)
 		}
 		for _, folder := range r.Folders {
 			if folder.ID != "" && folder.Name != "" && !seen[folder.ID] {
@@ -52,7 +52,7 @@ func (c *Client) CollectFolders() ([]CollectFolder, error) {
 			return folders, nil
 		}
 		if r.Cursor.String() == "" || r.Cursor.String() == cursor {
-			return nil, fmt.Errorf("读取收藏夹：抖音没有返回下一页")
+			return nil, fmt.Errorf("Read folders: Douyin did not return a next page")
 		}
 		cursor = r.Cursor.String()
 	}
@@ -72,7 +72,7 @@ func (c *Client) CreateCollectFolder(name string, public bool) (CollectFolder, e
 		return CollectFolder{}, err
 	}
 	if r.Folder.ID == "" {
-		return CollectFolder{}, fmt.Errorf("抖音未返回新收藏夹的 ID")
+		return CollectFolder{}, fmt.Errorf("Douyin did not return the ID of the new folder")
 	}
 	if r.Folder.Name == "" {
 		r.Folder.Name = name

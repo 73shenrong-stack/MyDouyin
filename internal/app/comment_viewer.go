@@ -22,8 +22,8 @@ type picViewer struct {
 	zoom       float32
 	panX, panY float32
 	saving     bool
-	label      string // dialog label; defaults to "查看评论图片"
-	saveTitle  string // OS save dialog title; defaults to "保存评论图片"
+	label      string // dialog label; defaults to "View comment image"
+	saveTitle  string // OS save dialog title; defaults to "Save comment image"
 	saveBase   string // default save filename stem; defaults to "comment"
 	fullEdge   int    // decode edge for full image; defaults to commentFullEdge
 }
@@ -113,12 +113,12 @@ func (a *app) picViewerDialog(c *ui.Context) {
 		back.Background(ui.RGBA(0, 0, 0, 0.78))
 		dialogLabel := v.label
 		if dialogLabel == "" {
-			dialogLabel = "查看评论图片"
+			dialogLabel = "View comment image"
 		}
 		panel.Gap(10).Padding(12, 16, 16, 16).Radius(14).Background(ui.RGBA(18, 20, 28, 0.94)).Label(dialogLabel)
 
 		ui.Row(c.Key("bar")).Gap(8).AlignItems(ui.Center).Children(func() {
-			title := "图片预览"
+			title := "Image preview"
 			if len(v.pics) > 1 {
 				title = fmt.Sprintf("%d / %d", v.idx+1, len(v.pics))
 			}
@@ -134,10 +134,10 @@ func (a *app) picViewerDialog(c *ui.Context) {
 				})
 				return b.Clicked()
 			}
-			if toolBtn("zoom-out", iconZoomOut, "缩小") {
+			if toolBtn("zoom-out", iconZoomOut, "Zoom out") {
 				v.setZoom(v.zoom - 0.25)
 			}
-			pct := ui.ButtonBase(c.Key("zoom-reset")).Padding(4, 6).Radius(6).FocusRing(false).Label("重置缩放")
+			pct := ui.ButtonBase(c.Key("zoom-reset")).Padding(4, 6).Radius(6).FocusRing(false).Label("Reset zoom")
 			if pct.Hovered() {
 				pct.Background(ui.RGBA(255, 255, 255, 0.12))
 			}
@@ -147,23 +147,23 @@ func (a *app) picViewerDialog(c *ui.Context) {
 			if pct.Clicked() {
 				v.zoom = 1
 			}
-			if toolBtn("zoom-in", iconZoomIn, "放大") {
+			if toolBtn("zoom-in", iconZoomIn, "Zoom in") {
 				v.setZoom(v.zoom + 0.25)
 			}
-			if toolBtn("copy-pic", iconCopy, "复制图片") {
+			if toolBtn("copy-pic", iconCopy, "Copy image") {
 				a.copyCommentPic(fullURL)
 			}
-			if toolBtn("save-pic", iconDownload, "保存图片") {
+			if toolBtn("save-pic", iconDownload, "Save image") {
 				a.saveCommentPic(fullURL)
 			}
-			if toolBtn("close-pic", iconClose, "关闭图片预览") {
+			if toolBtn("close-pic", iconClose, "Close image preview") {
 				v.open = false
 			}
 		})
 
 		ui.Row(c.Key("stage-row")).Gap(10).AlignItems(ui.Center).Children(func() {
 			if len(v.pics) > 1 {
-				nav := ui.ButtonBase(c.Key("prev-pic")).Size(34, 34).Radius(17).Center().FocusRing(false).Label("上一张")
+				nav := ui.ButtonBase(c.Key("prev-pic")).Size(34, 34).Radius(17).Center().FocusRing(false).Label("Previous")
 				nav.Background(onOff(nav.Hovered(), ui.RGBA(255, 255, 255, 0.22), ui.RGBA(255, 255, 255, 0.1)))
 				nav.Children(func() { ui.Icon(c, iconBack).Size(16, 16).TextColor(white) })
 				if nav.Clicked() {
@@ -187,7 +187,7 @@ func (a *app) picViewerDialog(c *ui.Context) {
 			boxW := min(stageW, max(float32(240), drawW))
 			boxH := min(stageH, max(float32(200), drawH))
 
-			canvas := ui.ButtonBase(c.Key("pic-canvas")).Size(boxW, boxH).Padding(0).Radius(8).Clip().Center().FocusRing(false).Label("切换图片缩放")
+			canvas := ui.ButtonBase(c.Key("pic-canvas")).Size(boxW, boxH).Padding(0).Radius(8).Clip().Center().FocusRing(false).Label("Toggle image zoom")
 			canvas.HandleInput(func(ev ui.InputEvent) bool {
 				oldZoom := v.zoom
 				switch ev.Kind {
@@ -219,7 +219,7 @@ func (a *app) picViewerDialog(c *ui.Context) {
 			v.panY = max(-limitY, min(v.panY, limitY))
 			canvas.Children(func() {
 				if bmp == nil {
-					ui.Text(c, "图片载入中…").FontSize(13).TextColor(vid.muted)
+					ui.Text(c, "Loading image…").FontSize(13).TextColor(vid.muted)
 					return
 				}
 				ui.Image(c, bmp).Absolute().Size(drawW, drawH).Left((boxW-drawW)/2 + v.panX).Top((boxH-drawH)/2 + v.panY).PassThrough()
@@ -230,7 +230,7 @@ func (a *app) picViewerDialog(c *ui.Context) {
 			}
 
 			if len(v.pics) > 1 {
-				nav := ui.ButtonBase(c.Key("next-pic")).Size(34, 34).Radius(17).Center().FocusRing(false).Label("下一张")
+				nav := ui.ButtonBase(c.Key("next-pic")).Size(34, 34).Radius(17).Center().FocusRing(false).Label("Next")
 				nav.Background(onOff(nav.Hovered(), ui.RGBA(255, 255, 255, 0.22), ui.RGBA(255, 255, 255, 0.1)))
 				nav.Children(func() { ui.Icon(c, iconNext).Size(16, 16).TextColor(white) })
 				if nav.Clicked() {
@@ -253,9 +253,9 @@ func (a *app) copyCommentPic(rawURL string) {
 		}
 		a.post(func() {
 			if err != nil {
-				a.toast = "复制图片失败：" + err.Error()
+				a.toast = "Failed to copy image: " + err.Error()
 			} else {
-				a.toast = "图片已复制"
+				a.toast = "Image copied"
 			}
 		})
 	}()
@@ -270,7 +270,7 @@ func (a *app) saveCommentPic(rawURL string) {
 	win := a.win
 	saveTitle := a.picViewer.saveTitle
 	if saveTitle == "" {
-		saveTitle = "保存评论图片"
+		saveTitle = "Save comment image"
 	}
 	saveBase := a.picViewer.saveBase
 	if saveBase == "" {
@@ -280,7 +280,7 @@ func (a *app) saveCommentPic(rawURL string) {
 		defer a.post(func() { a.picViewer.saving = false })
 		data, err := im.fetch(rawURL)
 		if err != nil {
-			a.post(func() { a.toast = "下载图片失败：" + err.Error() })
+			a.post(func() { a.toast = "Failed to download image: " + err.Error() })
 			return
 		}
 		ext := guessImageExt(rawURL, data)
@@ -293,10 +293,10 @@ func (a *app) saveCommentPic(rawURL string) {
 			return
 		}
 		if err := os.WriteFile(dest, data, 0o644); err != nil {
-			a.post(func() { a.toast = "保存失败：" + err.Error() })
+			a.post(func() { a.toast = "Save failed: " + err.Error() })
 			return
 		}
-		a.post(func() { a.toast = "已保存图片" })
+		a.post(func() { a.toast = "Image saved" })
 	}()
 }
 

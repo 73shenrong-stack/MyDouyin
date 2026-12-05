@@ -62,30 +62,30 @@ func TestSettings(t *testing.T) {
 		t.Fatalf("defaults: %+v", a.current())
 	}
 	tt := newTester(a)
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.settingsOpen || !tt.HasText("播完自动下一个") || !tt.HasText("清晰度") || !tt.HasText("全局倍速") {
+	if !a.settingsOpen || !tt.HasText("Auto-play next when finished") || !tt.HasText("Quality") || !tt.HasText("Global speed") {
 		t.Fatalf("dialog: %q", tt.Texts())
 	}
 	// Each page shows alone, chosen at the side.
-	if err := tt.Click("更新"); err != nil {
+	if err := tt.Click("Updates"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !tt.HasText("开发版") || !tt.HasText("这个版本不是正式打包的，不能自动更新") || tt.HasText("播完自动下一个") {
+	if !tt.HasText("Dev build") || !tt.HasText("This build is not an official package and can't auto-update") || tt.HasText("Auto-play next when finished") {
 		t.Fatalf("更新 page: %q", tt.Texts())
 	}
-	if err := tt.Click("播放"); err != nil {
+	if err := tt.Click("Play"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("连播开关"); err != nil {
+	if err := tt.Click("Autoplay toggle"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("全局倍速选择"); err != nil {
+	if err := tt.Click("Global speed selection"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -151,7 +151,7 @@ func TestSeeThroughMenuAndSlider(t *testing.T) {
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}})
 	a.loadSettings(file)
 	tt := newTester(a)
-	if err := tt.RightClick("窗口置顶"); err != nil {
+	if err := tt.RightClick("Pin window on top"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -166,11 +166,11 @@ func TestSeeThroughMenuAndSlider(t *testing.T) {
 	if !a.alwaysOnTop || a.seeThrough != 0.4 {
 		t.Fatalf("after 透明度 40%%: pinned %v, see-through %v", a.alwaysOnTop, a.seeThrough)
 	}
-	if err := tt.RightClick("取消置顶"); err != nil {
+	if err := tt.RightClick("Unpin"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.ChooseMenuItem("不透明"); err != nil {
+	if err := tt.ChooseMenuItem("Opaque"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -182,13 +182,13 @@ func TestSeeThroughMenuAndSlider(t *testing.T) {
 	a.alwaysOnTop = false
 	a.openSettings(settingsPlay)
 	tt.Frame()
-	if !tt.HasText("透明度") || !tt.HasText("0%") {
+	if !tt.HasText("Opacity") || !tt.HasText("0%") {
 		t.Fatalf("settings 窗口 group: %q", tt.Texts())
 	}
 	// Under the fold of a short window: scrolled to, as by hand.
-	page, _ := tt.Find("调速步进") // a row of the page, not of the player behind it
+	page, _ := tt.Find("Speed step") // a row of the page, not of the player behind it
 	for i := 0; ; i++ {
-		err := tt.Click("窗口透明度")
+		err := tt.Click("Window opacity")
 		if err == nil {
 			break
 		}
@@ -254,7 +254,7 @@ func TestSpeedStepSetting(t *testing.T) {
 	if !tt.HasText("1.1x") {
 		t.Fatalf("全局倍速 at 1.1x: %q", tt.Texts())
 	}
-	if err := tt.Click("调速步进选择"); err != nil {
+	if err := tt.Click("Speed step selection"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -321,7 +321,7 @@ func TestKeyBindingSettings(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyJ)
 	tt.Frame()
-	if err := tt.Click("交换"); err != nil {
+	if err := tt.Click("Swap"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -344,7 +344,7 @@ func TestKeyBindingSettings(t *testing.T) {
 		t.Fatalf("read back: %v", next.keyOverrides)
 	}
 
-	tvClickScrolled(t, a, tt, "恢复默认")
+	tvClickScrolled(t, a, tt, "Restore defaults")
 	tt.Frame()
 	flushTestSettings(t, a)
 	if b, _ := os.ReadFile(file); strings.Contains(string(b), "keyBindings") || a.bound(actSpeedUp).name != "]" {
@@ -371,7 +371,7 @@ func TestKeyBindingSettings(t *testing.T) {
 
 	// 老板键 has no key until one is bound, and only one another app's
 	// typing cannot need: with Ctrl, Alt or ⌘, or an F key.
-	if a.bound(actBoss).name != "未设置" {
+	if a.bound(actBoss).name != "Not set" {
 		t.Fatalf("老板键 by default: %q", a.bound(actBoss).name)
 	}
 	tvClickScrolled(t, a, tt, "修改老板键的快捷键")
@@ -396,10 +396,10 @@ func TestKeyBindingSettings(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyBackspace)
 	tt.Frame()
-	if a.keyRec != nil || a.bound(actBoss).name != "未设置" {
+	if a.keyRec != nil || a.bound(actBoss).name != "Not set" {
 		t.Fatalf("⌫ for 老板键: %q", a.bound(actBoss).name)
 	}
-	tvClickScrolled(t, a, tt, "恢复默认")
+	tvClickScrolled(t, a, tt, "Restore defaults")
 	tt.Frame()
 
 	// Rebinding a global player key onto X must swap both Douyin's X and
@@ -460,28 +460,28 @@ func TestLoginEntries(t *testing.T) {
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}, c: &dy.Client{}})
 	tt := newTester(a)
 	tt.Frame()
-	if !tt.HasText("登录") {
+	if !tt.HasText("Log in") {
 		t.Fatalf("logged out dock: %q", tt.Texts())
 	}
 	openAccount := func() {
 		a.settingsOpen = true
 		tt.Frame()
-		if err := tt.Click("账号"); err != nil {
+		if err := tt.Click("Account"); err != nil {
 			t.Fatal(err)
 		}
 		tt.Frame()
 	}
 	openAccount()
-	if !tt.HasText("没登录") || !tt.HasText("扫码登录") {
+	if !tt.HasText("Not logged in") || !tt.HasText("Scan to log in") {
 		t.Fatalf("logged out settings: %q", tt.Texts())
 	}
 	a.signedIn, a.me, a.settingsOpen = true, dy.User{Name: "小明"}, false
 	tt.Frame()
-	if tt.HasText("登录") {
+	if tt.HasText("Log in") {
 		t.Fatalf("logged in dock: %q", tt.Texts())
 	}
 	openAccount()
-	if !tt.HasText("小明") || !tt.HasText("退出登录") || tt.HasText("扫码登录") {
+	if !tt.HasText("小明") || !tt.HasText("Log out") || tt.HasText("Scan to log in") {
 		t.Fatalf("logged in settings: %q", tt.Texts())
 	}
 }
@@ -491,17 +491,17 @@ func TestLoginEntries(t *testing.T) {
 func TestLoginPanel(t *testing.T) {
 	t.Parallel()
 	a := withRoots(&app{pages: []*page{stub("推荐", 1)}, c: &dy.Client{}})
-	a.loginOpen, a.login = true, login{status: "已扫码，请在手机上确认登录"}
+	a.loginOpen, a.login = true, login{status: "Scanned. Confirm the login on your phone"}
 	tt := newTester(a)
 	tt.Frame()
-	if !tt.HasText("扫码登录抖音") || !tt.HasText("已扫码，请在手机上确认登录") {
+	if !tt.HasText("Scan to log in to Douyin") || !tt.HasText("Scanned. Confirm the login on your phone") {
 		t.Fatalf("panel: %q", tt.Texts())
 	}
-	if err := tt.Click("以后再说"); err != nil {
+	if err := tt.Click("Later"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if a.loginOpen || tt.HasText("扫码登录抖音") {
+	if a.loginOpen || tt.HasText("Scan to log in to Douyin") {
 		t.Fatal("以后再说 left it open")
 	}
 }
@@ -516,7 +516,7 @@ func TestSettingsSelectPopupBackgroundOpaque(t *testing.T) {
 			a.orbit.theme = theme
 			tt := newTester(a)
 			tt.Frame()
-			if err := tt.Click("弹幕"); err != nil {
+			if err := tt.Click("Danmaku"); err != nil {
 				t.Fatal(err)
 			}
 			tt.Frame()
@@ -524,12 +524,12 @@ func TestSettingsSelectPopupBackgroundOpaque(t *testing.T) {
 				t.Fatal(err)
 			}
 			tt.Frame()
-			if !tt.HasText("45°投影") || !tt.HasText("无") {
+			if !tt.HasText("45° projection") || !tt.HasText("None") {
 				t.Fatalf("select popup did not open: %q", tt.Texts())
 			}
-			// Sample the right side of the unselected "无" row inside the popup
-			// panel, where the underlying "不透明度" select box sits behind it.
-			r, ok := tt.Find("无")
+			// Sample the right side of the unselected "None" row inside the popup
+			// panel, where the underlying "Opacity" select box sits behind it.
+			r, ok := tt.Find("None")
 			if !ok {
 				t.Fatal("missing 无 option")
 			}
@@ -557,10 +557,10 @@ func TestHongguoSettingsAccount(t *testing.T) {
 	tt := newTester(a)
 	a.openSettings(settingsAccount)
 	tt.Frame()
-	if !tt.HasText("红果账号") {
+	if !tt.HasText("Hongguo account") {
 		t.Fatalf("红果 account page: %q", tt.Texts())
 	}
-	for _, s := range []string{"抖音账号", "TikTok 账号"} {
+	for _, s := range []string{"Douyin account", "TikTok account"} {
 		if tt.HasText(s) {
 			t.Fatalf("红果 account page shows %s: %q", s, tt.Texts())
 		}
@@ -576,18 +576,18 @@ func TestDockLabelsSetting(t *testing.T) {
 	a.loadSettings(file)
 	tt := newTester(a)
 	tt.Frame()
-	names := func() int { return strings.Count(strings.Join(tt.Texts(), "\n"), "精选") }
+	names := func() int { return strings.Count(strings.Join(tt.Texts(), "\n"), "Featured") }
 	if n := names(); n != 1 {
 		t.Fatalf("dock at rest should name 精选 once, for its button: %d in %q", n, tt.Texts())
 	}
-	rest, _ := tt.Find("精选")
+	rest, _ := tt.Find("Featured")
 
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	body, _ := tt.Find("播完自动下一个")
-	for i := 0; tt.Click("侧栏显示文字开关") != nil; i++ { // in 窗口, below the fold
+	body, _ := tt.Find("Auto-play next when finished")
+	for i := 0; tt.Click("Sidebar labels toggle") != nil; i++ { // in 窗口, below the fold
 		if i == 10 {
 			t.Fatalf("settings missing 侧栏显示文字: %q", tt.Texts())
 		}
@@ -600,7 +600,7 @@ func TestDockLabelsSetting(t *testing.T) {
 	if n := names(); n != 2 {
 		t.Fatalf("侧栏显示文字 on: 精选 should show as text under its icon: %d in %q", n, tt.Texts())
 	}
-	if on, _ := tt.Find("精选"); on.W > rest.W+0.5 {
+	if on, _ := tt.Find("Featured"); on.W > rest.W+0.5 {
 		t.Fatalf("侧栏显示文字 widened the dock: %v, at rest %v", on.W, rest.W)
 	}
 

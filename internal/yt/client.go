@@ -30,7 +30,7 @@ const (
 )
 
 var (
-	ErrNeedLogin = errors.New("yt: 请先登录 YouTube 账号")
+	ErrNeedLogin = errors.New("yt: please log in to your YouTube account first")
 	reSuggestJS  = regexp.MustCompile(`^[^(]+\((.*)\)\s*;?\s*$`)
 )
 
@@ -574,7 +574,7 @@ func (c *Client) readWatchPage(ctx context.Context, path, cookie string) (watchP
 		prRaw = extractJSONObject(htmlStr, "ytInitialPlayerResponse = ")
 	}
 	if prRaw == nil {
-		return watchPage{}, errors.New("yt: 未能在页面中找到视频播放数据")
+		return watchPage{}, errors.New("yt: video playback data not found on the page")
 	}
 	if err := json.Unmarshal(prRaw, &wp.player); err != nil {
 		return watchPage{}, fmt.Errorf("yt: parse playerResponse: %w", err)
@@ -691,7 +691,7 @@ func (c *Client) watchViaPlayer(ctx context.Context, id string, sts int, jsURL s
 func (c *Client) Watch(ctx context.Context, videoID string) (*WatchSession, error) {
 	id := ExtractVideoID(videoID)
 	if id == "" {
-		return nil, fmt.Errorf("yt: 无效视频 ID %q", videoID)
+		return nil, fmt.Errorf("yt: invalid video ID %q", videoID)
 	}
 
 	c.mu.RLock()
@@ -752,7 +752,7 @@ func (c *Client) Watch(ctx context.Context, videoID string) (*WatchSession, erro
 func (c *Client) WatchDetail(ctx context.Context, videoID, channelID string, needPage bool) (VideoDetail, error) {
 	id := ExtractVideoID(videoID)
 	if id == "" {
-		return VideoDetail{}, fmt.Errorf("yt: 无效视频 ID %q", videoID)
+		return VideoDetail{}, fmt.Errorf("yt: invalid video ID %q", videoID)
 	}
 	needTV := c.hasOAuth()
 	if !needPage && !needTV {
@@ -1043,7 +1043,7 @@ func (c *Client) FetchSubtitles(ctx context.Context, track SubtitleTrack) ([]Sub
 			}
 		}
 	}
-	return nil, errors.New("yt: 无法获取字幕内容")
+	return nil, errors.New("yt: cannot get subtitle content")
 }
 
 func (c *Client) SetLiked(ctx context.Context, videoID string, like bool) error {

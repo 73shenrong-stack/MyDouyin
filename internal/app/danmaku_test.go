@@ -77,7 +77,7 @@ func TestBiliLiveDanmakuTrimPrunesField(t *testing.T) {
 		lp.startedAt = lp.startedAt.Add(-200 * time.Millisecond)
 		a.biliHandleLiveEvent(lp, bili.LiveEvent{
 			Kind:  bili.LiveEventDanmaku,
-			User:  "观众",
+			User:  "Viewer",
 			Text:  fmt.Sprintf("直播弹幕-%d", i),
 			Color: 0xFFFFFF,
 		})

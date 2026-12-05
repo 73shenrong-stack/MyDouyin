@@ -136,7 +136,7 @@ func (a *app) biliOpenPGCAt(seasonID, epID int64, title, cover string, resume ti
 
 	v := bili.Video{
 		BVID:  fmt.Sprintf("ss%d", seasonID),
-		Title: biliFirstNonEmpty(title, fmt.Sprintf("番剧 ss%d", seasonID)),
+		Title: biliFirstNonEmpty(title, fmt.Sprintf("Anime ss%d", seasonID)),
 		Cover: cover,
 	}
 	bp := &biliPlayer{
@@ -198,7 +198,7 @@ func (a *app) biliLoadPGCDetail(bp *biliPlayer) {
 				top.title = bp.video.Title
 			}
 			if len(season.Episodes) == 0 {
-				bp.errMsg = "该番剧暂无可播放正片"
+				bp.errMsg = "This anime has no playable main episode yet"
 				return
 			}
 			epIdx := 0
@@ -312,13 +312,13 @@ func (a *app) biliPGCView(c *ui.Context, b *biliApp) {
 				}
 			}
 			ui.Spacer(c)
-			ui.Text(c, "番剧影视索引").FontSize(12).TextColor(pal.faint).SingleLine()
+			ui.Text(c, "Anime & movie index").FontSize(12).TextColor(pal.faint).SingleLine()
 		})
 		ui.Box(c).FillWidth().Height(1).Background(pal.hairline)
 	})
 
 	l := b.pgcList(b.pgcType)
-	a.biliPGCGrid(c, b, fmt.Sprintf("pgc:%d", b.pgcType), l, "暂无番剧影视内容", func() {
+	a.biliPGCGrid(c, b, fmt.Sprintf("pgc:%d", b.pgcType), l, "No anime or movie content", func() {
 		a.biliLoadPGCIndex(b.pgcType, false)
 	}, func() {
 		a.biliLoadPGCIndex(b.pgcType, len(l.items) == 0)
@@ -361,11 +361,11 @@ func (a *app) biliPGCGrid(c *ui.Context, b *biliApp, key string, l *biliPGCList,
 				txt := ""
 				switch {
 				case l.loading:
-					txt = "载入中…"
+					txt = "Loading…"
 				case l.loaded && len(l.items) == 0:
 					txt = emptyText
 				case l.loaded && !l.hasMore:
-					txt = "没有更多了"
+					txt = "No more"
 				}
 				if txt != "" {
 					ui.Text(c, txt).FontSize(12.5).TextColor(pal.faint)
@@ -430,7 +430,7 @@ func pgcEpisodeLabel(ep bili.PGCEpisode) string {
 	lt := strings.TrimSpace(ep.LongTitle)
 	prefix := t
 	if isNumericEpTitle(t) {
-		prefix = "第" + t + "话"
+		prefix = "Ep " + t + ""
 	}
 	if prefix != "" && lt != "" && prefix != lt {
 		return prefix + "  " + lt

@@ -57,7 +57,7 @@ func formatLiveViewers(n int64) string {
 	case n <= 0:
 		return ""
 	case n >= 10000:
-		return fmt.Sprintf("%.1f万", float64(n)/10000)
+		return fmt.Sprintf("%.1fK", float64(n)/10000)
 	default:
 		return fmt.Sprintf("%d", n)
 	}
@@ -66,17 +66,17 @@ func formatLiveViewers(n int64) string {
 func tiktokLiveTier(key string) (name string, rank int) {
 	switch strings.ToLower(strings.TrimSpace(key)) {
 	case "origin", "origion":
-		return "原画", 6
+		return "Original", 6
 	case "uhd", "uhd_60", "full_hd1":
-		return "蓝光", 5
+		return "Blu-ray", 5
 	case "hd", "hd_60", "hd1":
-		return "超清", 4
+		return "UHD", 4
 	case "sd", "sd2":
-		return "高清", 3
+		return "HD", 3
 	case "ld", "sd1":
-		return "标清", 2
+		return "SD", 2
 	case "md":
-		return "流畅", 1
+		return "Smooth", 1
 	default:
 		return "", 0
 	}
@@ -166,7 +166,7 @@ func parseTikTokLiveStream(su ttLiveStreamURL) (hls, h264 string, streams []dy.L
 	primary := forceHTTPS(firstValidHTTPURL([]string{su.HLS}))
 	if len(byKey) == 0 && primary != "" {
 		byKey["hd"] = dy.LiveStream{
-			Name:   "高清",
+			Name:   "HD",
 			SDKKey: "hd",
 			URL:    primary,
 			H264:   true,
@@ -225,7 +225,7 @@ func parseTikTokLiveRoom(rm ttLiveRoom) (dy.Video, bool) {
 	)
 	desc := strings.TrimSpace(rm.Title)
 	if desc == "" {
-		desc = author + " 正在直播"
+		desc = author + " is live"
 	}
 	return dy.Video{
 		ID:        "live:" + roomID,
@@ -320,7 +320,7 @@ const livePages = 3
 func (c *Client) liveFeed(maxTime int64) ([][]byte, error) {
 	w := c.getWeb()
 	if w == nil {
-		return nil, errors.New("TikTok 网页还没准备好")
+		return nil, errors.New("The TikTok web page isn't ready yet")
 	}
 	// While the WebView is away on the LIVE page, API calls made from it
 	// would be refused there, or cut off by the navigation: they wait.
@@ -371,7 +371,7 @@ func (c *Client) liveFeed(maxTime int64) ([][]byte, error) {
 		return nil, err
 	}
 	if p := waitPath(ctx, true); !strings.HasPrefix(p, "/live") {
-		return nil, fmt.Errorf("直播页没有打开（停在 %s），稍后再试", p)
+		return nil, fmt.Errorf("The live page didn't open (stopped at %s). Try again later", p)
 	}
 	args, _ := json.Marshal([]int64{maxTime, livePages})
 	raw, err := w.Eval(ctx, fmt.Sprintf(liveFeedJS, args))
@@ -383,7 +383,7 @@ func (c *Client) liveFeed(maxTime int64) ([][]byte, error) {
 		Why   string   `json:"why"`
 	}
 	if err := json.Unmarshal(raw, &res); err != nil {
-		return nil, fmt.Errorf("回复看不懂：%w", err)
+		return nil, fmt.Errorf("Can't understand the reply: %w", err)
 	}
 	if res.Why != "" {
 		return nil, errors.New(res.Why)
@@ -397,7 +397,7 @@ func (c *Client) liveFeed(maxTime int64) ([][]byte, error) {
 
 // ErrLiveList is a LIVE list that could not be fetched. Asking again gets
 // the same error, not another trip to the LIVE page: the list stops there.
-var ErrLiveList = errors.New("TikTok 直播列表没拿到")
+var ErrLiveList = errors.New("TikTok live list could not be fetched")
 
 // LiveRooms pages through currently broadcasting TikTok LIVE rooms, as the
 // web app's LIVE page lists them, a trip to that page at a time.
@@ -406,7 +406,7 @@ func (c *Client) LiveRooms() dy.Pager[dy.Video] {
 	seen := map[string]bool{}
 	var failed error
 	fail := func(err error) ([]dy.Video, bool, error) {
-		failed = fmt.Errorf("%w：%w", ErrLiveList, err)
+		failed = fmt.Errorf("%w: %w", ErrLiveList, err)
 		return nil, false, failed
 	}
 	return pager(func() ([]dy.Video, bool, error) {

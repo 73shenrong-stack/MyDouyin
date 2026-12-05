@@ -56,28 +56,28 @@ func ClassifyError(err error) ErrorInfo {
 	case errors.Is(err, sdk.ErrSignerUnavailable):
 		return ErrorInfo{
 			Kind:            ErrKindSignerUnavailable,
-			Message:         "签名服务不可用，请检查红果签名设置或稍后重试",
+			Message:         "The signing service is unavailable. Check the Hongguo signing settings or retry later",
 			Retryable:       true,
 			CanOpenSettings: true,
 		}
 	case errors.Is(err, sdk.ErrSignatureRejected):
 		return ErrorInfo{
 			Kind:            ErrKindSignerUnavailable,
-			Message:         "请求签名被拒绝，请检查签名服务设置",
+			Message:         "The request signature was rejected. Check the signing service settings",
 			Retryable:       false,
 			CanOpenSettings: true,
 		}
 	case errors.Is(err, sdk.ErrDeviceRejected):
 		return ErrorInfo{
 			Kind:           ErrKindDeviceRejected,
-			Message:        "匿名设备已被拒绝，请重置设备后重试",
+			Message:        "The anonymous device was rejected. Reset the device and retry",
 			Retryable:      true,
 			CanResetDevice: true,
 		}
 	case isGatewayErr:
-		msg := "匿名访问受限，可尝试重置设备或配置签名服务"
+		msg := "Anonymous access restricted. Try resetting the device or configuring the signing service"
 		if logID := gw.LastLogID(); logID != "" {
-			msg = "匿名访问受限（播放网关返回空响应，logid: " + logID + "），可尝试重置设备或配置签名服务"
+			msg = "Anonymous access restricted (the playback gateway returned an empty response, logid: " + logID + "). Try resetting the device or configuring the signing service"
 		}
 		return ErrorInfo{
 			Kind:            ErrKindAnonymousLimited,
@@ -89,7 +89,7 @@ func ClassifyError(err error) ErrorInfo {
 	case errors.Is(err, sdk.ErrAnonymousLimited):
 		return ErrorInfo{
 			Kind:            ErrKindAnonymousLimited,
-			Message:         "匿名访问受限，可尝试重置设备或配置签名服务",
+			Message:         "Anonymous access restricted. Try resetting the device or configuring the signing service",
 			Retryable:       true,
 			CanResetDevice:  true,
 			CanOpenSettings: true,
@@ -97,7 +97,7 @@ func ClassifyError(err error) ErrorInfo {
 	case errors.Is(err, sdk.ErrAuthenticationRequired), errors.Is(err, sdk.ErrChallengeRequired):
 		return ErrorInfo{
 			Kind:            ErrKindAnonymousLimited,
-			Message:         "当前内容需要验证或登录，匿名模式暂不可访问",
+			Message:         "This content requires verification or login; not accessible in anonymous mode",
 			Retryable:       false,
 			CanResetDevice:  true,
 			CanOpenSettings: true,
@@ -105,38 +105,38 @@ func ClassifyError(err error) ErrorInfo {
 	case errors.Is(err, sdk.ErrRateLimited):
 		return ErrorInfo{
 			Kind:      ErrKindRateLimited,
-			Message:   "请求过于频繁，请稍后再试",
+			Message:   "Too many requests. Please try again later",
 			Retryable: true,
 		}
 	case errors.Is(err, sdk.ErrContentUnavailable), errors.Is(err, sdk.ErrAlbumUnavailable):
 		return ErrorInfo{
 			Kind:      ErrKindContentUnavailable,
-			Message:   "内容不存在、已下架或暂不可观看",
+			Message:   "Content doesn't exist, was taken down, or isn't available to watch yet",
 			Retryable: false,
 		}
 	case errors.Is(err, sdk.ErrDRMProtected):
 		return ErrorInfo{
 			Kind:      ErrKindContentUnavailable,
-			Message:   "该集受加密保护，暂时无法解析播放密钥",
+			Message:   "This episode is encrypted; the playback key can't be resolved for now",
 			Retryable: false,
 		}
 	case isMediaFoundationMissing(err):
 		return ErrorInfo{
 			Kind:      ErrKindCodecUnsupported,
-			Message:   "当前系统缺少媒体播放组件（Media Foundation），Windows N/KN 版请安装 Media Feature Pack",
+			Message:   "The system lacks the media playback component (Media Foundation). On Windows N/KN editions install the Media Feature Pack",
 			Retryable: false,
 		}
 	case isMF && mf.httpStatus() != 0:
 		return ErrorInfo{
 			Kind:            ErrKindNetwork,
-			Message:         fmt.Sprintf("视频地址请求失败（CDN 返回 HTTP %d），请重试", mf.httpStatus()),
+			Message:         fmt.Sprintf("Video address request failed (CDN returned HTTP %d). Please retry", mf.httpStatus()),
 			Retryable:       true,
 			CanOpenSettings: true,
 		}
 	case isMF && mf.codecMissing():
 		return ErrorInfo{
 			Kind:            ErrKindCodecUnsupported,
-			Message:         fmt.Sprintf("Windows 无法解码这集 HEVC 视频（%#x）。如果还没装 HEVC 视频扩展，可以点「一键安装」。已装好仍报错，请按项目 README 的 Windows 红果诊断步骤收集日志", mf.hr),
+			Message:         fmt.Sprintf("Windows cannot decode this HEVC episode (%#x). If the HEVC Video Extensions aren't installed yet, click \"One-click install\". If it still fails after installing, follow the project README's Windows Hongguo diagnostic steps to collect logs", mf.hr),
 			Retryable:       true,
 			CanInstallCodec: true,
 			Code:            mf.hr,
@@ -144,7 +144,7 @@ func ClassifyError(err error) ErrorInfo {
 	case isMF && mf.extensionUnlicensed():
 		return ErrorInfo{
 			Kind:            ErrKindCodecUnsupported,
-			Message:         fmt.Sprintf("装着的 HEVC 视频扩展没通过 Windows 的授权校验（%#x），多半是从第三方网站下载的付费版。点「一键修复」会卸掉它，换装微软免费的设备制造商版，装好自动接着播", mf.hr),
+			Message:         fmt.Sprintf("The installed HEVC Video Extensions failed Windows' license check (%#x); most likely a paid version downloaded from a third-party site. Click \"One-click fix\" to remove it and install Microsoft's free device-manufacturer version; playback resumes automatically", mf.hr),
 			Retryable:       true,
 			CanInstallCodec: true,
 			CodecUnlicensed: true,
@@ -153,33 +153,33 @@ func ClassifyError(err error) ErrorInfo {
 	case isMF && mf.appRepositoryUnreadable():
 		return ErrorInfo{
 			Kind:      ErrKindCodecUnsupported,
-			Message:   fmt.Sprintf("Windows 读不出 HEVC 视频扩展的注册信息（%#x）。请到 设置 › 应用 › HEVC 视频扩展 › 高级选项 点「修复」或「重置」后重启 MyDouyin；不行再卸载重装扩展，或以管理员身份运行 sfc /scannow", mf.hr),
+			Message:   fmt.Sprintf("Windows cannot read the HEVC Video Extensions registration (%#x). Go to Settings › Apps › HEVC Video Extensions › Advanced options and click \"Repair\" or \"Reset\", then restart MyDouyin; if that doesn't help, uninstall and reinstall the extension, or run sfc /scannow as administrator", mf.hr),
 			Retryable: true,
 		}
 	case isMF && (mf.code == mfErrAborted || mf.code == mfErrNetwork), isNoPictureStall(err):
 		return ErrorInfo{
 			Kind:            ErrKindNetwork,
-			Message:         "视频流中断或长时间无画面，请重试；若 Windows 持续黑屏请检查是否已安装「HEVC 视频扩展」",
+			Message:         "The video stream was interrupted or showed no picture for a long time. Please retry; if Windows keeps showing a black screen, check whether the \"HEVC Video Extensions\" are installed",
 			Retryable:       true,
 			CanOpenSettings: true,
 		}
 	case isMF:
 		return ErrorInfo{
 			Kind:      ErrKindOther,
-			Message:   fmt.Sprintf("视频播放失败（Media Foundation 错误 %d，%#x），请重试", mf.code, mf.hr),
+			Message:   fmt.Sprintf("Video playback failed (Media Foundation error %d, %#x). Please retry", mf.code, mf.hr),
 			Retryable: true,
 		}
 	case isNetworkError(err):
 		return ErrorInfo{
 			Kind:            ErrKindNetwork,
-			Message:         "网络连接失败或超时，请检查网络或直连代理设置",
+			Message:         "Network connection failed or timed out. Check your network or direct-connection proxy settings",
 			Retryable:       true,
 			CanOpenSettings: true,
 		}
 	case errors.Is(err, context.Canceled):
 		return ErrorInfo{
 			Kind:      ErrKindNetwork,
-			Message:   "请求已取消",
+			Message:   "Request cancelled",
 			Retryable: true,
 		}
 	default:

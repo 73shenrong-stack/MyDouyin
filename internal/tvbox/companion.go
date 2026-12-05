@@ -247,7 +247,7 @@ func (m *companion) detectLocked() {
 		if fi, err := os.Stat(st.JarPath); err == nil && fi.Mode().IsRegular() && fi.Size() > 0 {
 			st.Installed = true
 			if st.JavaPath = findJava(dir, m.javaPath); st.JavaPath == "" {
-				st.Err = "未找到 Java 运行时：请安装 JDK 21，或在设置里指定 java 可执行文件"
+				st.Err = "Java runtime not found: install JDK 21, or specify the java executable in Settings"
 			}
 		}
 	}
@@ -499,7 +499,7 @@ func (m *companion) watch(p *companionProc) {
 	if m.proc == p {
 		m.proc = nil
 		p.idle.Stop()
-		m.setStoppedLocked("T3 引擎进程意外退出：" + p.tail())
+		m.setStoppedLocked("T3 engine process exited unexpectedly: " + p.tail())
 	}
 }
 
@@ -516,7 +516,7 @@ func (p *companionProc) tail() string {
 	p.logMu.Lock()
 	defer p.logMu.Unlock()
 	if len(p.log) == 0 {
-		return "无输出"
+		return "No output"
 	}
 	return strings.Join(p.log, " | ")
 }
@@ -569,7 +569,7 @@ func (c *Client) launch(ctx context.Context, dir, jar, javaPath string, readyTim
 	if err := cmd.Start(); err != nil {
 		pr.Close()
 		pw.Close()
-		return nil, fmt.Errorf("tvbox: 启动 T3 引擎失败：%w", err)
+		return nil, fmt.Errorf("tvbox: failed to start the T3 engine: %w", err)
 	}
 	pw.Close()
 	p := &companionProc{cmd: cmd, stdin: stdin, done: make(chan struct{})}
@@ -608,9 +608,9 @@ func (c *Client) launch(ctx context.Context, dir, jar, javaPath string, readyTim
 	select {
 	case p.port = <-portCh:
 	case <-p.done:
-		return nil, fmt.Errorf("tvbox: T3 引擎启动后立即退出：%s", p.tail())
+		return nil, fmt.Errorf("tvbox: T3 engine exited immediately after starting: %s", p.tail())
 	case <-timer.C:
-		return fail(fmt.Errorf("tvbox: T3 引擎 %s 内未就绪：%s", readyTimeout, p.tail()))
+		return fail(fmt.Errorf("tvbox: T3 engine %s is not ready: %s", readyTimeout, p.tail()))
 	case <-ctx.Done():
 		return fail(ctx.Err())
 	}
@@ -691,16 +691,16 @@ func (c *Client) companionHealth(ctx context.Context, base string) (companionHea
 	var h companionHealth
 	req, err := http.NewRequestWithContext(hctx, http.MethodGet, base+"/health", nil)
 	if err != nil {
-		return h, fmt.Errorf("tvbox: T3 引擎地址无效：%w", err)
+		return h, fmt.Errorf("tvbox: T3 engine address is invalid: %w", err)
 	}
 	resp, err := c.companionHTTP().Do(req)
 	if err != nil {
-		return h, fmt.Errorf("tvbox: T3 引擎 %s 无法连接：%w", base, err)
+		return h, fmt.Errorf("tvbox: cannot connect to T3 engine %s: %w", base, err)
 	}
 	defer resp.Body.Close()
 	data, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if resp.StatusCode >= 400 || json.Unmarshal(data, &h) != nil || h.Status != "ok" {
-		return h, fmt.Errorf("tvbox: T3 引擎 %s 健康检查失败（HTTP %d）", base, resp.StatusCode)
+		return h, fmt.Errorf("tvbox: health check of T3 engine %s failed (HTTP %d)", base, resp.StatusCode)
 	}
 	return h, nil
 }
@@ -721,7 +721,7 @@ func (c *Client) companionPost(ctx context.Context, target string, body []byte) 
 		return nil, err
 	}
 	if len(data) > maxAPIBytes {
-		return nil, fmt.Errorf("tvbox: T3 引擎响应超过 %d 字节", maxAPIBytes)
+		return nil, fmt.Errorf("tvbox: T3 engine response exceeded %d bytes", maxAPIBytes)
 	}
 	if resp.StatusCode >= 400 && !bytes.HasPrefix(bytes.TrimSpace(data), []byte("{")) {
 		return nil, &statusError{Code: resp.StatusCode, Host: req.URL.Host}
@@ -778,11 +778,11 @@ func (c *Client) spiderCall(ctx context.Context, site Site, method string, field
 			go c.cancelSpider(base, rpcID)
 			return nil, ctx.Err()
 		}
-		return nil, fmt.Errorf("tvbox: %s 的 T3 调用失败：%w", site.Name, err)
+		return nil, fmt.Errorf("tvbox: the T3 call of %s failed: %w", site.Name, err)
 	}
 	var rep spiderReply
 	if err := json.Unmarshal(data, &rep); err != nil {
-		return nil, fmt.Errorf("tvbox: %s 的 T3 引擎返回了无效 JSON：%w", site.Name, err)
+		return nil, fmt.Errorf("tvbox: the T3 engine of %s returned invalid JSON: %w", site.Name, err)
 	}
 	if rep.Code.v != 0 {
 		return nil, spiderError(site, method, rep)
@@ -791,7 +791,7 @@ func (c *Client) spiderCall(ctx context.Context, site Site, method string, field
 	if len(out) > 0 && out[0] == '"' {
 		var s string
 		if err := json.Unmarshal(out, &s); err != nil {
-			return nil, fmt.Errorf("tvbox: %s 的 T3 数据无法解码：%w", site.Name, err)
+			return nil, fmt.Errorf("tvbox: the T3 data of %s can't be decoded: %w", site.Name, err)
 		}
 		out = bytes.TrimSpace([]byte(s))
 	}
@@ -802,14 +802,14 @@ func (c *Client) spiderCall(ctx context.Context, site Site, method string, field
 }
 
 func spiderError(site Site, method string, rep spiderReply) error {
-	msg := firstNonEmpty(string(rep.Error), "未知错误")
+	msg := firstNonEmpty(string(rep.Error), "Unknown error")
 	if d := strings.TrimSpace(string(rep.Detail)); d != "" && d != msg {
-		msg += "（" + d + "）"
+		msg += " (" + d + ")"
 	}
 	if rep.Stage == "interaction" {
-		return fmt.Errorf("tvbox: %s 需要先完成交互操作（如扫码登录或网页验证）：%s", site.Name, msg)
+		return fmt.Errorf("tvbox: %s needs an interactive step first (such as QR login or web verification): %s", site.Name, msg)
 	}
-	return fmt.Errorf("tvbox: %s 的 T3 爬虫 %s 失败：%s", site.Name, method, msg)
+	return fmt.Errorf("tvbox: the T3 crawler %[2]s of %[1]s failed: %[3]s", site.Name, method, msg)
 }
 
 func (c *Client) cancelSpider(base, rpcID string) {
@@ -840,17 +840,17 @@ func (c *Client) spiderResult(ctx context.Context, site Site, method string, fie
 func (c *Client) officialEngine(ctx context.Context) (enginePackage, error) {
 	data, _, err := c.do(ctx, http.MethodGet, engineManifestURL, nil, nil, DefaultUserAgent, 1<<20)
 	if err != nil {
-		return enginePackage{}, fmt.Errorf("tvbox: 读取安卓源引擎下载信息失败：%w", err)
+		return enginePackage{}, fmt.Errorf("tvbox: failed to read the Android source engine download info: %w", err)
 	}
 	var m struct {
 		Packages map[string]enginePackage `json:"packages"`
 	}
 	if err := json.Unmarshal(data, &m); err != nil {
-		return enginePackage{}, fmt.Errorf("tvbox: 安卓源引擎下载信息有误：%w", err)
+		return enginePackage{}, fmt.Errorf("tvbox: the Android source engine download info is wrong: %w", err)
 	}
 	p, ok := m.Packages[runtime.GOOS+"-"+runtime.GOARCH]
 	if !ok || !isHTTP(p.URL) || len(p.SHA256) != sha256.Size*2 {
-		return enginePackage{}, fmt.Errorf("tvbox: 暂时没有适用于 %s/%s 的安卓源引擎安装包", runtime.GOOS, runtime.GOARCH)
+		return enginePackage{}, fmt.Errorf("tvbox: no Android source engine package for %s/%s yet", runtime.GOOS, runtime.GOARCH)
 	}
 	return p, nil
 }
@@ -868,7 +868,7 @@ func (c *Client) InstallCompanion(ctx context.Context, source string, onProgress
 		target = filepath.Join(c.cfg.ProfileDir, "engine")
 	}
 	if target == "" {
-		return c.CompanionStatus(), errors.New("tvbox: 没有可用的 T3 引擎安装目录")
+		return c.CompanionStatus(), errors.New("tvbox: no usable T3 engine install directory")
 	}
 	source = strings.TrimSpace(source)
 	wantSum := ""
@@ -898,7 +898,7 @@ func (c *Client) InstallCompanion(ctx context.Context, source string, onProgress
 			err = cerr
 		}
 		if err == nil && wantSum != "" && hex.EncodeToString(sum.Sum(nil)) != wantSum {
-			err = errors.New("tvbox: 安卓源引擎安装包下载不完整，请重试")
+			err = errors.New("tvbox: the Android source engine package download is incomplete. Please retry")
 		}
 		if err != nil {
 			return c.CompanionStatus(), err
@@ -914,7 +914,7 @@ func (c *Client) InstallCompanion(ctx context.Context, source string, onProgress
 		return c.CompanionStatus(), err
 	}
 	if fi, err := os.Stat(filepath.Join(staging, companionJar)); err != nil || !fi.Mode().IsRegular() || fi.Size() == 0 {
-		return c.CompanionStatus(), fmt.Errorf("tvbox: 安装包里没有 %s", companionJar)
+		return c.CompanionStatus(), fmt.Errorf("tvbox: %s is not in the package", companionJar)
 	}
 
 	if err := c.StopCompanion(); err != nil {
@@ -933,14 +933,14 @@ func (c *Client) InstallCompanion(ctx context.Context, source string, onProgress
 			}
 		}
 		if rerr != nil {
-			return c.CompanionStatus(), fmt.Errorf("tvbox: 无法替换旧引擎目录：%w", rerr)
+			return c.CompanionStatus(), fmt.Errorf("tvbox: cannot replace the old engine directory: %w", rerr)
 		}
 	}
 	if err := os.Rename(staging, target); err != nil {
 		if old != "" {
 			_ = os.Rename(old, target)
 		}
-		return c.CompanionStatus(), fmt.Errorf("tvbox: 无法写入引擎目录：%w", err)
+		return c.CompanionStatus(), fmt.Errorf("tvbox: cannot write the engine directory: %w", err)
 	}
 	if old != "" {
 		_ = os.RemoveAll(old)
@@ -951,7 +951,7 @@ func (c *Client) InstallCompanion(ctx context.Context, source string, onProgress
 	st := m.status
 	m.mu.Unlock()
 	if !st.Installed {
-		return st, fmt.Errorf("tvbox: 安装后未在 %s 找到 %s", st.EngineDir, companionJar)
+		return st, fmt.Errorf("tvbox: after install, %[2]s was not found in %[1]s", st.EngineDir, companionJar)
 	}
 	return st, nil
 }
@@ -959,20 +959,20 @@ func (c *Client) InstallCompanion(ctx context.Context, source string, onProgress
 func (c *Client) downloadTo(ctx context.Context, src string, w io.Writer, onProgress func(done, total int64)) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, src, nil)
 	if err != nil {
-		return fmt.Errorf("tvbox: 下载地址无效：%w", err)
+		return fmt.Errorf("tvbox: download address is invalid: %w", err)
 	}
 	req.Header.Set("User-Agent", DefaultUserAgent)
 	resp, err := (&http.Client{Transport: netproxy.WithReleaseMirror(c.tr)}).Do(req)
 	if err != nil {
-		return fmt.Errorf("tvbox: 下载 T3 引擎失败：%w", err)
+		return fmt.Errorf("tvbox: failed to download the T3 engine: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode >= 400 {
-		return fmt.Errorf("tvbox: 下载 T3 引擎失败：%w", &statusError{Code: resp.StatusCode, Host: req.URL.Host})
+		return fmt.Errorf("tvbox: failed to download the T3 engine: %w", &statusError{Code: resp.StatusCode, Host: req.URL.Host})
 	}
 	total := resp.ContentLength
 	if total > maxCompanionZipBytes {
-		return fmt.Errorf("tvbox: 引擎安装包超过 %d 字节", int64(maxCompanionZipBytes))
+		return fmt.Errorf("tvbox: the engine package exceeds %d bytes", int64(maxCompanionZipBytes))
 	}
 	var done int64
 	buf := make([]byte, 256<<10)
@@ -983,7 +983,7 @@ func (c *Client) downloadTo(ctx context.Context, src string, w io.Writer, onProg
 				return err
 			}
 			if done += int64(n); done > maxCompanionZipBytes {
-				return fmt.Errorf("tvbox: 引擎安装包超过 %d 字节", int64(maxCompanionZipBytes))
+				return fmt.Errorf("tvbox: the engine package exceeds %d bytes", int64(maxCompanionZipBytes))
 			}
 			if onProgress != nil {
 				onProgress(done, total)
@@ -993,7 +993,7 @@ func (c *Client) downloadTo(ctx context.Context, src string, w io.Writer, onProg
 			return nil
 		}
 		if rerr != nil {
-			return fmt.Errorf("tvbox: 下载 T3 引擎中断：%w", rerr)
+			return fmt.Errorf("tvbox: T3 engine download was interrupted: %w", rerr)
 		}
 	}
 }
@@ -1004,7 +1004,7 @@ func (c *Client) downloadTo(ctx context.Context, src string, w io.Writer, onProg
 func unpackEngine(zipPath, dst string) error {
 	zr, err := zip.OpenReader(zipPath)
 	if err != nil {
-		return fmt.Errorf("tvbox: 无法打开引擎安装包：%w", err)
+		return fmt.Errorf("tvbox: cannot open the engine package: %w", err)
 	}
 	defer zr.Close()
 
@@ -1012,11 +1012,11 @@ func unpackEngine(zipPath, dst string) error {
 	for i, f := range zr.File {
 		name := strings.ReplaceAll(f.Name, `\`, "/")
 		if name == "" || strings.HasPrefix(name, "/") || filepath.IsAbs(name) || filepath.VolumeName(name) != "" {
-			return fmt.Errorf("tvbox: 安装包包含非法路径 %q", f.Name)
+			return fmt.Errorf("tvbox: the package contains illegal path %q", f.Name)
 		}
 		for _, part := range strings.Split(name, "/") {
 			if part == ".." {
-				return fmt.Errorf("tvbox: 安装包包含非法路径 %q", f.Name)
+				return fmt.Errorf("tvbox: the package contains illegal path %q", f.Name)
 			}
 		}
 		names[i] = path.Clean(name)
@@ -1074,7 +1074,7 @@ func sharedTopDir(names []string) string {
 func extractFile(f *zip.File, out string, budget int64) (int64, error) {
 	rc, err := f.Open()
 	if err != nil {
-		return 0, fmt.Errorf("tvbox: 解压 %s 失败：%w", f.Name, err)
+		return 0, fmt.Errorf("tvbox: failed to extract %s: %w", f.Name, err)
 	}
 	defer rc.Close()
 	mode := f.Mode().Perm() | 0o600
@@ -1087,10 +1087,10 @@ func extractFile(f *zip.File, out string, budget int64) (int64, error) {
 		err = cerr
 	}
 	if err != nil {
-		return n, fmt.Errorf("tvbox: 解压 %s 失败：%w", f.Name, err)
+		return n, fmt.Errorf("tvbox: failed to extract %s: %w", f.Name, err)
 	}
 	if n > budget {
-		return n, errors.New("tvbox: 引擎安装包解压后过大")
+		return n, errors.New("tvbox: the engine package is too large after extraction")
 	}
 	return n, nil
 }
@@ -1212,7 +1212,7 @@ func (c *Client) CompanionUIEvents(ctx context.Context, after int64, waitMs int)
 func (c *Client) SendCompanionUIInput(ctx context.Context, payload map[string]any) error {
 	base := c.companion().runningBase()
 	if base == "" {
-		return errors.New("tvbox: T3 引擎未运行")
+		return errors.New("tvbox: T3 engine is not running")
 	}
 	body, err := json.Marshal(payload)
 	if err != nil {

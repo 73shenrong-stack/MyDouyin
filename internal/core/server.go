@@ -31,7 +31,7 @@ func (c *Core) usingModes(fn endpoint) endpoint {
 	return func(r *http.Request) (any, error) {
 		body, err := io.ReadAll(io.LimitReader(r.Body, maxBody))
 		if err != nil {
-			return nil, errBadRequest("请求没有传完：" + err.Error())
+			return nil, errBadRequest("The request was not fully received: " + err.Error())
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
 		c.profileMu.RLock()
@@ -92,7 +92,7 @@ func (c *Core) routes() http.Handler {
 func (c *Core) auth(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !c.authorized(r) {
-			writeError(w, &Error{Status: http.StatusUnauthorized, Code: "unauthorized", Message: "token 无效", Action: ActionNone})
+			writeError(w, &Error{Status: http.StatusUnauthorized, Code: "unauthorized", Message: "Invalid token", Action: ActionNone})
 			return
 		}
 		next.ServeHTTP(w, r)
@@ -133,7 +133,7 @@ func (c *Core) ws(serve func(context.Context, *websocket.Conn)) http.HandlerFunc
 
 func decodeBody(r *http.Request, v any) error {
 	if err := json.NewDecoder(io.LimitReader(r.Body, maxBody)).Decode(v); err != nil {
-		return errBadRequest("请求格式不对：" + err.Error())
+		return errBadRequest("Bad request format: " + err.Error())
 	}
 	return nil
 }
@@ -141,7 +141,7 @@ func decodeBody(r *http.Request, v any) error {
 func (c *Core) pathMode(r *http.Request) (Mode, adapter, error) {
 	m, ok := parseMode(r.PathValue("mode"))
 	if !ok {
-		return "", nil, errNotFound("未知模式：" + r.PathValue("mode"))
+		return "", nil, errNotFound("Unknown mode: " + r.PathValue("mode"))
 	}
 	a, err := c.modeLocked(m)
 	return m, a, err
@@ -207,11 +207,11 @@ func (c *Core) detail(r *http.Request) (any, error) {
 	q := r.URL.Query()
 	dq := DetailQuery{ID: q.Get("id"), SiteKey: q.Get("siteKey")}
 	if dq.ID == "" {
-		return nil, errBadRequest("缺少 id")
+		return nil, errBadRequest("Missing id")
 	}
 	if x := q.Get("extra"); x != "" {
 		if err := json.Unmarshal([]byte(x), &dq.Extra); err != nil {
-			return nil, errBadRequest("extra 不是 JSON 对象")
+			return nil, errBadRequest("extra is not a JSON object")
 		}
 	}
 	d, err := a.Detail(r.Context(), dq)
@@ -249,7 +249,7 @@ func (c *Core) comments(r *http.Request) (any, error) {
 	}
 	q := r.URL.Query()
 	if q.Get("id") == "" {
-		return nil, errBadRequest("缺少 id")
+		return nil, errBadRequest("Missing id")
 	}
 	return a.Comments(r.Context(), q.Get("id"), q.Get("cursor"))
 }
@@ -260,14 +260,14 @@ func (c *Core) search(r *http.Request) (any, error) {
 	q := r.URL.Query()
 	text := strings.TrimSpace(q.Get("q"))
 	if text == "" {
-		return nil, errBadRequest("缺少搜索词")
+		return nil, errBadRequest("Missing search term")
 	}
 	mode := q.Get("mode")
 	targets := modes
 	if mode != "" && mode != "all" {
 		m, ok := parseMode(mode)
 		if !ok {
-			return nil, errNotFound("未知模式：" + mode)
+			return nil, errNotFound("Unknown mode: " + mode)
 		}
 		targets = []Mode{m}
 	}
@@ -401,7 +401,7 @@ func (c *Core) progress(r *http.Request) (any, error) {
 		p.Source = p.Card.Source
 	}
 	if _, ok := parseMode(string(p.Source)); !ok || p.ID == "" {
-		return nil, errBadRequest("缺少 source 或 id")
+		return nil, errBadRequest("Missing source or id")
 	}
 	it := hub.Item{
 		Source: hubSource(p.Source), ID: p.ID, Episode: p.EpisodeIndex + 1, Ref: p.Ref,
@@ -453,7 +453,7 @@ func (c *Core) danmaku(r *http.Request) (any, error) {
 	q := r.URL.Query()
 	m, ok := parseMode(q.Get("source"))
 	if !ok {
-		return nil, errBadRequest("缺少 source")
+		return nil, errBadRequest("Missing source")
 	}
 	a, err := c.modeLocked(m)
 	if err != nil {
@@ -477,7 +477,7 @@ func (c *Core) subtitle(w http.ResponseWriter, r *http.Request) {
 	e, ok := c.env.subtitles[id]
 	c.env.mu.Unlock()
 	if !ok {
-		writeError(w, errNotFound("字幕已失效"))
+		writeError(w, errNotFound("Subtitle has expired"))
 		return
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 20*time.Second)
@@ -499,7 +499,7 @@ func (c *Core) liveDanmaku(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	m, ok := parseMode(q.Get("source"))
 	if !ok {
-		writeError(w, errBadRequest("缺少 source"))
+		writeError(w, errBadRequest("Missing source"))
 		return
 	}
 	// Connecting may persist device credentials. Release the profile once
@@ -612,7 +612,7 @@ func (c *Core) deleteHistory(r *http.Request) (any, error) {
 	case id == "":
 		m, ok := parseMode(src)
 		if !ok {
-			return nil, errNotFound("未知模式：" + src)
+			return nil, errNotFound("Unknown mode: " + src)
 		}
 		c.env.hub.Clear(hubSource(m))
 	default:

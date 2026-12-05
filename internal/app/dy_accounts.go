@@ -39,7 +39,7 @@ func clearDouyinSession(session string) {
 
 func (a *app) saveAccounts() {
 	if err := a.c.SaveAccounts(a.accounts); err != nil {
-		a.toast = "账号列表没保存：" + err.Error()
+		a.toast = "Account list was not saved: " + err.Error()
 	}
 }
 
@@ -109,7 +109,7 @@ func (a *app) rememberAccount(me dy.User) {
 // accountBusy tells, and says, that the login is changing already.
 func (a *app) accountBusy() bool {
 	if a.acctBusy || a.loginOpen {
-		a.toast = "账号正在切换，请稍候"
+		a.toast = "Account is switching, please wait"
 		return true
 	}
 	return false
@@ -133,19 +133,19 @@ func (a *app) switchAccount(session string) {
 			a.acctBusy = false
 			if err != nil {
 				// The client may hold either login now: the account before's, read again.
-				a.toast = "账号没切换：" + err.Error()
+				a.toast = "Account did not switch: " + err.Error()
 				a.restoreLogin(back)
 				return
 			}
 			a.enterSession(session)
 			if !dy.LoggedIn(dyCookies(cs)) {
 				a.acctBack = &back
-				a.toast = "这个账号的登录已失效，请重新扫码"
+				a.toast = "This account's login has expired. Please scan the QR code again"
 				a.openLogin()
 				return
 			}
 			a.signedIn = true
-			a.toast = "已切换账号"
+			a.toast = "Account switched"
 			a.loadAccount()
 			go a.c.RefreshGuard()
 		})
@@ -164,7 +164,7 @@ func (a *app) restoreLogin(session string) {
 		a.post(func() {
 			a.acctBusy = false
 			if err != nil {
-				a.toast = "登录状态没读到：" + err.Error()
+				a.toast = "Login state could not be read: " + err.Error()
 			}
 		})
 	}()
@@ -184,7 +184,7 @@ func (a *app) addAccount() {
 		a.post(func() {
 			a.acctBusy = false
 			if err != nil {
-				a.toast = "添加账号失败：" + err.Error()
+				a.toast = "Failed to add account: " + err.Error()
 				a.restoreLogin(back)
 				return
 			}
@@ -240,13 +240,13 @@ func (a *app) accountSwitcher(c *ui.Context) {
 		a.accountChoice(c, acc)
 	}
 	b := ui.ButtonBase(c.Key("acc:add")).Row().Height(32).PaddingX(8).Gap(8).Radius(8).
-		AlignItems(ui.Center).FocusRing(false).Label("添加账号").Cursor(ui.CursorPointer)
+		AlignItems(ui.Center).FocusRing(false).Label("Add account").Cursor(ui.CursorPointer)
 	if b.Hovered() {
 		b.Background(pal.hover)
 	}
 	b.Children(func() {
 		ui.Icon(c, iconPlus).Size(15, 15).TextColor(pal.faint)
-		ui.Text(c, "添加账号").FontSize(13).TextColor(pal.muted).Grow(1)
+		ui.Text(c, "Add account").FontSize(13).TextColor(pal.muted).Grow(1)
 	})
 	if b.Clicked() {
 		a.closeAccountCard()
@@ -258,7 +258,7 @@ func (a *app) accountChoice(c *ui.Context, acc dy.Account) {
 	current := acc.Session == a.accounts.Current
 	ui.Row(c).Gap(2).AlignItems(ui.Center).Children(func() {
 		b := ui.ButtonBase(c.Key("acc:use:" + acc.Session)).Row().Height(34).PaddingX(8).Gap(9).Radius(8).
-			AlignItems(ui.Center).FocusRing(false).Label(onOff(current, "当前账号 ", "切换到 ") + acc.Name).
+			AlignItems(ui.Center).FocusRing(false).Label(onOff(current, "Current account ", "Switch to ") + acc.Name).
 			Grow(1).Shrink(1).MinWidth(0)
 		if !current {
 			b.Cursor(ui.CursorPointer)
@@ -278,12 +278,12 @@ func (a *app) accountChoice(c *ui.Context, acc dy.Account) {
 			a.switchAccount(acc.Session)
 		}
 		x := ui.ButtonBase(c.Key("acc:rm:"+acc.Session)).Size(26, 26).Center().Radius(999).
-			FocusRing(false).Label("移除账号 " + acc.Name).Cursor(ui.CursorPointer)
+			FocusRing(false).Label("Remove account " + acc.Name).Cursor(ui.CursorPointer)
 		if x.Hovered() {
 			x.Background(pal.hover)
 		}
 		x.Children(func() { ui.Icon(c, iconClose).Size(12, 12).TextColor(pal.faint) }).
-			Tooltip(onOff(current, "退出并移除这个账号", "移除这个账号"))
+			Tooltip(onOff(current, "Log out and remove this account", "Remove this account"))
 		if x.Clicked() {
 			a.closeAccountCard()
 			a.removeAccount(acc.Session)

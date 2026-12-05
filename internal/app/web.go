@@ -75,7 +75,7 @@ func (a *app) call(fn func()) {
 // open makes the page at url, unless there is one: there it goes to url.
 func (w *web) open(url string) error {
 	if w.closed {
-		return errors.New("窗口已关闭")
+		return errors.New("Window closed")
 	}
 	defer w.touch()
 	if w.v != nil {
@@ -86,7 +86,7 @@ func (w *web) open(url string) error {
 		return nil
 	}
 	if w.a.win == nil {
-		return errors.New("窗口还没打开")
+		return errors.New("Window is not open yet")
 	}
 	v, err := w.a.win.NewWebView(mygo.WebViewOptions{URL: url, Page: mygo.PageOptions{UserAgentSuffix: safariUA, Session: w.session.Load()}})
 	if err != nil {
@@ -260,7 +260,7 @@ func (w *web) page(ctx context.Context) (*mygo.Page, error) {
 		}
 		select {
 		case <-ctx.Done():
-			return nil, errors.New("抖音页面没载入")
+			return nil, errors.New("Douyin page didn't load")
 		case <-time.After(poll):
 		}
 	}
@@ -284,9 +284,9 @@ func (w *web) evalFullPageNow(ctx context.Context, js string) ([]byte, error) {
 	w.a.call(func() {
 		switch {
 		case w.v == nil:
-			err = errors.New("抖音页面没打开")
+			err = errors.New("Douyin page didn't open")
 		case w.signOnly:
-			err = errors.New("当前为轻量签名页")
+			err = errors.New("This is the lightweight signing page")
 		default:
 			w.touch()
 			p = w.v.Page()
@@ -346,7 +346,7 @@ func wholeRead(list func() ([]mygo.Cookie, error), mark func() error) ([]mygo.Co
 		return nil, err
 	}
 	if cs, err = list(); err == nil && !slices.ContainsFunc(cs, isReadMark) {
-		err = errors.New("WebKit 的 cookie 没读全")
+		err = errors.New("WebKit cookies were not fully read")
 	}
 	return cs, err
 }
@@ -469,7 +469,7 @@ func (a *app) startLogin() {
 				return
 			}
 			if err != nil {
-				a.toast = "登录状态没读到：" + err.Error()
+				a.toast = "Login state could not be read: " + err.Error()
 			}
 			switch action {
 			case startupLoginKeep:
@@ -508,7 +508,7 @@ type login struct {
 // resolved it to a blocking page (2026-11-26).
 const captchaLoadTimeout = 8 * time.Second
 
-const captchaHint = "验证码没能载入：网络或代理可能拦截了抖音的验证服务（rmc.bytedance.com）"
+const captchaHint = "The captcha failed to load: your network or proxy may be blocking Douyin's verification service (rmc.bytedance.com)"
 
 // hiddenCaptcha follows looks at the page, one after another, for a captcha
 // that stays hidden.
@@ -588,11 +588,11 @@ func (a *app) openLogin() {
 		return
 	}
 	if err := a.web.open(douyinHome); err != nil {
-		a.toast = "登录页打不开：" + err.Error()
+		a.toast = "Login page can't be opened: " + err.Error()
 		return
 	}
 	a.loginOpen, a.web.layout = true, true
-	a.login = login{status: "二维码载入中…"}
+	a.login = login{status: "Loading QR code…"}
 	a.loginGen++
 	a.pollLogin(a.loginGen)
 }
@@ -602,11 +602,11 @@ func (a *app) reloadLogin() {
 		return
 	}
 	if err := a.web.open(douyinHome); err != nil {
-		a.toast = "登录页打不开：" + err.Error()
+		a.toast = "Login page can't be opened: " + err.Error()
 		return
 	}
 	a.web.layout = true
-	a.login = login{status: "二维码载入中…"}
+	a.login = login{status: "Loading QR code…"}
 	a.loginGen++
 	a.pollLogin(a.loginGen)
 }
@@ -652,7 +652,7 @@ func (a *app) pollLogin(gen int) {
 				if err == nil && dy.LoggedIn(cs) && (sessionID(cs) != old || st.SignedIn && !inVerify) {
 					a.post(func() {
 						if a.loginGen == gen {
-							a.login.status = "正在确认登录…"
+							a.login.status = "Confirming login…"
 						}
 					})
 					a.finishLogin(gen, false)
@@ -694,14 +694,14 @@ func (a *app) pollLogin(gen int) {
 				l.hint = hint
 				switch {
 				case st.Expired:
-					l.status = "二维码过期了，正在换一张"
+					l.status = "QR code expired; getting a new one"
 				case st.Scanned:
-					l.status = "已扫码，请在手机上确认登录"
+					l.status = "Scanned. Confirm the login on your phone"
 				case l.qr != nil:
-					l.status = "打开抖音 App，点左上角的扫一扫"
+					l.status = "Open the Douyin app and tap Scan at the top left"
 				case slow && !l.verify:
 					l.qrSlow = true
-					l.status = "二维码加载较慢，可重试或改用网页登录"
+					l.status = "QR code is slow to load. Retry or use web login"
 				}
 			})
 		}
@@ -745,7 +745,7 @@ func (a *app) finishLogin(gen int, confirmed bool) {
 			return
 		}
 		if !confirmed {
-			a.toast = "抖音没认这次登录，请按页面提示再试一次"
+			a.toast = "Douyin didn't accept this login. Follow the on-page prompt and try again"
 			a.web.layout = true
 			a.login.verify = true
 			a.loginGen++
@@ -754,11 +754,11 @@ func (a *app) finishLogin(gen int, confirmed bool) {
 		}
 		a.loginOpen, a.web.layout, a.login = false, false, login{}
 		if err := a.c.SaveCookies(cs); err != nil {
-			a.toast = "登录没保存：" + err.Error()
+			a.toast = "Login was not saved: " + err.Error()
 			return
 		}
 		a.signedIn = true
-		a.toast = "已登录"
+		a.toast = "Logged in"
 		a.loadAccount()
 		go a.c.RefreshGuard()
 	})
@@ -782,9 +782,9 @@ func (a *app) logout() {
 			a.resetAccount()
 			go clearDouyinSession(session) // the page went with resetAccount
 			if err != nil {
-				a.toast = "退出登录时出错：" + err.Error()
+				a.toast = "Error while logging out: " + err.Error()
 			} else {
-				a.toast = "已退出登录"
+				a.toast = "Logged out"
 			}
 			if ok {
 				a.switchAccount(next)
@@ -803,7 +803,7 @@ func (a *app) loginPanel(c *ui.Context) {
 	ui.DialogBase(c.Key("login"), &a.loginOpen, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.55))
 		panel.Radius(16).Clip().Background(pal.popover).Border(1, pal.popoverBd).
-			Shadow(0, 10, 30, -6, pal.cardShadow).Label("扫码登录抖音")
+			Shadow(0, 10, 30, -6, pal.cardShadow).Label("Scan to log in to Douyin")
 		if verify {
 			w, h := c.Size()
 			panel.Width(min(960, w-48)).Height(min(660, h-48))
@@ -811,9 +811,9 @@ func (a *app) loginPanel(c *ui.Context) {
 				if l.hint != "" {
 					ui.Text(c, l.hint).FontSize(13).FontWeight(600).TextColor(pal.accent).Grow(1)
 				} else {
-					ui.Text(c, "请在下方完成登录或身份验证").FontSize(14).FontWeight(600).TextColor(pal.strong).Grow(1)
+					ui.Text(c, "Finish logging in or verifying below").FontSize(14).FontWeight(600).TextColor(pal.strong).Grow(1)
 				}
-				if ui.Button(c.Key("later"), "以后再说").Clicked() {
+				if ui.Button(c.Key("later"), "Later").Clicked() {
 					a.loginOpen = false
 				}
 			})
@@ -826,28 +826,28 @@ func (a *app) loginPanel(c *ui.Context) {
 		}
 		ui.Column(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(pal.popover).
 			Padding(22, 24, 20, 24).Gap(14).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "扫码登录抖音").FontSize(17).FontWeight(700).TextColor(pal.strong)
+			ui.Text(c, "Scan to log in to Douyin").FontSize(17).FontWeight(700).TextColor(pal.strong)
 			ui.Box(c).Size(220, 220).Radius(12).Background(white).Border(1, pal.hairline).Center().Children(func() {
 				if l.qr != nil {
-					ui.Image(c, l.qr).Size(196, 196).Opacity(onOff(strings.HasPrefix(l.status, "已扫码"), float32(0.25), 1))
+					ui.Image(c, l.qr).Size(196, 196).Opacity(onOff(strings.HasPrefix(l.status, "Scanned"), float32(0.25), 1))
 				} else {
 					ui.Spinner(c).TextColor(ui.Hex("#6b7280"))
 				}
 			})
 			ui.Text(c, l.status).FontSize(13.5).TextColor(pal.text)
-			ui.Text(c, "登录后可以点赞、收藏、发弹幕，看关注和我的").FontSize(11.5).TextColor(pal.faint)
+			ui.Text(c, "Log in to like, favorite, send danmaku, and see Following and Me").FontSize(11.5).TextColor(pal.faint)
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				if l.qrSlow && l.qr == nil {
-					if ui.Button(c.Key("retry"), "重试").Clicked() {
+					if ui.Button(c.Key("retry"), "Retry").Clicked() {
 						a.reloadLogin()
 					}
 				}
 				if a.web.v != nil && (l.qr != nil || l.qrSlow) {
-					if ui.Button(c.Key("weblogin"), "网页登录").Clicked() {
+					if ui.Button(c.Key("weblogin"), "Web login").Clicked() {
 						l.verify = true
 					}
 				}
-				if ui.Button(c.Key("later"), "以后再说").Clicked() {
+				if ui.Button(c.Key("later"), "Later").Clicked() {
 					a.loginOpen = false
 				}
 			})
@@ -889,7 +889,7 @@ func (a *app) verify(path string, retry func()) {
 	}
 	wasFull := a.web.v != nil && !a.web.signOnly
 	if err := a.web.open(douyinHome); err != nil {
-		a.toast = "验证页打不开：" + err.Error()
+		a.toast = "Verification page can't be opened: " + err.Error()
 		return
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
@@ -929,7 +929,7 @@ func (a *app) verify(path string, retry func()) {
 				}
 			} else {
 				a.web.destroy() // not its failed challenge for the next try
-				a.toast = "验证没有完成"
+				a.toast = "Verification was not completed"
 			}
 		})
 	}()
@@ -998,12 +998,12 @@ func (a *app) liveWriteCheck(id string) {
 	later := func() bool {
 		vs, err := c.WatchLater()()
 		if err != nil {
-			fail("稍后再看: %v", err)
+			fail("Watch Later: %v", err)
 		}
 		return slices.ContainsFunc(vs, func(v dy.Video) bool { return v.ID == id })
 	}
 	if v := state(); v.Liked || v.Saved || later() {
-		fail("pick a video neither liked, saved nor in 稍后再看")
+		fail("pick a video neither liked, saved nor in Watch Later")
 	}
 	ok := true
 	for _, s := range []struct {
@@ -1047,7 +1047,7 @@ func (a *app) liveWriteCheck(id string) {
 	for _, on := range []bool{true, false} {
 		start := time.Now()
 		if err := c.SetWatchLater(id, on); err != nil {
-			fail("稍后再看 %v: %v", on, err)
+			fail("Watch Later %v: %v", on, err)
 		}
 		took := time.Since(start)
 		held := false
@@ -1058,7 +1058,7 @@ func (a *app) liveWriteCheck(id string) {
 			}
 		}
 		ok = ok && held
-		log.Printf("live write: 稍后再看 %v in %v, list follows %v", on, took.Round(10*time.Millisecond), held)
+		log.Printf("live write: Watch Later %v in %v, list follows %v", on, took.Round(10*time.Millisecond), held)
 	}
 	// A comment's like, read back from the comments' list.
 	cms, err := c.Comments(id)()

@@ -132,11 +132,11 @@ func TestModeSwitchLazyHGAndDouyinRelease(t *testing.T) {
 	}
 
 	// Open popover via brand switcher and switch to MyHongguo.
-	if err := tt.Click("切换模式"); err != nil {
+	if err := tt.Click("Switch mode"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.brandMenuOpen || !tt.HasText("免费短剧 · 漫剧 · 榜单") {
+	if !a.brandMenuOpen || !tt.HasText("Free short dramas · Comic dramas · Charts") {
 		t.Fatalf("brand popover did not open: open=%v texts=%q", a.brandMenuOpen, tt.Texts())
 	}
 	if err := tt.Click("切换到 MyHongguo"); err != nil {
@@ -189,7 +189,7 @@ func TestBrandMenuEscapeAndOutsideClick(t *testing.T) {
 
 	a.brandMenuOpen = true
 	tt.Frame()
-	if !tt.HasText("刷抖音 · 直播 · 精选") {
+	if !tt.HasText("Browse Douyin · Live · Featured") {
 		t.Fatalf("expected brand menu visible: %q", tt.Texts())
 	}
 
@@ -272,14 +272,14 @@ func TestHongguoShellViewAndAccentIsolation(t *testing.T) {
 	tt := newTester(a)
 	tt.Frame()
 
-	for _, want := range []string{"MyHongguo", "双星", "真人剧", "漫剧", "追剧"} {
+	for _, want := range []string{"MyHongguo", "Binary Star", "真人剧", "漫剧", "Follows"} {
 		if !tt.HasText(want) {
 			t.Fatalf("Hongguo view missing %q: %q", want, tt.Texts())
 		}
 	}
 	// Douyin-only top-right controls must be hidden in MyHongguo mode.
 	texts := tt.Texts()
-	for _, forbidden := range []string{"登录", "私信", "通知"} {
+	for _, forbidden := range []string{"Log in", "Messages", "Notifications"} {
 		if slices.Contains(texts, forbidden) {
 			t.Fatalf("Hongguo view unexpectedly rendered Douyin button %q: %q", forbidden, texts)
 		}
@@ -287,7 +287,7 @@ func TestHongguoShellViewAndAccentIsolation(t *testing.T) {
 			t.Fatalf("Hongguo view unexpectedly allowed clicking Douyin button %q", forbidden)
 		}
 	}
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatalf("expected shared settings button in Hongguo view: %v", err)
 	}
 	tt.Frame()
@@ -318,16 +318,16 @@ func TestHGSettingsReconfigureAndReset(t *testing.T) {
 	tt.Frame()
 
 	// Open settings from Hongguo top-right controls.
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if !a.settingsOpen || !tt.HasText("绕过系统代理") || !tt.HasText("留空使用内置签名") {
+	if !a.settingsOpen || !tt.HasText("Bypass system proxy") || !tt.HasText("Leave empty to use the built-in signature") {
 		t.Fatalf("settings did not open on the Hongguo page: %q", tt.Texts())
 	}
 
 	// Toggling direct switch immediately calls Reconfigure.
-	if err := tt.Click("红果直连开关"); err != nil {
+	if err := tt.Click("Hongguo direct connection toggle"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -340,7 +340,7 @@ func TestHGSettingsReconfigureAndReset(t *testing.T) {
 	// The signer URL/Token changed apply as the settings close.
 	a.hgSignerURL = "https://sign.local/v1"
 	a.hgSignerToken = "abc"
-	if err := tt.Click("关闭设置"); err != nil {
+	if err := tt.Click("Close settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
@@ -351,11 +351,11 @@ func TestHGSettingsReconfigureAndReset(t *testing.T) {
 	fake.mu.Unlock()
 
 	// 重置, the settings opened again, invokes ResetDevice asynchronously and posts toast.
-	if err := tt.Click("设置"); err != nil {
+	if err := tt.Click("Settings"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if err := tt.Click("重置"); err != nil {
+	if err := tt.Click("Reset"); err != nil {
 		t.Fatal(err)
 	}
 	deadline := time.After(2 * time.Second)
@@ -373,7 +373,7 @@ func TestHGSettingsReconfigureAndReset(t *testing.T) {
 	if resets != 1 {
 		t.Fatalf("expected 1 ResetDevice call, got %d", resets)
 	}
-	if a.toast != "已重置红果匿名设备" {
+	if a.toast != "Hongguo anonymous device reset" {
 		t.Fatalf("unexpected toast after reset: %q", a.toast)
 	}
 }
@@ -387,8 +387,8 @@ func TestBrandSwitcherPositionUnifiedAcrossModesAndPages(t *testing.T) {
 		t.Fatalf("brandBarLeftFor(darwin) = %v, want %v", got, contentLeft+8)
 	}
 
-	home := &page{title: "引力场", grid: true}
-	picks := stub("精选", 2)
+	home := &page{title: "Gravity Field", grid: true}
+	picks := stub("Featured", 2)
 	picks.grid = true
 	a := &app{
 		home:       home,
@@ -405,7 +405,7 @@ func TestBrandSwitcherPositionUnifiedAcrossModesAndPages(t *testing.T) {
 
 	measure := func(label string) (float32, float32) {
 		tt.Frame()
-		box, ok := tt.Find("切换模式")
+		box, ok := tt.Find("Switch mode")
 		if !ok {
 			t.Fatalf("%s: brand switcher not found", label)
 		}

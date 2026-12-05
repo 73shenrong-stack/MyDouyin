@@ -137,7 +137,7 @@ type CommentGroup struct {
 func (c *Client) CommentGroup(invite string) (CommentGroup, error) {
 	form := inviteForm(invite)
 	if form == nil {
-		return CommentGroup{}, errors.New("无效的群聊邀请")
+		return CommentGroup{}, errors.New("Invalid group chat invite")
 	}
 	var r struct {
 		status
@@ -153,7 +153,7 @@ func (c *Client) CommentGroup(invite string) (CommentGroup, error) {
 	v := r.Data.Verification
 	// Douyin can return a join restriction (7602) with a valid preview.
 	if v.Data.Name == "" {
-		return CommentGroup{}, errors.New("抖音未返回群聊详情")
+		return CommentGroup{}, errors.New("Douyin did not return group chat details")
 	}
 	return v.Data, nil
 }

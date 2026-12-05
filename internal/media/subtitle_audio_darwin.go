@@ -36,7 +36,7 @@ func decodeSubtitlePCM(ctx context.Context, source string, at time.Duration, emi
 		purego.RegisterLibFunc(&subtitleCM.pts, h, "CMSampleBufferGetPresentationTimeStamp")
 	})
 	if subtitleCM.pts == nil {
-		return errors.New("系统 CoreMedia 音频组件不可用")
+		return errors.New("System CoreMedia audio component is unavailable")
 	}
 	path, err := filepath.Abs(norm)
 	if err != nil {

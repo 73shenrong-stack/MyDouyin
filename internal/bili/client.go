@@ -210,23 +210,23 @@ type apiError struct {
 func (e *apiError) Error() string {
 	switch e.Code {
 	case riskCodeRateLimit:
-		return "当前网络请求过于频繁（B站限流 -412），请稍候再试"
+		return "Too many requests right now (Bilibili rate limit -412). Please try again shortly"
 	case riskCodeBlocked:
-		return "触发B站访问风控（-352），请稍后重试"
+		return "Bilibili access risk control triggered (-352). Please try again later"
 	case -101:
-		return "登录状态已失效，请重新扫码登录"
+		return "Login has expired. Please scan the QR code to log in again"
 	case -404:
-		return "该视频或剧集不存在，或暂未开放观看"
+		return "This video or episode does not exist or isn't open for viewing yet"
 	case -10403:
 		if e.Message != "" {
-			return "暂无法观看（地区或大会员限制）：" + e.Message
+			return "Can't watch right now (region or Premium restriction): " + e.Message
 		}
-		return "该剧集受地区版权或大会员限制，当前无法播放"
+		return "This episode is restricted by regional copyright or Premium and can't be played now"
 	}
 	if e.Message != "" {
-		return fmt.Sprintf("B站接口错误 (%d)：%s", e.Code, e.Message)
+		return fmt.Sprintf("Bilibili API error (%d): %s", e.Code, e.Message)
 	}
-	return fmt.Sprintf("B站接口错误 (%d)", e.Code)
+	return fmt.Sprintf("Bilibili API error (%d)", e.Code)
 }
 
 func (c *Client) doRawJSON(ctx context.Context, endpoint string, query map[string]string, referer, cookie string, dst any) error {
@@ -264,10 +264,10 @@ func (c *Client) doRawJSON(ctx context.Context, endpoint string, query map[strin
 	}
 	trimmed := strings.TrimSpace(string(body))
 	if strings.HasPrefix(trimmed, "<") {
-		return &apiError{Code: riskCodeBlocked, Message: "返回了验证页面"}
+		return &apiError{Code: riskCodeBlocked, Message: "A verification page was returned"}
 	}
 	if err := json.Unmarshal(body, dst); err != nil {
-		return fmt.Errorf("解析响应失败：%w", err)
+		return fmt.Errorf("Failed to parse response: %w", err)
 	}
 	return nil
 }
@@ -380,7 +380,7 @@ func (c *Client) postAPI(ctx context.Context, path string, form url.Values, refe
 		}
 		var env apiEnvelope
 		if err := json.Unmarshal(body, &env); err != nil {
-			return nil, -1, fmt.Errorf("解析响应失败：%w", err)
+			return nil, -1, fmt.Errorf("Failed to parse response: %w", err)
 		}
 		if env.Code == 0 {
 			return env.Data, 0, nil
@@ -1010,7 +1010,7 @@ func (c *Client) parsePlayURLPayload(data json.RawMessage, bvid string, cid int6
 	if !loggedIn && !seenQN[80] {
 		pb.AcceptQualities = append([]QualityOption{{
 			QN:        80,
-			Label:     "高清 1080P（登录解锁）",
+			Label:     "HD 1080P (login to unlock)",
 			NeedLogin: true,
 		}}, pb.AcceptQualities...)
 	}
@@ -1096,9 +1096,9 @@ func (c *Client) parsePlayURLPayload(data json.RawMessage, bvid string, cid int6
 
 	if strings.TrimSpace(bestDurl.URL) == "" {
 		if payload.IsDRM {
-			return pb, errors.New("bili: 该剧集受 DRM 版权保护，暂不支持播放")
+			return pb, errors.New("bili: this episode is DRM-protected and can't be played yet")
 		}
-		return pb, errors.New("bili: 未获取到可播放的视频地址")
+		return pb, errors.New("bili: no playable video URL obtained")
 	}
 	pb.URL = bestDurl.URL
 	pb.BackupURLs = append([]string(nil), bestDurl.BackupURL...)
@@ -1904,7 +1904,7 @@ func cutReplyTo(msg string, mentions map[string]int64) (string, int64, string) {
 		if body, ok := strings.CutPrefix(after, ":"); ok {
 			return name, mid, strings.TrimSpace(body)
 		}
-		if body, ok := strings.CutPrefix(after, "："); ok {
+		if body, ok := strings.CutPrefix(after, ": "); ok {
 			return name, mid, strings.TrimSpace(body)
 		}
 	}

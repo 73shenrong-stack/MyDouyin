@@ -92,12 +92,12 @@ func (c *Client) Pair(ctx context.Context, host string, port int, code string) (
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return Peer{}, fmt.Errorf("连不上电脑：%w", err)
+		return Peer{}, fmt.Errorf("Cannot connect to the computer: %w", err)
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		msg, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
-		return Peer{}, fmt.Errorf("配对失败：%s", bytes.TrimSpace(msg))
+		return Peer{}, fmt.Errorf("Pairing failed: %s", bytes.TrimSpace(msg))
 	}
 	var pr PairResponse
 	if err := json.NewDecoder(resp.Body).Decode(&pr); err != nil {
@@ -176,7 +176,7 @@ func (c *Client) saveLocked(p *Pairing) error {
 	return os.Rename(tmp, c.path)
 }
 
-var ErrNotPaired = errors.New("还没有配对电脑")
+var ErrNotPaired = errors.New("No computer paired yet")
 
 func (c *Client) current() (Pairing, []byte, error) {
 	c.mu.Lock()
@@ -213,7 +213,7 @@ func (c *Client) call(ctx context.Context, method, pathQuery string, in, out any
 	req.Header.Set("Authorization", authHeader(key, p.DeviceID, method, pathQuery, body, time.Now()))
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return fmt.Errorf("电脑伴侣不在线：%w", err)
+		return fmt.Errorf("The computer companion is offline: %w", err)
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 64<<20))
@@ -221,7 +221,7 @@ func (c *Client) call(ctx context.Context, method, pathQuery string, in, out any
 		return err
 	}
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("电脑伴侣：%s", bytes.TrimSpace(raw))
+		return fmt.Errorf("Computer companion: %s", bytes.TrimSpace(raw))
 	}
 	return open(key, dirResponse, raw, out)
 }

@@ -58,7 +58,7 @@ func gpuNames() []string {
 			continue
 		}
 		if ver != "" {
-			desc += " 驱动 " + ver
+			desc += " driver " + ver
 		}
 		names = append(names, desc)
 	}

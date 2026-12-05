@@ -26,7 +26,7 @@ func (a *app) openLiveGifts(chat *liveRoomView) {
 	panel.items, panel.selected = nil, dy.LiveGift{}
 	panel.message = ""
 	if panel.load == nil {
-		panel.message = "直播间还没准备好"
+		panel.message = "The live room is not ready yet"
 		return
 	}
 	panel.loading = true
@@ -64,7 +64,7 @@ func (a *app) confirmLiveGift(chat *liveRoomView) {
 				panel.items = nil
 				panel.message = err.Error()
 			} else {
-				panel.message = fmt.Sprintf("已送出 %s ×1", gift.Name)
+				panel.message = fmt.Sprintf("Sent %s ×1", gift.Name)
 			}
 			if a.liveChat != chat || !panel.open {
 				a.toast = panel.message
@@ -77,10 +77,10 @@ func (a *app) liveGiftDialog(c *ui.Context, chat *liveRoomView, author string) {
 	p := &chat.gifts
 	ui.DialogBase(c.Key("live-gifts"), &p.open, func(back, panel ui.Element) {
 		back.Background(ui.RGBA(0, 0, 0, 0.45))
-		panel.Width(380).Padding(18, 20).Gap(12).Radius(14).Background(pal.raised).Label("直播送礼")
+		panel.Width(380).Padding(18, 20).Gap(12).Radius(14).Background(pal.raised).Label("Live gifts")
 		ui.Row(c).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, "送礼给 "+author).FontSize(16).FontWeight(700).Grow(1).SingleLine()
-			if iconButton(c.Key("close"), iconClose, 16, pal.muted, "关闭送礼").Clicked() {
+			ui.Text(c, "Gift to "+author).FontSize(16).FontWeight(700).Grow(1).SingleLine()
+			if iconButton(c.Key("close"), iconClose, 16, pal.muted, "Close gifting").Clicked() {
 				p.open = false
 				if !p.sending {
 					p.selected = dy.LiveGift{}
@@ -88,7 +88,7 @@ func (a *app) liveGiftDialog(c *ui.Context, chat *liveRoomView, author string) {
 			}
 		})
 		if p.loading {
-			ui.Text(c, "正在读取礼物…").TextColor(pal.muted)
+			ui.Text(c, "Loading gifts…").TextColor(pal.muted)
 			return
 		}
 		if p.message != "" {
@@ -98,26 +98,26 @@ func (a *app) liveGiftDialog(c *ui.Context, chat *liveRoomView, author string) {
 			return
 		}
 		if p.selected.ID != 0 {
-			ui.Text(c, fmt.Sprintf("%s ×1 · 扣除 %d 钻", p.selected.Name, p.selected.Price)).FontSize(15).TextColor(commentLinkColor)
+			ui.Text(c, fmt.Sprintf("%s ×1 · deducts %d diamonds", p.selected.Name, p.selected.Price)).FontSize(15).TextColor(commentLinkColor)
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
-				if ui.Button(c.Key("cancel"), "取消").Disabled(p.sending).Clicked() {
+				if ui.Button(c.Key("cancel"), "Cancel").Disabled(p.sending).Clicked() {
 					p.selected = dy.LiveGift{}
 				}
-				if ui.Button(c.Key("confirm"), onOff(p.sending, "发送中…", "确认送出")).Disabled(p.sending).Clicked() {
+				if ui.Button(c.Key("confirm"), onOff(p.sending, "Sending…", "Confirm send")).Disabled(p.sending).Clicked() {
 					a.confirmLiveGift(chat)
 				}
 			})
 			return
 		}
 		if len(p.items) == 0 {
-			if ui.Button(c.Key("reload"), "刷新礼物").Clicked() {
+			if ui.Button(c.Key("reload"), "Refresh gifts").Clicked() {
 				a.openLiveGifts(chat)
 			}
 			return
 		}
 		ui.Scroll(c.Key("list")).Height(float32(min(len(p.items), 6)) * 36).Children(func() {
 			for _, gift := range p.items {
-				label := fmt.Sprintf("%s · %d 钻", gift.Name, gift.Price)
+				label := fmt.Sprintf("%s · %d diamonds", gift.Name, gift.Price)
 				if ui.Button(c.Key(fmt.Sprint(gift.ID)), label).Height(32).Margin(0, 0, 4, 0).Disabled(p.send == nil).Clicked() {
 					p.selected, p.message = gift, ""
 				}

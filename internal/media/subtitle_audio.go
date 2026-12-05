@@ -17,7 +17,7 @@ const SubtitleSampleRate = 16000
 const subtitleNativeRate = 48000
 const pcmTick = time.Second / SubtitleSampleRate
 
-var errSubtitleCodec = errors.New("无法解码此音轨，请切换到系统支持的音频编码（如 AAC）；DTS、TrueHD 等编码可能不可用")
+var errSubtitleCodec = errors.New("Cannot decode this audio track. Switch to an audio codec supported by the system (such as AAC); DTS, TrueHD and similar may be unavailable")
 
 // SubtitlePCM holds signed 16-bit mono PCM and its half-open media time interval.
 type SubtitlePCM struct {
@@ -66,7 +66,7 @@ func OpenSubtitleAudio(ctx context.Context, active any, source string, opts Stre
 	}
 	if source == "" {
 		cancel()
-		return nil, errors.New("当前播放器没有可读取的音频来源，请等待视频加载后重新打开 AI 字幕")
+		return nil, errors.New("The current player has no readable audio source. Wait for the video to load and reopen AI subtitles")
 	}
 	norm, local, err := normalizeLocalSource(source)
 	if err == nil {
@@ -80,13 +80,13 @@ func OpenSubtitleAudio(ctx context.Context, active any, source string, opts Stre
 	}
 	if err != nil {
 		cancel()
-		return nil, errors.New("无法打开视频音频，请检查播放地址和网络连接")
+		return nil, errors.New("Cannot open the video audio. Check the playback address and network connection")
 	}
 	route := subtitleRoute(a.source)
 	if isPlaylistResponse(a.source, "") {
 		if route == nil {
 			a.Close()
-			return nil, errors.New("AI 字幕需要通过播放器代理读取 HLS 音频")
+			return nil, errors.New("AI subtitles need to read HLS audio through the player proxy")
 		}
 		a.hls = &subtitleHLS{root: a.source, live: live, cache: make(map[string][]byte), timeline: make(map[int64]time.Duration)}
 		if route.sabr != nil && route.sabr.audio != nil || route.dash != nil && route.dash.audio != nil {

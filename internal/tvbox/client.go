@@ -1242,7 +1242,7 @@ func (c *Client) fetchDwnzControl(ctx context.Context, controlURL string, header
 	}
 	target, extra := parseDwnzControlPayload(text)
 	if target == "" {
-		return "", nil, fmt.Errorf("%w: 网盘原画未返回播放直链，请先在「网盘配置」登录对应网盘，或切换到其他线路", ErrNoPlayableURL)
+		return "", nil, fmt.Errorf("%w: The cloud drive original quality returned no direct playback link. Log in to that drive under \"Cloud drive config\" first, or switch to another line", ErrNoPlayableURL)
 	}
 	return target, extra, nil
 }
@@ -1470,7 +1470,7 @@ func parsePlayURLField(raw json.RawMessage) (string, []PlayStream) {
 	for i := 0; i < len(strs); i += 2 {
 		if i+1 >= len(strs) {
 			if strs[i] != "" {
-				streams = append(streams, PlayStream{Label: fmt.Sprintf("线路%d", len(streams)+1), URL: strs[i]})
+				streams = append(streams, PlayStream{Label: fmt.Sprintf("Line %d", len(streams)+1), URL: strs[i]})
 			}
 			break
 		}
@@ -1891,7 +1891,7 @@ func parseXMLResult(site Site, data []byte) (*result, error) {
 		for i, dd := range v.DL.DD {
 			flag := strings.TrimSpace(dd.Flag)
 			if flag == "" {
-				flag = fmt.Sprintf("线路%d", i+1)
+				flag = fmt.Sprintf("Line %d", i+1)
 			}
 			if eps := parseEpisodes(dd.Text); len(eps) > 0 {
 				routes = append(routes, PlayRoute{Flag: flag, Episodes: eps})
@@ -1917,9 +1917,9 @@ func parseRoutes(from, urls string) []PlayRoute {
 		}
 		if flag == "" {
 			if strings.TrimSpace(from) == "" && i == 0 {
-				flag = "默认线路"
+				flag = "Default line"
 			} else {
-				flag = fmt.Sprintf("线路%d", i+1)
+				flag = fmt.Sprintf("Line %d", i+1)
 			}
 		}
 		if eps := parseEpisodes(part); len(eps) > 0 {
@@ -1944,7 +1944,7 @@ func parseEpisodes(s string) []Episode {
 			continue
 		}
 		if name == "" {
-			name = fmt.Sprintf("第%d集", len(eps)+1)
+			name = fmt.Sprintf("Ep %d", len(eps)+1)
 		}
 		eps = append(eps, Episode{Name: name, URL: u, Index: len(eps)})
 	}

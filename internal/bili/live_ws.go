@@ -199,16 +199,16 @@ func parseLiveCommand(body []byte) (LiveEvent, bool) {
 		if d.MsgType != 2 && d.MsgType != 3 {
 			return LiveEvent{}, false // skip noisy enter spam
 		}
-		txt := "关注了主播"
+		txt := "Followed the streamer"
 		if d.MsgType == 3 {
-			txt = "分享了直播间"
+			txt = "Shared the live room"
 		}
 		return LiveEvent{Kind: LiveEventInteract, User: strings.TrimSpace(d.UName), Text: txt}, true
 
 	case "PREPARING":
-		return LiveEvent{Kind: LiveEventStatus, Text: "主播已下播"}, true
+		return LiveEvent{Kind: LiveEventStatus, Text: "The streamer has gone offline"}, true
 	case "LIVE":
-		return LiveEvent{Kind: LiveEventStatus, Text: "直播已开始"}, true
+		return LiveEvent{Kind: LiveEventStatus, Text: "Live stream has started"}, true
 	}
 	return LiveEvent{}, false
 }

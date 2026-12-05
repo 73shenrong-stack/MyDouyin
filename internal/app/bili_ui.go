@@ -96,18 +96,18 @@ func (a *app) biliDock(c *ui.Context, b *biliApp, winH float32) {
 		root  biliRootKind
 	}
 	items := []biliDockItem{
-		{key: "home", icon: iconCompass, label: "首页", root: biliRootHome},
-		{key: "dynamic", icon: iconFollow, label: "动态", root: biliRootDynamic},
-		{key: "popular", icon: iconSpark, label: "热门", root: biliRootPopular},
-		{key: "rank", icon: iconTrend, label: "排行榜", root: biliRootRank},
-		{key: "pgc", icon: iconDrama, label: "番剧", root: biliRootPGC},
-		{key: "live", icon: iconLive, label: "直播", root: biliRootLive},
-		{key: "mine", icon: iconUser, label: "我的", root: biliRootMine},
+		{key: "home", icon: iconCompass, label: "Home", root: biliRootHome},
+		{key: "dynamic", icon: iconFollow, label: "Feed", root: biliRootDynamic},
+		{key: "popular", icon: iconSpark, label: "Popular", root: biliRootPopular},
+		{key: "rank", icon: iconTrend, label: "Rankings", root: biliRootRank},
+		{key: "pgc", icon: iconDrama, label: "Anime", root: biliRootPGC},
+		{key: "live", icon: iconLive, label: "Live", root: biliRootLive},
+		{key: "mine", icon: iconUser, label: "Me", root: biliRootMine},
 	}
 
 	dock, look := a.dockFrame(c, "bili-dock", winH, len(items)+1, 1) // 历史 and its divider
 	dock.Children(func() {
-		if dockRow(c, "bili-dock:hist", iconHistory, "历史", a.hubUI.open, pal.accent, look, "") {
+		if dockRow(c, "bili-dock:hist", iconHistory, "History", a.hubUI.open, pal.accent, look, "") {
 			a.openHubHistory()
 		}
 		ui.Box(c.Key("bili-div-hist")).Height(1).Margin(2, 10).Background(pal.hairline)
@@ -126,7 +126,7 @@ func (a *app) biliTopBar(c *ui.Context, b *biliApp) {
 	ui.Row(c.Key("bili-topbar")).Height(topBarHeight).Padding(0, 8, 0, brandBarLeft()).Gap(4).AlignItems(ui.Center).DragWindow().Children(func() {
 		a.topLeft(c, "bili-top-left", func() {
 			if top := b.top(); top != nil {
-				if iconButton(c.Key("bili-back"), iconBack, 18, pal.muted, "返回").Clicked() {
+				if iconButton(c.Key("bili-back"), iconBack, 18, pal.muted, "Back").Clicked() {
 					a.biliPop()
 				}
 				if top.kind != biliPagePlayer { // the watch page heads itself with the title
@@ -147,28 +147,28 @@ func (a *app) biliTopBar(c *ui.Context, b *biliApp) {
 		b.searchFieldEl = field
 		field.Children(func() {
 			in := ui.TextInputBase(c.Key("bili-search"), &a.query).Bind(&b.searchBox).Grow(1).MinWidth(0).
-				Placeholder("搜索视频、番剧、UP主或粘贴 BV 号").FontSize(13.5).Label("搜索")
+				Placeholder("Search videos, anime, uploaders, or paste a BV id").FontSize(13.5).Label("Search")
 			if in.Submitted() {
 				a.biliSearch(a.query)
 			} else if in.Changed() {
 				a.biliSuggest()
 			}
 			if a.query != "" {
-				if iconButton(c.Key("bili-search-clear"), iconClose, 12, pal.muted, "清空搜索").Clicked() {
+				if iconButton(c.Key("bili-search-clear"), iconClose, 12, pal.muted, "Clear search").Clicked() {
 					a.query = ""
 					b.sugs, b.sugFor = nil, ""
 				}
 			}
 			ui.Box(c).Width(1).Height(16).Background(pal.hairline)
 			goBtn := ui.ButtonBase(c.Key("bili-go")).Height(30).PaddingX(12).Gap(5).Radius(7).
-				AlignItems(ui.Center).FocusRing(false).Label("搜索按钮")
+				AlignItems(ui.Center).FocusRing(false).Label("Search button")
 			if goBtn.Hovered() {
 				goBtn.Background(pal.hover)
 			}
 			goBtn.Children(func() {
 				ui.Icon(c, iconSearch).Size(14, 14).TextColor(onOff(goBtn.Hovered(), pal.accent, pal.text))
 				if fieldW >= searchIconW {
-					ui.Text(c, "搜索").FontSize(13).FontWeight(600).TextColor(onOff(goBtn.Hovered(), pal.accent, pal.text)).SingleLine()
+					ui.Text(c, "Search").FontSize(13).FontWeight(600).TextColor(onOff(goBtn.Hovered(), pal.accent, pal.text)).SingleLine()
 				}
 			})
 			if goBtn.Clicked() {
@@ -236,7 +236,7 @@ func (a *app) biliSearchList(c *ui.Context) {
 			a.biliSearch(w)
 		})
 		if len(b.hot) > 0 {
-			ui.Text(c, "bilibili 热搜").FontSize(12).FontWeight(600).TextColor(pal.faint).Margin(0, 8, 4, 8)
+			ui.Text(c, "bilibili trending").FontSize(12).FontWeight(600).TextColor(pal.faint).Margin(0, 8, 4, 8)
 		}
 		for i, hw := range b.hot[:min(10, len(b.hot))] {
 			row := ui.Row(c.Key(fmt.Sprintf("bhot:%d:%s", i, hw.Keyword))).Height(32).PaddingX(8).Gap(10).Radius(6).
@@ -310,7 +310,7 @@ func (a *app) biliErrorBanner(c *ui.Context, key, msg string, onRetry func()) {
 	ui.Row(c.Key("bili-err:"+key)).Padding(14, 16).Gap(12).Radius(10).AlignItems(ui.Center).
 		Background(pal.raised).Border(1, pal.accent.Alpha(0.32)).Children(func() {
 		ui.Text(c, msg).FontSize(13).TextColor(pal.text).MaxLines(2).Grow(1).Shrink(1).MinWidth(0)
-		if ui.Button(c.Key("bili-retry:"+key), "重试").Clicked() && onRetry != nil {
+		if ui.Button(c.Key("bili-retry:"+key), "Retry").Clicked() && onRetry != nil {
 			onRetry()
 		}
 	})
@@ -342,7 +342,7 @@ func (a *app) biliHomeView(c *ui.Context, b *biliApp) {
 		} else {
 			rows = append(rows, parts[:min(perRow, len(parts))])
 			if len(parts) > perRow {
-				// Reserve the last slot of row 2 for the "更多 ▾" expand tile.
+				// Reserve the last slot of row 2 for the "More ▾" expand tile.
 				rows = append(rows, parts[perRow:min(perRow*2-1, len(parts))])
 			}
 		}
@@ -367,7 +367,7 @@ func (a *app) biliHomeView(c *ui.Context, b *biliApp) {
 			}
 		}
 		renderMoreTile := func(expanded bool) {
-			lbl := onOff(expanded, "收起 ▴", "更多 ▾")
+			lbl := onOff(expanded, "Collapse ▴", "More ▾")
 			btn := ui.ButtonBase(c.Key("bpt:more")).Height(28).Radius(6).
 				Grow(1).Basis(0).MinWidth(0).Center().FocusRing(false).Label(lbl)
 			btn.Background(onOff(btn.Hovered(), pal.pillHoverBg, pal.pillBg)).Children(func() {
@@ -398,9 +398,9 @@ func (a *app) biliHomeView(c *ui.Context, b *biliApp) {
 		ui.Box(c).Width(1).Height(48).Background(pal.hairline)
 
 		// Right: Bilibili's signature stacked 换一换 button
-		refreshLabel := onOff(l.loading && len(l.items) == 0, "刷新中", "换一换")
+		refreshLabel := onOff(l.loading && len(l.items) == 0, "Refreshing", "Shuffle")
 		rb := ui.ButtonBase(c.Key("bili-home-refresh")).Column().Width(56).Height(64).Gap(5).Radius(8).
-			Center().FocusRing(false).Label("换一换").Shrink(0)
+			Center().FocusRing(false).Label("Shuffle").Shrink(0)
 		rb.Background(onOff(rb.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder)
 		rb.Children(func() {
 			spinningRefresh(c, rb, iconRefresh, 16).TextColor(onOff(rb.Hovered(), pal.accent, pal.text))
@@ -411,7 +411,7 @@ func (a *app) biliHomeView(c *ui.Context, b *biliApp) {
 		}
 	})
 
-	a.biliVideoGrid(c, b, fmt.Sprintf("home:%d", b.partitionID), l, "暂无推荐视频", func() {
+	a.biliVideoGrid(c, b, fmt.Sprintf("home:%d", b.partitionID), l, "No recommended videos", func() {
 		a.biliLoadHome(b.partitionID, false)
 	}, func() {
 		a.biliLoadHome(b.partitionID, len(l.items) == 0)
@@ -422,14 +422,14 @@ func (a *app) biliPopularView(c *ui.Context, b *biliApp) {
 	winW, _ := c.Size()
 	inset := biliPageInset(winW)
 	ui.Row(c.Key("bili-popular-bar")).Height(48).Padding(4, inset+barGutter, 4, inset).Gap(12).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, "综合热门").FontSize(17).FontWeight(700).TextColor(pal.strong)
-		ui.Text(c, "当前全站热度飙升视频").FontSize(12.5).TextColor(pal.faint).Grow(1).SingleLine()
+		ui.Text(c, "Overall popular").FontSize(17).FontWeight(700).TextColor(pal.strong)
+		ui.Text(c, "Videos trending site-wide right now").FontSize(12.5).TextColor(pal.faint).Grow(1).SingleLine()
 		rb := ui.ButtonBase(c.Key("bili-popular-refresh")).Height(30).PaddingX(12).Gap(5).Radius(6).
-			AlignItems(ui.Center).FocusRing(false).Label("刷新热门")
+			AlignItems(ui.Center).FocusRing(false).Label("Refresh popular")
 		rb.Background(onOff(rb.Hovered(), pal.pillHoverBg, pal.pillBg)).Border(1, pal.pillBorder)
 		rb.Children(func() {
 			spinningRefresh(c, rb, iconRefresh, 13).TextColor(pal.text)
-			ui.Text(c, "刷新").FontSize(12.5).FontWeight(500).TextColor(pal.text).SingleLine()
+			ui.Text(c, "Refresh").FontSize(12.5).FontWeight(500).TextColor(pal.text).SingleLine()
 		})
 		if rb.Clicked() {
 			a.biliLoadPopular(true)
@@ -437,7 +437,7 @@ func (a *app) biliPopularView(c *ui.Context, b *biliApp) {
 	})
 
 	l := b.popular
-	a.biliVideoGrid(c, b, "popular", l, "暂无热门视频", func() {
+	a.biliVideoGrid(c, b, "popular", l, "No popular videos", func() {
 		a.biliLoadPopular(false)
 	}, func() {
 		a.biliLoadPopular(len(l.items) == 0)
@@ -478,11 +478,11 @@ func (a *app) biliRankView(c *ui.Context, b *biliApp) {
 				text := ""
 				switch {
 				case l.loading:
-					text = "载入榜单中…"
+					text = "Loading ranking…"
 				case l.loaded && nItems == 0:
-					text = "暂无排行榜数据"
+					text = "No ranking data"
 				case l.loaded:
-					text = fmt.Sprintf("已展示前 %d 名", nItems)
+					text = fmt.Sprintf("Showing top %d", nItems)
 				}
 				if text != "" {
 					ui.Text(c, text).FontSize(12.5).TextColor(pal.faint)
@@ -601,7 +601,7 @@ func biliStatLine(c *ui.Context, view, danmaku, like int64) {
 			})
 		}
 		stat(iconPlay, "", view)
-		stat(nil, "弹", danmaku)
+		stat(nil, "D", danmaku)
 		stat(iconHeart, "", like)
 	})
 }
@@ -650,10 +650,10 @@ func (a *app) biliSearchView(c *ui.Context, b *biliApp, p *biliPage) {
 				key   string
 				label string
 			}{
-				{biliSearchTabVideo, "video", "视频"},
-				{biliSearchTabPGC, "pgc", "番剧/影视"},
-				{biliSearchTabLive, "live", "直播"},
-				{biliSearchTabUser, "user", "UP 主"},
+				{biliSearchTabVideo, "video", "Videos"},
+				{biliSearchTabPGC, "pgc", "Anime/Movies"},
+				{biliSearchTabLive, "live", "Live"},
+				{biliSearchTabUser, "user", "Uploader"},
 			}
 			for _, tb := range tabs {
 				if a.biliUnderlineTab(c, "bsrch-tab:"+tb.key, tb.label, p.searchTab == tb.idx) && p.searchTab != tb.idx {
@@ -662,20 +662,20 @@ func (a *app) biliSearchView(c *ui.Context, b *biliApp, p *biliPage) {
 				}
 			}
 			ui.Spacer(c)
-			ui.Text(c, fmt.Sprintf("「%s」的搜索结果", p.query)).FontSize(12.5).TextColor(pal.faint).SingleLine()
+			ui.Text(c, fmt.Sprintf("Search results for \"%s\"", p.query)).FontSize(12.5).TextColor(pal.faint).SingleLine()
 		})
 		ui.Box(c).FillWidth().Height(1).Background(pal.hairline)
 	})
 
 	switch p.searchTab {
 	case biliSearchTabPGC:
-		a.biliPGCGrid(c, b, "search-pgc:"+p.query, p.pgcResults, "没有找到相关番剧或影视", func() {
+		a.biliPGCGrid(c, b, "search-pgc:"+p.query, p.pgcResults, "No related anime or movies found", func() {
 			a.biliLoadSearchPGC(p, false)
 		}, func() {
 			a.biliLoadSearchPGC(p, len(p.pgcResults.items) == 0)
 		})
 	case biliSearchTabLive:
-		a.biliLiveRoomGrid(c, b, "search-live:"+p.query, p.liveResults, "没有找到相关直播间", func() {
+		a.biliLiveRoomGrid(c, b, "search-live:"+p.query, p.liveResults, "No related live rooms found", func() {
 			a.biliLoadSearchLive(p, false)
 		}, func() {
 			a.biliLoadSearchLive(p, len(p.liveResults.items) == 0)
@@ -683,7 +683,7 @@ func (a *app) biliSearchView(c *ui.Context, b *biliApp, p *biliPage) {
 	case biliSearchTabUser:
 		a.biliSearchUsersList(c, b, p)
 	default:
-		a.biliVideoGrid(c, b, "search:"+p.query, p.results, "没有找到相关 B 站视频", func() {
+		a.biliVideoGrid(c, b, "search:"+p.query, p.results, "No related Bilibili videos found", func() {
 			a.biliLoadSearch(p, false)
 		}, func() {
 			a.biliLoadSearch(p, len(p.results.items) == 0)
@@ -720,11 +720,11 @@ func (a *app) biliSearchUsersList(c *ui.Context, b *biliApp, p *biliPage) {
 				txt := ""
 				switch {
 				case l.loading:
-					txt = "搜索 UP 主中…"
+					txt = "Searching uploaders…"
 				case l.loaded && nItems == 0:
-					txt = "没有找到相关 UP 主"
+					txt = "No related uploaders found"
 				case l.loaded && !l.hasMore:
-					txt = "没有更多 UP 主了"
+					txt = "No more uploaders"
 				}
 				if txt != "" {
 					ui.Text(c, txt).FontSize(12.5).TextColor(pal.faint)
@@ -755,7 +755,7 @@ func (a *app) biliSearchUsersList(c *ui.Context, b *biliApp, p *biliPage) {
 					if u.Sign != "" {
 						ui.Text(c, u.Sign).FontSize(12.5).TextColor(pal.muted).SingleLine()
 					}
-					ui.Text(c, fmt.Sprintf("粉丝 %s · 投稿 %d", biliCount(u.Fans), u.Videos)).FontSize(12).TextColor(pal.faint).SingleLine()
+					ui.Text(c, fmt.Sprintf("Followers %s · Uploads %d", biliCount(u.Fans), u.Videos)).FontSize(12).TextColor(pal.faint).SingleLine()
 				})
 			})
 			if btn.Clicked() {
@@ -803,11 +803,11 @@ func (a *app) biliVideoGrid(c *ui.Context, b *biliApp, key string, l *biliVideoL
 				text := ""
 				switch {
 				case l.loading:
-					text = "载入中…"
+					text = "Loading…"
 				case l.loaded && len(l.items) == 0:
 					text = emptyText
 				case l.loaded && !l.hasMore:
-					text = "没有更多了"
+					text = "No more"
 				}
 				if text != "" {
 					ui.Text(c, text).FontSize(12.5).TextColor(pal.faint)
@@ -853,7 +853,7 @@ func (a *app) biliVideoCard(c *ui.Context, b *biliApp, v bili.Video) ui.Element 
 					})
 					if v.Stat.Danmaku > 0 {
 						ui.Row(c).Gap(3).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, "弹").FontSize(10).FontWeight(600).TextColor(ui.RGBA(255, 255, 255, 0.85)).SingleLine()
+							ui.Text(c, "D").FontSize(10).FontWeight(600).TextColor(ui.RGBA(255, 255, 255, 0.85)).SingleLine()
 							ui.Text(c, biliCount(v.Stat.Danmaku)).FontSize(11.5).FontWeight(500).TextColor(white).SingleLine()
 						})
 					}
@@ -877,7 +877,7 @@ func (a *app) biliVideoCard(c *ui.Context, b *biliApp, v bili.Video) ui.Element 
 		}
 
 		// Author + date row: clickable to jump straight to UP Space just like bilibili.com
-		upRow := ui.ButtonBase(c.Key("up")).Row().Gap(5).AlignItems(ui.Center).Justify(ui.Start).FocusRing(false).Label(biliFirstNonEmpty(v.Owner.Name, "UP主"))
+		upRow := ui.ButtonBase(c.Key("up")).Row().Gap(5).AlignItems(ui.Center).Justify(ui.Start).FocusRing(false).Label(biliFirstNonEmpty(v.Owner.Name, "Uploader"))
 		upColor := pal.faint
 		if upRow.Hovered() && v.Owner.MID > 0 {
 			upColor = pal.accent
@@ -938,10 +938,10 @@ func biliCount(n int64) string {
 		n = 0
 	}
 	if n >= 100000000 {
-		return fmt.Sprintf("%.1f亿", float64(n)/1e8)
+		return fmt.Sprintf("%.1fM", float64(n)/1e8)
 	}
 	if n >= 10000 {
-		return fmt.Sprintf("%.1f万", float64(n)/1e4)
+		return fmt.Sprintf("%.1fK", float64(n)/1e4)
 	}
 	return fmt.Sprint(n)
 }

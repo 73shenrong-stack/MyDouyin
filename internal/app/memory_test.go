@@ -107,7 +107,7 @@ func TestPlaybackMemory(t *testing.T) {
 		pump()
 		time.Sleep(16 * time.Millisecond)
 	}
-	a.open(&page{title: "合集", grid: true, done: true})
+	a.open(&page{title: "Collection", grid: true, done: true})
 	pump()
 	start = time.Now()
 	a.back()

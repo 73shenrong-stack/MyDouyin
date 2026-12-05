@@ -551,7 +551,7 @@ func TestResolvePlaybackGatewayErrorAndClassify(t *testing.T) {
 	}
 
 	noLogInfo := ClassifyError(&PlaybackGatewayError{EpisodeID: epID})
-	const plainMsg = "匿名访问受限，可尝试重置设备或配置签名服务"
+	const plainMsg = "Anonymous access restricted. Try resetting the device or configuring the signing service"
 	if noLogInfo.Kind != ErrKindAnonymousLimited || noLogInfo.Message != plainMsg {
 		t.Fatalf("ClassifyError(gw without logid) = %+v, want msg=%q", noLogInfo, plainMsg)
 	}

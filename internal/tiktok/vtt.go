@@ -197,9 +197,9 @@ func NormalizeSubtitleLang(code string) (norm, label string) {
 	low := strings.ToLower(strings.TrimSpace(code))
 	switch {
 	case strings.Contains(low, "hant") || strings.HasSuffix(low, "-tw") || strings.HasSuffix(low, "-hk"):
-		return "zh-Hant", "中文 (繁體)"
+		return "zh-Hant", "Chinese (Traditional)"
 	case strings.HasPrefix(low, "cmn") || strings.HasPrefix(low, "zho") || strings.HasPrefix(low, "zh"):
-		return "zh-Hans", "中文 (简体)"
+		return "zh-Hans", "Chinese (Simplified)"
 	case strings.HasPrefix(low, "eng") || strings.HasPrefix(low, "en"):
 		return "en", "English"
 	case strings.HasPrefix(low, "jpn") || strings.HasPrefix(low, "ja"):
@@ -225,7 +225,7 @@ func NormalizeSubtitleLang(code string) (norm, label string) {
 	case strings.HasPrefix(low, "ara") || strings.HasPrefix(low, "ar"):
 		return "ar", "العربية"
 	case low == "":
-		return "und", "字幕"
+		return "und", "Subtitles"
 	default:
 		return strings.TrimSpace(code), strings.ToUpper(strings.TrimSpace(code))
 	}

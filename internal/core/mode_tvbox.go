@@ -38,7 +38,7 @@ const (
 	tvboxLivePrefix   = "live:"
 	tvboxSearchPrefix = "search:"
 
-	tvboxNeedCompanion = "该片源需要电脑端伴侣的安卓源引擎：在电脑上打开 MyDouyin 的客厅伴侣服务并与电视配对后再试"
+	tvboxNeedCompanion = "This source needs the desktop companion's Android source engine: open MyDouyin's living room companion service on the computer, pair it with the TV, then retry"
 )
 
 type tvboxMode struct {
@@ -133,7 +133,7 @@ func (t *tvboxMode) Close() {
 // --- config and sites ---
 
 func errTVBoxNoSource() *Error {
-	return &Error{Status: http.StatusConflict, Code: "need_source", Message: "还没有添加片源：先在「片源」里添加一个 TVBox 订阅", Action: ActionNone}
+	return &Error{Status: http.StatusConflict, Code: "need_source", Message: "No sources added yet: add a TVBox subscription under \"Sources\" first", Action: ActionNone}
 }
 
 func activeSubscription(st tvbox.State) (tvbox.Subscription, bool) {
@@ -172,7 +172,7 @@ func (t *tvboxMode) config(ctx context.Context) (*tvbox.LoadedConfig, error) {
 		err = tvbox.ErrEmptySubscription
 	}
 	if err != nil {
-		return nil, tvboxErr(fmt.Errorf("订阅「%s」载入失败：%w", sub.Name, err))
+		return nil, tvboxErr(fmt.Errorf("Subscription \"%s\" failed to load: %w", sub.Name, err))
 	}
 	if cfg.ActiveDepot != "" && cfg.ActiveDepot != st.ActiveDepotURL {
 		st.ActiveDepotURL = cfg.ActiveDepot
@@ -255,7 +255,7 @@ func (t *tvboxMode) site(ctx context.Context, key string) (tvbox.Site, error) {
 	if cfg.Diag.SkippedType3 > 0 {
 		return tvbox.Site{}, ErrNeedCompanion(tvboxNeedCompanion)
 	}
-	return tvbox.Site{}, errNotFound("当前订阅中没有站点「" + key + "」")
+	return tvbox.Site{}, errNotFound("No site \"" + key + "\"")
 }
 
 // searchSites are the searchable sites, the active one first.
@@ -328,15 +328,15 @@ func tvboxErr(err error) error {
 	case errors.Is(err, tvbox.ErrUnsupportedType3):
 		return ErrNeedCompanion(tvboxNeedCompanion)
 	case errors.Is(err, tvbox.ErrNeedWebSniff):
-		return ErrUnsupported("这条线路要网页嗅探才能播放，电视端暂不支持，请换一条线路")
+		return ErrUnsupported("This line needs web sniffing to play, which the TV doesn't support yet. Try another line")
 	case errors.Is(err, tvbox.ErrNoPlayableURL):
-		return &Error{Status: http.StatusBadGateway, Code: "upstream", Message: "片源没有给出可播放的地址，换一条线路试试", Action: ActionRetry}
+		return &Error{Status: http.StatusBadGateway, Code: "upstream", Message: "The source gave no playable address. Try another line", Action: ActionRetry}
 	case errors.Is(err, tvbox.ErrRemoteAuth):
-		return &Error{Status: http.StatusBadGateway, Code: "upstream", Message: "网盘拒绝了账号、密码或令牌", Action: ActionNone}
+		return &Error{Status: http.StatusBadGateway, Code: "upstream", Message: "The cloud drive rejected the account, password or token", Action: ActionNone}
 	case errors.Is(err, tvbox.ErrNotSubscription):
-		return errBadRequest("这不是 TVBox 订阅：需要 TVBox JSON、站点数组、M3U/TXT 直播列表或「名称|接口地址」")
+		return errBadRequest("This is not a TVBox subscription: it needs TVBox JSON, a site array, an M3U/TXT live list, or \"name|API address\"")
 	case errors.Is(err, tvbox.ErrEmptySubscription):
-		return errBadRequest("订阅里没有片源")
+		return errBadRequest("No sources in the subscription")
 	}
 	return ErrUpstream(err)
 }
@@ -352,7 +352,7 @@ func splitTVBoxID(id, siteKey string) (string, string, error) {
 	if siteKey != "" && id != "" {
 		return siteKey, id, nil
 	}
-	return "", "", errBadRequest("MyTV 的 id 应为「站点::影片」")
+	return "", "", errBadRequest("A MyTV id should be \"site::title\"")
 }
 
 func tvFirst(vals ...string) string {
@@ -435,11 +435,11 @@ func historyCard(t *tvboxMode, h tvbox.HistoryEntry) MediaCard {
 
 func (t *tvboxMode) Channels(context.Context) ([]ChannelTab, error) {
 	return []ChannelTab{
-		{ID: "discover", Title: "发现", Kind: "shelves"},
-		{ID: "library", Title: "片库", Kind: "grid"},
-		{ID: "disk", Title: "网盘", Kind: "disk"},
-		{ID: "live", Title: "直播", Kind: "live"},
-		{ID: "sources", Title: "片源", Kind: "sources"},
+		{ID: "discover", Title: "Discover", Kind: "shelves"},
+		{ID: "library", Title: "Library", Kind: "grid"},
+		{ID: "disk", Title: "Cloud drive", Kind: "disk"},
+		{ID: "live", Title: "Live", Kind: "live"},
+		{ID: "sources", Title: "Sources", Kind: "sources"},
 	}, nil
 }
 
@@ -461,7 +461,7 @@ func (t *tvboxMode) Feed(ctx context.Context, q FeedQuery) (FeedPage, error) {
 		p, err = t.liveFeed(ctx, q.Filter.Get("group"))
 	case "sources":
 	default:
-		return FeedPage{}, errNotFound("MyTV 没有频道「" + q.Channel + "」")
+		return FeedPage{}, errNotFound("MyTV has no channel \"" + q.Channel + "\"")
 	}
 	if err != nil {
 		return FeedPage{}, err
@@ -494,7 +494,7 @@ func filledPage(p FeedPage) FeedPage {
 func (t *tvboxMode) discoverFeed(ctx context.Context) (FeedPage, error) {
 	var page FeedPage
 	if hist := t.store.History(); len(hist) > 0 {
-		sh := Shelf{ID: "history", Title: "继续观看", Aspect: Aspect2x3}
+		sh := Shelf{ID: "history", Title: "Continue watching", Aspect: Aspect2x3}
 		for _, h := range hist[:min(len(hist), 20)] {
 			sh.Items = append(sh.Items, historyCard(t, h))
 		}
@@ -517,7 +517,7 @@ func (t *tvboxMode) discoverFeed(ctx context.Context) (FeedPage, error) {
 			return
 		}
 		if h, err := t.home(ctx, site); err == nil {
-			shelves[0] = Shelf{ID: "home", Title: site.Name + " · 推荐", Aspect: Aspect2x3, Items: t.vodCards(h.Items, site)}
+			shelves[0] = Shelf{ID: "home", Title: site.Name + " · Recommended", Aspect: Aspect2x3, Items: t.vodCards(h.Items, site)}
 		}
 	}()
 	for i, cat := range cats {
@@ -553,7 +553,7 @@ func (t *tvboxMode) discoverPage(ctx context.Context, cursor string) (FeedPage, 
 	parts := strings.Split(cursor, ":")
 	n, err := strconv.Atoi(parts[len(parts)-1])
 	if len(parts) != 3 || parts[0] != "disc" || err != nil || n < 1 {
-		return FeedPage{}, errBadRequest("cursor 无效")
+		return FeedPage{}, errBadRequest("Invalid cursor")
 	}
 	items, more, err := t.discoverItems(ctx, parts[1], n)
 	if err != nil {
@@ -604,7 +604,7 @@ func (t *tvboxMode) libraryFeed(ctx context.Context, q FeedQuery) (FeedPage, err
 		if cfg.Diag.SkippedType3 > 0 {
 			return FeedPage{}, ErrNeedCompanion(tvboxNeedCompanion)
 		}
-		return FeedPage{}, ErrUnsupported("这个订阅没有点播站点，去「直播」看看")
+		return FeedPage{}, ErrUnsupported("This subscription has no on-demand sites. Try \"Live\"")
 	}
 	site, _ := t.activeSite(cfg)
 	if want := q.Filter.Get("site"); want != "" && want != site.Key {
@@ -665,13 +665,13 @@ func (t *tvboxMode) libraryFeed(ctx context.Context, q FeedQuery) (FeedPage, err
 }
 
 func libraryFilters(sites []tvbox.Site, site tvbox.Site, home *tvbox.HomeResult, cat tvbox.Category) []FilterGroup {
-	sg := FilterGroup{Key: "site", Label: "站点"}
+	sg := FilterGroup{Key: "site", Label: "Sites"}
 	for _, s := range sites {
 		if s.Hide == 0 || s.Key == site.Key {
 			sg.Options = append(sg.Options, FilterOption{Value: s.Key, Label: s.Name})
 		}
 	}
-	tg := FilterGroup{Key: "type", Label: "分类"}
+	tg := FilterGroup{Key: "type", Label: "Categories"}
 	if len(home.Items) > 0 {
 		tg.Options = append(tg.Options, FilterOption{Value: "", Label: "推荐"})
 	}
@@ -716,7 +716,7 @@ func (t *tvboxMode) Search(ctx context.Context, q, cursor string) (SearchSection
 	}
 	sites := t.searchSites(cfg)
 	if len(sites) == 0 {
-		return SearchSection{}, ErrUnsupported("这个订阅没有能搜索的站点")
+		return SearchSection{}, ErrUnsupported("This subscription has no searchable sites")
 	}
 	_, _ = t.store.AddSearchHistory(q)
 	ctx, cancel := context.WithTimeout(ctx, tvboxSearchTimeout)
