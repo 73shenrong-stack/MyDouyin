@@ -51,7 +51,7 @@ var Presets = []Preset{
 		Name:    "Groq",
 		BaseURL: "https://api.groq.com/openai/v1",
 		Model:   "whisper-large-v3-turbo",
-		Note:    "Fast and cheap; requires a Groq API Key",
+		Note:    "Free tier, no credit card: get a key at console.groq.com/keys and paste it below",
 	},
 	{
 		Name:    "SiliconFlow",

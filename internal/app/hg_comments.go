@@ -447,11 +447,12 @@ func (a *app) hgCommentContent(c *ui.Context, cm hg.Comment, size float32, isRep
 	})
 
 	if cm.Text != "" {
-		spans, pics := a.emojiSpans(cm.Text, size, 0)
+		shown := a.trEmoji(cm.Text)
+		spans, pics := a.emojiSpans(shown, size, 0)
 		if len(pics) == 0 {
-			ui.Text(c, a.trText(cm.Text)).FontSize(size).LineHeight(cmLineHeight).TextColor(pal.text)
+			ui.Text(c, shown).FontSize(size).LineHeight(cmLineHeight).TextColor(pal.text)
 		} else {
-			ui.RichText(c, spans...).FontSize(size).LineHeight(cmLineHeight).TextColor(pal.text).Label(cm.Text).DrawObjects(pics.draw)
+			ui.RichText(c, spans...).FontSize(size).LineHeight(cmLineHeight).TextColor(pal.text).Label(shown).DrawObjects(pics.draw)
 		}
 	}
 
